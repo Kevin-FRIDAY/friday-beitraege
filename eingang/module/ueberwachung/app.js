@@ -115,9 +115,15 @@
     compareLayerA=layerDefs.satellite().addTo(compareA);
     compareLayerB=layerDefs.streets().addTo(compareB);
     if(historyLayer){compareB.removeLayer(compareLayerB);compareLayerB=makeHistoryLayer($("history-date").value).addTo(compareB);}
-    const sync=(source,target)=>{if(syncing)return;syncing=true;target.setView(source.getCenter(),source.getZoom(),{animate:false});syncing=false;};
+    const sync=(source,target)=>{
+      const a=source.getCenter(),b=target.getCenter();
+      if(Math.abs(a.lat-b.lat)>0.000001||Math.abs(a.lng-b.lng)>0.000001||source.getZoom()!==target.getZoom())
+        target.setView(a,source.getZoom(),{animate:false});
+    };
     compareA.on("moveend",()=>sync(compareA,compareB));compareB.on("moveend",()=>sync(compareB,compareA));
-    map.on("moveend",()=>{if(!compareA||syncing)return;syncing=true;compareA.setView(map.getCenter(),map.getZoom(),{animate:false});compareB.setView(map.getCenter(),map.getZoom(),{animate:false});syncing=false;});
+    map.on("moveend",()=>{if(!compareA)return;sync(map,compareA);sync(map,compareB);});
+    $("compare-layer-a").onchange=e=>setBase(compareA,e.target.value);
+    $("compare-layer-b").onchange=e=>setBase(compareB,e.target.value);
     $("compare-map-a").addEventListener("dblclick",()=>compareA.invalidateSize());
     $("compare-map-b").addEventListener("dblclick",()=>compareB.invalidateSize());
     setTimeout(()=>{compareA.invalidateSize();compareB.invalidateSize();},100);
