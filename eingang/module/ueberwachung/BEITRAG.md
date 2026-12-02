@@ -10,6 +10,7 @@ Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**
 - Orts-/Adresssuche über Nominatim, Koordinatenanzeige und optionalen eigenen Gerätestandort (nur nach Browserfreigabe).
 - Eigene Kartenmarkierungen mit Entfernen-Funktion.
 - Öffentliches Erdbeben-Overlay aus dem USGS-GeoJSON-Feed.
+- Abruf öffentlicher OSM-Infrastrukturpunkte (Flughäfen, Bahnhöfe, Kraftwerke/Umspannwerke) nur auf ausdrücklichen Klick und für einen herangezoomten Kartenausschnitt.
 - Einen drehbaren 3D-Erdglobus mit öffentlicher Erdtextur.
 - Eine historische NASA-GIBS-Ebene (MODIS Terra Corrected Reflectance True Color) mit Datums- und Deckkraftsteuerung.
 - Zwei synchronisierte Vergleichskarten, die Position und Zoom gemeinsam übernehmen.
@@ -30,13 +31,15 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 6. Über „Vergleich“ zwei synchronisierte Karten öffnen und für jede Ansicht eine eigene Basiskarte wählen.
 7. Im lokalen Bildvergleich zwei Bilder auswählen; die Vorschau bleibt lokal im Browser.
 8. Eigene Markierungen als GeoJSON exportieren oder Punkt-Features aus einer GeoJSON-Datei importieren.
-9. Über „Öffentliche Daten“ das USGS-Erdbeben-Overlay laden.
-10. Koordinaten, Attributionen und Hinweise zur Datenauflösung prüfen.
+9. Über „Öffentliche Infrastruktur“ OSM-Punkte für den aktuellen Kartenausschnitt laden; die Abfrage erfolgt nur auf Klick und nicht automatisch.
+10. Über „Öffentliche Daten“ das USGS-Erdbeben-Overlay laden.
+11. Koordinaten, Attributionen und Hinweise zur Datenauflösung prüfen.
 
 ## Dienste / Abhängigkeiten
 - Leaflet 1.9.4 (CDN), Globe.gl (CDN) und Three.js über Globe.gl.
 - Esri World Imagery; OpenStreetMap; OpenTopoMap.
 - Nominatim Geocoding (öffentlicher Dienst; Nutzungsbedingungen und Rate-Limits beachten).
+- Overpass API / OpenStreetMap für die manuell ausgelöste Infrastrukturabfrage; öffentliche Instanzen sind freiwillig betrieben, können überlastet sein und sind nicht als hochverfügbarer Produktionsdienst gedacht.
 - NASA Global Imagery Browse Services (GIBS), WMS EPSG:3857, Layer `MODIS_Terra_CorrectedReflectance_TrueColor`.
 - USGS Earthquake GeoJSON Feed (letzte 7 Tage).
 - Keine Build- oder npm-Abhängigkeiten; die Bibliotheken werden per CDN geladen.
@@ -54,6 +57,7 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 - NASA GIBS: https://nasa-gibs.github.io/gibs-api-docs/
 - NASA GIBS Access Basics (WMTS/WMS und Zeitdimension): https://nasa-gibs.github.io/gibs-api-docs/access-basics/
 - NASA GIBS GIS Usage: https://nasa-gibs.github.io/gibs-api-docs/gis-usage/
+- Overpass API / Nutzungs- und Lastgrenzen: https://dev.overpass-api.de/overpass-doc/en/preface/commons.html
 - USGS Earthquake Feeds: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
 - Leaflet: https://leafletjs.com/
 - Globe.gl: https://globe.gl/
