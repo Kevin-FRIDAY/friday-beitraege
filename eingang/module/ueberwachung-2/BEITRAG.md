@@ -13,7 +13,9 @@
 - Nachrichtenindex: GDELT DOC 2.0, Zeitfenster 24 Stunden, automatische Aktualisierung alle fünf Minuten.
 - Quellenlinks und verfügbare Vorschaubilder stammen aus den jeweiligen externen Artikeldaten.
 - Karten-/Satellitenlayer und öffentliche Geodaten verwenden die bereits im Modul Überwachung dokumentierten Anbieter.
-- Meldungen werden nicht automatisch auf der Karte verortet, wenn GDELT keine verlässlichen Koordinaten liefert.
+- Meldungen werden nicht automatisch auf der Karte verortet, wenn GDELT keine verlässlichen Koordinaten liefert. Für eine ausgewählte Meldung kann der Nutzer einen Ort ausdrücklich eingeben; dieser wird über OpenStreetMap/Nominatim gesucht und als manuell zugeordnete Kartenposition markiert.
+- Ereigniskarten in der rechten Liste und Medienkarten links wählen denselben Artikel aus. Quell-URLs und Vorschaubilder werden auf HTTP(S) begrenzt; externe Meldungen bleiben als nicht unabhängig verifiziert gekennzeichnet.
+- Der GDELT-Abruf hat eine Zeitbegrenzung, prüft das Antwortformat und zeigt bei Ausfall/Timeout einen Fehlerzustand ohne erfundene Beispieldaten.
 - Nicht erreichbare Datenquellen zeigen einen Fehlerzustand statt erfundener Live-Daten.
 
 ## Bewusste Abgrenzung
@@ -26,4 +28,4 @@
 `index.html` mit Internetverbindung im Browser öffnen. Externe CDN-Bibliotheken, Kartenkacheln und GDELT müssen erreichbar sein.
 
 ## Teststatus
-Der Beitrag wurde in das Repository geschrieben. Ein vollständiger Browser-/Gerätetest wurde nicht durchgeführt. Die öffentliche GDELT-API und Kartenanbieter können Rate-Limits, Ausfälle oder geänderte Nutzungsbedingungen haben.
+Der Beitrag wurde in das Repository geschrieben. JavaScript-Syntaxprüfung für app.js und video-mode.js: bestanden. Ein vollständiger Browser-/Gerätetest und eine Prüfung der Live-Verfügbarkeit externer APIs wurden nicht durchgeführt. Die öffentliche GDELT-API und Kartenanbieter können Rate-Limits, Ausfälle oder geänderte Nutzungsbedingungen haben.
