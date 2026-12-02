@@ -54,21 +54,19 @@
   async function checkSources() {
     const button = $("upgrade-check");
     if (button) { button.disabled = true; button.textContent = "PRÜFE …"; }
-    const checks = [];
-    for (const source of endpoints) {
-      const start = performance.now();
-      const controller = new AbortController();
+    const checks = await Promise.all(endpoints.map(async source => {
+      const start = performance.now(), controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 9000);
       try {
         const response = await fetch(source.url, { headers: { Accept: "application/json" }, signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         if (!source.validate(data)) throw new Error("Unerwartetes Datenformat");
-        checks.push({ id: source.id, label: source.label, ok: true, detail: "Antwort und Datenformat gültig", duration: Math.round(performance.now()-start) });
+        return { id: source.id, label: source.label, ok: true, detail: "Antwort und Datenformat gültig", duration: Math.round(performance.now()-start) };
       } catch (error) {
-        checks.push({ id: source.id, label: source.label, ok: false, detail: error.name === "AbortError" ? "Zeitlimit überschritten" : String(error.message || error).slice(0,90), duration: Math.round(performance.now()-start) });
+        return { id: source.id, label: source.label, ok: false, detail: error.name === "AbortError" ? "Zeitlimit überschritten" : String(error.message || error).slice(0,90), duration: Math.round(performance.now()-start) };
       } finally { clearTimeout(timeout); }
-    }
+    }));
     state.checks = checks;
     renderChecks();
     const ok = checks.filter(x=>x.ok).length;
@@ -119,6 +117,18 @@
     if (clear) geo.clearMarkers = () => { clear(); writeStore({ ...readStore(), markers: [] }); };
     const saved = getMarkers();
     saved.forEach(marker => original(marker.lat,marker.lng,marker.label));
+    window.addEventListener("friday:geo-marker-added", event => { const d=event.detail||{}; saveMarker(d.lat,d.lng,d.label); });
+    window.addEventListener("friday:geo-marker-removed", event => {
+      const d=event.detail||{}, key=Number(d.lat).toFixed(5)+":"+Number(d.lng).toFixed(5);
+      writeStore({ ...readStore(), markers:getMarkers().filter(m=>m.key!==key) });
+    });
+    const clearSaved = () => writeStore({ ...readStore(), markers:[] });
+    window.addEventListener("friday:geo-markers-cleared", clearSaved);
+    window.addEventListener("friday:geo-markers-imported", event => {
+      const imported=Array.isArray(event.detail?.markers)?event.detail.markers:[];
+      imported.forEach(m=>saveMarker(m.lat,m.lng,m.label));
+    });
+    $("clear-markers")?.addEventListener("click",clearSaved);
   }
   function restorePreferences() {
     const prefs = readStore().preferences || {};
