@@ -141,7 +141,59 @@
   $("show-globe").onclick=openGlobe;
   $("close-globe").onclick=()=>$("globe-modal").hidden=true;
 
-  function clock(){$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC";}
+
+  function downloadText(filename,text,mime){
+    const blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  }
+  $("export-geojson").onclick=()=>{
+    const featureCollection={type:"FeatureCollection",features:markers.map(m=>({type:"Feature",geometry:{type:"Point",coordinates:[m.lng,m.lat]},properties:{label:m.label,source:"FRIDAY Überwachung eigene Markierung"}}))};
+    downloadText("friday-markierungen.geojson",JSON.stringify(featureCollection,null,2),"application/geo+json");
+  };
+  $("import-geojson").onclick=()=>$("geojson-file").click();
+  $("geojson-file").addEventListener("change",async e=>{
+    const file=e.target.files&&e.target.files[0];if(!file)return;
+    try{
+      if(file.size>2*1024*1024)throw new Error("Datei zu groß (maximal 2 MB).");
+      const data=JSON.parse(await file.text());
+      const features=data.type==="FeatureCollection"?data.features:(data.type==="Feature"?[data]:[]);
+      if(!Array.isArray(features)||!features.length)throw new Error("Keine GeoJSON-Features gefunden.");
+      let count=0;
+      for(const feature of features.slice(0,500)){
+        const g=feature&&feature.geometry;
+        if(!g||g.type!=="Point"||!Array.isArray(g.coordinates))continue;
+        const [lng,lat]=g.coordinates;
+        if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)continue;
+        const raw=feature.properties&&feature.properties.label;
+        addMarker(lat,lng,typeof raw==="string"?raw.slice(0,100):"Importierte Markierung");count++;
+      }
+      if(!count)throw new Error("Keine gültigen Punkt-Markierungen enthalten.");
+      $("map-status").textContent=count+" GEOJSON-MARKER IMPORTIERT";
+    }catch(err){$("map-status").textContent=("GEOJSON: "+err.message).toUpperCase();}
+    e.target.value="";
+  });
+
+  const imageUrls={before:null,after:null};
+  function updateLocalImage(side,file){
+    if(imageUrls[side])URL.revokeObjectURL(imageUrls[side]);
+    imageUrls[side]=null;
+    if(!file){$("preview-"+side).removeAttribute("src");return;}
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Nur JPG, PNG oder WebP erlaubt.");
+    if(file.size>15*1024*1024)throw new Error("Bild zu groß (maximal 15 MB).");
+    imageUrls[side]=URL.createObjectURL(file);$("preview-"+side).src=imageUrls[side];
+  }
+  ["before","after"].forEach(side=>$("image-"+side).addEventListener("change",e=>{
+    try{updateLocalImage(side,e.target.files&&e.target.files[0]);}
+    catch(err){e.target.value="";$("image-note").textContent=err.message;}
+    const ready=!!imageUrls.before||!!imageUrls.after;
+    $("image-compare").hidden=!ready;
+    if(ready)$("image-note").textContent="Lokaler Sichtvergleich. Die Bilddateien verlassen diesen Browser nicht; unterschiedliche Maßstäbe, Blickwinkel und Aufnahmezeiten beachten.";
+  }));
+  $("clear-images").onclick=()=>{
+    ["before","after"].forEach(side=>{if(imageUrls[side])URL.revokeObjectURL(imageUrls[side]);imageUrls[side]=null;$("image-"+side).value="";$("preview-"+side).removeAttribute("src");});
+    $("image-compare").hidden=true;$("image-note").textContent="Bilder entfernt. Dateien wurden nicht hochgeladen.";
+  };
+\n  function clock(){$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC";}
   clock();setInterval(clock,1000);renderMarkers();
   $("map-status").textContent="SATELLITENKARTENEBENE AKTIV";
 })();
