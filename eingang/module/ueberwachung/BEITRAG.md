@@ -17,7 +17,7 @@ Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**
 - Interaktive Distanzmessung durch Setzen mehrerer Punkte auf der Karte.
 - Kleine Integrationsschnittstelle `window.FridayGeo` für einen späteren Friday-WebView-Host: Position setzen, Marker hinzufügen/löschen, Auswahl abfragen; Ereignisse melden Bereitschaft, Positionswahl und neue Marker.
 - Lokaler Bildvergleich zweier Bilddateien (JPG, PNG, WebP) direkt im Browser; Dateien werden nicht hochgeladen.
-- GeoJSON-Import und -Export für eigene Punkt-Markierungen (Import auf Punkt-Features begrenzt, maximal 500 Punkte / 2 MB).
+- GeoJSON-Import und -Export für eigene Punkt-Markierungen (Import auf Punkt-Features begrenzt, maximal 500 Punkte / 2 MB; Markierungen werden gesammelt gerendert, damit größere Importe flüssig bleiben).
 
 Die historischen NASA-Daten sind MODIS-Erdbeobachtungsprodukte. Sie sind nicht mit hochauflösenden Gebäudeaufnahmen oder einem Echtzeit-Satellitenfeed gleichzusetzen. Je nach Produkt und Datum kann NASA GIBS auf den nächsten verfügbaren Aufnahmetag springen. Wolken und begrenzte räumliche Auflösung können die Sichtbarkeit einschränken.
 
@@ -37,7 +37,7 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 11. Koordinaten, Attributionen und Hinweise zur Datenauflösung prüfen.
 
 ## Integrationsschnittstelle für Friday
-Der eigenständige Beitrag stellt nach dem Laden `window.FridayGeo` bereit. Ein Host im selben JavaScript-Kontext kann `FridayGeo.setView(lat, lng, zoom)`, `FridayGeo.addMarker(lat, lng, label)`, `FridayGeo.clearMarkers()` und `FridayGeo.getSelection()` aufrufen. Zusätzlich werden die Custom Events `friday:geo-ready`, `friday:geo-selection` und `friday:geo-marker-added` ausgelöst. Das ist ein Integrationsvertrag, aber noch keine Einbindung in Fridays eigentliche App-Navigation oder native WebView.
+Der eigenständige Beitrag stellt nach dem Laden `window.FridayGeo` bereit. Ein Host im selben JavaScript-Kontext kann `FridayGeo.setView(lat, lng, zoom)`, `FridayGeo.addMarker(lat, lng, label)`, `FridayGeo.clearMarkers()` und `FridayGeo.getSelection()` aufrufen. Zusätzlich werden die Custom Events `friday:geo-ready`, `friday:geo-selection` und `friday:geo-marker-added` ausgelöst. Ein abgeschlossener GeoJSON-Import meldet außerdem `friday:geo-markers-imported` mit der Anzahl der übernommenen Punkte. Das ist ein Integrationsvertrag, aber noch keine Einbindung in Fridays eigentliche App-Navigation oder native WebView.
 
 ## Dienste / Abhängigkeiten
 - Leaflet 1.9.4 (CDN), Globe.gl (CDN) und Three.js über Globe.gl.
