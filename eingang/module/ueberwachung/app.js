@@ -23,10 +23,14 @@
     window.dispatchEvent(new CustomEvent("friday:geo-selection",{detail:{lat,lng,label:label||"Kartenposition ausgewählt"}}));
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  function addMarker(lat,lng,label="Eigene Markierung"){
-    const marker=L.marker([lat,lng]).addTo(map).bindPopup("<b>"+escapeHtml(label)+"</b><br>"+coords(lat,lng));
-    markers.push({marker,lat,lng,label});selectPoint(lat,lng,label);renderMarkers();
-    window.dispatchEvent(new CustomEvent("friday:geo-marker-added",{detail:{lat,lng,label}}));
+  function addMarker(lat,lng,label="Eigene Markierung",options={}){
+    const safeLabel=String(label).slice(0,100);
+    const marker=L.marker([lat,lng]).addTo(map).bindPopup("<b>"+escapeHtml(safeLabel)+"</b><br>"+coords(lat,lng));
+    markers.push({marker,lat,lng,label:safeLabel});
+    if(!options.silent){
+      selectPoint(lat,lng,safeLabel);renderMarkers();
+      window.dispatchEvent(new CustomEvent("friday:geo-marker-added",{detail:{lat,lng,label:safeLabel}}));
+    }
   }
   function renderMarkers(){
     $("marker-count").textContent=markers.length;
@@ -204,17 +208,22 @@
       const data=JSON.parse(await file.text());
       const features=data.type==="FeatureCollection"?data.features:(data.type==="Feature"?[data]:[]);
       if(!Array.isArray(features)||!features.length)throw new Error("Keine GeoJSON-Features gefunden.");
-      let count=0;
+      let count=0,lastPoint=null;
       for(const feature of features.slice(0,500)){
         const g=feature&&feature.geometry;
         if(!g||g.type!=="Point"||!Array.isArray(g.coordinates))continue;
         const [lng,lat]=g.coordinates;
         if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)continue;
         const raw=feature.properties&&feature.properties.label;
-        addMarker(lat,lng,typeof raw==="string"?raw.slice(0,100):"Importierte Markierung");count++;
+        addMarker(lat,lng,typeof raw==="string"?raw:"Importierte Markierung",{silent:true});
+        lastPoint={lat,lng};count++;
       }
       if(!count)throw new Error("Keine gültigen Punkt-Markierungen enthalten.");
-      $("map-status").textContent=count+" GEOJSON-MARKER IMPORTIERT";
+      renderMarkers();
+      if(lastPoint)selectPoint(lastPoint.lat,lastPoint.lng,"Letzte importierte Markierung");
+      window.dispatchEvent(new CustomEvent("friday:geo-markers-imported",{detail:{count}}));
+      const skipped=features.length>500?" · weitere Features wegen des 500-Punkte-Limits ausgelassen":"";
+      $("map-status").textContent=count+" GEOJSON-MARKER IMPORTIERT"+skipped;
     }catch(err){$("map-status").textContent=("GEOJSON: "+err.message).toUpperCase();}
     e.target.value="";
   });
