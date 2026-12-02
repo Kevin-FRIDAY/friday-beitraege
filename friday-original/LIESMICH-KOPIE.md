@@ -35,6 +35,21 @@ Die Kopie wird ab und zu auf den neuesten Stand gebracht. Bitte baue deine Ände
   Speicherort nicht ausgeführt (nur `.github/workflows/` im Repo-Wurzelverzeichnis zählt). Sie sind Teil
   der Kopie, falls daraus später ein eigenes Repo/Wurzelverzeichnis wird.
 
+## Kompletter Abgleich mit dem Haupt-Repo
+- Die gesamte Kopie wurde Datei für Datei gegen das Haupt-Repo abgeglichen (Stand: v2.10.0,
+  Commit `0cb3a73` „Geo-Karte im Überwachungs-Modus"). Ergebnis: 596 Dateien verglichen,
+  0 fehlen, 0 überzählig (einzig diese LIESMICH-KOPIE.md kommt hinzu), alle übrigen Inhalte
+  byte-identisch. Die Kopie enthält damit auch die neuesten Erweiterungen (Haus-Werkstatt,
+  Mikrofon, Modi, 3D-Engine, Geo-Karte).
+- Bleibende, gewollte Abweichungen von der Vorlage:
+  - `server/.env.example`: `USER_NAME=Boss` statt des echten Vornamens (Datenschutz).
+  - `anleitungen/52-standort-google-maps.md`: Tailscale-Adresse durch Platzhalter
+    `dein-mac.tailXXXX.ts.net` ersetzt (Datenschutz).
+  - `.gitignore`: `dashboard/vendor/` wird bewusst mitgeliefert (siehe oben).
+- Erneute volle Prüfung nach dem Abgleich: 90/90 Server-Tests, Update-Testlabor 333 Dateien /
+  0 Fehler, `node --check` über alle JS-Dateien fehlerfrei, `bash -n` über alle 16 Skripte
+  fehlerfrei, `py_compile` über alle Python-CAD-Dateien fehlerfrei.
+
 ---
 
 **English:** This folder is an editable **copy** of Friday (v2.10.0, files only, no history). Change files here and
