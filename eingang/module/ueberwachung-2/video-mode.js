@@ -98,7 +98,8 @@ function selectArticle(i){
  $("video-selected-title").textContent=(a.title||"Meldung").slice(0,120);
  $("video-selected-text").textContent="Quelle "+(a.domain||"unbekannt")+". Zeitangabe aus dem GDELT-Index. Die externe Meldung wurde von FRIDAY nicht unabhängig verifiziert. Es liegen keine verlässlichen Ereigniskoordinaten vor; ordne bei Bedarf unten manuell einen Ort zu.";
  $("video-location-query").value="";
- $("video-location-status").textContent="Keine automatische Ortszuordnung. Nur den von dir eingegebenen Ort suchen.";
+ $("video-location-status").textContent="Suche automatisch einen unverbindlichen Ortsvorschlag in GDELT GEO …";
+ autoLocateSelectedArticle();
  $("video-feed-list").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));
  $("video-events").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));
 }
