@@ -1,0 +1,59 @@
+# Automatische Vorprüfung für Pull Requests.
+# Läuft nur lesend (keine Schreibrechte, keine Geheimnisse) und führt keinen Code aus dem Beitrag aus.
+name: Vorprüfung
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Geänderte Dateien
+        run: |
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > geaendert.txt || true
+          cat geaendert.txt
+
+      - name: Nur unter eingang/ erlaubt
+        run: |
+          bad=$(grep -v '^eingang/' geaendert.txt || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Beiträge bitte nur unter eingang/ ablegen. Außerhalb geändert:"; echo "$bad"; exit 1
+          fi
+
+      - name: BEITRAG.md vorhanden
+        run: |
+          dirs=$(cut -d/ -f1-3 geaendert.txt | sort -u | grep -v 'README.md$' || true)
+          for d in $dirs; do
+            [ -d "$d" ] || continue
+            [ -f "$d/BEITRAG.md" ] || { echo "::error::$d/BEITRAG.md fehlt"; exit 1; }
+          done
+
+      - name: Keine Binärdateien / zu große Dateien
+        run: |
+          while read -r f; do
+            [ -f "$f" ] || continue
+            case "$f" in *.exe|*.dll|*.so|*.dylib|*.app|*.dmg|*.pkg|*.msi|*.bat|*.cmd|*.scr|*.jar)
+              echo "::error::Ausführbare Datei nicht erlaubt: $f"; exit 1;; esac
+            size=$(stat -c%s "$f")
+            [ "$size" -le 26214400 ] || { echo "::error::Datei größer als 25 MB: $f"; exit 1; }
+          done < geaendert.txt
+
+      - name: Nach Geheimnissen suchen
+        run: |
+          pat='(sk-ant-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
+          hits=""
+          while read -r f; do
+            [ -f "$f" ] || continue
+            if grep -EIn "$pat" "$f" >/dev/null 2>&1; then hits="$hits $f"; fi
+          done < geaendert.txt
+          if [ -n "$hits" ]; then echo "::error::Mögliche Schlüssel gefunden in:$hits"; exit 1; fi
+          echo "Keine Schlüssel gefunden."
