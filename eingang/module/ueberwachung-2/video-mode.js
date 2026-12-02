@@ -141,11 +141,11 @@ async function loadGdacs(request){
   const data=await r.json();
   if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("GDACS lieferte keine GeoJSON-FeatureCollection.");
   const features=data.features.filter(f=>f?.geometry?.type==="Point"&&Array.isArray(f.geometry.coordinates)&&Number.isFinite(f.geometry.coordinates[0])&&Number.isFinite(f.geometry.coordinates[1])&&Math.abs(f.geometry.coordinates[0])<=180&&Math.abs(f.geometry.coordinates[1])<=90);
-  state.articles=features.slice(0,100).map(f=>{
+  state.articles=features.slice(0,100).map((f,index)=>{
    const p=f.properties||{},c=f.geometry.coordinates,type=String(p.eventtype||p.eventType||p.type||"Ereignis").toUpperCase(),alert=String(p.alertlevel||p.alertLevel||p.alert||"unbekannt").toLowerCase();
    const title=p.name||p.eventname||p.title||("GDACS "+type+" · "+(p.country||p.countryname||"Ort nicht angegeben"));
    const date=p.fromdate||p.todate||p.date||null;
-   return {url:"https://www.gdacs.org/",title:String(title).replace(/<[^>]*>/g," ").slice(0,220),domain:"GDACS · "+alert.toUpperCase(),_isoDate:date,_gdacs:{coordinates:c,type,alert,country:String(p.country||p.countryname||""),eventId:p.eventid||p.eventID||null}};
+   return {url:"gdacs:"+String(p.eventid||p.eventID||index),title:String(title).replace(/<[^>]*>/g," ").slice(0,220),domain:"GDACS · "+alert.toUpperCase(),_isoDate:date,_gdacs:{coordinates:c,type,alert,country:String(p.country||p.countryname||""),eventId:p.eventid||p.eventID||null}};
   });
   state.selectedUrl=null;renderNews();$("video-feed-state").textContent="GDACS · GEOREFERENZIERT";
   $("video-selected-title").textContent="GDACS · KATASTROPHENWARNUNGEN";
