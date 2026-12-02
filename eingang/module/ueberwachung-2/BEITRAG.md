@@ -52,3 +52,8 @@
 - GDELT: [DOC 2.0](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) und [GEO 2.0](https://blog.gdeltproject.org/gdelt-geo-2-0-api-debuts/).
 - GDACS: [offizielle API-Dokumentation](https://www.gdacs.org/gdacsapi/swagger/index.html).
 - NASA: [EONET v3 API-Dokumentation](https://eonet.gsfc.nasa.gov/docs/v3).
+
+
+## MAX Upgrade-Paket
+
+Der Folgebeitrag `MAX_UPGRADE.md` ergänzt die Oberfläche um lokale Marker-/Präferenzspeicherung, direkte Koordinatensuche, Tastatursteuerung, manuelle Erreichbarkeitschecks für USGS/GDACS/NASA/GDELT, lokalen Sitzungs-JSON-Export und Laufzeitdiagnostik. Die Prüfung misst technische Erreichbarkeit und Datenformat, nicht die inhaltliche Wahrheit einer Meldung. Die Erweiterung wird über `upgrade-pack.js` und `upgrade-pack.css` geladen. Details und Grenzen stehen in `MAX_UPGRADE.md`.

@@ -103,3 +103,15 @@ Die Weboberfläche sendet Text und optional ein vom Nutzer ausgewähltes Bild au
 5. Native Build-, Browser- und Gerätetests auf Mac und iPhone durchführen.
 
 **Status:** WebView-Modul und Bridge-Adapter liegen in diesem Beitrag bereit. Die native FRIDAY-App ist in diesem Repository nicht vorhanden und wurde daher nicht verändert oder als integriert ausgegeben.
+
+
+## 8. MAX Upgrade API
+
+Nach Laden von `upgrade-pack.js` steht `window.FridayUpgrade` bereit:
+
+- `checkSources()` – manuelle technische Erreichbarkeitsprüfung für USGS, GDACS, NASA EONET und GDELT.
+- `exportSession()` – erstellt lokal eine JSON-Sitzungsdatei mit Position, Markern und Quellenstatus.
+- `copySelection()` – kopiert die ausgewählten Koordinaten.
+- `getDiagnostics()` – liefert Online-Status, Quellenprüfungen, letzte Laufzeitfehler und Startzeit.
+
+Die lokale Speicherung nutzt ausschließlich Browser-Local-Storage. Marker, Suchpositionen und Sitzungsdateien werden nicht automatisch an FRIDAY-Server übertragen. Die native App kann die Funktionen nach Prüfung durch den Host aufrufen; Sitzungsdateien können sensible Standortdaten enthalten und müssen vor dem Teilen geprüft werden.
