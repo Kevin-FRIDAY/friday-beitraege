@@ -122,3 +122,17 @@ Die lokale Speicherung nutzt ausschließlich Browser-Local-Storage. Marker, Such
 Das Modul lädt `analysis-core.js` vor `app.js`. Die API `window.FridayAnalysisCore` stellt `comparePixels(pixelsA, pixelsB, threshold)` und `analyzeGeoJSON(data, sourceFile)` bereit. Beide Funktionen arbeiten synchron und lokal im WebView; sie benötigen keinen Server und übertragen keine Eingabedateien. Die UI bietet PNG-/JSON-Export für Bild-Heatmap und GeoJSON-Analysebericht. Der Host sollte die Exportdateien wie nutzererzeugte lokale Dateien behandeln und nicht automatisch hochladen.
 
 Die Pixelanalyse ist ein RGB-Abweichungsvergleich, keine KI-Erkennung. Die GeoJSON-Flächenberechnung ist eine sphärische Näherung und ersetzt kein geodätisches GIS bei hochpräzisen oder datumsgrenzenüberschreitenden Flächen.
+
+
+## 10. Intelligence Suite
+
+Nach Laden von `intelligence-core.js` und `intelligence-pack.js` steht `window.FridayIntelligence` bereit. Der Kern bietet:
+- `detectDuplicates(events)` – markiert mögliche Doppelmeldungen, löscht nichts.
+- `groupEvents(events)` – räumlich/zeitliche Ereigniscluster.
+- `confidenceScore(event, corroboratingSources)` – transparenter Datenqualitätswert, kein Wahrheitswert.
+- `analyzePixelSeries(frames, threshold)` – lokaler RGB-Vergleich mehrerer zeitlich sortierter Bilder.
+- `distanceKm(a,b)` – Haversine-Distanz.
+
+Die UI lauscht auf `friday:events-updated` und `friday:event-selected`. `FridayVideo.getEvents()` stellt die aktuellen Feed-Datensätze bereit. Das lokale Ortsjournal und die manuell gesetzte Gebietsüberwachung liegen im Browser-Local-Storage. Browser-Benachrichtigungen werden nur nach Nutzeraktion und Browserfreigabe verwendet. Die Gebietsüberwachung arbeitet nur bei geöffneter Seite und prüft geladene öffentliche Feeds.
+
+Die optionale Bildanalyse sendet ein vom Nutzer ausgewähltes Bild nur an Ollama auf Loopback. Das Vision-Modell muss lokal installiert sein; CORS kann die Freigabe des tatsächlichen lokalen WebView-Origin erfordern.
