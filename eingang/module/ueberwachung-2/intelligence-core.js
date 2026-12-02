@@ -10,6 +10,7 @@ const pointOf=e=>{
 };
 const timeOf=e=>{
  const v=e?._isoDate||e?._quake?.time||e?.date||e?.seendate||e?.publishedAt;
+ if(typeof v==="string"&&/^\\d{14}$/.test(v)){const d=new Date(Date.UTC(Number(v.slice(0,4)),Number(v.slice(4,6))-1,Number(v.slice(6,8)),Number(v.slice(8,10)),Number(v.slice(10,12)),Number(v.slice(12,14))));return d.getTime();}
  const d=typeof v==="number"?new Date(v):new Date(v||"");
  return Number.isFinite(d.getTime())?d.getTime():null;
 };
