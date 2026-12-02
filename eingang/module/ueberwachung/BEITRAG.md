@@ -15,6 +15,7 @@ Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**
 - Eine historische NASA-GIBS-Ebene (MODIS Terra Corrected Reflectance True Color) mit Datums- und Deckkraftsteuerung.
 - Zwei synchronisierte Vergleichskarten, die Position und Zoom gemeinsam übernehmen.
 - Interaktive Distanzmessung durch Setzen mehrerer Punkte auf der Karte.
+- Kleine Integrationsschnittstelle `window.FridayGeo` für einen späteren Friday-WebView-Host: Position setzen, Marker hinzufügen/löschen, Auswahl abfragen; Ereignisse melden Bereitschaft, Positionswahl und neue Marker.
 - Lokaler Bildvergleich zweier Bilddateien (JPG, PNG, WebP) direkt im Browser; Dateien werden nicht hochgeladen.
 - GeoJSON-Import und -Export für eigene Punkt-Markierungen (Import auf Punkt-Features begrenzt, maximal 500 Punkte / 2 MB).
 
@@ -35,6 +36,9 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 10. Über „Öffentliche Daten“ das USGS-Erdbeben-Overlay laden.
 11. Koordinaten, Attributionen und Hinweise zur Datenauflösung prüfen.
 
+## Integrationsschnittstelle für Friday
+Der eigenständige Beitrag stellt nach dem Laden `window.FridayGeo` bereit. Ein Host im selben JavaScript-Kontext kann `FridayGeo.setView(lat, lng, zoom)`, `FridayGeo.addMarker(lat, lng, label)`, `FridayGeo.clearMarkers()` und `FridayGeo.getSelection()` aufrufen. Zusätzlich werden die Custom Events `friday:geo-ready`, `friday:geo-selection` und `friday:geo-marker-added` ausgelöst. Das ist ein Integrationsvertrag, aber noch keine Einbindung in Fridays eigentliche App-Navigation oder native WebView.
+
 ## Dienste / Abhängigkeiten
 - Leaflet 1.9.4 (CDN), Globe.gl (CDN) und Three.js über Globe.gl.
 - Esri World Imagery; OpenStreetMap; OpenTopoMap.
@@ -51,7 +55,7 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 - Kein lokales KI-Vision-Modell und keine automatische KI-Bildinterpretation; dafür ist eine konkrete lokale Friday-Modell-/Backend-Schnittstelle erforderlich.
 - Keine Flug-/Schiffs-Livefeeds; diese werden nicht simuliert oder als aktiv ausgegeben.
 - Keine Personenidentifikation, Gesichtserkennung oder Überwachung privater Geräte/Kameras.
-- Noch keine Integration in Fridays Laufzeit/Backend; es handelt sich weiterhin um einen eigenständig startbaren Frontend-Beitrag.
+- Die WebView-Brücke ist vorbereitet, aber Fridays Laufzeit/Navigation muss sie noch hosten und aufrufen. Es handelt sich weiterhin um einen eigenständig startbaren Frontend-Beitrag.
 
 ## Quellen
 - NASA GIBS: https://nasa-gibs.github.io/gibs-api-docs/
