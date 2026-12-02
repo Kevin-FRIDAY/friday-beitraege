@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>FRIDAY · Überwachung</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://server.arcgisonline.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand"><span class="brand-mark">F</span><span>FRIDAY<small>COMMAND SYSTEM</small></span></div>
+      <div class="rail-label">MODULE</div>
+      <a class="nav active" href="#"><span>◎</span> Überwachung</a>
+      <a class="nav" href="#layers"><span>▧</span> Kartenebenen</a>
+      <a class="nav" href="#public-data"><span>⌁</span> Öffentliche Daten</a>
+      <a class="nav" href="#markers"><span>⌖</span> Markierungen</a>
+      <div class="rail-bottom"><span class="live-dot"></span> SYSTEM ONLINE<small>GEO MODULE · PREVIEW</small></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">FRIDAY / GEOINT WORKSPACE</div><h1>Überwachung <span class="pill">BETA · PROTOTYP</span></h1></div>
+        <div class="top-actions"><span class="utc" id="clock">--:--:-- UTC</span><button class="icon-btn" id="locate" title="Eigenen Standort anzeigen">⌖</button><button class="avatar">F</button></div>
+      </header>
+
+      <section class="toolbar">
+        <form id="search-form" class="search"><span>⌕</span><input id="place-search" autocomplete="off" placeholder="Ort, Adresse oder Koordinaten suchen …"><button type="submit">SUCHEN</button></form>
+        <div class="toolbar-right"><button class="tool-btn" id="add-marker">＋ MARKIERUNG</button><button class="tool-btn" id="clear-markers">MARKER LÖSCHEN</button></div>
+      </section>
+
+      <section class="workspace">
+        <div class="map-wrap">
+          <div class="map-topline"><span><i class="live-dot"></i> LIVE-KARTENANSICHT</span><span id="map-status">KARTENDATEN WERDEN GELADEN</span></div>
+          <div id="map" aria-label="Interaktive Karte"></div>
+          <div class="map-controls"><button id="zoom-in">＋</button><button id="zoom-out">−</button><button id="reset-view">⌂</button></div>
+          <div class="map-legend"><span><i class="legend-blue"></i> Eigene Markierung</span><span><i class="legend-orange"></i> Öffentliches Ereignis</span></div>
+          <div class="scale-note">KARTENQUELLEN: ESRI · OPENSTREETMAP · OPENTOPO</div>
+        </div>
+
+        <aside class="inspector">
+          <div class="panel-head"><div><div class="eyebrow">ANALYSEKONSOLE</div><h2>Objekt-Details</h2></div><span class="status-tag">BEREIT</span></div>
+          <div class="coord-card"><span class="eyebrow">AUSGEWÄHLTE POSITION</span><strong id="coord">52.5200° N, 13.4050° E</strong><small id="place-name">Berlin · Standardansicht</small></div>
+          <div class="section" id="layers"><div class="section-title">KARTENEBENEN</div>
+            <label class="layer-option"><input type="radio" name="basemap" value="satellite" checked><span class="layer-thumb satellite"></span><span><b>Satellit</b><small>Esri World Imagery</small></span></label>
+            <label class="layer-option"><input type="radio" name="basemap" value="streets"><span class="layer-thumb streets"></span><span><b>Straßenkarte</b><small>OpenStreetMap</small></span></label>
+            <label class="layer-option"><input type="radio" name="basemap" value="terrain"><span class="layer-thumb terrain"></span><span><b>Gelände</b><small>OpenTopoMap</small></span></label>
+          </div>
+          <div class="section" id="public-data"><div class="section-title">ÖFFENTLICHE DATEN</div>
+            <button class="data-row" id="earthquakes"><span class="data-icon">⌁</span><span><b>Erdbeben weltweit</b><small>USGS · letzte 7 Tage</small></span><span class="switch" id="quake-switch">AUS</span></button>
+            <div class="data-note" id="quake-note">Overlay deaktiviert. Beim Aktivieren werden öffentliche Ereignisdaten geladen.</div>
+          </div>
+          <div class="section" id="markers"><div class="section-title">EIGENE MARKIERUNGEN <span id="marker-count">0</span></div><div id="marker-list" class="marker-list"><div class="empty">Noch keine Markierungen. Klicke auf die Karte oder auf „Markierung“.</div></div></div>
+          <div class="section"><div class="section-title">DATEN & GRENZEN</div><div class="disclaimer">Satellitenkacheln können unterschiedliche Aufnahmezeitpunkte haben. Kein garantierter Echtzeit-Satellitenblick. Analyseergebnisse müssen anhand der Originalquelle geprüft werden.</div></div>
+        </aside>
+      </section>
+      <footer><span>FRIDAY GEO WORKSPACE</span><span>ÖFFENTLICHE QUELLEN · KEINE PERSONENIDENTIFIKATION</span><span id="coords-footer">52.5200 / 13.4050</span></footer>
+    </main>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
