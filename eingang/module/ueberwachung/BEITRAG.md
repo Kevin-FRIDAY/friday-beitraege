@@ -14,6 +14,8 @@ Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**
 - Eine historische NASA-GIBS-Ebene (MODIS Terra Corrected Reflectance True Color) mit Datums- und Deckkraftsteuerung.
 - Zwei synchronisierte Vergleichskarten, die Position und Zoom gemeinsam übernehmen.
 - Interaktive Distanzmessung durch Setzen mehrerer Punkte auf der Karte.
+- Lokaler Bildvergleich zweier Bilddateien (JPG, PNG, WebP) direkt im Browser; Dateien werden nicht hochgeladen.
+- GeoJSON-Import und -Export für eigene Punkt-Markierungen (Import auf Punkt-Features begrenzt, maximal 500 Punkte / 2 MB).
 
 Die historischen NASA-Daten sind MODIS-Erdbeobachtungsprodukte. Sie sind nicht mit hochauflösenden Gebäudeaufnahmen oder einem Echtzeit-Satellitenfeed gleichzusetzen. Je nach Produkt und Datum kann NASA GIBS auf den nächsten verfügbaren Aufnahmetag springen. Wolken und begrenzte räumliche Auflösung können die Sichtbarkeit einschränken.
 
@@ -25,9 +27,11 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 3. Über „Kartenebenen“ zwischen Satellit, Straße und Gelände wechseln.
 4. Über „3D-Globus“ den interaktiven Globus öffnen.
 5. Unter „Historische Satellitendaten“ ein Datum auswählen und die NASA-Ebene aktivieren/deaktivieren.
-6. Über „Vergleich“ zwei synchronisierte Karten öffnen; eine Ansicht kann zum visuellen Ebenenvergleich genutzt werden.
-7. Über „Öffentliche Daten“ das USGS-Erdbeben-Overlay laden.
-8. Koordinaten, Attributionen und Hinweise zur Datenauflösung prüfen.
+6. Über „Vergleich“ zwei synchronisierte Karten öffnen und für jede Ansicht eine eigene Basiskarte wählen.
+7. Im lokalen Bildvergleich zwei Bilder auswählen; die Vorschau bleibt lokal im Browser.
+8. Eigene Markierungen als GeoJSON exportieren oder Punkt-Features aus einer GeoJSON-Datei importieren.
+9. Über „Öffentliche Daten“ das USGS-Erdbeben-Overlay laden.
+10. Koordinaten, Attributionen und Hinweise zur Datenauflösung prüfen.
 
 ## Dienste / Abhängigkeiten
 - Leaflet 1.9.4 (CDN), Globe.gl (CDN) und Three.js über Globe.gl.
