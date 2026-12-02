@@ -148,18 +148,21 @@ async function loadNews(){
 async function autoLocateSelectedArticle(){
  const i=selectedIndex(),a=state.articles[i];if(!a||a._gdacs||a._quake||a._eonet){$("video-location-status").textContent="Für diesen Datensatz sind bereits echte Koordinaten vorhanden oder keine Nachrichtenmeldung ausgewählt.";return;}
  const title=String(a.title||"").trim();if(title.length<8){$("video-location-status").textContent="Der Meldungstitel ist für einen Ortsvorschlag zu kurz.";return;}
- $("video-location-status").textContent="Suche einen möglichen Ortsbezug aus dem Meldungstitel …";
+ $("video-location-status").textContent="Suche geografische Ortsnennungen in passender GDELT-Berichterstattung …";
  try{
-  const q=title+(a.sourcecountry?" "+a.sourcecountry:"");
-  const u=new URL("https://nominatim.openstreetmap.org/search");u.searchParams.set("format","jsonv2");u.searchParams.set("limit","1");u.searchParams.set("q",q);
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
-  let r;try{r=await fetch(u.toString(),{headers:{Accept:"application/json"},signal:controller.signal});}finally{clearTimeout(timeout);}
-  if(!r.ok)throw new Error("Ortsdienst antwortet mit HTTP "+r.status);
-  const rows=await r.json();if(!Array.isArray(rows)||!rows.length)throw new Error("Kein plausibler Ortsvorschlag gefunden.");
-  const p=rows[0],lat=Number(p.lat),lng=Number(p.lon);
-  if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)throw new Error("Ungültige Koordinaten.");
-  window.FridayGeo?.setView(lat,lng,7);window.FridayGeo?.showEvent(lat,lng,"Ortsvorschlag · bitte prüfen");
-  $("video-location-status").textContent="UNBESTÄTIGTER ORTSVORSCHLAG: "+String(p.display_name||"").slice(0,180)+". Aus dem Meldungstitel abgeleitet – nicht als bestätigter Ereignisort verwenden. Bitte manuell prüfen.";
+  const u=new URL("https://api.gdeltproject.org/api/v2/geo/geo");
+  u.searchParams.set("query",'"'+title.slice(0,180).replace(/"/g," ")+'"');
+  u.searchParams.set("mode","PointData");u.searchParams.set("format","GeoJSON");u.searchParams.set("timespan","24h");u.searchParams.set("maxpoints","3");u.searchParams.set("geores","2");
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+  let r;try{r=await fetch(u.toString(),{headers:{Accept:"application/geo+json, application/json"},signal:controller.signal});}finally{clearTimeout(timeout);}
+  if(!r.ok)throw new Error("GDELT GEO antwortet mit HTTP "+r.status);
+  const data=await r.json();if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("GDELT GEO lieferte kein gültiges GeoJSON.");
+  const candidates=data.features.filter(f=>f?.geometry?.type==="Point"&&Array.isArray(f.geometry.coordinates)&&Number.isFinite(f.geometry.coordinates[0])&&Number.isFinite(f.geometry.coordinates[1])&&Math.abs(f.geometry.coordinates[0])<=180&&Math.abs(f.geometry.coordinates[1])<=90);
+  if(!candidates.length)throw new Error("Keine passenden Ortsnennungen in der GDELT-Berichterstattung gefunden.");
+  const feature=candidates[0],p=feature.properties||{},[lng,lat]=feature.geometry.coordinates;
+  const place=String(p.name||p.location||p.label||"GDELT-Ortsnennung").replace(/<[^>]*>/g," ").slice(0,160);
+  window.FridayGeo?.setView(lat,lng,7);window.FridayGeo?.showEvent(lat,lng,"GDELT-Ortsnennung · prüfen");
+  $("video-location-status").textContent="ORTSVORSCHLAG AUS GDELT GEO: "+place+" ("+lat.toFixed(4)+", "+lng.toFixed(4)+"). Das ist eine Ortsnennung in passender Berichterstattung – kein bestätigter Ereignisort. Bitte anhand der Originalmeldung prüfen.";
  }catch(err){$("video-location-status").textContent="Kein automatischer Ortsvorschlag: "+(err.name==="AbortError"?"Zeitüberschreitung":err.message)+". Du kannst den Ort manuell eingeben.";}
 }
 async function runLocalAiAnalysis(){
