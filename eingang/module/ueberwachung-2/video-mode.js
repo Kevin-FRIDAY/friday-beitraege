@@ -10,7 +10,8 @@ const topics={
  politics:{label:"POLITIK",query:"(election OR parliament OR government OR summit OR diplomacy OR sanctions)"},
  technology:{label:"TECHNOLOGIE",query:"(technology OR cybersecurity OR artificial intelligence OR space launch)"},
  quakes:{label:"ERDBEBEN · USGS",query:""},
- gdacs:{label:"KATASTROPHEN · GDACS",query:""}
+ gdacs:{label:"KATASTROPHEN · GDACS",query:""},
+ eonet:{label:"NATUREREIGNISSE · NASA",query:""}
 };
 function addShell(){
  const ws=$("workspace"),map=ws?.querySelector(".map-wrap"),ins=ws?.querySelector(".inspector");if(!ws||!map||!ins)return false;
@@ -20,13 +21,15 @@ function addShell(){
  const center=document.createElement("div");center.className="video-map-column";const cap=document.createElement("div");cap.className="video-map-caption";cap.innerHTML='<span>GEODATEN / AUSGEWÄHLTER KARTENAUSSCHNITT</span><span id="video-coords">52.5200 / 13.4050</span>';
  map.parentNode.insertBefore(center,map);center.append(map,cap);
  const right=document.createElement("section");right.className="video-panel video-right-panel";
- right.innerHTML='<div class="video-panel-head"><strong>EREIGNISANALYSE / LAGEBILD</strong><small id="video-updated">--:-- UTC</small></div><div class="video-filter" id="video-filter">'+Object.entries(topics).map(([k,v])=>'<button type="button" data-topic="'+k+'" class="'+(k==="all"?"active":"")+'">'+v.label+'</button>').join("")+'</div><div class="video-right-content"><div class="video-stats"><div class="video-stat"><span>MELDUNGEN GELADEN</span><b id="video-count">--</b></div><div class="video-stat"><span>QUELLEN</span><b id="video-sources">--</b></div><div class="video-stat"><span>LETZTES UPDATE</span><b id="video-time">--:--</b></div><div class="video-stat"><span>KARTENPOSITION</span><b id="video-lat" style="font-size:12px">52.5200</b></div></div><div class="video-detail"><h3 id="video-selected-title">LAGEZENTRUM · WELTWEIT</h3><p id="video-selected-text">Öffentliche Nachrichten werden geladen. Wähle eine Meldung, um Quelle und Medienvorschau zu öffnen.</p><form class="video-location-form" id="video-location-form"><label for="video-location-query">ORT DER AUSGEWÄHLTEN MELDUNG MANUELL ZUORDNEN</label><div><input id="video-location-query" type="search" maxlength="160" placeholder="Ort, Region oder Adresse …"><button type="submit">KARTE ZEIGEN</button></div><small id="video-location-status">Keine automatische Ortszuordnung. Nur den von dir eingegebenen Ort suchen.</small></form></div><div class="video-event-list" id="video-events"><div class="video-event"><b>Warte auf öffentliche Meldungen …</b><small>GDELT · Nachrichtenindex</small></div></div></div>';
+ right.innerHTML='<div class="video-panel-head"><strong>EREIGNISANALYSE / LAGEBILD</strong><small id="video-updated">--:-- UTC</small></div><div class="video-filter" id="video-filter">'+Object.entries(topics).map(([k,v])=>'<button type="button" data-topic="'+k+'" class="'+(k==="all"?"active":"")+'">'+v.label+'</button>').join("")+'</div><div class="video-right-content"><div class="video-stats"><div class="video-stat"><span>MELDUNGEN GELADEN</span><b id="video-count">--</b></div><div class="video-stat"><span>QUELLEN</span><b id="video-sources">--</b></div><div class="video-stat"><span>LETZTES UPDATE</span><b id="video-time">--:--</b></div><div class="video-stat"><span>KARTENPOSITION</span><b id="video-lat" style="font-size:12px">52.5200</b></div></div><div class="video-detail"><h3 id="video-selected-title">LAGEZENTRUM · WELTWEIT</h3><p id="video-selected-text">Öffentliche Nachrichten werden geladen. Wähle eine Meldung, um Quelle und Medienvorschau zu öffnen.</p><form class="video-location-form" id="video-location-form"><label for="video-location-query">ORT DER AUSGEWÄHLTEN MELDUNG MANUELL ZUORDNEN</label><div><input id="video-location-query" type="search" maxlength="160" placeholder="Ort, Region oder Adresse …"><button type="submit">KARTE ZEIGEN</button></div><small id="video-location-status">Keine automatische Ortszuordnung. Nur den von dir eingegebenen Ort suchen.</small><button type="button" id="video-auto-geolocate" class="video-ai-secondary">ORT AUS MELDUNG ABLEITEN · VORSCHLAG</button></form><section class="video-ai-box"><div class="video-ai-head"><b>LOKALE FRIDAY-KI-ANALYSE</b><small>OLLAMA · NUR LOKAL</small></div><label>Lokale Ollama-Adresse<input id="video-ai-endpoint" type="url" value="http://127.0.0.1:11434" spellcheck="false"></label><label>Vision-/Textmodell<input id="video-ai-model" type="text" value="llava:latest" spellcheck="false" placeholder="z. B. llava:latest oder dein lokales Modell"></label><label>Eigenes Bild zur Analyse (optional)<input id="video-ai-image" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="video-ai-run">AUSGEWÄHLTE MELDUNG LOKAL ANALYSIEREN</button><small id="video-ai-status">Keine Daten werden an einen Cloud-KI-Dienst gesendet. Die Analyse läuft über deine lokale Ollama-Instanz.</small><pre id="video-ai-result" aria-live="polite">Noch keine Analyse gestartet.</pre></section></div><div class="video-event-list" id="video-events"><div class="video-event"><b>Warte auf öffentliche Meldungen …</b><small>GDELT · Nachrichtenindex</small></div></div></div>';
  ws.append(left,right);
  const ticker=document.createElement("div");ticker.className="video-ticker";ticker.innerHTML='<strong>FRIDAY / EREIGNIS-TICKER</strong><span id="video-ticker-text">Öffentliche Meldungen werden geladen …</span>';ws.parentNode.insertBefore(ticker,ws.nextSibling);
  $("video-filter").addEventListener("click",e=>{const b=e.target.closest("button[data-topic]");if(!b)return;state.topic=b.dataset.topic;$("video-filter").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));loadNews();});
  $("video-events").addEventListener("click",e=>{const b=e.target.closest("button[data-article]");if(b)selectArticle(Number(b.dataset.article));});
  $("video-feed-list").addEventListener("click",e=>{const b=e.target.closest("button[data-article]");if(b)selectArticle(Number(b.dataset.article));});
  $("video-location-form").addEventListener("submit",locateSelectedArticle);
+ $("video-auto-geolocate").addEventListener("click",autoLocateSelectedArticle);
+ $("video-ai-run").addEventListener("click",runLocalAiAnalysis);
  window.addEventListener("friday:geo-selection",e=>{const d=e.detail||{};if(Number.isFinite(d.lat)&&Number.isFinite(d.lng)){$("video-coords").textContent=d.lat.toFixed(4)+" / "+d.lng.toFixed(4);$("video-lat").textContent=d.lat.toFixed(4);}});
  return true;
 }
@@ -47,6 +50,17 @@ function renderNews(){
 }
 function selectArticle(i){
  const a=state.articles[i];if(!a)return;state.selectedUrl=a.url||null;
+ if(a._eonet){
+  const n=a._eonet,lat=n.coordinates[1],lng=n.coordinates[0];
+  window.FridayGeo?.setView(lat,lng,6);window.FridayGeo?.showEvent(lat,lng,"NASA EONET · "+n.category);
+  $("video-selected-title").textContent=(a.title||"NASA-Naturereignis").slice(0,120);
+  $("video-selected-text").textContent="Georeferenziertes Naturereignis aus NASA EONET. Kategorie: "+n.category+". Datum: "+dateOf(a)+". Koordinaten: "+lat.toFixed(4)+", "+lng.toFixed(4)+". "+(n.description||"Keine zusätzliche Beschreibung.")+" Quelle: NASA EONET. Die kuratierten Ereignismetadaten sind keine unabhängige Vor-Ort-Verifikation.";
+  $("video-location-query").value="";$("video-location-status").textContent="Koordinaten stammen aus der NASA-EONET-GeoJSON-Geometrie.";
+  const host=$("video-media");host.querySelector(".video-media-hero")?.remove();const fig=document.createElement("figure");fig.className="video-media-hero";const label=document.createElement("div");label.className="no-image";label.textContent="NASA EONET · "+n.category;const cap=document.createElement("figcaption");cap.textContent="Georeferenziertes Naturereignis · öffentliche NASA-Metadaten";fig.append(label,cap);host.prepend(fig);
+  $("video-media-meta").textContent="QUELLE: NASA EONET · "+lat.toFixed(4)+", "+lng.toFixed(4);
+  $("video-feed-list").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));
+  $("video-events").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));return;
+ }
  if(a._gdacs){
   const g=a._gdacs,lat=g.coordinates[1],lng=g.coordinates[0];
   window.FridayGeo?.setView(lat,lng,6);window.FridayGeo?.showEvent(lat,lng,"GDACS · "+g.alert.toUpperCase()+" · "+g.type);
@@ -110,6 +124,7 @@ async function loadNews(){
  const request=++state.request;state.loading=true;$("video-feed-state").textContent="LÄDT …";
  if(state.topic==="quakes"){await loadQuakes(request);return;}
  if(state.topic==="gdacs"){await loadGdacs(request);return;}
+ if(state.topic==="eonet"){await loadEonet(request);return;}
  try{
   const u=new URL("https://api.gdeltproject.org/api/v2/doc/doc");
   u.searchParams.set("query",topics[state.topic].query);u.searchParams.set("mode","ArtList");u.searchParams.set("format","json");u.searchParams.set("maxrecords","30");u.searchParams.set("sort","HybridRel");u.searchParams.set("timespan","24h");
@@ -126,6 +141,61 @@ async function loadNews(){
   $("video-events").innerHTML='<div class="video-error">GDELT konnte nicht geladen werden ('+esc(err.name==="AbortError"?"Zeitüberschreitung":err.message)+'). Prüfe Internetverbindung und Verfügbarkeit. Es werden keine Beispieldaten als Live-Meldungen angezeigt.</div>';
   $("video-feed-list").innerHTML="";$("video-count").textContent="0";$("video-sources").textContent="0";
   $("video-selected-title").textContent="DATENQUELLE NICHT VERFÜGBAR";$("video-selected-text").textContent="Die Nachrichtenansicht bleibt leer, bis die öffentliche Quelle wieder erreichbar ist.";$("video-ticker-text").textContent="Keine Live-Meldungen verfügbar.";
+ }finally{if(request===state.request)state.loading=false;}
+}
+
+
+async function autoLocateSelectedArticle(){
+ const i=selectedIndex(),a=state.articles[i];if(!a||a._gdacs||a._quake||a._eonet){$("video-location-status").textContent="Für diesen Datensatz sind bereits echte Koordinaten vorhanden oder keine Nachrichtenmeldung ausgewählt.";return;}
+ const title=String(a.title||"").trim();if(title.length<8){$("video-location-status").textContent="Der Meldungstitel ist für einen Ortsvorschlag zu kurz.";return;}
+ $("video-location-status").textContent="Suche einen möglichen Ortsbezug aus dem Meldungstitel …";
+ try{
+  const q=title+(a.sourcecountry?" "+a.sourcecountry:"");
+  const u=new URL("https://nominatim.openstreetmap.org/search");u.searchParams.set("format","jsonv2");u.searchParams.set("limit","1");u.searchParams.set("q",q);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  let r;try{r=await fetch(u.toString(),{headers:{Accept:"application/json"},signal:controller.signal});}finally{clearTimeout(timeout);}
+  if(!r.ok)throw new Error("Ortsdienst antwortet mit HTTP "+r.status);
+  const rows=await r.json();if(!Array.isArray(rows)||!rows.length)throw new Error("Kein plausibler Ortsvorschlag gefunden.");
+  const p=rows[0],lat=Number(p.lat),lng=Number(p.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)throw new Error("Ungültige Koordinaten.");
+  window.FridayGeo?.setView(lat,lng,7);window.FridayGeo?.showEvent(lat,lng,"Ortsvorschlag · bitte prüfen");
+  $("video-location-status").textContent="UNBESTÄTIGTER ORTSVORSCHLAG: "+String(p.display_name||"").slice(0,180)+". Aus dem Meldungstitel abgeleitet – nicht als bestätigter Ereignisort verwenden. Bitte manuell prüfen.";
+ }catch(err){$("video-location-status").textContent="Kein automatischer Ortsvorschlag: "+(err.name==="AbortError"?"Zeitüberschreitung":err.message)+". Du kannst den Ort manuell eingeben.";}
+}
+async function runLocalAiAnalysis(){
+ const a=state.articles[selectedIndex()];if(!a){$("video-ai-status").textContent="Bitte zuerst eine Meldung auswählen.";return;}
+ const endpoint=String($("video-ai-endpoint").value||"").trim().replace(/\/+$/,""),model=String($("video-ai-model").value||"").trim();
+ if(!/^https?:\/\//i.test(endpoint)||!model){$("video-ai-status").textContent="Bitte eine gültige lokale Ollama-Adresse und ein installiertes Modell eintragen.";return;}
+ const imageFile=$("video-ai-image").files?.[0];if(imageFile&&(!/^image\/(jpeg|png|webp)$/.test(imageFile.type)||imageFile.size>12*1024*1024)){$("video-ai-status").textContent="Bildformat nicht unterstützt oder größer als 12 MB.";return;}
+ $("video-ai-run").disabled=true;$("video-ai-status").textContent="Verbinde mit deiner lokalen Ollama-Instanz …";$("video-ai-result").textContent="Analyse läuft …";
+ try{
+  const content="Analysiere diese öffentliche Nachrichtenmeldung sachlich und vorsichtig. Trenne belegte Angaben von Vermutungen. Nenne mögliche Ortsangaben nur, wenn sie im Text ausdrücklich vorkommen. Erfinde keine Fakten und bewerte keine Personen. Titel: "+String(a.title||"").slice(0,1200)+"\nQuelle: "+String(a.domain||"").slice(0,180)+"\nZeit: "+dateOf(a)+"\nURL: "+(safeUrl(a.url)||"keine externe URL");
+  const message={role:"user",content};
+  if(imageFile){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Bilddatei konnte nicht gelesen werden."));reader.readAsDataURL(imageFile);});message.images=[dataUrl.split(",")[1]];}
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+  let r;try{r=await fetch(endpoint+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({model,stream:false,messages:[{role:"system",content:"Du bist Friday, ein lokaler Analyseassistent. Sei transparent über Unsicherheit, keine Personenidentifikation und keine unbelegten Behauptungen."},message]}),signal:controller.signal});}finally{clearTimeout(timeout);}
+  if(!r.ok)throw new Error("Ollama antwortet mit HTTP "+r.status+". Prüfe Modell, Dienst und lokale CORS-Freigabe.");
+  const data=await r.json(),answer=data?.message?.content;
+  if(typeof answer!=="string"||!answer.trim())throw new Error("Das Modell lieferte keinen lesbaren Analyse-Text.");
+  $("video-ai-result").textContent=answer.trim();$("video-ai-status").textContent="Lokale Analyse abgeschlossen · Modell "+model+". Die Anfrage ging an "+endpoint+".";
+ }catch(err){
+  const msg=err.name==="AbortError"?"Zeitüberschreitung nach 90 Sekunden":err instanceof TypeError?"Verbindung fehlgeschlagen. Prüfe, ob Ollama läuft und ob OLLAMA_ORIGINS den Ursprung dieser Seite freigibt.":" "+err.message;
+  $("video-ai-status").textContent="Lokale KI nicht erreichbar: "+msg;
+  $("video-ai-result").textContent="Keine Analyse erstellt. Es wurden keine Daten an einen Cloud-Dienst übertragen.";
+ }finally{$("video-ai-run").disabled=false;}
+}
+async function loadEonet(request){
+ try{
+  const u=new URL("https://eonet.gsfc.nasa.gov/api/v3/events/geojson");u.searchParams.set("status","open");u.searchParams.set("days","30");u.searchParams.set("limit","100");
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
+  let r;try{r=await fetch(u.toString(),{headers:{Accept:"application/geo+json, application/json"},signal:controller.signal});}finally{clearTimeout(timeout);}
+  if(request!==state.request)return;if(!r.ok)throw new Error("NASA EONET HTTP "+r.status);
+  const data=await r.json();if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("NASA EONET lieferte kein GeoJSON-FeatureCollection-Format.");
+  const features=data.features.filter(f=>f?.geometry?.type==="Point"&&Array.isArray(f.geometry.coordinates)&&Number.isFinite(f.geometry.coordinates[0])&&Number.isFinite(f.geometry.coordinates[1])&&Math.abs(f.geometry.coordinates[0])<=180&&Math.abs(f.geometry.coordinates[1])<=90);
+  state.articles=features.map((f,index)=>{const p=f.properties||{},c=f.geometry.coordinates,cats=Array.isArray(p.categories)?p.categories.map(x=>x.title||x.id).filter(Boolean):[];const src=Array.isArray(p.sources)&&p.sources[0]?p.sources[0].url:"";return {url:"eonet:"+String(p.id||f.id||index),title:String(p.title||"NASA-Naturereignis").slice(0,220),domain:"NASA EONET",_isoDate:p.date||null,sourceUrl:safeUrl(src),_eonet:{coordinates:c,category:cats.join(", ")||"Naturereignis",description:String(p.description||"").slice(0,900)}};});
+  state.selectedUrl=null;renderNews();$("video-feed-state").textContent="NASA EONET · GEOREFERENZIERT";$("video-selected-title").textContent="NASA EONET · AKTIVE NATUREREIGNISSE";$("video-selected-text").textContent="Offene, kuratierte Naturereignisse der letzten 30 Tage. Nur Datensätze mit gültiger GeoJSON-Punktgeometrie werden in dieser Liste gezeigt.";
+ }catch(err){
+  if(request!==state.request)return;$("video-feed-state").textContent="NASA EONET NICHT ERREICHBAR";$("video-events").innerHTML='<div class="video-error">NASA EONET konnte nicht geladen werden ('+esc(err.name==="AbortError"?"Zeitüberschreitung":err.message)+'). Keine Beispieldaten werden angezeigt.</div>';$("video-feed-list").innerHTML="";$("video-count").textContent="0";$("video-sources").textContent="0";$("video-selected-title").textContent="NASA EONET NICHT VERFÜGBAR";$("video-selected-text").textContent="Die Ereignisliste bleibt leer, bis die öffentliche NASA-Quelle wieder erreichbar ist.";$("video-ticker-text").textContent="Keine NASA-EONET-Ereignisse verfügbar.";
  }finally{if(request===state.request)state.loading=false;}
 }
 
