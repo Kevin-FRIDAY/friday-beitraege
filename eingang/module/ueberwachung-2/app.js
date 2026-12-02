@@ -15,6 +15,17 @@
   let compareLayerA = null, compareLayerB = null, compareHistoryLayer = null, syncing = false, globeInstance = null;
   let selected = { lat: start[0], lng: start[1] };
 
+  async function fetchJson(url,options={},timeoutMs=15000){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+    try{
+      const response=await fetch(url,{...options,signal:controller.signal,cache:"no-store"});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      return await response.json();
+    }catch(error){
+      if(error.name==="AbortError")throw new Error("Zeitlimit nach "+Math.round(timeoutMs/1000)+" Sekunden überschritten.");
+      throw error;
+    }finally{clearTimeout(timer);}
+  }
   function coords(lat,lng){return lat.toFixed(5)+"° "+(lat>=0?"N":"S")+"  /  "+lng.toFixed(5)+"° "+(lng>=0?"E":"W");}
   function selectPoint(lat,lng,label){
     selected={lat,lng};$("coord").textContent=coords(lat,lng);
@@ -62,6 +73,7 @@
     if(compareB){if(compareHistoryLayer)compareB.removeLayer(compareHistoryLayer);compareHistoryLayer=makeHistoryLayer(date).setOpacity(Number($("history-opacity").value)/100).addTo(compareB);}
   }
 
+  map.on("tileerror",()=>{$("map-status").textContent="KARTENKACHEL NICHT VERFÜGBAR · QUELLE ODER NETZWERK PRÜFEN";});
   map.on("click",e=>{
     selectPoint(e.latlng.lat,e.latlng.lng);
     if(measureMode){
@@ -88,15 +100,14 @@
     $("map-status").textContent="SUCHE LÄUFT …";
     try{
       const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(q);
-      const res=await fetch(url,{headers:{Accept:"application/json"}});if(!res.ok)throw new Error("Suchdienst antwortet nicht");
-      const data=await res.json();if(!data.length)throw new Error("Kein Ort gefunden");
-      const p=data[0],lat=Number(p.lat),lng=Number(p.lon);
+      const data=await fetchJson(url,{headers:{Accept:"application/json"}},12000);if(!Array.isArray(data)||!data.length)throw new Error("Kein Ort gefunden");
+      const p=data[0],lat=Number(p.lat),lng=Number(p.lon);if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)throw new Error("Suchdienst lieferte ungültige Koordinaten");
       map.setView([lat,lng],Math.max(map.getZoom(),14));selectPoint(lat,lng,p.display_name);
       L.circleMarker([lat,lng],{radius:7,color:"#53b9e8",fillColor:"#53b9e8",fillOpacity:.9}).addTo(map).bindPopup(escapeHtml(p.display_name)).openPopup();
       $("map-status").textContent="ORT GEFUNDEN";
     }catch(err){$("map-status").textContent=err.message.toUpperCase();}
   });
-  $("locate").onclick=()=>{if(!navigator.geolocation){$("map-status").textContent="STANDORT NICHT VERFÜGBAR";return;}navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;map.setView([latitude,longitude],15);selectPoint(latitude,longitude,"Eigener Gerätestandort");},()=>{$("map-status").textContent="STANDORT NICHT FREIGEGEBEN";},{enableHighAccuracy:false,timeout:10000});};
+  $("locate").onclick=()=>{if(!navigator.geolocation){$("map-status").textContent="STANDORT NICHT VERFÜGBAR";return;}navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;map.setView([latitude,longitude],15);selectPoint(latitude,longitude,"Eigener Gerätestandort");},()=>{$("map-status").textContent="STANDORT NICHT FREIGEGEBEN";},{enableHighAccuracy:true,maximumAge:60000,timeout:15000});};
   $("history-apply").onclick=applyHistory;
   $("history-off").onclick=()=>{if(historyLayer)map.removeLayer(historyLayer);historyLayer=null;if(compareHistoryLayer&&compareB)compareB.removeLayer(compareHistoryLayer);compareHistoryLayer=null;$("history-note").textContent="Historische NASA-Ebene deaktiviert.";};
   $("history-opacity").addEventListener("input",()=>{const v=Number($("history-opacity").value);$("opacity-value").textContent=v+" %";if(historyLayer)historyLayer.setOpacity(v/100);if(compareHistoryLayer)compareHistoryLayer.setOpacity(v/100);});
@@ -116,9 +127,9 @@
     const bbox=[bounds.getSouth(),bounds.getWest(),bounds.getNorth(),bounds.getEast()].map(v=>v.toFixed(5)).join(",");
     const query='[out:json][timeout:25];(node["aeroway"="aerodrome"]('+bbox+');way["aeroway"="aerodrome"]('+bbox+');relation["aeroway"="aerodrome"]('+bbox+');node["railway"~"station|halt"]('+bbox+');way["railway"~"station|halt"]('+bbox+');node["power"~"plant|substation"]('+bbox+');way["power"~"plant|substation"]('+bbox+'););out center tags;';
     try{
-      const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query)});
-      if(!response.ok)throw new Error("Overpass antwortet nicht (HTTP "+response.status+").");
-      const data=await response.json(),elements=(data.elements||[]).slice(0,1200);
+      const data=await fetchJson("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query)},30000);
+      if(!Array.isArray(data.elements))throw new Error("Overpass lieferte ein ungültiges Datenformat.");
+      const elements=data.elements.slice(0,1200);
       infrastructureLayer=L.layerGroup();
       let count=0;
       elements.forEach(el=>{
@@ -143,8 +154,8 @@
     if(quakeEnabled){if(quakeLayer)map.removeLayer(quakeLayer);quakeLayer=null;quakeEnabled=false;$("quake-switch").textContent="AUS";$("quake-switch").classList.remove("on");$("quake-note").textContent="Overlay deaktiviert.";return;}
     $("quake-note").textContent="USGS-Ereignisdaten werden geladen …";
     try{
-      const response=await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson");if(!response.ok)throw new Error("USGS derzeit nicht erreichbar");
-      const geo=await response.json();
+      const geo=await fetchJson("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",{},15000);
+      if(geo?.type!=="FeatureCollection"||!Array.isArray(geo.features))throw new Error("USGS lieferte ein ungültiges GeoJSON-Format.");
       quakeLayer=L.geoJSON(geo,{pointToLayer:(feature,latlng)=>L.circleMarker(latlng,{radius:Math.max(4,Math.min(11,feature.properties.mag*2)),color:"#ff8a32",fillColor:"#ff8a32",fillOpacity:.65,weight:1}),onEachFeature:(feature,layer)=>{const p=feature.properties;layer.bindPopup("<b>"+escapeHtml(p.place||"Erdbeben")+"</b><br>Magnitude: "+p.mag+"<br>"+new Date(p.time).toLocaleString("de-DE"));}}).addTo(map);
       quakeEnabled=true;$("quake-switch").textContent="AN";$("quake-switch").classList.add("on");$("quake-note").textContent=geo.features.length+" öffentliche Ereignisse · USGS · letzte 7 Tage.";
     }catch(err){$("quake-note").textContent=err.message;}
