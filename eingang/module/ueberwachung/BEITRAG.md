@@ -47,7 +47,7 @@ Der eigenständige Beitrag stellt nach dem Laden `window.FridayGeo` bereit. Ein 
 - NASA Global Imagery Browse Services (GIBS), WMS EPSG:3857, Layer `MODIS_Terra_CorrectedReflectance_TrueColor`.
 - USGS Earthquake GeoJSON Feed (letzte 7 Tage).
 - Keine Build- oder npm-Abhängigkeiten; die Bibliotheken werden per CDN geladen.
-- Die JavaScript-Syntax wurde mit Node.js 22 geprüft; es wird kein zusätzlicher Workflow außerhalb des erlaubten Beitragsverzeichnisses abgelegt.
+- Die vollständige Browser-/Laufzeitprüfung steht noch aus; die Repository-Vorprüfung prüft keine JavaScript-Laufzeitfehler.
 
 ## Grenzen / nicht enthalten
 - Kein garantierter Echtzeit-Satellitenblick.
