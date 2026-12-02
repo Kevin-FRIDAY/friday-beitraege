@@ -12,7 +12,7 @@
   let baseLayer = layerDefs[baseName]().addTo(map);
   let historyLayer = null, quakeLayer = null, quakeEnabled = false;
   let markers = [], pendingMarker = false, measureMode = false, measurementPoints = [], measurementLine = null, measurementDots = [], compareA = null, compareB = null;
-  let compareLayerA = null, compareLayerB = null, syncing = false, globeInstance = null;
+  let compareLayerA = null, compareLayerB = null, compareHistoryLayer = null, syncing = false, globeInstance = null;
   let selected = { lat: start[0], lng: start[1] };
 
   function coords(lat,lng){return lat.toFixed(5)+"° "+(lat>=0?"N":"S")+"  /  "+lng.toFixed(5)+"° "+(lng>=0?"E":"W");}
@@ -55,7 +55,7 @@
     historyLayer=makeHistoryLayer(date).setOpacity(Number($("history-opacity").value)/100).addTo(map);
     $("history-note").textContent="NASA GIBS · MODIS Terra True Color · Datum angefordert: "+date+". Das Produkt kann auf den nächsten verfügbaren Aufnahmetag springen; Wolken und begrenzte Detailauflösung sind möglich.";
     $("map-status").textContent="NASA HISTORISCHE EBENE · "+date;
-    if(compareB && compareLayerB){if(compareB.hasLayer(compareLayerB))compareB.removeLayer(compareLayerB);compareLayerB=makeHistoryLayer(date).addTo(compareB);}
+    if(compareB){if(compareHistoryLayer)compareB.removeLayer(compareHistoryLayer);compareHistoryLayer=makeHistoryLayer(date).setOpacity(Number($("history-opacity").value)/100).addTo(compareB);}
   }
 
   map.on("click",e=>{
@@ -94,8 +94,8 @@
   });
   $("locate").onclick=()=>{if(!navigator.geolocation){$("map-status").textContent="STANDORT NICHT VERFÜGBAR";return;}navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;map.setView([latitude,longitude],15);selectPoint(latitude,longitude,"Eigener Gerätestandort");},()=>{$("map-status").textContent="STANDORT NICHT FREIGEGEBEN";},{enableHighAccuracy:false,timeout:10000});};
   $("history-apply").onclick=applyHistory;
-  $("history-off").onclick=()=>{if(historyLayer)map.removeLayer(historyLayer);historyLayer=null;$("history-note").textContent="Historische NASA-Ebene deaktiviert.";};
-  $("history-opacity").addEventListener("input",()=>{const v=Number($("history-opacity").value);$("opacity-value").textContent=v+" %";if(historyLayer)historyLayer.setOpacity(v/100);});
+  $("history-off").onclick=()=>{if(historyLayer)map.removeLayer(historyLayer);historyLayer=null;if(compareHistoryLayer&&compareB)compareB.removeLayer(compareHistoryLayer);compareHistoryLayer=null;$("history-note").textContent="Historische NASA-Ebene deaktiviert.";};
+  $("history-opacity").addEventListener("input",()=>{const v=Number($("history-opacity").value);$("opacity-value").textContent=v+" %";if(historyLayer)historyLayer.setOpacity(v/100);if(compareHistoryLayer)compareHistoryLayer.setOpacity(v/100);});
 
 
   let infrastructureLayer=null,infrastructureEnabled=false;
@@ -154,7 +154,7 @@
     compareB=L.map("compare-map-b",{zoomControl:true,attributionControl:true}).setView(map.getCenter(),map.getZoom());
     compareLayerA=layerDefs.satellite().addTo(compareA);
     compareLayerB=layerDefs.streets().addTo(compareB);
-    if(historyLayer){compareB.removeLayer(compareLayerB);compareLayerB=makeHistoryLayer($("history-date").value).addTo(compareB);}
+    if(historyLayer){compareHistoryLayer=makeHistoryLayer($("history-date").value).setOpacity(Number($("history-opacity").value)/100).addTo(compareB);}
     const sync=(source,target)=>{
       const a=source.getCenter(),b=target.getCenter();
       if(Math.abs(a.lat-b.lat)>0.000001||Math.abs(a.lng-b.lng)>0.000001||source.getZoom()!==target.getZoom())
