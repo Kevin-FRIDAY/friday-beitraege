@@ -42,8 +42,8 @@
   }
   function makeHistoryLayer(date){
     return L.tileLayer.wms("https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi",{
-      layers:"MODIS_Terra_CorrectedReflectance_TrueColor",format:"image/jpeg",
-      transparent:false,version:"1.1.1",srs:"EPSG:3857",time:date,uppercase:true,
+      layers:"MODIS_Terra_CorrectedReflectance_TrueColor",format:"image/png",
+      transparent:true,version:"1.1.1",srs:"EPSG:3857",time:date,uppercase:true,
       attribution:"NASA GIBS · MODIS Terra Corrected Reflectance"
     });
   }
