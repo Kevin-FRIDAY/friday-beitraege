@@ -8,3 +8,14 @@ body{background:var(--intel-bg)}.shell{grid-template-columns:1fr!important;backg
 @media(max-width:760px){.main{padding:10px 8px}.topbar h1{font-size:17px}.toolbar{display:flex;flex-direction:column;align-items:stretch}.toolbar-right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tool-btn{padding:8px 5px;font-size:8px}.video-workspace{display:flex!important;flex-direction:column;min-height:0}.video-map-column{order:1}.video-left-panel{order:2;max-height:430px}.video-right-panel{order:3;max-height:none}.video-workspace .map-wrap{height:49vh;min-height:330px;flex:none}.video-right-content{display:grid;grid-template-columns:1fr}.video-ticker{font-size:8px}.video-media-hero img,.video-media-hero .no-image{height:135px;min-height:135px}}
 
 .video-left-panel{grid-column:1;grid-row:1}.video-map-column{grid-column:2;grid-row:1}.video-right-panel{grid-column:3;grid-row:1}@media(max-width:1100px){.video-left-panel{grid-column:1;grid-row:1}.video-map-column{grid-column:2;grid-row:1}.video-right-panel{grid-column:1/-1;grid-row:2}}@media(max-width:760px){.video-map-column,.video-left-panel,.video-right-panel{grid-column:auto;grid-row:auto}}
+
+/* Accessible event selection and explicit, user-confirmed map geocoding */
+.video-event-button{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border-top:0;border-right:0;border-bottom:0;border-radius:3px}
+.video-event-button:hover,.video-event-button[aria-pressed=true]{background:#202a33;border-left-color:#e4c98e}
+.video-event-button:focus-visible,.video-feed-item:focus-visible,.video-filter button:focus-visible{outline:2px solid #e4c98e;outline-offset:2px}
+.video-location-form{display:grid;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #293743}
+.video-location-form label{font-size:8px;letter-spacing:.8px;color:#c6b58f}
+.video-location-form>div{display:flex;gap:6px;min-width:0}
+.video-location-form input{flex:1;min-width:0;background:#080e15;border:1px solid #34414d;border-radius:4px;padding:8px;color:#e5edf3;font:10px system-ui}
+.video-location-form button{border:1px solid #75603d;background:#29251b;color:#e4c98e;border-radius:4px;padding:7px 8px;font-size:8px;font-weight:700;cursor:pointer}
+.video-location-form small{font-size:8px;color:#91a0ad;line-height:1.45}
