@@ -67,3 +67,8 @@ node tests/smoke-check.mjs
 - `analysis-core.js` enthält reine, lokal ausführbare Funktionen für Pixelvergleich und GeoJSON-Auswertung.
 - Der Smoke-Test führt synthetische Pixel-, Linien-, Polygon- und ungültige Feature-Fälle tatsächlich aus.
 - Flächenwerte sind sphärische Näherungen; bei Datumsgrenzen oder sehr großen Polygonen ist ein spezialisiertes geodätisches GIS-Werkzeug genauer.
+
+
+## MAX++ Intelligence Suite
+
+Siehe `INTELLIGENCE_SUITE.md` für Zeitreihen-Pixelvergleich (2–12 Bilder), lokale Ollama-Visionanalyse, Ereigniscluster, Duplikat-Hinweise, lokales Ortsjournal, transparente Datenqualitätsbewertung und manuell aktivierbare Gebietsalarme. Die Grenzen und Datenschutzregeln sind dort dokumentiert. Die Suite lädt nur bei Einbindung von `intelligence-core.js`, `intelligence-pack.js` und `intelligence-pack.css`.
