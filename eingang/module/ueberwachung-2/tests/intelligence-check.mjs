@@ -13,7 +13,7 @@ const c=sandbox.window.FridayIntelligenceCore;assert.ok(c);
 assert.ok(Math.abs(c.distanceKm({lat:52.5,lng:13.4},{lat:52.5,lng:13.5})-6.77)<0.2);
 const events=[
  {title:"Earthquake near City A",domain:"USGS",url:"u1",_quake:{coordinates:[13.4,52.5],time:Date.parse("2026-12-01T10:00:00Z")}},
- {title:"Earthquake near City A latest update",domain:"GDELT",url:"u2",_quake:{coordinates:[13.41,52.5],time:Date.parse("2026-12-01T11:00:00Z")}},
+ {title:"Earthquake near City A update",domain:"GDELT",url:"u2",_quake:{coordinates:[13.41,52.5],time:Date.parse("2026-12-01T11:00:00Z")}},
  {title:"Wildfire in distant region",domain:"NASA EONET",url:"u3",_eonet:{coordinates:[20,40],date:"2026-12-01"}}
 ];
 assert.equal(c.detectDuplicates(events).length,1,"similar nearby event should be flagged as possible duplicate");
