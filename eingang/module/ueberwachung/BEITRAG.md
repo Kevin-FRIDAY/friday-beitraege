@@ -5,7 +5,7 @@
 **Lizenz:** MIT (eigener Beitrag)
 
 ## Was macht der Beitrag?
-Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**. Der Frontend-Prototyp bietet:
+Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**. Zusätzlich ist eine videoinspirierte Drei-Spalten-Lagezentrale enthalten (linke Medienvorschau, zentrale Karte, rechte Ereignis-/Quellenliste, Ticker und animierter FRIDAY-Core). Der Frontend-Prototyp bietet:
 - Interaktive Karten mit Esri-Satellitenbildern, OpenStreetMap-Straßenkarte und OpenTopoMap-Gelände.
 - Orts-/Adresssuche über Nominatim, Koordinatenanzeige und optionalen eigenen Gerätestandort (nur nach Browserfreigabe).
 - Eigene Kartenmarkierungen mit Entfernen-Funktion.
@@ -53,6 +53,7 @@ Der eigenständige Beitrag stellt nach dem Laden `window.FridayGeo` bereit. Ein 
 - Kein garantierter Echtzeit-Satellitenblick.
 - Die NASA-MODIS-Ebene ist keine hochauflösende Detailkamera.
 - Kein lokales KI-Vision-Modell und keine automatische KI-Bildinterpretation; dafür ist eine konkrete lokale Friday-Modell-/Backend-Schnittstelle erforderlich.
+- Die Nachrichtenübersicht nutzt die öffentliche GDELT DOC API (Artikelindex der letzten 24 Stunden, Filter für Welt/Ereignisse/Politik/Technologie). Artikelbilder und Links stammen von externen Verlagen; die Meldungen werden nicht unabhängig verifiziert. Die Nachrichtenquelle aktualisiert alle fünf Minuten, sofern der Dienst erreichbar ist.
 - Keine Flug-/Schiffs-Livefeeds; diese werden nicht simuliert oder als aktiv ausgegeben.
 - Keine Personenidentifikation, Gesichtserkennung oder Überwachung privater Geräte/Kameras.
 - Die WebView-Brücke ist vorbereitet, aber Fridays Laufzeit/Navigation muss sie noch hosten und aufrufen. Es handelt sich weiterhin um einen eigenständig startbaren Frontend-Beitrag.
