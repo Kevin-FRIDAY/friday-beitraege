@@ -106,20 +106,11 @@
   function restoreMarkers() {
     const geo = window.FridayGeo;
     if (!geo?.addMarker) return;
-    const original = geo.addMarker.bind(geo);
-    geo.addMarker = (lat,lng,label) => {
-      if (!validPoint(lat,lng)) return false;
-      const result = original(lat,lng,label);
-      if (result !== false) saveMarker(lat,lng,label);
-      return result;
-    };
-    const clear = geo.clearMarkers?.bind(geo);
-    if (clear) geo.clearMarkers = () => { clear(); writeStore({ ...readStore(), markers: [] }); };
-    const saved = getMarkers();
-    saved.forEach(marker => original(marker.lat,marker.lng,marker.label));
     window.addEventListener("friday:geo-marker-added", event => { const d=event.detail||{}; saveMarker(d.lat,d.lng,d.label); });
     window.addEventListener("friday:geo-marker-removed", event => {
-      const d=event.detail||{}, key=Number(d.lat).toFixed(5)+":"+Number(d.lng).toFixed(5);
+      const d=event.detail||{};
+      if (!validPoint(Number(d.lat),Number(d.lng))) return;
+      const key=Number(d.lat).toFixed(5)+":"+Number(d.lng).toFixed(5);
       writeStore({ ...readStore(), markers:getMarkers().filter(m=>m.key!==key) });
     });
     const clearSaved = () => writeStore({ ...readStore(), markers:[] });
@@ -129,6 +120,7 @@
       imported.forEach(m=>saveMarker(m.lat,m.lng,m.label));
     });
     $("clear-markers")?.addEventListener("click",clearSaved);
+    getMarkers().forEach(marker => geo.addMarker(marker.lat,marker.lng,marker.label));
   }
   function restorePreferences() {
     const prefs = readStore().preferences || {};
