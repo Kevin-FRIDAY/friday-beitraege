@@ -11,7 +11,7 @@
   let baseName = "satellite";
   let baseLayer = layerDefs[baseName]().addTo(map);
   let historyLayer = null, quakeLayer = null, quakeEnabled = false;
-  let markers = [], pendingMarker = false, measureMode = false, measurementPoints = [], measurementLine = null, measurementDots = [], compareA = null, compareB = null;
+  let markers = [], eventMarker = null, pendingMarker = false, measureMode = false, measurementPoints = [], measurementLine = null, measurementDots = [], compareA = null, compareB = null;
   let compareLayerA = null, compareLayerB = null, compareHistoryLayer = null, syncing = false, globeInstance = null;
   let selected = { lat: start[0], lng: start[1] };
 
@@ -260,6 +260,14 @@
     addMarker(lat,lng,label){
       if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)return false;
       addMarker(lat,lng,typeof label==="string"?label.slice(0,100):"Friday-Markierung");return true;
+    },
+    showEvent(lat,lng,label){
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)return false;
+      if(eventMarker)map.removeLayer(eventMarker);
+      const title=typeof label==="string"?label.slice(0,100):"Öffentliches Ereignis";
+      eventMarker=L.circleMarker([lat,lng],{radius:10,color:"#f0b45d",fillColor:"#f0b45d",fillOpacity:.35,weight:2}).addTo(map);
+      eventMarker.bindPopup("<b>"+escapeHtml(title)+"</b><br>"+coords(lat,lng)).openPopup();
+      selectPoint(lat,lng,title);return true;
     },
     clearMarkers(){
       markers.forEach(m=>map.removeLayer(m.marker));markers=[];renderMarkers();
