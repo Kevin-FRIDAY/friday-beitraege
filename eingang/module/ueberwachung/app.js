@@ -239,7 +239,8 @@
     ["before","after"].forEach(side=>{if(imageUrls[side])URL.revokeObjectURL(imageUrls[side]);imageUrls[side]=null;$("image-"+side).value="";$("preview-"+side).removeAttribute("src");});
     $("image-compare").hidden=true;$("image-note").textContent="Bilder entfernt. Dateien wurden nicht hochgeladen.";
   };
-\n  // Stable integration surface for the native Friday shell / WebView.
+
+  // Stable integration surface for the native Friday shell / WebView.
   window.FridayGeo=Object.freeze({
     version:"0.3.0",
     setView(lat,lng,zoom=13){
