@@ -11,7 +11,7 @@
   let baseName = "satellite";
   let baseLayer = layerDefs[baseName]().addTo(map);
   let historyLayer = null, quakeLayer = null, quakeEnabled = false;
-  let markers = [], pendingMarker = false, compareA = null, compareB = null;
+  let markers = [], pendingMarker = false, measureMode = false, measurementPoints = [], measurementLine = null, measurementDots = [], compareA = null, compareB = null;
   let compareLayerA = null, compareLayerB = null, syncing = false, globeInstance = null;
   let selected = { lat: start[0], lng: start[1] };
 
@@ -56,11 +56,26 @@
     if(compareB && compareLayerB){if(compareB.hasLayer(compareLayerB))compareB.removeLayer(compareLayerB);compareLayerB=makeHistoryLayer(date).addTo(compareB);}
   }
 
-  map.on("click",e=>{selectPoint(e.latlng.lat,e.latlng.lng);if(pendingMarker){addMarker(e.latlng.lat,e.latlng.lng);pendingMarker=false;$("add-marker").textContent="＋ MARKIERUNG";}});
+  map.on("click",e=>{
+    selectPoint(e.latlng.lat,e.latlng.lng);
+    if(measureMode){
+      measurementPoints.push(e.latlng);
+      measurementDots.push(L.circleMarker(e.latlng,{radius:4,color:"#ff8a32",fillColor:"#ff8a32",fillOpacity:1}).addTo(map));
+      if(measurementLine)map.removeLayer(measurementLine);
+      measurementLine=L.polyline(measurementPoints,{color:"#ff8a32",weight:3,dashArray:"7 6"}).addTo(map);
+      let metres=0;for(let i=1;i<measurementPoints.length;i++)metres+=measurementPoints[i-1].distanceTo(measurementPoints[i]);
+      const distance=metres>=1000?(metres/1000).toFixed(2)+" km":Math.round(metres)+" m";
+      $("measure-result").textContent=distance+" · "+measurementPoints.length+" Punkte";
+      return;
+    }
+    if(pendingMarker){addMarker(e.latlng.lat,e.latlng.lng);pendingMarker=false;$("add-marker").textContent="＋ MARKIERUNG";}
+  });
   document.querySelectorAll('input[name="basemap"]').forEach(input=>input.addEventListener("change",()=>{setBase(map,input.value);$("map-status").textContent="EBENENANSICHT: "+input.value.toUpperCase();}));
   $("zoom-in").onclick=()=>map.zoomIn();$("zoom-out").onclick=()=>map.zoomOut();
   $("reset-view").onclick=()=>map.setView(start,11);
-  $("add-marker").onclick=()=>{pendingMarker=!pendingMarker;$("add-marker").textContent=pendingMarker?"KARTE ANKLICKEN":"＋ MARKIERUNG";$("map-status").textContent=pendingMarker?"POSITION FÜR MARKER WÄHLEN":"KARTENANSICHT";};
+  $("add-marker").onclick=()=>{measureMode=false;$("measure-toggle").classList.remove("active");pendingMarker=!pendingMarker;$("add-marker").textContent=pendingMarker?"KARTE ANKLICKEN":"＋ MARKIERUNG";$("map-status").textContent=pendingMarker?"POSITION FÜR MARKER WÄHLEN":"KARTENANSICHT";};
+  $("measure-toggle").onclick=()=>{pendingMarker=false;$("add-marker").textContent="＋ MARKIERUNG";measureMode=!measureMode;$("measure-toggle").classList.toggle("active",measureMode);$("map-status").textContent=measureMode?"MESSMODUS: PUNKTE AUF DER KARTE SETZEN":"KARTENANSICHT";};
+  $("measure-clear").onclick=()=>{if(measurementLine)map.removeLayer(measurementLine);measurementDots.forEach(dot=>map.removeLayer(dot));measurementLine=null;measurementDots=[];measurementPoints=[];$("measure-result").textContent="Messmodus aus · 0 Punkte";};
   $("clear-markers").onclick=()=>{markers.forEach(m=>map.removeLayer(m.marker));markers=[];renderMarkers();};
   $("search-form").addEventListener("submit",async e=>{
     e.preventDefault();const q=$("place-search").value.trim();if(!q)return;
