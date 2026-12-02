@@ -249,6 +249,7 @@
     imageUrls[side]=URL.createObjectURL(file);$("preview-"+side).src=imageUrls[side];
   }
   ["before","after"].forEach(side=>$("image-"+side).addEventListener("change",e=>{
+    $("image-diff-output").hidden=true;imageDiffState.canvas=null;imageDiffState.report=null;$("export-image-diff").disabled=true;$("export-image-report").disabled=true;
     try{updateLocalImage(side,e.target.files&&e.target.files[0]);}
     catch(err){e.target.value="";$("image-note").textContent=err.message;}
     const ready=!!imageUrls.before||!!imageUrls.after;
@@ -256,6 +257,7 @@
     if(ready)$("image-note").textContent="Lokaler Sichtvergleich. Die Bilddateien verlassen diesen Browser nicht; unterschiedliche Maßstäbe, Blickwinkel und Aufnahmezeiten beachten.";
   }));
   $("clear-images").onclick=()=>{
+    $("image-diff-output").hidden=true;imageDiffState.canvas=null;imageDiffState.report=null;$("export-image-diff").disabled=true;$("export-image-report").disabled=true;
     ["before","after"].forEach(side=>{if(imageUrls[side])URL.revokeObjectURL(imageUrls[side]);imageUrls[side]=null;$("image-"+side).value="";$("preview-"+side).removeAttribute("src");});
     $("image-compare").hidden=true;$("image-note").textContent="Bilder entfernt. Dateien wurden nicht hochgeladen.";
   };
@@ -324,7 +326,7 @@
       geoAnalysisState.data=analysis.data;geoAnalysisState.report=analysis.report;
       const stats=analysis.stats;
       $("geo-analysis-output").hidden=false;$("show-geo-analysis").disabled=false;$("export-geo-analysis").disabled=false;
-      $("geo-analysis-metrics").innerHTML='<div><b>'+stats.featureCount+'</b><small>Gültige Features</small></div><div><b>'+stats.invalidFeatures+'</b><small>Übersprungene Features</small></div><div><b>'+stats.vertices+'</b><small>Koordinatenpunkte</small></div><div><b>'+(stats.lengthM/1000).toFixed(2)+' km</b><small>Linienlänge</small></div><div><b>'+(stats.areaM2/1e6).toFixed(2)+' km²</b><small>Polygonfläche (Näherung)</small></div><div><b>'+Object.keys(stats.geometryTypes).length+'</b><small>Geometrietypen</small></div>';
+      $("geo-analysis-metrics").innerHTML='<div><b>'+stats.featureCount+'</b><small>Gültige Features</small></div><div><b>'+stats.invalidFeatures+'</b><small>Übersprungene Features</small></div><div><b>'+stats.vertices+'</b><small>Koordinatenpunkte</small></div><div><b>'+(stats.lengthM/1000).toFixed(2)+' km</b><small>Linienlänge</small></div><div><b>'+(stats.perimeterM/1000).toFixed(2)+' km</b><small>Polygon-Umfang</small></div><div><b>'+(stats.areaM2/1e6).toFixed(2)+' km²</b><small>Polygonfläche (Näherung)</small></div><div><b>'+Object.keys(stats.geometryTypes).length+'</b><small>Geometrietypen</small></div>';
       $("geo-analysis-note").textContent="Auswertung abgeschlossen. Geometrien: "+Object.entries(stats.geometryTypes).map(([k,v])=>k+" "+v).join(" · ")+". Grenzen zeigen den Bounding-Box-Ausschnitt; Flächen sind Näherungswerte.";
       $("map-status").textContent=stats.featureCount+" GEOJSON-FEATURES AUSGEWERTET";
     }catch(error){$("geo-analysis-output").hidden=true;$("geo-analysis-note").textContent="Geodatenanalyse fehlgeschlagen: "+error.message;}
