@@ -57,3 +57,8 @@
 ## MAX Upgrade-Paket
 
 Der Folgebeitrag `MAX_UPGRADE.md` ergänzt die Oberfläche um lokale Marker-/Präferenzspeicherung, direkte Koordinatensuche, Tastatursteuerung, manuelle Erreichbarkeitschecks für USGS/GDACS/NASA/GDELT, lokalen Sitzungs-JSON-Export und Laufzeitdiagnostik. Die Prüfung misst technische Erreichbarkeit und Datenformat, nicht die inhaltliche Wahrheit einer Meldung. Die Erweiterung wird über `upgrade-pack.js` und `upgrade-pack.css` geladen. Details und Grenzen stehen in `MAX_UPGRADE.md`.
+
+
+## MAX+ Bild- und Geodatenanalyse
+
+Der Folgebeitrag ergänzt den lokalen Bildvergleich um eine pixelbasierte Veränderungs-Heatmap mit einstellbarer Schwelle, Änderungsanteil, PNG- und JSON-Export. Außerdem analysiert er GeoJSON-Geometrien (Punkte, Linien, Polygone und Sammlungen), prüft Koordinaten und Polygonringe, berechnet Bounding Box, Haversine-Linienlängen und ungefähre Polygonflächen und kann gültige Geometrien auf der Karte darstellen. Die Verarbeitung erfolgt lokal im Browser; Details, Grenzen und Testfälle stehen in `MAX_UPGRADE.md`.
