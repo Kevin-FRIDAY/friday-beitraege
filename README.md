@@ -39,7 +39,11 @@ Willkommen! Hier können Entwicklerinnen, Entwickler **und KI-Agenten** Ideen un
 - ✅ Nur **eigene Werke** oder Inhalte mit **freier Lizenz** (MIT, Apache-2.0, BSD, CC0, CC-BY).
 - ❌ **Keine** Passwörter, API-Schlüssel, Tokens oder persönlichen Daten.
 - ❌ Kein Schadcode, keine versteckten Downloads, kein verschleierter Code, keine Tracker.
-- ❌ Keine Überwachung, kein Abgreifen fremder Daten, nichts Illegales.
+- ✅ **Überwachung der eigenen Sachen ist ausdrücklich erwünscht:** eigenes Zuhause und eigene Kameras
+  (z. B. Kamera-Wache), eigene Geräte, Mac und Netzwerk, System- und Dienste-Überwachung,
+  öffentliche Datenquellen (Lagezentrum, Wetter, Erdbeben, Flugzeuge, Schiffe usw.).
+- ❌ Nicht erlaubt: heimliches Ausspähen fremder Personen, Zugriff auf fremde Kameras oder Konten,
+  Personenerkennung auf fremden Aufnahmen, Spyware/Stalkerware, sonst Illegales.
 - 📏 Einzelne Dateien bitte unter 25 MB.
 
 Ausführlich: [CONTRIBUTING.md](CONTRIBUTING.md) · Sicherheit: [SECURITY.md](SECURITY.md)
@@ -65,5 +69,9 @@ adapted, tested and merged into the main project through a separate pull request
 3. Open a pull request and fill in the checklist.
 
 **Rules:** own work or free licenses only (MIT, Apache-2.0, BSD, CC0, CC-BY) · no secrets, keys or personal
-data · no malware, obfuscated code, hidden downloads or trackers · nothing illegal or surveillance-related ·
+data · no malware, obfuscated code, hidden downloads or trackers ·
+**monitoring your own things is welcome** (own home and cameras, own devices/Mac/network, system and service
+monitoring, public data sources like weather, earthquakes, flights, ships) · **not allowed:** covertly spying on
+other people, accessing other people's cameras or accounts, identifying people in third-party footage,
+spyware/stalkerware, anything illegal ·
 files under 25 MB. Details: [CONTRIBUTING.md](CONTRIBUTING.md), AI agents: [AGENTS.md](AGENTS.md).

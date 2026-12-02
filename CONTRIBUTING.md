@@ -15,10 +15,23 @@
 | Schadcode | Kein verschleierter Code, keine versteckten Downloads/Ausführungen, keine Tracker |
 | Passung | Passt es zu Friday (Node.js-Server + Web-Dashboard, Deutsch, Stil Schwarz/Neon-Orange)? |
 
+## Überwachung / Monitoring
+**Erlaubt und erwünscht** (eigene Sachen und öffentliche Daten):
+- Eigenes Zuhause und eigene Kameras (z. B. Kamera-Wache, Bewegungsalarm)
+- Eigene Geräte, Mac, Netzwerk, Smart Home
+- System- und Dienste-Überwachung (Server, Updates, Speicher, Verbindungen)
+- Öffentliche Datenquellen: Lagezentrum, Wetter, Erdbeben, Unwetter, Flugzeuge, Schiffe, Nachrichten
+
+**Nicht erlaubt** (Projektgrenze, rechtlich nötig):
+- Heimliches Ausspähen fremder Personen
+- Zugriff auf fremde Kameras, Geräte oder Konten
+- Personenerkennung/Gesichtserkennung auf fremden Aufnahmen
+- Spyware, Stalkerware, verstecktes Mitschneiden
+
 ## Was nicht angenommen wird
 - Fremde Inhalte ohne Erlaubnis oder mit unklarer Lizenz
 - Geheimnisse jeder Art (auch "nur Test-Schlüssel")
-- Code, der heimlich Daten sendet, Systeme verändert oder Personen überwacht
+- Code, der heimlich Daten sendet, fremde Systeme verändert oder fremde Personen ausspäht
 - Ausführbare Binärdateien (.exe, .app, .dmg, .pkg …)
 
 ## Technische Hinweise
@@ -30,3 +43,8 @@
 Fork → create `eingang/<type>/<short-name>/` → fill in `BEITRAG.md` → open a PR.
 We check license, security, malware and fit. Nothing is merged into Friday without the owner's explicit approval.
 No secrets, no personal data, no binaries, no unclear licenses.
+
+**Monitoring:** welcome for your own home and cameras, own devices/Mac/network, system and service monitoring,
+and public data sources (weather, earthquakes, flights, ships, news). **Not allowed:** covertly spying on other
+people, accessing other people's cameras, devices or accounts, identifying people in third-party footage,
+spyware/stalkerware.
