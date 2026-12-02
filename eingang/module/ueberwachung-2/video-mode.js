@@ -9,7 +9,8 @@ const topics={
  disaster:{label:"EREIGNISSE",query:"(earthquake OR wildfire OR flood OR storm OR volcano OR landslide)"},
  politics:{label:"POLITIK",query:"(election OR parliament OR government OR summit OR diplomacy OR sanctions)"},
  technology:{label:"TECHNOLOGIE",query:"(technology OR cybersecurity OR artificial intelligence OR space launch)"},
- quakes:{label:"ERDBEBEN · USGS",query:""}
+ quakes:{label:"ERDBEBEN · USGS",query:""},
+ gdacs:{label:"KATASTROPHEN · GDACS",query:""}
 };
 function addShell(){
  const ws=$("workspace"),map=ws?.querySelector(".map-wrap"),ins=ws?.querySelector(".inspector");if(!ws||!map||!ins)return false;
@@ -29,7 +30,7 @@ function addShell(){
  window.addEventListener("friday:geo-selection",e=>{const d=e.detail||{};if(Number.isFinite(d.lat)&&Number.isFinite(d.lng)){$("video-coords").textContent=d.lat.toFixed(4)+" / "+d.lng.toFixed(4);$("video-lat").textContent=d.lat.toFixed(4);}});
  return true;
 }
-function dateOf(a){const s=a.seendate||"";return /^\d{14}$/.test(s)?s.slice(6,8)+"."+s.slice(4,6)+"."+s.slice(0,4)+" "+s.slice(8,10)+":"+s.slice(10,12)+" UTC":"Zeit nicht angegeben";}
+function dateOf(a){if(a._isoDate){const d=new Date(a._isoDate);return Number.isNaN(d.getTime())?"Zeit nicht angegeben":d.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short",timeZone:"UTC"})+" UTC";}const s=a.seendate||"";return /^\d{14}$/.test(s)?s.slice(6,8)+"."+s.slice(4,6)+"."+s.slice(0,4)+" "+s.slice(8,10)+":"+s.slice(10,12)+" UTC":"Zeit nicht angegeben";}
 function selectedIndex(){return state.articles.findIndex(a=>a.url===state.selectedUrl);}
 function renderNews(){
  const list=state.articles;
@@ -46,6 +47,17 @@ function renderNews(){
 }
 function selectArticle(i){
  const a=state.articles[i];if(!a)return;state.selectedUrl=a.url||null;
+ if(a._gdacs){
+  const g=a._gdacs,lat=g.coordinates[1],lng=g.coordinates[0];
+  window.FridayGeo?.setView(lat,lng,6);window.FridayGeo?.showEvent(lat,lng,"GDACS · "+g.alert.toUpperCase()+" · "+g.type);
+  $("video-selected-title").textContent=(a.title||"GDACS-Ereignis").slice(0,120);
+  $("video-selected-text").textContent="Öffentliche Katastrophenwarnung von GDACS. Ereignistyp: "+g.type+". Warnstufe: "+g.alert+". Ort: "+(g.country||"nicht angegeben")+". Zeitpunkt: "+dateOf(a)+". Koordinaten: "+lat.toFixed(4)+", "+lng.toFixed(4)+". Quelle: GDACS. Die Warnung ist keine unabhängige Vor-Ort-Verifikation.";
+  $("video-location-query").value="";$("video-location-status").textContent="Koordinaten stammen direkt aus dem GDACS-GeoJSON; manuelle Ortszuordnung ist nicht nötig.";
+  const host=$("video-media");host.querySelector(".video-media-hero")?.remove();const fig=document.createElement("figure");fig.className="video-media-hero";const label=document.createElement("div");label.className="no-image";label.textContent="GDACS · "+g.type+" · "+g.alert.toUpperCase();const cap=document.createElement("figcaption");cap.textContent="Georeferenzierte Katastrophenwarnung · keine Bilddaten im Ereignisdatensatz";fig.append(label,cap);host.prepend(fig);
+  $("video-media-meta").textContent="QUELLE: GDACS · "+g.alert.toUpperCase()+" · "+lat.toFixed(4)+", "+lng.toFixed(4);
+  $("video-feed-list").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));
+  $("video-events").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));return;
+ }
  if(a._quake){
   const q=a._quake,lat=q.coordinates[1],lng=q.coordinates[0],depth=q.coordinates[2];
   window.FridayGeo?.setView(lat,lng,8);window.FridayGeo?.showEvent(lat,lng,"USGS-Erdbeben · M"+(Number.isFinite(q.mag)?q.mag.toFixed(1):"?"));
@@ -97,6 +109,7 @@ async function locateSelectedArticle(e){
 async function loadNews(){
  const request=++state.request;state.loading=true;$("video-feed-state").textContent="LÄDT …";
  if(state.topic==="quakes"){await loadQuakes(request);return;}
+ if(state.topic==="gdacs"){await loadGdacs(request);return;}
  try{
   const u=new URL("https://api.gdeltproject.org/api/v2/doc/doc");
   u.searchParams.set("query",topics[state.topic].query);u.searchParams.set("mode","ArtList");u.searchParams.set("format","json");u.searchParams.set("maxrecords","30");u.searchParams.set("sort","HybridRel");u.searchParams.set("timespan","24h");
@@ -115,6 +128,38 @@ async function loadNews(){
   $("video-selected-title").textContent="DATENQUELLE NICHT VERFÜGBAR";$("video-selected-text").textContent="Die Nachrichtenansicht bleibt leer, bis die öffentliche Quelle wieder erreichbar ist.";$("video-ticker-text").textContent="Keine Live-Meldungen verfügbar.";
  }finally{if(request===state.request)state.loading=false;}
 }
+
+async function loadGdacs(request){
+ try{
+  const now=new Date(),from=new Date(now.getTime()-30*86400000),iso=d=>d.toISOString().slice(0,10);
+  const u=new URL("https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH");
+  u.searchParams.set("eventlist","EQ;TC;FL;VO;WF;DR");u.searchParams.set("fromdate",iso(from));u.searchParams.set("todate",iso(now));u.searchParams.set("alertlevel","green;orange;red");
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
+  let r;try{r=await fetch(u.toString(),{headers:{Accept:"application/geo+json, application/json"},signal:controller.signal});}finally{clearTimeout(timeout);}
+  if(request!==state.request)return;
+  if(!r.ok)throw new Error("GDACS HTTP "+r.status);
+  const data=await r.json();
+  if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("GDACS lieferte keine GeoJSON-FeatureCollection.");
+  const features=data.features.filter(f=>f?.geometry?.type==="Point"&&Array.isArray(f.geometry.coordinates)&&Number.isFinite(f.geometry.coordinates[0])&&Number.isFinite(f.geometry.coordinates[1])&&Math.abs(f.geometry.coordinates[0])<=180&&Math.abs(f.geometry.coordinates[1])<=90);
+  state.articles=features.slice(0,100).map(f=>{
+   const p=f.properties||{},c=f.geometry.coordinates,type=String(p.eventtype||p.eventType||p.type||"Ereignis").toUpperCase(),alert=String(p.alertlevel||p.alertLevel||p.alert||"unbekannt").toLowerCase();
+   const title=p.name||p.eventname||p.title||("GDACS "+type+" · "+(p.country||p.countryname||"Ort nicht angegeben"));
+   const date=p.fromdate||p.todate||p.date||null;
+   return {url:"https://www.gdacs.org/",title:String(title).replace(/<[^>]*>/g," ").slice(0,220),domain:"GDACS · "+alert.toUpperCase(),_isoDate:date,_gdacs:{coordinates:c,type,alert,country:String(p.country||p.countryname||""),eventId:p.eventid||p.eventID||null}};
+  });
+  state.selectedUrl=null;renderNews();$("video-feed-state").textContent="GDACS · GEOREFERENZIERT";
+  $("video-selected-title").textContent="GDACS · KATASTROPHENWARNUNGEN";
+  $("video-selected-text").textContent="Öffentliche GDACS-Warnungen der letzten 30 Tage. Ereignistypen: Erdbeben, tropische Wirbelstürme, Überschwemmungen, Vulkane, Waldbrände und Dürren. Wähle einen Eintrag für Kartensprung und Warnstufe.";
+ }catch(err){
+  if(request!==state.request)return;
+  $("video-feed-state").textContent="GDACS NICHT ERREICHBAR";
+  $("video-events").innerHTML='<div class="video-error">GDACS konnte nicht geladen werden ('+esc(err.name==="AbortError"?"Zeitüberschreitung":err.message)+'). Keine Beispieldaten werden angezeigt.</div>';
+  $("video-feed-list").innerHTML="";$("video-count").textContent="0";$("video-sources").textContent="0";
+  $("video-selected-title").textContent="GDACS-DATEN NICHT VERFÜGBAR";$("video-selected-text").textContent="Die Ereignisliste bleibt leer, bis die offizielle GDACS-Quelle wieder erreichbar ist.";
+  $("video-ticker-text").textContent="Keine GDACS-Warnungen verfügbar.";
+ }finally{if(request===state.request)state.loading=false;}
+}
+
 async function loadQuakes(request){
  try{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
