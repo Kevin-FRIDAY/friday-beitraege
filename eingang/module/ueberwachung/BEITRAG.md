@@ -13,6 +13,7 @@ Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**
 - Einen drehbaren 3D-Erdglobus mit öffentlicher Erdtextur.
 - Eine historische NASA-GIBS-Ebene (MODIS Terra Corrected Reflectance True Color) mit Datums- und Deckkraftsteuerung.
 - Zwei synchronisierte Vergleichskarten, die Position und Zoom gemeinsam übernehmen.
+- Interaktive Distanzmessung durch Setzen mehrerer Punkte auf der Karte.
 
 Die historischen NASA-Daten sind MODIS-Erdbeobachtungsprodukte. Sie sind nicht mit hochauflösenden Gebäudeaufnahmen oder einem Echtzeit-Satellitenfeed gleichzusetzen. Je nach Produkt und Datum kann NASA GIBS auf den nächsten verfügbaren Aufnahmetag springen. Wolken und begrenzte räumliche Auflösung können die Sichtbarkeit einschränken.
 
@@ -35,6 +36,7 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 - NASA Global Imagery Browse Services (GIBS), WMS EPSG:3857, Layer `MODIS_Terra_CorrectedReflectance_TrueColor`.
 - USGS Earthquake GeoJSON Feed (letzte 7 Tage).
 - Keine Build- oder npm-Abhängigkeiten; die Bibliotheken werden per CDN geladen.
+- GitHub Actions führt bei Änderungen am Modul einen JavaScript-Syntaxcheck mit Node.js 22 aus.
 
 ## Grenzen / nicht enthalten
 - Kein garantierter Echtzeit-Satellitenblick.
