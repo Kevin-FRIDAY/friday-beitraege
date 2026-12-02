@@ -32,3 +32,10 @@ assert.ok(css.includes("prefers-reduced-motion"), "reduced-motion support missin
 assert.ok(docs.includes("keine Telemetrie") || docs.includes("Keine Telemetrie"), "privacy boundaries missing");
 
 console.log("FRIDAY Überwachung 2 MAX smoke-check: OK");
+
+assert.ok(app.includes("friday-local-image-difference"), "local pixel-difference analysis missing");
+assert.ok(app.includes("image-diff-canvas"), "image heatmap canvas missing");
+assert.ok(app.includes("friday-geospatial-analysis"), "GeoJSON analysis missing");
+assert.ok(app.includes("haversine") && app.includes("ringArea"), "geospatial distance/area metrics missing");
+assert.ok(html.includes("run-image-analysis") && html.includes("run-geo-analysis"), "analysis controls missing");
+console.log("FRIDAY image/geospatial analysis checks: OK");
