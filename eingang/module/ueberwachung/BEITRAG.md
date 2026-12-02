@@ -5,21 +5,51 @@
 **Lizenz:** MIT (eigener Beitrag)
 
 ## Was macht der Beitrag?
-Ein responsives, dunkles Geoanalyse-Dashboard für den neuen FRIDAY-Menüpunkt **Überwachung**. Es zeigt eine interaktive Karte mit öffentlich zugänglichen Satelliten-, Straßen- und Geländekarten, Orts-/Koordinatensuche, eigenen Kartenmarkierungen und einem öffentlichen Erdbeben-Overlay. Die Oberfläche ist als eigenständig startbarer Frontend-Prototyp aufgebaut und enthält klare Hinweise zu Datenquelle, Aktualität und Grenzen.
+Ein responsives Geoanalyse-Dashboard für den FRIDAY-Menüpunkt **Überwachung**. Der Frontend-Prototyp bietet:
+- Interaktive Karten mit Esri-Satellitenbildern, OpenStreetMap-Straßenkarte und OpenTopoMap-Gelände.
+- Orts-/Adresssuche über Nominatim, Koordinatenanzeige und optionalen eigenen Gerätestandort (nur nach Browserfreigabe).
+- Eigene Kartenmarkierungen mit Entfernen-Funktion.
+- Öffentliches Erdbeben-Overlay aus dem USGS-GeoJSON-Feed.
+- Einen drehbaren 3D-Erdglobus mit öffentlicher Erdtextur.
+- Eine historische NASA-GIBS-Ebene (MODIS Terra Corrected Reflectance True Color) mit Datums- und Deckkraftsteuerung.
+- Zwei synchronisierte Vergleichskarten, die Position und Zoom gemeinsam übernehmen.
+
+Die historischen NASA-Daten sind MODIS-Erdbeobachtungsprodukte. Sie sind nicht mit hochauflösenden Gebäudeaufnahmen oder einem Echtzeit-Satellitenfeed gleichzusetzen. Je nach Produkt und Datum kann NASA GIBS auf den nächsten verfügbaren Aufnahmetag springen. Wolken und begrenzte räumliche Auflösung können die Sichtbarkeit einschränken.
 
 Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgerichtet. Es gibt keine Personenidentifikation, keine heimliche Kameranutzung und keinen Zugriff auf fremde Konten oder Systeme.
 
 ## Wie wird er benutzt / getestet?
-1. `index.html` lokal im Browser öffnen (Internetverbindung für Kartenbibliotheken und öffentliche Kartendienste erforderlich).
+1. `index.html` lokal im Browser öffnen (Internetverbindung für CDN, Kartenkacheln und öffentliche Datenquellen erforderlich).
 2. Über die Suchleiste einen Ort suchen oder auf die Karte klicken, um eine eigene Markierung zu setzen.
 3. Über „Kartenebenen“ zwischen Satellit, Straße und Gelände wechseln.
-4. Über „Öffentliche Daten“ das Erdbeben-Overlay laden.
-5. Die Koordinaten und Quellenhinweise im rechten Informationsbereich prüfen.
+4. Über „3D-Globus“ den interaktiven Globus öffnen.
+5. Unter „Historische Satellitendaten“ ein Datum auswählen und die NASA-Ebene aktivieren/deaktivieren.
+6. Über „Vergleich“ zwei synchronisierte Karten öffnen; eine Ansicht kann zum visuellen Ebenenvergleich genutzt werden.
+7. Über „Öffentliche Daten“ das USGS-Erdbeben-Overlay laden.
+8. Koordinaten, Attributionen und Hinweise zur Datenauflösung prüfen.
 
-## Braucht er etwas?
-- Externe Dienste / APIs: Leaflet CDN; Esri World Imagery; OpenStreetMap; OpenTopoMap; Nominatim Geocoding; USGS Earthquake GeoJSON Feed.
-- Neue Pakete: keine Build- oder npm-Abhängigkeiten; Leaflet wird per CDN geladen.
-- Netzwerkzugriffe: Kartenkacheln und Geocoding/USGS-Endpunkte der genannten öffentlichen Anbieter. Es werden keine eigenen Nutzerdaten an einen Friday-Server gesendet.
+## Dienste / Abhängigkeiten
+- Leaflet 1.9.4 (CDN), Globe.gl (CDN) und Three.js über Globe.gl.
+- Esri World Imagery; OpenStreetMap; OpenTopoMap.
+- Nominatim Geocoding (öffentlicher Dienst; Nutzungsbedingungen und Rate-Limits beachten).
+- NASA Global Imagery Browse Services (GIBS), WMS EPSG:3857, Layer `MODIS_Terra_CorrectedReflectance_TrueColor`.
+- USGS Earthquake GeoJSON Feed (letzte 7 Tage).
+- Keine Build- oder npm-Abhängigkeiten; die Bibliotheken werden per CDN geladen.
 
-## Sonstiges
-Historische Satellitenbild-Zeitreihen, KI-gestützte Bildinterpretation, Flug-/Schiffs-Livefeeds und FRIDAY-Backend-Anbindung sind bewusst als nächste Integrationsstufen ausgewiesen und werden in diesem Prototyp nicht vorgetäuscht. Esri-Bilddaten können je nach Gebiet unterschiedliche Aufnahmezeitpunkte haben; ein garantiertes Aufnahme-Datum pro Kachel wird nicht behauptet. Bitte vor produktiver Nutzung Anbieterbedingungen, Attribution und Rate-Limits prüfen.
+## Grenzen / nicht enthalten
+- Kein garantierter Echtzeit-Satellitenblick.
+- Die NASA-MODIS-Ebene ist keine hochauflösende Detailkamera.
+- Kein lokales KI-Vision-Modell und keine automatische KI-Bildinterpretation; dafür ist eine konkrete lokale Friday-Modell-/Backend-Schnittstelle erforderlich.
+- Keine Flug-/Schiffs-Livefeeds; diese werden nicht simuliert oder als aktiv ausgegeben.
+- Keine Personenidentifikation, Gesichtserkennung oder Überwachung privater Geräte/Kameras.
+- Noch keine Integration in Fridays Laufzeit/Backend; es handelt sich weiterhin um einen eigenständig startbaren Frontend-Beitrag.
+
+## Quellen
+- NASA GIBS: https://nasa-gibs.github.io/gibs-api-docs/
+- NASA GIBS Access Basics (WMTS/WMS und Zeitdimension): https://nasa-gibs.github.io/gibs-api-docs/access-basics/
+- NASA GIBS GIS Usage: https://nasa-gibs.github.io/gibs-api-docs/gis-usage/
+- USGS Earthquake Feeds: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
+- Leaflet: https://leafletjs.com/
+- Globe.gl: https://globe.gl/
+
+Vor produktiver Nutzung Anbieterbedingungen, Attribution, Datenverfügbarkeit und Rate-Limits prüfen.
