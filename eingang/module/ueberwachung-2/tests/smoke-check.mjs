@@ -61,6 +61,8 @@ const line = analysis.analyzeGeoJSON({type:"Feature",properties:{},geometry:{typ
 assert.ok(line.report.totalLineLengthKm > 6 && line.report.totalLineLengthKm < 8, "haversine line length is outside expected range");
 const polygon = analysis.analyzeGeoJSON({type:"Feature",properties:{},geometry:{type:"Polygon",coordinates:[[[13,52],[13.01,52],[13.01,52.01],[13,52.01],[13,52]]]}});
 assert.ok(polygon.report.polygonAreaKm2 > 0.5 && polygon.report.polygonAreaKm2 < 1, "polygon area approximation is outside expected range");
+assert.ok(polygon.report.polygonPerimeterKm > 4 && polygon.report.polygonPerimeterKm < 5, "polygon perimeter should be reported separately");
+assert.equal(polygon.report.totalLineLengthKm, 0, "polygon perimeter must not be mixed into line length");
 const mixed = analysis.analyzeGeoJSON({type:"FeatureCollection",features:[
   {type:"Feature",properties:{},geometry:{type:"Point",coordinates:[999,90]}},
   {type:"Feature",properties:{},geometry:{type:"Point",coordinates:[13,52]}}
