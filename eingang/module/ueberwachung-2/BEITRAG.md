@@ -62,3 +62,10 @@ Der Folgebeitrag `MAX_UPGRADE.md` ergänzt die Oberfläche um lokale Marker-/Pr�
 ## MAX+ Bild- und Geodatenanalyse
 
 Der Folgebeitrag ergänzt den lokalen Bildvergleich um eine pixelbasierte Veränderungs-Heatmap mit einstellbarer Schwelle, Änderungsanteil, PNG- und JSON-Export. Außerdem analysiert er GeoJSON-Geometrien (Punkte, Linien, Polygone und Sammlungen), prüft Koordinaten und Polygonringe, berechnet Bounding Box, Haversine-Linienlängen und ungefähre Polygonflächen und kann gültige Geometrien auf der Karte darstellen. Die Verarbeitung erfolgt lokal im Browser; Details, Grenzen und Testfälle stehen in `MAX_UPGRADE.md`.
+
+
+## Intelligence Suite – additive MAX-Erweiterung
+
+Der Folgebeitrag `INTELLIGENCE_SUITE.md` ergänzt sieben technische Arbeitsfunktionen: lokalen Zeitreihen-Pixelvergleich für 2–12 Bilder, optionale lokale Ollama-Visionanalyse, räumlich/zeitliche Ereigniscluster, mögliche Doppelmeldungs-Paare, ein lokales historisches Ortsjournal, transparente Datenvollständigkeits-/Quellenvielfalt-Bewertung und manuell aktivierte Gebietsalarme für öffentliche Ereignisfeeds. Die Erweiterung ist als eigener PR auf PR #9 aufgebaut; bestehende PRs werden nicht überschrieben.
+
+**Wichtige Grenzen:** Die KI-Ausgabe und der Zuverlässigkeitswert verifizieren keine Tatsachen. Der Zeitreihenvergleich ist pixelbasiert. Das Ortsjournal enthält manuelle Notizen. Gebietsalarme prüfen nur Daten, die bei geöffneter Seite geladen werden. Keine Hintergrundüberwachung, keine fremden Kameras, keine Personenidentifikation und keine automatische Standorterfassung. Siehe `INTELLIGENCE_SUITE.md`.

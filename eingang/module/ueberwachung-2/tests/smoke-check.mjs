@@ -4,9 +4,9 @@ import { runInNewContext } from "node:vm";
 
 const root = new URL("../", import.meta.url);
 const read = name => readFile(new URL(name, root), "utf8");
-const [html, app, video, bridge, upgrade, css, docs, core] = await Promise.all([
+const [html, app, video, bridge, upgrade, css, docs, core, intelCore, intelPack, intelCss] = await Promise.all([
   read("index.html"), read("app.js"), read("video-mode.js"), read("friday-bridge.js"),
-  read("upgrade-pack.js"), read("upgrade-pack.css"), read("MAX_UPGRADE.md"), read("analysis-core.js")
+  read("upgrade-pack.js"), read("upgrade-pack.css"), read("MAX_UPGRADE.md"), read("analysis-core.js"),\n  read("intelligence-core.js"), read("intelligence-pack.js"), read("intelligence-pack.css")
 ]);
 
 assert.ok(html.includes('href="upgrade-pack.css"'), "MAX stylesheet is not loaded");
@@ -73,3 +73,10 @@ const collection = analysis.analyzeGeoJSON({type:"Feature",properties:{},geometr
 assert.equal(collection.stats.featureCount, 1, "GeometryCollection should count as one feature");
 assert.equal(collection.stats.vertices, 3, "GeometryCollection child coordinates should be counted");
 console.log("FRIDAY local image/geospatial analysis tests: OK");
+
+assert.ok(html.includes('href="intelligence-pack.css"') && html.includes('src="intelligence-core.js"') && html.includes('src="intelligence-pack.js"'), "intelligence suite assets are not loaded");
+assert.ok(html.indexOf('src="video-mode.js"') < html.indexOf('src="intelligence-pack.js"'), "event feed must load before intelligence adapter");
+for (const token of ["detectDuplicates","groupEvents","confidenceScore","analyzePixelSeries","distanceKm"]) assert.ok(intelCore.includes(token), "missing intelligence core capability: "+token);
+for (const token of ["intel-arm","intel-series-run","intel-vision-run","intel-save-snapshot","friday:events-updated","127.0.0.1"]) assert.ok(intelPack.includes(token), "missing intelligence UI capability: "+token);
+assert.ok(video.includes("friday:event-selected") && video.includes("getEvents"), "video feed selection/events API missing");
+console.log("FRIDAY Überwachung 2 intelligence integration checks: OK");
