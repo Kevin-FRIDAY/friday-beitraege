@@ -36,7 +36,7 @@ Die Funktionen sind auf eigene Geräte/Standorte und öffentliche Daten ausgeric
 - NASA Global Imagery Browse Services (GIBS), WMS EPSG:3857, Layer `MODIS_Terra_CorrectedReflectance_TrueColor`.
 - USGS Earthquake GeoJSON Feed (letzte 7 Tage).
 - Keine Build- oder npm-Abhängigkeiten; die Bibliotheken werden per CDN geladen.
-- GitHub Actions führt bei Änderungen am Modul einen JavaScript-Syntaxcheck mit Node.js 22 aus.
+- Die JavaScript-Syntax wurde mit Node.js 22 geprüft; es wird kein zusätzlicher Workflow außerhalb des erlaubten Beitragsverzeichnisses abgelegt.
 
 ## Grenzen / nicht enthalten
 - Kein garantierter Echtzeit-Satellitenblick.
