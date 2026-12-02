@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 
 const root = new URL("../", import.meta.url);
 const read = name => readFile(new URL(name, root), "utf8");
-const [html, app, video, bridge, upgrade, css, docs] = await Promise.all([
+const [html, app, video, bridge, upgrade, css, docs, core] = await Promise.all([
   read("index.html"), read("app.js"), read("video-mode.js"), read("friday-bridge.js"),
-  read("upgrade-pack.js"), read("upgrade-pack.css"), read("MAX_UPGRADE.md")
+  read("upgrade-pack.js"), read("upgrade-pack.css"), read("MAX_UPGRADE.md"), read("analysis-core.js")
 ]);
 
 assert.ok(html.includes('href="upgrade-pack.css"'), "MAX stylesheet is not loaded");
@@ -39,3 +40,31 @@ assert.ok(app.includes("friday-geospatial-analysis"), "GeoJSON analysis missing"
 assert.ok(app.includes("haversine") && app.includes("ringArea"), "geospatial distance/area metrics missing");
 assert.ok(html.includes("run-image-analysis") && html.includes("run-geo-analysis"), "analysis controls missing");
 console.log("FRIDAY image/geospatial analysis checks: OK");
+
+assert.ok(html.includes('src="analysis-core.js"'), "analysis core is not loaded");
+assert.ok(html.indexOf('src="analysis-core.js"') < html.indexOf('src="app.js"'), "analysis core must load before the application");
+assert.ok(html.includes("run-image-analysis") && html.includes("run-geo-analysis"), "analysis controls missing");
+assert.ok(app.includes("FridayAnalysisCore.comparePixels") && app.includes("FridayAnalysisCore.analyzeGeoJSON"), "application does not use analysis core");
+
+const sandbox = { window: {} };
+runInNewContext(core, sandbox);
+const analysis = sandbox.window.FridayAnalysisCore;
+assert.ok(analysis, "analysis core API missing");
+const diff = analysis.comparePixels(
+  new Uint8ClampedArray([10,10,10,255,0,0,0,255]),
+  new Uint8ClampedArray([10,10,10,255,255,255,255,255]),
+  35
+);
+assert.equal(diff.changedPixels, 1, "pixel diff should flag exactly one pixel");
+assert.equal(diff.changedPercent, 50, "pixel diff percentage should be 50%");
+const line = analysis.analyzeGeoJSON({type:"Feature",properties:{},geometry:{type:"LineString",coordinates:[[13.4,52.5],[13.5,52.5]]}});
+assert.ok(line.report.totalLineLengthKm > 6 && line.report.totalLineLengthKm < 8, "haversine line length is outside expected range");
+const polygon = analysis.analyzeGeoJSON({type:"Feature",properties:{},geometry:{type:"Polygon",coordinates:[[[13,52],[13.01,52],[13.01,52.01],[13,52.01],[13,52]]]}});
+assert.ok(polygon.report.polygonAreaKm2 > 0.5 && polygon.report.polygonAreaKm2 < 1, "polygon area approximation is outside expected range");
+const mixed = analysis.analyzeGeoJSON({type:"FeatureCollection",features:[
+  {type:"Feature",properties:{},geometry:{type:"Point",coordinates:[999,90]}},
+  {type:"Feature",properties:{},geometry:{type:"Point",coordinates:[13,52]}}
+]});
+assert.equal(mixed.stats.featureCount, 1, "invalid GeoJSON feature should be skipped");
+assert.equal(mixed.stats.invalidFeatures, 1, "invalid feature count should be reported");
+console.log("FRIDAY local image/geospatial analysis tests: OK");
