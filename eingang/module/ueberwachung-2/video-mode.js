@@ -46,6 +46,23 @@ function renderNews(){
 }
 function selectArticle(i){
  const a=state.articles[i];if(!a)return;state.selectedUrl=a.url||null;
+ if(a._quake){
+  const q=a._quake,lat=q.coordinates[1],lng=q.coordinates[0],depth=q.coordinates[2];
+  if(window.FridayGeo?.setView(lat,lng,8))window.FridayGeo.addMarker(lat,lng,"USGS-Erdbeben · M"+(Number.isFinite(q.mag)?q.mag.toFixed(1):"?"));
+  $("video-selected-title").textContent=(a.title||"USGS-Erdbeben").slice(0,120);
+  $("video-selected-text").textContent="USGS-Erdbebenereignis. Magnitude: "+(Number.isFinite(q.mag)?q.mag.toFixed(1):"nicht angegeben")+". Tiefe: "+(Number.isFinite(depth)?depth.toFixed(1)+" km":"nicht angegeben")+". Zeitpunkt: "+dateOf(a)+". Koordinaten: "+lat.toFixed(4)+", "+lng.toFixed(4)+". Quelle: United States Geological Survey.";
+  $("video-location-query").value="";
+  $("video-location-status").textContent="Koordinaten stammen direkt aus dem USGS-GeoJSON; manuelle Ortszuordnung ist nicht nötig.";
+  const host=$("video-media");host.querySelector(".video-media-hero")?.remove();
+  const fig=document.createElement("figure");fig.className="video-media-hero";
+  const label=document.createElement("div");label.className="no-image";label.textContent="USGS · ERDBEBEN · MAGNITUDE "+(Number.isFinite(q.mag)?q.mag.toFixed(1):"?");
+  const cap=document.createElement("figcaption");cap.textContent="Geografisch verortetes Ereignis · keine Bilddaten verfügbar";
+  fig.append(label,cap);host.prepend(fig);
+  $("video-media-meta").textContent="QUELLE: USGS EARTHQUAKE CATALOG · KOORDINATEN: "+lat.toFixed(4)+", "+lng.toFixed(4);
+  $("video-feed-list").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));
+  $("video-events").querySelectorAll("[data-article]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.article)===i)));
+  return;
+ }
  const host=$("video-media");host.querySelector(".video-media-hero")?.remove();
  const fig=document.createElement("figure");fig.className="video-media-hero";
  const img=safeUrl(a.socialimage);
