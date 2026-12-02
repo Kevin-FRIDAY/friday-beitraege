@@ -11,7 +11,7 @@
     { id: "usgs", label: "USGS Erdbeben", url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson", validate: d => d?.type === "FeatureCollection" && Array.isArray(d.features) },
     { id: "gdacs", label: "GDACS Katastrophen", url: "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ%3BTC%3BFL%3BVO%3BWF%3BDR&fromdate=" + new Date(Date.now()-7*86400000).toISOString().slice(0,10) + "&todate=" + new Date().toISOString().slice(0,10) + "&alertlevel=green%3Borange%3Bred", validate: d => d?.type === "FeatureCollection" && Array.isArray(d.features) },
     { id: "nasa", label: "NASA EONET", url: "https://eonet.gsfc.nasa.gov/api/v3/events/geojson?status=open&days=30&limit=5", validate: d => d?.type === "FeatureCollection" && Array.isArray(d.features) },
-    { id: "gdelt", label: "GDELT Nachrichten", url: "https://api.gdeltproject.org/api/v2/doc/doc?query=world&mode=ArtList&format=json&maxrecords=1&timespan=24h", validate: d => d && (Array.isArray(d.articles) || typeof d === "object") }
+    { id: "gdelt", label: "GDELT Nachrichten", url: "https://api.gdeltproject.org/api/v2/doc/doc?query=world&mode=ArtList&format=json&maxrecords=1&timespan=24h", validate: d => d && Array.isArray(d.articles) }
   ];
   const validPoint = (lat,lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
   const readStore = () => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch { return {}; } };
