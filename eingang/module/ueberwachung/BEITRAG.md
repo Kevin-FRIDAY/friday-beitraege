@@ -46,6 +46,7 @@ Der eigenständige Beitrag stellt nach dem Laden `window.FridayGeo` bereit. Ein 
 - Overpass API / OpenStreetMap für die manuell ausgelöste Infrastrukturabfrage; öffentliche Instanzen sind freiwillig betrieben, können überlastet sein und sind nicht als hochverfügbarer Produktionsdienst gedacht.
 - NASA Global Imagery Browse Services (GIBS), WMS EPSG:3857, Layer `MODIS_Terra_CorrectedReflectance_TrueColor`.
 - USGS Earthquake GeoJSON Feed (letzte 7 Tage).
+- GDELT DOC 2.0 API (Artikelindex; Filter und 24-Stunden-Zeitfenster): https://api.gdeltproject.org/api/v2/doc/doc
 - Keine Build- oder npm-Abhängigkeiten; die Bibliotheken werden per CDN geladen.
 - Die vollständige Browser-/Laufzeitprüfung steht noch aus; die Repository-Vorprüfung prüft keine JavaScript-Laufzeitfehler.
 
@@ -53,7 +54,7 @@ Der eigenständige Beitrag stellt nach dem Laden `window.FridayGeo` bereit. Ein 
 - Kein garantierter Echtzeit-Satellitenblick.
 - Die NASA-MODIS-Ebene ist keine hochauflösende Detailkamera.
 - Kein lokales KI-Vision-Modell und keine automatische KI-Bildinterpretation; dafür ist eine konkrete lokale Friday-Modell-/Backend-Schnittstelle erforderlich.
-- Die Nachrichtenübersicht nutzt die öffentliche GDELT DOC API (Artikelindex der letzten 24 Stunden, Filter für Welt/Ereignisse/Politik/Technologie). Artikelbilder und Links stammen von externen Verlagen; die Meldungen werden nicht unabhängig verifiziert. Die Nachrichtenquelle aktualisiert alle fünf Minuten, sofern der Dienst erreichbar ist.
+- Die Nachrichtenübersicht nutzt die öffentliche GDELT DOC API (Artikelindex der letzten 24 Stunden, Filter für Welt/Ereignisse/Politik/Technologie). Artikelbilder und Links stammen von externen Verlagen; die Meldungen werden nicht unabhängig verifiziert. Die Nachrichtenquelle aktualisiert alle fünf Minuten, sofern der Dienst erreichbar ist. Die ausgewählte Meldung steuert Medienvorschau und Detailtext. Eine automatische Kartenverknüpfung wird nicht behauptet, solange die Nachrichtenquelle keine verlässlichen Ortskoordinaten liefert.
 - Keine Flug-/Schiffs-Livefeeds; diese werden nicht simuliert oder als aktiv ausgegeben.
 - Keine Personenidentifikation, Gesichtserkennung oder Überwachung privater Geräte/Kameras.
 - Die WebView-Brücke ist vorbereitet, aber Fridays Laufzeit/Navigation muss sie noch hosten und aufrufen. Es handelt sich weiterhin um einen eigenständig startbaren Frontend-Beitrag.
