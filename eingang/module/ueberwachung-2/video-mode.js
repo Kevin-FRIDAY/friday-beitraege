@@ -46,10 +46,12 @@ function renderNews(){
  $("video-feed-list").innerHTML=list.slice(0,8).map((a,i)=>'<button class="video-feed-item" type="button" data-article="'+i+'" aria-pressed="'+(active===i)+'">'+(safeUrl(a.socialimage)?'<img src="'+esc(safeUrl(a.socialimage))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="video-feed-placeholder">NEWS</span>')+'<span><b>'+esc(a.title||"Meldung ohne Titel")+'</b><small>'+esc(a.domain||a.sourcecountry||"Quelle unbekannt")+' · '+esc(dateOf(a))+'</small></span></button>').join("");
  $("video-ticker-text").textContent=list.slice(0,5).map(a=>a.title).filter(Boolean).join("   •   ")||"Keine Meldungen verfügbar.";
  $("video-feed-state").textContent=list.length?"QUELLEN AKTUALISIERT":"KEINE DATEN";
+ window.dispatchEvent(new CustomEvent("friday:events-updated",{detail:{events:state.articles}}));
  if(active<0&&list.length)selectArticle(0);else if(active>=0)selectArticle(active);
 }
 function selectArticle(i){
  const a=state.articles[i];if(!a)return;state.selectedUrl=a.url||null;
+ window.dispatchEvent(new CustomEvent("friday:event-selected",{detail:{event:a,index:i}}));
  if(a._eonet){
   const n=a._eonet,lat=n.coordinates[1],lng=n.coordinates[0];
   window.FridayGeo?.setView(lat,lng,6);window.FridayGeo?.showEvent(lat,lng,"NASA EONET · "+n.category);
@@ -261,7 +263,7 @@ async function loadQuakes(request){
   $("video-ticker-text").textContent="Keine USGS-Ereignisse verfügbar.";
  }finally{if(request===state.request)state.loading=false;}
 }
-window.FridayVideo=Object.freeze({version:"0.2.0",refresh:()=>loadNews(),analyzeSelected:()=>runLocalAiAnalysis(),getSelected:()=>{const a=state.articles[selectedIndex()];return a?{title:String(a.title||""),source:String(a.domain||""),topic:state.topic}:null;}});
+window.FridayVideo=Object.freeze({version:"0.2.0",refresh:()=>loadNews(),analyzeSelected:()=>runLocalAiAnalysis(),getSelected:()=>{const a=state.articles[selectedIndex()];return a?{title:String(a.title||""),source:String(a.domain||""),topic:state.topic}:null;},getEvents:()=>state.articles.slice()});
 function start(){if(!addShell())return;loadNews();setInterval(()=>{if(!document.hidden&&!state.loading)loadNews();},300000);}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
