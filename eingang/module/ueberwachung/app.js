@@ -95,6 +95,44 @@
   $("history-off").onclick=()=>{if(historyLayer)map.removeLayer(historyLayer);historyLayer=null;$("history-note").textContent="Historische NASA-Ebene deaktiviert.";};
   $("history-opacity").addEventListener("input",()=>{const v=Number($("history-opacity").value);$("opacity-value").textContent=v+" %";if(historyLayer)historyLayer.setOpacity(v/100);});
 
+
+  let infrastructureLayer=null,infrastructureEnabled=false;
+  async function toggleInfrastructure(){
+    if(infrastructureEnabled){
+      if(infrastructureLayer)map.removeLayer(infrastructureLayer);
+      infrastructureEnabled=false;$("infra-switch").textContent="AUS";$("infra-switch").classList.remove("on");
+      $("infra-note").textContent="Infrastruktur-Ebene ausgeblendet.";return;
+    }
+    const bounds=map.getBounds();
+    if(map.getZoom()<9){$("infra-note").textContent="Bitte näher heranzoomen (Zoomstufe 9 oder höher), damit die Abfrage klein und zuverlässig bleibt.";return;}
+    $("infra-note").textContent="Öffentliche OSM-Infrastrukturdaten werden für den sichtbaren Kartenausschnitt geladen …";
+    $("infra-switch").textContent="…";
+    const bbox=[bounds.getSouth(),bounds.getWest(),bounds.getNorth(),bounds.getEast()].map(v=>v.toFixed(5)).join(",");
+    const query='[out:json][timeout:25];(node["aeroway"="aerodrome"]('+bbox+');way["aeroway"="aerodrome"]('+bbox+');relation["aeroway"="aerodrome"]('+bbox+');node["railway"~"station|halt"]('+bbox+');way["railway"~"station|halt"]('+bbox+');node["power"~"plant|substation"]('+bbox+');way["power"~"plant|substation"]('+bbox+'););out center tags;';
+    try{
+      const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query)});
+      if(!response.ok)throw new Error("Overpass antwortet nicht (HTTP "+response.status+").");
+      const data=await response.json(),elements=(data.elements||[]).slice(0,1200);
+      infrastructureLayer=L.layerGroup();
+      let count=0;
+      elements.forEach(el=>{
+        const lat=el.lat??el.center?.lat,lng=el.lon??el.center?.lon,t=el.tags||{};
+        if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+        const isAirport=t.aeroway==="aerodrome",isRail=!!t.railway,isPower=!!t.power;
+        const category=isAirport?"Flughafen":isRail?"Bahnhof":"Energieanlage";
+        const title=t.name||t["name:en"]||category;
+        const color=isAirport?"#ff8a32":isRail?"#55b9e8":"#76d49b";
+        const marker=L.circleMarker([lat,lng],{radius:6,color,fillColor:color,fillOpacity:.85,weight:1});
+        marker.bindPopup("<b>"+escapeHtml(title)+"</b><br>"+category+"<br>"+lat.toFixed(5)+", "+lng.toFixed(5)+"<br><small>OpenStreetMap · öffentliche Kartendaten</small>");
+        infrastructureLayer.addLayer(marker);count++;
+      });
+      infrastructureLayer.addTo(map);infrastructureEnabled=true;
+      $("infra-switch").textContent="AN";$("infra-switch").classList.add("on");
+      $("infra-note").textContent=count+" Objekte im sichtbaren Ausschnitt. Quelle: OpenStreetMap / Overpass. Erfassung ist community-basiert und kann unvollständig sein.";
+    }catch(err){$("infra-switch").textContent="LADEN";$("infra-note").textContent="Infrastruktur nicht verfügbar: "+err.message;}
+  }
+  $("infrastructure").onclick=toggleInfrastructure;
+
   async function toggleQuakes(){
     if(quakeEnabled){if(quakeLayer)map.removeLayer(quakeLayer);quakeLayer=null;quakeEnabled=false;$("quake-switch").textContent="AUS";$("quake-switch").classList.remove("on");$("quake-note").textContent="Overlay deaktiviert.";return;}
     $("quake-note").textContent="USGS-Ereignisdaten werden geladen …";
