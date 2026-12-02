@@ -59,7 +59,7 @@
     try{
       const response=await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson");if(!response.ok)throw new Error("USGS derzeit nicht erreichbar");
       const geo=await response.json();
-      quakeLayer=L.geoJSON(geo,{pointToLayer:(feature,latlng)=>L.circleMarker(latlng,{radius:Math.max(4,Math.min(11,feature.properties.mag*2)),color:"#ff8a32",fillColor:"#ff8a32",fillOpacity:.65,weight:1}),onEachFeature:(feature,layer)=>{const p=feature.properties;layer.bindPopup("<b>"+escapeHtml(p.place||"Erdbeben")+"</b><br">+"Magnitude: "+p.mag+"<br>"+new Date(p.time).toLocaleString("de-DE"));}}).addTo(map);
+      quakeLayer=L.geoJSON(geo,{pointToLayer:(feature,latlng)=>L.circleMarker(latlng,{radius:Math.max(4,Math.min(11,feature.properties.mag*2)),color:"#ff8a32",fillColor:"#ff8a32",fillOpacity:.65,weight:1}),onEachFeature:(feature,layer)=>{const p=feature.properties;layer.bindPopup("<b>"+escapeHtml(p.place||"Erdbeben")+"</b><br>Magnitude: "+p.mag+"<br>"+new Date(p.time).toLocaleString("de-DE"));}}).addTo(map);
       quakeEnabled=true;$("quake-switch").textContent="AN";$("quake-switch").classList.add("on");$("quake-note").textContent=geo.features.length+" öffentliche Ereignisse · USGS · letzte 7 Tage.";
     }catch(err){$("quake-note").textContent=err.message;}
   }
