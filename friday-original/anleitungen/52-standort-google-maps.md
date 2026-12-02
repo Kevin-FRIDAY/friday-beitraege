@@ -34,7 +34,7 @@ Eine Web-App (Friday auf dem Home-Bildschirm) darf den Standort **nur orten, sol
 2. Aktion **Aktuellen Standort abrufen**.
 3. Aktion **Details von Standorten abrufen** → **Breitengrad** (danach nochmal für **Längengrad**).
 4. Aktion **Inhalte von URL abrufen**:
-   - URL: `https://macbook-air-von-kevin-1.tailb0e1a5.ts.net/api/standort/kurzbefehl` (deine Friday-Adresse; steht auch im Routen-Fenster)
+   - URL: `https://dein-mac.tailXXXX.ts.net/api/standort/kurzbefehl` (deine Friday-Adresse; steht auch im Routen-Fenster)
    - Methode **POST**
    - Header: `Authorization` = `Bearer DEIN-KURZBEFEHL-SCHLÜSSEL` (Einstellungen → Protokolle & Werkzeuge → **🔑 Kurzbefehl-Schlüssel**)
    - Hauptteil **JSON**: `lat` = Breitengrad, `lon` = Längengrad
