@@ -12,6 +12,8 @@
 ## Daten und Funktionen
 - Nachrichtenindex: GDELT DOC 2.0, Zeitfenster 24 Stunden, automatische Aktualisierung alle fünf Minuten.
 - Separater Filter „ERDBEBEN · USGS“: lädt das offizielle USGS-GeoJSON der letzten sieben Tage, validiert GeoJSON-Punktkoordinaten und zeigt bis zu 100 Ereignisse in der rechten Liste.
+- Separater Filter „KATASTROPHEN · GDACS“: fragt die offizielle GDACS-Events-API für die letzten 30 Tage ab (Erdbeben, Wirbelstürme, Überschwemmungen, Vulkane, Waldbrände und Dürren; Warnstufen Grün/Orange/Rot), akzeptiert ausschließlich GeoJSON-Punktgeometrien mit gültigen Koordinaten und zeigt bis zu 100 Ereignisse.
+- Auswahl einer GDACS-Warnung zeigt Ereignistyp, Warnstufe, Ort, Zeit und Koordinaten und springt zur gelieferten Position auf der Karte. GDACS bleibt als eigene Quelle von GDELT und USGS getrennt; API-Ausfälle zeigen einen Fehlerzustand ohne Beispieldaten.
 - Auswahl eines USGS-Ereignisses zeigt Magnitude, Tiefe, Zeitpunkt und Koordinaten und bewegt die Karte zum tatsächlichen Ereignispunkt. Ein einzelner hervorgehobener Ereignismarker wird beim Wechsel ersetzt, damit keine Markierungen angehäuft werden.
 - Quellenlinks und verfügbare Vorschaubilder stammen aus den jeweiligen externen Artikeldaten.
 - Karten-/Satellitenlayer und öffentliche Geodaten verwenden die bereits im Modul Überwachung dokumentierten Anbieter.
@@ -30,4 +32,4 @@
 `index.html` mit Internetverbindung im Browser öffnen. Externe CDN-Bibliotheken, Kartenkacheln und GDELT müssen erreichbar sein.
 
 ## Teststatus
-Der Beitrag wurde in das Repository geschrieben. JavaScript-Syntaxprüfung für app.js und video-mode.js: bestanden (einschließlich USGS-Ereignisansicht). Ein vollständiger Browser-/Gerätetest und eine Prüfung der Live-Verfügbarkeit externer APIs wurden nicht durchgeführt. Die öffentliche GDELT-API und Kartenanbieter können Rate-Limits, Ausfälle oder geänderte Nutzungsbedingungen haben.
+Der Beitrag wurde in das Repository geschrieben. JavaScript-Syntaxprüfung für app.js und video-mode.js: bestanden (einschließlich USGS-Ereignisansicht). Ein vollständiger Browser-/Gerätetest und eine Prüfung der Live-Verfügbarkeit externer APIs wurden nicht durchgeführt. Die öffentlichen GDELT-, USGS- und GDACS-Datenquellen sowie Kartenanbieter können Rate-Limits, Ausfälle oder geänderte Nutzungsbedingungen haben. Die GDACS-API wird gemäß dem offiziellen API-Quickstart genutzt; die Quelle wird in der Oberfläche als GDACS ausgewiesen.
