@@ -29,7 +29,7 @@
       </header>
       <section class="toolbar">
         <form id="search-form" class="search"><span>⌕</span><input id="place-search" autocomplete="off" placeholder="Ort, Adresse oder Koordinaten suchen …"><button type="submit">SUCHEN</button></form>
-        <div class="toolbar-right"><button class="tool-btn" id="show-globe">◎ 3D-GLOBUS</button><button class="tool-btn" id="toggle-compare">▣ VERGLEICH</button><button class="tool-btn" id="add-marker">＋ MARKIERUNG</button><button class="tool-btn" id="clear-markers">MARKER LÖSCHEN</button></div>
+        <div class="toolbar-right"><button class="tool-btn" id="show-globe">◎ 3D-GLOBUS</button><button class="tool-btn" id="toggle-compare">▣ VERGLEICH</button><button class="tool-btn" id="measure-toggle">⌁ MESSEN</button><button class="tool-btn" id="add-marker">＋ MARKIERUNG</button><button class="tool-btn" id="clear-markers">MARKER LÖSCHEN</button></div>
       </section>
       <section class="workspace">
         <div class="map-wrap">
@@ -42,6 +42,7 @@
         <aside class="inspector">
           <div class="panel-head"><div><div class="eyebrow">ANALYSEKONSOLE</div><h2>Objekt-Details</h2></div><span class="status-tag">BEREIT</span></div>
           <div class="coord-card"><span class="eyebrow">AUSGEWÄHLTE POSITION</span><strong id="coord">52.5200° N, 13.4050° E</strong><small id="place-name">Berlin · Standardansicht</small></div>
+          <div class="section"><div class="section-title">DISTANZMESSUNG</div><div class="measure-value" id="measure-result">Messmodus aus · 0 Punkte</div><button class="mini-btn ghost" id="measure-clear">MESSUNG LÖSCHEN</button></div>
           <div class="section" id="layers"><div class="section-title">KARTENEBENEN</div>
             <label class="layer-option"><input type="radio" name="basemap" value="satellite" checked><span class="layer-thumb satellite"></span><span><b>Satellit</b><small>Esri World Imagery</small></span></label>
             <label class="layer-option"><input type="radio" name="basemap" value="streets"><span class="layer-thumb streets"></span><span><b>Straßenkarte</b><small>OpenStreetMap</small></span></label>
