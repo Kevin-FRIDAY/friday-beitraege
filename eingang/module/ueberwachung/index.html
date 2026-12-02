@@ -67,7 +67,7 @@
       </section>
       <section class="compare-wrap" id="compare-wrap" hidden>
         <div class="compare-heading"><div><div class="eyebrow">ZEIT- / EBENENVERGLEICH</div><b>Synchronisierte zweite Kartenansicht</b></div><button class="mini-btn ghost" id="close-compare">SCHLIESSEN</button></div>
-        <div class="compare-grid"><div class="compare-map-card"><span>ANSICHT A · AKTUELL</span><div id="compare-map-a" class="compare-map"></div></div><div class="compare-map-card"><span>ANSICHT B · VERGLEICH</span><div id="compare-map-b" class="compare-map"></div></div></div>
+        <div class="compare-grid"><div class="compare-map-card"><div class="compare-map-tools"><span>ANSICHT A · AKTUELL</span><select id="compare-layer-a" aria-label="Kartenebene Ansicht A"><option value="satellite">Satellit</option><option value="streets">Straße</option><option value="terrain">Gelände</option></select></div><div id="compare-map-a" class="compare-map"></div></div><div class="compare-map-card"><div class="compare-map-tools"><span>ANSICHT B · VERGLEICH</span><select id="compare-layer-b" aria-label="Kartenebene Ansicht B"><option value="streets" selected>Straße</option><option value="satellite">Satellit</option><option value="terrain">Gelände</option></select></div><div id="compare-map-b" class="compare-map"></div></div></div>
         <p class="data-note">Beide Karten folgen derselben Position und Zoomstufe. In Ansicht B kann eine andere Kartenebene oder das NASA-Datumsbild gewählt werden.</p>
       </section>
       <section class="globe-modal" id="globe-modal" hidden aria-label="3D-Globus">
