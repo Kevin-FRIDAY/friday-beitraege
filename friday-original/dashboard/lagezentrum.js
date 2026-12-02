@@ -1,0 +1,1718 @@
+// F.R.Ai.D.A.Y Lagezentrum: weltweite Karte aus öffentlichen Quellen (Nachrichten + Erdbeben).
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const { api, say, escapeHtml } = window.Friday;
+  const relTime = window.Friday.relTime || ((d) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const W = 960, H = 500;
+
+  let countries = [];
+  let quakes = [];
+  let selected = null;
+  let mapReady = null;
+  let project = null;
+  let pollTimer = null;
+  let maxCount = 1;
+  let viewAnim = null;
+  let routeGeo = [];
+  let regions = [];
+  let brennReady = false;
+  let issTrail = [];
+  let issTimer = null;
+  let eventsTimer = null;
+  const redrawHooks = [];
+
+  const ALIASES = {
+    "england": "826", "uk": "826", "großbritannien": "826", "vereinigtes königreich": "826",
+    "amerika": "840", "usa": "840", "vereinigte staaten": "840", "us": "840", "staaten": "840",
+    "korea": "410", "südkorea": "410", "nordkorea": "408", "holland": "528",
+    "türkei": "792", "türkiye": "792", "russland": "643", "tschechien": "203",
+  };
+
+  function findLocal(key) {
+    const k = String(key || "").trim().toLowerCase().replace(/[.!?,]+$/, "");
+    if (!k) return null;
+    let c = countries.find((x) => x.name.toLowerCase() === k);
+    if (!c && ALIASES[k]) c = countries.find((x) => x.id === ALIASES[k]);
+    if (!c) c = countries.find((x) => k.length >= 3 && x.name.toLowerCase().startsWith(k));
+    if (!c) c = countries.find((x) => k.length >= 4 && x.name.toLowerCase().includes(k));
+    return c;
+  }
+
+  $("lage-btn").addEventListener("click", open);
+  $("lage-close").addEventListener("click", close);
+  $("lage-refresh")?.addEventListener("click", () => load(true));
+  $("lage-world").addEventListener("click", () => { selected = null; showSide(false); render(); flyToWorld(); $("lage-world").classList.add("hidden"); $("lage-land").textContent = "Land wählen"; $("lage-detail").innerHTML = 'Tippe auf der Karte oder in der Liste auf ein Land.'; });
+  const findRegion = (key) => { const k = String(key || "").trim().toLowerCase(); return regions.find((r) => r.id !== "welt" && (r.name.toLowerCase() === k || (k.length >= 4 && r.name.toLowerCase().includes(k)))); };
+  $("lage-q").addEventListener("change", () => {
+    const v = $("lage-q").value;
+    const reg = findRegion(v);
+    if (reg) { $("lage-q").value = reg.name; selectRegion(reg.id); return; }
+    const c = findLocal(v); if (c) { $("lage-q").value = c.name; select(c.id); }
+  });
+  $("lage-mic")?.addEventListener("click", listenCountry);
+  // Ebenen-Fenster (v1.119.0): nur per Knopf auf und zu – ✕, Tippen daneben oder Esc schließt es.
+  // Vorher ging es auch per Hover/Fokus auf und blieb dadurch offen, obwohl man es schließen wollte.
+  const legende = $("lage-legend");
+  const legendeZu = () => { legende?.classList.remove("open"); legende?.querySelector(".legend-toggle")?.setAttribute("aria-expanded", "false"); };
+  legende?.querySelector(".legend-toggle")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const auf = !legende.classList.contains("open");
+    legende.classList.toggle("open", auf);
+    e.currentTarget.setAttribute("aria-expanded", String(auf));
+    if (!auf) e.currentTarget.blur();
+  });
+  legende?.querySelector(".legend-zu")?.addEventListener("click", (e) => { e.stopPropagation(); legendeZu(); });
+  document.addEventListener("pointerdown", (e) => { if (legende?.classList.contains("open") && !legende.contains(e.target)) legendeZu(); }, true);
+  // Einstellungen (Länder-Namen, Stil) sofort übernehmen.
+  window.addEventListener("friday-settings", () => { if (projection) redrawGlobe(); });
+  // Esc schließt zuerst nur das Ebenen-Fenster (vor allen anderen Esc-Wächtern abgefangen), erst danach das Weltgeschehen.
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !legende?.classList.contains("open")) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    legendeZu();
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("lage").classList.contains("hidden")) close(); });
+
+  // Land per Stimme sagen (nutzt die Spracherkennung des Browsers).
+  function listenCountry() {
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) { $("lage-q").focus(); return; }
+    const rec = new R();
+    rec.lang = "de-DE"; rec.interimResults = false; rec.maxAlternatives = 3;
+    $("lage-mic")?.classList.add("listening");
+    rec.onresult = (e) => {
+      const alts = [...e.results[0]].map((a) => a.transcript);
+      let hit = null;
+      let reg = null;
+      for (const a of alts) { reg = findRegion(a) || findRegion(a.replace(/^(zeig(e)? mir|geh(e)? (nach|in)|was ist (in|los in))\s+/i, "")); if (reg) break; }
+      if (reg) { $("lage-q").value = reg.name; selectRegion(reg.id); $("lage-mic")?.classList.remove("listening"); return; }
+      for (const a of alts) { hit = findLocal(a) || findLocal(a.replace(/^(zeig(e)? mir|geh(e)? (nach|in)|was ist (in|los in))\s+/i, "")); if (hit) break; }
+      if (hit) { $("lage-q").value = hit.name; select(hit.id); }
+      else $("lage-q").value = alts[0] || "";
+    };
+    rec.onend = () => $("lage-mic")?.classList.remove("listening");
+    rec.onerror = () => $("lage-mic")?.classList.remove("listening");
+    try { rec.start(); } catch { /* läuft schon */ }
+  }
+
+  const showSide = (on) => document.querySelector(".lage-body")?.classList.toggle("open", on);
+
+  function open(opts = {}) {
+    const schonOffen = !$("lage").classList.contains("hidden");
+    $("lage").classList.remove("hidden");
+    document.body.classList.add("lage-open");
+    mapReady ??= drawMap();
+    mapReady.then(() => { if (!selected && projection) startSpin(); });
+    load(false);
+    loadQuakes();
+    loadEvents();
+    clearInterval(eventsTimer);
+    // Ständig aktuell halten: Erdbeben + Naturereignisse alle 5 Minuten neu (v1.117.0)
+    eventsTimer = setInterval(() => { if (document.hidden || $("lage").classList.contains("hidden")) return; loadEvents(); loadQuakes(); }, 5 * 60 * 1000);
+    loadSats();
+    loadInfra("staedte", "lage-cities", "city", "lage-city-on");
+    loadInfra("flughaefen", "lage-airports", "airport", "lage-air-on");
+    loadInfra("kraftwerke", "lage-powerplants", "plant", "lage-kw-on");
+    loadBrennpunkte();
+    startISS();
+    window.dispatchEvent(new CustomEvent("friday-lage", { detail: { offen: true } }));
+    // Optional: Welt-Alarm direkt abspielen (höchstens alle 30 Minuten).
+    try {
+      if (!opts.stumm && !schonOffen && localStorage.getItem("friday_alarm_auto") === "1" && Date.now() - Number(localStorage.getItem("friday_alarm_last") || 0) > 30 * 60 * 1000) {
+        localStorage.setItem("friday_alarm_last", String(Date.now()));
+        setTimeout(() => window.FridayAlarm?.play(), 1200);
+      }
+    } catch { /* egal */ }
+  }
+
+  function close() {
+    legendeZu();
+    detailAus();
+    showSide(false);
+    $("lage").classList.add("hidden");
+    document.body.classList.remove("lage-open");
+    clearTimeout(pollTimer);
+    pollTimer = null;
+    spinning = false;
+    cancelAnimationFrame(viewAnim);
+    cancelAnimationFrame(autoRaf);
+    clearTimeout(issTimer); issTimer = null;
+    clearInterval(eventsTimer); eventsTimer = null;
+    clearTimeout(satTimer); satTimer = null;
+    $("lage-world")?.classList.add("hidden");
+    stopAlarm();
+    window.dispatchEvent(new CustomEvent("friday-lage", { detail: { offen: false } }));
+  }
+
+  // ---------- ISS: schwebt live über der Erde ----------
+  async function startISS() {
+    await mapReady;
+    if (!projection) return;
+    const g = $("lage-iss");
+    if (g && !g.firstElementChild) {
+      const node = el("g", { class: "iss", role: "button", tabindex: "0" });
+      // kleines Satelliten-Symbol: Körper + zwei Solarflügel
+      node.append(
+        el("line", { x1: -17, y1: 0, x2: 17, y2: 0, class: "iss-bar" }),
+        el("rect", { x: -17, y: -5, width: 11, height: 10, class: "iss-panel" }),
+        el("rect", { x: 6, y: -5, width: 11, height: 10, class: "iss-panel" }),
+        el("circle", { r: 4.5, class: "iss-body" }),
+        el("circle", { r: 16, class: "iss-glow" }),
+      );
+      const t = el("title"); t.textContent = "Internationale Raumstation ISS"; node.append(t);
+      node.addEventListener("click", showISSCard);
+      g.append(node);
+    }
+    const tg = $("lage-isstrail");
+    if (tg && !tg.firstElementChild) tg.append(el("path", { class: "iss-trail" }));
+    tickISS();
+  }
+
+  async function tickISS() {
+    try {
+      const i = await (await api("/api/lage-iss")).json();
+      if ($("lage").classList.contains("hidden")) return;
+      if (Number.isFinite(i.lat)) {
+        issLast = i;
+        const node = $("lage-iss")?.firstElementChild;
+        if (node) { node.dataset.lon = i.lon; node.dataset.lat = i.lat; }
+        issTrail.push([i.lon, i.lat]);
+        if (issTrail.length > 25) issTrail.shift();
+        placeISS();
+      }
+    } catch { /* ISS optional */ }
+    clearTimeout(issTimer);
+    issTimer = setTimeout(tickISS, 4000);
+  }
+
+  let issLast = null;
+  function showISSCard() {
+    if (!issLast) return;
+    let card = $("lage-shipcard");
+    if (!card) { card = document.createElement("div"); card.id = "lage-shipcard"; card.className = "lage-shipcard"; $("lage").append(card); }
+    card.innerHTML = `<button class="ship-x" aria-label="Schließen">✕</button>
+      <h3>🛰 Raumstation ISS</h3>
+      <div class="ship-rows">
+        <span>Position</span><b>${issLast.lat.toFixed(1)}°, ${issLast.lon.toFixed(1)}°</b>
+        <span>Höhe</span><b>${issLast.hoehe_km} km</b>
+        <span>Tempo</span><b>${Number(issLast.tempo_kmh).toLocaleString("de-DE")} km/h</b>
+        <span>Über</span><b>${escapeHtml(issLast.ueber || "")}</b>
+      </div>`;
+    card.querySelector(".ship-x").addEventListener("click", () => card.remove());
+  }
+
+  // ---------- Globus (runde Erde) ----------
+  let d3geo = null, geoPath = null, projection = null, landFeatures = [];
+  let sphereNode = null, gratNode = null, landGroup = null, graticuleObj = null;
+  // Grenzen: Linien zwischen Ländern + Küsten. Beim Hineinzoomen feinere Karte (50m statt 110m).
+  let topoApi = null, bordersNode = null, coastNode = null;
+  let riversGeo = null, lakesGeo = null, riversNode = null, lakesNode = null;
+  const geoSets = { lo: null, hi: null };
+  let geoMode = "lo";
+  function makeGeoSet(world) {
+    const obj = world.objects.countries;
+    return {
+      features: topoApi.feature(world, obj).features,
+      borders: topoApi.mesh(world, obj, (a, b) => a !== b),
+      coast: topoApi.mesh(world, obj, (a, b) => a === b),
+    };
+  }
+  // Natürliche Farbe je Klimazone (nach Breitengrad) – gibt dem Globus Höhen/Tiefen-Optik.
+  function biomeColor(lat) {
+    const a = Math.abs(lat);
+    if (a > 66) return "#dde6ec"; // Eis / Polar
+    if (a > 55) return "#67794f"; // Tundra / Taiga
+    if (a > 42) return "#5f7a46"; // gemäßigt
+    if (a > 30) return "#9c8b52"; // trocken / Steppe
+    if (a > 20) return "#b09a57"; // Wüste / Savanne
+    if (a > 10) return "#6f8a40"; // Savanne / Subtropen
+    return "#4e7a35"; // Tropen
+  }
+  function buildLand(set) {
+    landFeatures = set.features;
+    landGroup.replaceChildren(...landFeatures.map((f) => {
+      const p = el("path", { d: geoPath(f) || "", class: "land", "data-id": String(f.id).padStart(3, "0") });
+      try { p.style.setProperty("--biome", biomeColor(d3geo.geoCentroid(f)[1])); } catch { /* ohne Tönung */ }
+      return p;
+    }));
+  }
+  let baseScale = 1, autoRaf = null, lastFrame = 0, spinning = true;
+  const ZOOM_MAX = 40; // so nah geht der Globus heran (vorher 9)
+  const CX = W / 2, CY = H / 2;
+
+  function visible(lon, lat) {
+    if (!d3geo || !projection) return true;
+    const r = projection.rotate();
+    const center = [-r[0], -r[1]];
+    return d3geo.geoDistance(center, [lon, lat]) < Math.PI / 2 - 0.02;
+  }
+
+  async function drawMap() {
+    const svg = $("lage-map");
+    try {
+      const NE = "https://cdn.jsdelivr.net/gh/martynafford/natural-earth-geojson@master/110m/physical/";
+      const [geo, topo, world, rivers, lakes] = await Promise.all([
+        import("https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm"),
+        import("https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"),
+        fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then((r) => r.json()),
+        fetch(NE + "ne_110m_rivers_lake_centerlines.json").then((r) => r.json()).catch(() => null),
+        fetch(NE + "ne_110m_lakes.json").then((r) => r.json()).catch(() => null),
+      ]);
+      riversGeo = rivers; lakesGeo = lakes;
+      d3geo = geo;
+      topoApi = topo;
+      geoSets.lo = makeGeoSet(world);
+      landFeatures = geoSets.lo.features;
+      projection = geo.geoOrthographic().fitExtent([[6, 6], [W - 6, H - 6]], { type: "Sphere" }).rotate([-10, -25, 0]).clipAngle(90);
+      baseScale = projection.scale();
+      geoPath = geo.geoPath(projection);
+      project = (lon, lat) => projection([lon, lat]);
+
+      const defs = el("defs");
+      defs.innerHTML = `
+        <radialGradient id="lage-ocean" cx="50%" cy="50%" r="72%">
+          <stop offset="0%" stop-color="#1d4a74"/>
+          <stop offset="55%" stop-color="#113354"/>
+          <stop offset="100%" stop-color="#081d33"/>
+        </radialGradient>
+        <radialGradient id="lage-atmo" cx="50%" cy="50%" r="50%">
+          <stop offset="78%" stop-color="#8ec5ff" stop-opacity="0"/>
+          <stop offset="95%" stop-color="#8ec5ff" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#8ec5ff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lage-shade" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+          <stop offset="72%" stop-color="#000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000" stop-opacity="0.32"/>
+        </radialGradient>`;
+      const atmo = el("circle", { class: "lage-atmo", cx: CX, cy: CY, r: baseScale + 10, fill: "url(#lage-atmo)" });
+      sphereNode = el("path", { class: "lage-ocean", d: geoPath({ type: "Sphere" }) });
+      graticuleObj = geo.geoGraticule10();
+      gratNode = el("path", { class: "lage-grat", d: geoPath(graticuleObj) });
+      landGroup = el("g", { class: "lage-countries" });
+      buildLand(geoSets.lo);
+      coastNode = el("path", { class: "lage-coast", d: geoPath(geoSets.lo.coast) || "", "pointer-events": "none" });
+      bordersNode = el("path", { class: "lage-borders", d: geoPath(geoSets.lo.borders) || "", "pointer-events": "none" });
+      lakesNode = el("path", { class: "lage-lakes", d: lakesGeo ? geoPath(lakesGeo) || "" : "", "pointer-events": "none" });
+      riversNode = el("path", { class: "lage-rivers", d: riversGeo ? geoPath(riversGeo) || "" : "", "pointer-events": "none" });
+      const shade = el("circle", { class: "lage-shade", cx: CX, cy: CY, r: baseScale, fill: "url(#lage-shade)", "pointer-events": "none" });
+      svg.replaceChildren(defs, atmo, sphereNode, gratNode, landGroup, lakesNode, riversNode, coastNode, bordersNode, el("g", { id: "lage-labels" }), el("g", { id: "lage-night" }), el("g", { id: "lage-routes" }), el("g", { id: "lage-alarm" }), el("g", { id: "lage-hotspots" }), el("g", { id: "lage-quakes" }), el("g", { id: "lage-cities" }), el("g", { id: "lage-airports" }), el("g", { id: "lage-powerplants" }), el("g", { id: "lage-fires" }), el("g", { id: "lage-volcanoes" }), el("g", { id: "lage-storms" }), el("g", { id: "lage-weitere" }), el("g", { id: "lage-ships" }), el("g", { id: "lage-planes" }), el("g", { id: "lage-sats" }), el("g", { id: "lage-markers" }), el("g", { id: "lage-isstrail" }), el("g", { id: "lage-iss" }), shade);
+      landGroup.addEventListener("click", (e) => {
+        if (dragMoved) return; // echter Ziehvorgang, kein Klick
+        const id = e.target.getAttribute?.("data-id");
+        if (id && countries.some((c) => c.id === id)) select(id);
+      });
+      // Mit der Maus/Finger drehen.
+      enableDrag(svg);
+      enableZoom(svg);
+      startSpin();
+      // Feinere Grenzen im Hintergrund nachladen (für die Nahansicht).
+      fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json").then((r) => r.json())
+        .then((hi) => { geoSets.hi = makeGeoSet(hi); redrawGlobe(); })
+        .catch(() => { /* bleibt bei der groben Karte */ });
+    } catch (err) {
+      console.warn("Globus nicht geladen:", err);
+      project = (lon, lat) => [((lon + 180) / 360) * W, ((90 - lat) / 180) * H];
+      const g = el("g", { class: "lage-grat-fallback" });
+      for (let x = 0; x <= W; x += 40) g.append(el("line", { x1: x, y1: 0, x2: x, y2: H }));
+      for (let y = 0; y <= H; y += 40) g.append(el("line", { x1: 0, y1: y, x2: W, y2: y }));
+      svg.replaceChildren(g, el("g", { id: "lage-quakes" }), el("g", { id: "lage-markers" }));
+    }
+  }
+
+  function el(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  }
+
+  // Zeichnet Kugel, Gitter, Länder und setzt Marker/Erdbeben neu (für die aktuelle Drehung/Zoom).
+  function redrawGlobe() {
+    if (!geoPath) return;
+    sphereNode.setAttribute("d", geoPath({ type: "Sphere" }));
+    gratNode.setAttribute("d", geoPath(graticuleObj));
+    // Nah dran: feine Karte, weit weg: grobe (schneller beim Drehen).
+    const want = geoSets.hi && projection.scale() > baseScale * 1.6 ? "hi" : "lo";
+    if (want !== geoMode) { geoMode = want; buildLand(geoSets[want]); render(); }
+    else {
+      const paths = landGroup.children;
+      for (let i = 0; i < landFeatures.length; i++) paths[i].setAttribute("d", geoPath(landFeatures[i]) || "");
+    }
+    const set = geoSets[geoMode];
+    coastNode?.setAttribute("d", geoPath(set.coast) || "");
+    bordersNode?.setAttribute("d", geoPath(set.borders) || "");
+    if (riversNode && riversGeo) riversNode.setAttribute("d", geoPath(riversGeo) || "");
+    if (lakesNode && lakesGeo) lakesNode.setAttribute("d", geoPath(lakesGeo) || "");
+    const atmo = document.querySelector(".lage-atmo");
+    const shade = document.querySelector(".lage-shade");
+    const s = projection.scale();
+    if (atmo) atmo.setAttribute("r", s + 10);
+    if (shade) shade.setAttribute("r", s);
+    // Rote Routen (nur Vorderseite sichtbar durch clipAngle).
+    const rg = $("lage-routes");
+    if (rg) for (const path of rg.children) { const geo = routeGeo[path.dataset.i]; if (geo) path.setAttribute("d", geoPath(geo) || ""); }
+    drawNight();
+    placeAlarm();
+    placeLabels();
+    placePoints();
+    placeSats();
+    placeISS();
+    for (const fn of redrawHooks) { try { fn(); } catch { /* Ebene optional */ } }
+  }
+
+  // ISS schwebt leicht über der Oberfläche (nach außen versetzt), Bahn als Spur.
+  function placeISS() {
+    const g = $("lage-iss");
+    const node = g && g.firstElementChild;
+    if (node) {
+      const lon = +node.dataset.lon, lat = +node.dataset.lat;
+      if (Number.isFinite(lon) && visible(lon, lat)) {
+        node.style.display = "";
+        const p = projection([lon, lat]);
+        const dx = p[0] - CX, dy = p[1] - CY, d = Math.hypot(dx, dy) || 1;
+        const off = projection.scale() * 0.055; // etwas über der Kugel
+        node.setAttribute("transform", `translate(${(p[0] + dx / d * off).toFixed(1)},${(p[1] + dy / d * off).toFixed(1)})`);
+      } else node.style.display = "none";
+    }
+    const tg = $("lage-isstrail");
+    if (tg && tg.firstElementChild && d3geo) {
+      tg.firstElementChild.setAttribute("d", geoPath({ type: "LineString", coordinates: issTrail }) || "");
+    }
+  }
+
+  function placePoints() {
+    for (const node of document.querySelectorAll("#lage-markers .marker, #lage-hotspots .hotspot, #lage-quakes .quake, #lage-fires .fire, #lage-volcanoes .volcano, #lage-storms .storm, #lage-weitere .eevent, #lage-cities .city, #lage-airports .airport, #lage-powerplants .plant, #lage-ships .ship, #lage-planes .plane")) {
+      const lon = +node.dataset.lon, lat = +node.dataset.lat;
+      if (!visible(lon, lat)) { node.style.display = "none"; continue; }
+      node.style.display = "";
+      const p = projection([lon, lat]);
+      if (node.tagName === "circle") { node.setAttribute("cx", p[0].toFixed(1)); node.setAttribute("cy", p[1].toFixed(1)); }
+      else if (node.classList.contains("ship") || node.classList.contains("plane")) node.setAttribute("transform", `translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${node.dataset.cog || 0})`);
+      else node.setAttribute("transform", `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`);
+    }
+  }
+
+  // ---------- Länder-Namen ----------
+  // Große/bekannte Länder: schon in der Weltansicht beschriftet (ISO-Nummern).
+  const MAJORS = new Set(["840","124","076","032","484","643","156","356","036","276","250","724","380","826","804","792","818","682","364","392","360","710","566","180","012","434","398","729","496","586","004","616","752","578","246","170","604","152","764","704","231","404","504","887","887"]);
+  let labelsBuilt = false;
+  const labelsOn = () => { try { return localStorage.getItem("friday_globelabels") !== "0"; } catch { return true; } };
+  function buildLabels() {
+    const g = $("lage-labels");
+    if (!g || labelsBuilt || !countries.length) return;
+    g.replaceChildren(...countries.map((c) => {
+      const big = MAJORS.has(String(c.id).padStart(3, "0"));
+      const t = el("text", { class: "lage-label" + (big ? " big" : "") });
+      t.dataset.lon = c.lon; t.dataset.lat = c.lat; t.dataset.big = big ? "1" : "";
+      t.textContent = c.name;
+      return t;
+    }));
+    labelsBuilt = true;
+  }
+  function placeLabels() {
+    const g = $("lage-labels");
+    if (!g || !projection) return;
+    if (!labelsOn()) { g.style.display = "none"; return; }
+    g.style.display = "";
+    const zoomed = projection.scale() > baseScale * 1.35; // erst beim Heranzoomen alle Namen
+    for (const t of g.children) {
+      const lon = +t.dataset.lon, lat = +t.dataset.lat;
+      if (!visible(lon, lat) || (!zoomed && !t.dataset.big)) { t.style.display = "none"; continue; }
+      t.style.display = "";
+      const p = projection([lon, lat]);
+      t.setAttribute("x", p[0].toFixed(1)); t.setAttribute("y", p[1].toFixed(1));
+    }
+  }
+
+  // ---------- Drehen ----------
+  function startSpin() {
+    spinning = true;
+    cancelAnimationFrame(autoRaf);
+    lastFrame = performance.now();
+    const tick = (now) => {
+      const dt = now - lastFrame;
+      const spinOn = (() => { try { return localStorage.getItem("friday_globespin") !== "0"; } catch { return true; } })();
+      if (spinning && spinOn && !selected && dt >= (window.FridayLeistung?.globusMs || 30)) { // ~30 fps (Handy ~15), schont ältere Geräte
+        lastFrame = now;
+        const r = projection.rotate();
+        projection.rotate([r[0] + Math.min(100, dt) * 0.004, r[1], r[2]]); // langsame Erddrehung
+        redrawGlobe();
+      }
+      autoRaf = requestAnimationFrame(tick);
+    };
+    autoRaf = requestAnimationFrame(tick);
+  }
+
+  function animateGlobe(toRotate, toScale, ms = 1000, done) {
+    const fromR = projection.rotate(), fromS = projection.scale();
+    const start = performance.now();
+    cancelAnimationFrame(viewAnim);
+    spinning = false;
+    const short = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return a + d; };
+    const tgt = [short(fromR[0], toRotate[0]), toRotate[1], 0];
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / ms), e = ease(p);
+      projection.rotate([fromR[0] + (tgt[0] - fromR[0]) * e, fromR[1] + (tgt[1] - fromR[1]) * e, 0]);
+      projection.scale(fromS + (toScale - fromS) * e);
+      redrawGlobe();
+      if (p < 1) viewAnim = requestAnimationFrame(step); else if (done) done();
+    };
+    viewAnim = requestAnimationFrame(step);
+  }
+
+  // Größtes Stück eines Landes (USA ohne Alaska/Hawaii, Frankreich ohne Überseegebiete …).
+  function landFeature(id) {
+    const set = geoSets.hi || geoSets.lo;
+    return set?.features.find((f) => String(f.id).padStart(3, "0") === id) || null;
+  }
+  function hauptteil(f) {
+    if (!f || !f.geometry) return null;
+    if (f.geometry.type !== "MultiPolygon") return f;
+    let best = null, bestA = -1;
+    for (const coords of f.geometry.coordinates) {
+      const poly = { type: "Polygon", coordinates: coords };
+      const a = d3geo.geoArea(poly);
+      if (a > bestA) { bestA = a; best = poly; }
+    }
+    return best ? { type: "Feature", properties: {}, geometry: best } : f;
+  }
+  // Wie nah muss der Globus heran, damit das Land das Bild füllt?
+  function passendeGroesse(teil, rot) {
+    try {
+      const p = d3geo.geoOrthographic().rotate(rot).scale(baseScale).translate(projection.translate()).clipAngle(90);
+      const [[x0, y0], [x1, y1]] = d3geo.geoPath(p).bounds(teil);
+      const k = Math.min((W * 0.7) / Math.max(1, x1 - x0), (H * 0.7) / Math.max(1, y1 - y0));
+      return Math.max(baseScale * 1.8, Math.min(baseScale * ZOOM_MAX, baseScale * k));
+    } catch { return baseScale * 3; }
+  }
+
+  function flyToCountry(id) {
+    const c = countries.find((x) => x.id === id);
+    if (!c || !projection) return;
+    $("lage-world").classList.remove("hidden");
+    detailAus();
+    const teil = hauptteil(landFeature(id));
+    let mitte = [c.lon, c.lat];
+    if (teil) { try { mitte = d3geo.geoCentroid(teil); } catch { /* Mittelpunkt aus der Liste */ } }
+    const rot = [-mitte[0], -mitte[1], 0];
+    const ziel = teil ? passendeGroesse(teil, rot) : baseScale * 3;
+    // Erst zum Land drehen, dann tief hineinzoomen und auf die Detailkarte umschalten.
+    animateGlobe(rot, ziel, 1400, () => { if (selected === id) detailAn(id, teil, mitte); });
+  }
+
+  // ---------- Detailkarte: echte Karte mit Städten, Straßen und Gelände ----------
+  let detailMap = null, detailLayers = null, detailUmriss = null, detailStil = "sat";
+  const detailErlaubt = () => { try { return localStorage.getItem("friday_lage_detail") !== "0"; } catch { return true; } };
+  function detailStilSetzen(stil) {
+    const L = window.L;
+    if (!L || !detailMap) return;
+    detailStil = stil;
+    try { localStorage.setItem("friday_lage_detailstil", stil); } catch { /* egal */ }
+    if (detailLayers) detailLayers.forEach((l) => detailMap.removeLayer(l));
+    detailLayers = stil === "karte"
+      ? [L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap, © CARTO" })]
+      : [
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }),
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, opacity: 0.85 }),
+      ];
+    detailLayers.forEach((l) => l.addTo(detailMap));
+    detailUmriss?.bringToFront();
+    document.querySelectorAll("#lage-dm-stil button").forEach((b) => b.classList.toggle("active", b.dataset.stil === stil));
+  }
+  // v1.133.0: Länder über der Datumsgrenze (Russland, Fidschi, USA/Alaska-Inseln): Die Kartendaten springen
+  // dort von +180° auf −180°. Leaflet/MapLibre zeichnen diesen Sprung als waagerechte Linie quer über die Karte.
+  // Darum jeden Ring "durchgehend" machen (179 → 181 statt 179 → −179) und neben die Landesmitte schieben.
+  function ohneDatumsgrenze(f, mitteLon) {
+    const g = f?.geometry;
+    if (!g || (g.type !== "Polygon" && g.type !== "MultiPolygon")) return f;
+    const ring = (r) => {
+      const out = [];
+      let versatz = 0, vorher = null;
+      for (const [lon, lat] of r) {
+        if (vorher !== null) {
+          const d = lon + versatz - vorher;
+          if (d > 180) versatz -= 360;
+          else if (d < -180) versatz += 360;
+        }
+        vorher = lon + versatz;
+        out.push([vorher, lat]);
+      }
+      // Ring um den Pol (Antarktis): lässt sich nicht flach schließen → unverändert lassen
+      if (out.length > 1 && Math.abs(out[0][0] - out[out.length - 1][0]) > 180) return r;
+      let mittel = 0;
+      for (const p of out) mittel += p[0];
+      mittel /= out.length;
+      let schub = 0;
+      while (mittel + schub - mitteLon > 180) schub -= 360;
+      while (mittel + schub - mitteLon < -180) schub += 360;
+      return schub ? out.map(([x, y]) => [x + schub, y]) : out;
+    };
+    const poly = (p) => p.map(ring);
+    const coordinates = g.type === "Polygon" ? poly(g.coordinates) : g.coordinates.map(poly);
+    return { type: "Feature", id: f.id, properties: f.properties || {}, geometry: { type: g.type, coordinates } };
+  }
+  function landMitteLon(f) {
+    const teil = hauptteil(f);
+    try { return d3geo.geoCentroid(teil || f)[0]; } catch { return 0; }
+  }
+  window.FridayDatumsgrenze = ohneDatumsgrenze;
+  let leicht = false; // v1.121.3: Welt-Runde auf dem Handy: ohne Detailkarte, Schiffe und Flugzeuge (spart Speicher)
+  async function detailAn(id, teil, mitte) {
+    if (!detailErlaubt() || leicht) return;
+    const box = $("lage-detailmap");
+    if (!box) return;
+    try {
+      leafletReady ??= ladeLeaflet();
+      await leafletReady;
+      if (selected !== id) return;
+      const L = window.L;
+      box.classList.remove("hidden");
+      if (!detailMap) {
+        detailMap = L.map("lage-dm-map", { attributionControl: true, zoomControl: false, worldCopyJump: true, zoomSnap: 0.25 });
+        detailMap.attributionControl.setPrefix(false);
+        L.control.zoom({ position: "bottomright" }).addTo(detailMap);
+        try { detailStil = localStorage.getItem("friday_lage_detailstil") || "sat"; } catch { /* egal */ }
+        detailStilSetzen(detailStil);
+        window.FridayLagebild?.detailKarte?.(detailMap);
+      }
+      detailMap.invalidateSize();
+      if (detailUmriss) { detailMap.removeLayer(detailUmriss); detailUmriss = null; }
+      const roh = landFeature(id);
+      const ganz = roh ? ohneDatumsgrenze(roh, mitte?.[0] ?? landMitteLon(roh)) : null;
+      if (ganz) detailUmriss = L.geoJSON(ganz, { interactive: false, style: { color: "#ff8a1e", weight: 2.5, opacity: 0.95, fill: false } }).addTo(detailMap);
+      let grenzen = null;
+      if (teil) {
+        const [[w, s], [e, n]] = d3geo.geoBounds(teil);
+        grenzen = L.latLngBounds([s, w], [n, e < w ? e + 360 : e]);
+      }
+      if (grenzen && grenzen.isValid()) detailMap.fitBounds(grenzen, { padding: [24, 24], maxZoom: 9 });
+      else detailMap.setView([mitte[1], mitte[0]], 6);
+      requestAnimationFrame(() => box.classList.add("show"));
+    } catch {
+      box.classList.add("hidden"); // ohne Detailkarte bleibt der Globus
+    }
+  }
+  function detailAus() {
+    const box = $("lage-detailmap");
+    if (!box) return;
+    box.classList.remove("show");
+    box.classList.add("hidden");
+  }
+  $("lage-dm-globus")?.addEventListener("click", () => {
+    detailAus();
+    const id = selected;
+    if (id) { const teil = hauptteil(landFeature(id)); if (teil) animateGlobe(projection.rotate(), Math.min(projection.scale(), baseScale * 2.2), 700); }
+  });
+  $("lage-dm-stil")?.addEventListener("click", (e) => { const b = e.target.closest("button[data-stil]"); if (b) detailStilSetzen(b.dataset.stil); });
+
+  // Schnittstelle für Zusatz-Ebenen (lagebild.js): eigene Gruppen im Globus, Neuzeichnen, Hinfliegen.
+  window.FridayGlobus = {
+    bereit: () => mapReady || Promise.resolve(),
+    el, visible,
+    projektion: () => projection,
+    pfad: () => geoPath,
+    basis: () => baseScale,
+    onRedraw: (fn) => redrawHooks.push(fn),
+    neu: () => redrawGlobe(),
+    land: (lon, lat) => nearestCountry(lon, lat),
+    // Land genau an diesem Punkt (leer = über dem Meer)
+    landAn: (lon, lat) => {
+      if (!d3geo || !geoSets.lo) return null;
+      const f = geoSets.lo.features.find((x) => d3geo.geoContains(x, [lon, lat]));
+      if (!f) return "";
+      const id = String(f.id).padStart(3, "0");
+      return countries.find((c) => c.id === id)?.name || f.properties?.name || "";
+    },
+    zu: (lon, lat, faktor = 3) => { if (!projection) return; detailAus(); $("lage-world")?.classList.remove("hidden"); animateGlobe([-lon, -lat, 0], baseScale * faktor, 1200); },
+    landWaehlen: (id) => select(id),
+    // Detailkarte (Leaflet) + Umriss des gewählten Landes – für das 3D-Gelände (gelaende.js)
+    detailKarte: () => detailMap,
+    detailUmriss: () => {
+      const f = selected ? landFeature(selected) : null;
+      return f ? ohneDatumsgrenze(f, landMitteLon(f)) : null;
+    },
+  };
+
+  function flyToWorld() {
+    detailAus();
+    if (!projection) return;
+    animateGlobe([-10, -25, 0], baseScale, 900, startSpin);
+  }
+
+  // Mit Maus oder Finger drehen.
+  let dragMoved = false;
+  // Zoomen (Mausrad + Knöpfe)
+  function zoomBy(factor) {
+    if (!projection) return;
+    const min = baseScale * 0.85, max = baseScale * ZOOM_MAX;
+    projection.scale(Math.max(min, Math.min(max, projection.scale() * factor)));
+    redrawGlobe();
+  }
+  function enableZoom(svg) {
+    svg.addEventListener("wheel", (e) => { e.preventDefault(); spinning = false; zoomBy(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+    $("lage-zoom-in")?.addEventListener("click", () => { spinning = false; zoomBy(1.3); });
+    $("lage-zoom-out")?.addEventListener("click", () => { spinning = false; zoomBy(0.75); });
+    $("lage-zoom-reset")?.addEventListener("click", () => flyToWorld());
+  }
+
+  function enableDrag(svg) {
+    let drag = null;
+    const toUser = (e) => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+    svg.addEventListener("pointerdown", (e) => { drag = { ...toUser(e), r: projection.rotate(), moved: false }; spinning = false; });
+    svg.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const p = toUser(e);
+      if (Math.hypot(p.x - drag.x, p.y - drag.y) > 4) drag.moved = true; // erst ab echter Bewegung drehen
+      if (!drag.moved) return;
+      const k = 0.3 * (baseScale / projection.scale());
+      projection.rotate([drag.r[0] + (p.x - drag.x) * k, Math.max(-85, Math.min(85, drag.r[1] - (p.y - drag.y) * k)), 0]);
+      redrawGlobe();
+    });
+    const end = () => {
+      dragMoved = Boolean(drag && drag.moved);
+      if (dragMoved) setTimeout(() => { dragMoved = false; }, 0); // Klick nach echtem Ziehen unterdrücken
+      if (drag && !selected && !document.querySelector(".lage-region-tab.active")) spinning = true;
+      drag = null;
+    };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointerleave", end);
+  }
+
+  // ---------- Daten laden ----------
+  async function load(force) {
+    $("lage").classList.add("scanning");
+    try {
+      const res = await api("/api/lage" + (force ? "?t=" + Date.now() : ""));
+      if (!res.ok) throw new Error((await res.json()).error || "Fehler");
+      const data = await res.json();
+      countries = data.laender;
+      maxCount = Math.max(1, ...countries.map((c) => c.meldungen));
+      await mapReady;
+      render();
+      fillDatalist();
+      updateStand(data);
+      // Solange der Scanner die Welt durchläuft, alle paar Sekunden nachladen,
+      // danach laufend im Hintergrund frisch halten (immer aktuell).
+      clearTimeout(pollTimer);
+      if (data.scannt || data.geladen < data.gesamt) {
+        pollTimer = setTimeout(() => load(false), 3000);
+      } else {
+        $("lage").classList.remove("scanning");
+        pollTimer = setTimeout(() => load(false), 90 * 1000);
+      }
+    } catch (err) {
+      $("lage-stand").textContent = `Lage nicht verfügbar: ${err.message}`;
+      $("lage").classList.remove("scanning");
+    }
+  }
+
+  function updateStand(data) {
+    if (data.scannt || data.geladen < data.gesamt) {
+      $("lage-stand").textContent = `Scanne Welt... ${data.geladen}/${data.gesamt} Länder`;
+    } else {
+      const time = data.stand ? new Date(data.stand).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "jetzt";
+      $("lage-stand").textContent = `● Live · ${data.gesamt} Länder · Stand ${time}`;
+    }
+  }
+
+  async function loadQuakes() {
+    try {
+      quakes = await (await api("/api/lage-beben")).json();
+      await mapReady;
+      renderQuakes();
+    } catch { /* Erdbeben optional */ }
+  }
+
+  let datalistDone = false;
+  function fillDatalist() {
+    if (datalistDone) return;
+    const dl = $("lage-countries");
+    if (!dl) return;
+    dl.replaceChildren(...[...countries].sort((a, b) => a.name.localeCompare(b.name, "de")).map((c) => {
+      const o = document.createElement("option"); o.value = c.name; return o;
+    }));
+    datalistDone = true;
+  }
+
+  const ratingClass = (c) => c.bewertung || (c.meldungen ? "aktiv" : "offen");
+
+  function heat(c) {
+    // 0..1 Aktivität, für die Einfärbung der Länder ohne Einschätzung.
+    return c.meldungen ? Math.min(1, 0.2 + Math.log1p(c.meldungen) / Math.log1p(maxCount) * 0.8) : 0;
+  }
+
+  function render() {
+    // Länderflächen einfärben: nach Einschätzung, sonst nach Aktivität (Hitze).
+    document.querySelectorAll("#lage-map .land").forEach((p) => {
+      const c = countries.find((x) => x.id === p.getAttribute("data-id"));
+      if (!c) { p.setAttribute("class", "land"); p.style.fillOpacity = ""; return; }
+      const cls = `land watched ${c.bewertung || "aktiv"}${selected === c.id ? " selected" : ""}`;
+      p.setAttribute("class", cls);
+      if (!c.bewertung) p.style.fillOpacity = heat(c).toFixed(2);
+      else p.style.fillOpacity = "";
+    });
+
+    // Marker nur für die aktivsten Länder, damit die Karte nicht zukleistert.
+    const markers = $("lage-markers");
+    markers.replaceChildren();
+    const hot = [...countries].filter((c) => c.meldungen > 0).sort((a, b) => b.meldungen - a.meldungen).slice(0, 25);
+    for (const c of hot) {
+      const pos = project?.(c.lon, c.lat);
+      if (!pos) continue;
+      const r = 3 + (c.meldungen / maxCount) * 8;
+      const g = el("g", { class: `marker ${ratingClass(c)}${selected === c.id ? " selected" : ""}`, transform: `translate(${pos[0].toFixed(1)},${pos[1].toFixed(1)})`, tabindex: "0", role: "button", "aria-label": `${c.name}, ${countLabel(c)} Meldungen` });
+      g.dataset.lon = c.lon; g.dataset.lat = c.lat;
+      if (!visible(c.lon, c.lat)) g.style.display = "none";
+      g.append(el("circle", { r: (r * 2.2).toFixed(1), class: "pulse" }), el("circle", { r: r.toFixed(1), class: "core" }));
+      const title = el("title");
+      title.textContent = `${c.name}: ${countLabel(c)} Meldungen`;
+      g.append(title);
+      g.addEventListener("click", () => select(c.id));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(c.id); } });
+      markers.append(g);
+    }
+
+    buildLabels();
+    renderList();
+    renderTicker(hot);
+  }
+
+  const countLabel = (c) => (c.meldungen >= 100 ? "100+" : String(c.meldungen));
+
+  function renderList() {
+    const list = $("lage-list");
+    if (!list) return;
+    list.replaceChildren();
+    for (const c of [...countries].sort((a, b) => b.meldungen - a.meldungen || a.name.localeCompare(b.name, "de")).slice(0, 60)) {
+      const li = document.createElement("li");
+      li.innerHTML = `<button class="lage-row ${selected === c.id ? "active" : ""}"><i class="dot ${ratingClass(c)}"></i><span>${escapeHtml(c.name)}</span><b>${countLabel(c)}</b></button>`;
+      li.firstElementChild.addEventListener("click", () => select(c.id));
+      list.append(li);
+    }
+  }
+
+  function renderTicker(hot) {
+    const t = $("lage-ticker");
+    if (!t) return;
+    const lines = hot.filter((c) => c.top).slice(0, 12).map((c) => `<span class="tick"><b>${escapeHtml(c.name)}</b> ${escapeHtml(c.top)}</span>`);
+    t.innerHTML = lines.length ? `<div class="tick-track">${lines.join('<span class="tick-sep">◆</span>')}${lines.join('<span class="tick-sep">◆</span>')}</div>` : "";
+  }
+
+  function renderQuakes() {
+    const g = $("lage-quakes");
+    if (!g) return;
+    g.replaceChildren();
+    if (!$("lage-quakes-on")?.checked) return;
+    for (const q of quakes) {
+      const pos = project?.(q.lon, q.lat);
+      if (!pos) continue;
+      const r = Math.max(2, (q.staerke || 0) * 1.3);
+      const node = el("circle", { cx: pos[0].toFixed(1), cy: pos[1].toFixed(1), r: r.toFixed(1), class: "quake" });
+      node.dataset.lon = q.lon; node.dataset.lat = q.lat;
+      node.dataset.titel = `Erdbeben M${q.staerke} · ${q.ort}`; node.dataset.mag = q.staerke;
+      if (!visible(q.lon, q.lat)) node.style.display = "none";
+      const title = el("title");
+      title.textContent = node.dataset.titel;
+      node.append(title);
+      g.append(node);
+    }
+  }
+
+  // ---------- Tag/Nacht-Grenze (Terminator) ----------
+  function subsolar() {
+    const now = new Date();
+    const start = Date.UTC(now.getUTCFullYear(), 0, 0);
+    const day = (now.getTime() - start) / 86400000;
+    const decl = 23.44 * Math.sin((2 * Math.PI * (day - 81)) / 365.25); // Sonnen-Deklination grob
+    const utcH = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
+    const lon = -15 * (utcH - 12);
+    return [lon, decl];
+  }
+  function drawNight() {
+    const g = $("lage-night");
+    if (!g || !d3geo || !geoPath) return;
+    if (!$("lage-night-on")?.checked) { g.replaceChildren(); return; }
+    const [slon, slat] = subsolar();
+    const circle = d3geo.geoCircle().center([slon + 180, -slat]).radius(90)();
+    let p = g.firstElementChild;
+    if (!p) { p = el("path", { class: "lage-night" }); g.append(p); }
+    p.setAttribute("d", geoPath(circle) || "");
+  }
+
+  // ---------- Naturereignisse (NASA EONET): Feuer, Vulkane, Unwetter, Fluten ----------
+  let events = { feuer: [], vulkane: [], stuerme: [], fluten: [] };
+  async function loadEvents() {
+    try {
+      events = await (await api("/api/lage-ereignisse")).json();
+      await mapReady;
+      renderEvents();
+    } catch { /* Ereignisse optional */ }
+  }
+  function renderEventGroup(gid, cls, list, toggleId) {
+    const g = $(gid);
+    if (!g) return;
+    g.replaceChildren();
+    if (!$(toggleId)?.checked) return 0;
+    let n = 0;
+    for (const ev of list || []) {
+      if (zuAlt(ev.zeit)) continue;
+      const pos = project?.(ev.lon, ev.lat);
+      if (!pos) continue;
+      const node = el("circle", { cx: pos[0].toFixed(1), cy: pos[1].toFixed(1), r: cls === "fire" ? 2.6 : 3.6, class: cls });
+      node.dataset.lon = ev.lon; node.dataset.lat = ev.lat;
+      node.dataset.titel = ev.titel || ""; node.dataset.link = ev.link || ""; node.dataset.zeit = ev.zeit || "";
+      if (!visible(ev.lon, ev.lat)) node.style.display = "none";
+      const t = el("title"); t.textContent = ev.titel || ""; node.append(t);
+      g.append(node); n++;
+    }
+    return n;
+  }
+  // Nur Aktuelles: alles, dessen letzte Meldung älter als 48 Stunden ist, bleibt weg (v1.117.0).
+  const zuAlt = (iso) => { const t = Date.parse(iso || ""); return !Number.isFinite(t) || Date.now() - t > 48 * 3600 * 1000; };
+  const frische = (l) => (l || []).filter((e) => !zuAlt(e.zeit));
+  const setCount = (id, n) => { const e = $(id); if (e) e.textContent = n ? ` (${n})` : ""; };
+  function renderEvents() {
+    renderEventGroup("lage-fires", "fire", events.feuer, "lage-fires-on");
+    renderEventGroup("lage-volcanoes", "volcano", events.vulkane, "lage-volc-on");
+    renderEventGroup("lage-storms", "storm", [...(events.stuerme || []), ...(events.fluten || [])], "lage-storms-on");
+    renderEventGroup("lage-weitere", "eevent", [...(events.erdrutsch || []), ...(events.staub || []), ...(events.duerre || []), ...(events.eis || [])], "lage-weitere-on");
+    setCount("cnt-fires", frische(events.feuer).length);
+    setCount("cnt-volc", frische(events.vulkane).length);
+    setCount("cnt-storms", frische(events.stuerme).length + frische(events.fluten).length);
+    setCount("cnt-weitere", frische(events.erdrutsch).length + frische(events.staub).length + frische(events.duerre).length + frische(events.eis).length);
+  }
+
+  // ---------- Infrastruktur: große Flughäfen + Kraftwerke ----------
+  let infra = { flughaefen: null, kraftwerke: null };
+  async function loadInfra(typ, gid, cls, toggleId) {
+    if (!$(toggleId)?.checked) { $(gid)?.replaceChildren(); return; }
+    try {
+      if (!infra[typ]) infra[typ] = await (await api("/api/lage-infra?typ=" + typ)).json();
+      await mapReady;
+      renderInfra(typ, gid, cls, toggleId);
+    } catch { /* optional */ }
+  }
+  function renderInfra(typ, gid, cls, toggleId) {
+    const g = $(gid);
+    if (!g) return;
+    g.replaceChildren();
+    if (!$(toggleId)?.checked || !infra[typ]) return;
+    for (const o of infra[typ]) {
+      const pos = project?.(o.lon, o.lat);
+      if (!pos) continue;
+      const node = el("circle", { cx: pos[0].toFixed(1), cy: pos[1].toFixed(1), r: 1.7, class: cls });
+      node.dataset.lon = o.lon; node.dataset.lat = o.lat;
+      node.dataset.titel = typ === "flughaefen" ? `✈ ${o.n}${o.iata ? " (" + o.iata + ")" : ""}`
+        : typ === "staedte" ? `🏙️ ${o.n} · ${Number(o.pop).toLocaleString("de-DE")} Einw.`
+        : `⚡ ${o.n} · ${o.mw} MW · ${o.f}`;
+      if (!visible(o.lon, o.lat)) node.style.display = "none";
+      const t = el("title"); t.textContent = node.dataset.titel; node.append(t);
+      g.append(node);
+    }
+  }
+
+  // ---------- Satelliten ----------
+  // Seit v1.113.0 zeichnet satelliten.js ALLE öffentlich gelisteten Satelliten auf einer eigenen Leinwand.
+  let satTimer = null;
+  function loadSats() { /* siehe satelliten.js */ }
+  function placeSats() { /* siehe satelliten.js */ }
+
+
+  // ---------- Brennpunkte: Reiter, rote Routen, Krisenpunkte ----------
+  async function loadBrennpunkte() {
+    if (brennReady) return;
+    try {
+      const b = await (await api("/api/lage-brennpunkte")).json();
+      regions = b.regionen || [];
+      await mapReady;
+      // Reiter oben
+      const bar = $("lage-regions");
+      if (bar) {
+        bar.replaceChildren(...regions.map((r) => {
+          const btn = document.createElement("button");
+          btn.className = "lage-region-tab"; btn.textContent = r.name; btn.dataset.id = r.id;
+          btn.addEventListener("click", () => selectRegion(r.id));
+          return btn;
+        }));
+      }
+      // Rote Routen auf dem Globus
+      const rg = $("lage-routes");
+      routeGeo = [];
+      if (rg && projection) {
+        rg.replaceChildren();
+        (b.routen || []).forEach((r, i) => {
+          routeGeo.push({ type: "LineString", coordinates: r.punkte });
+          rg.append(el("path", { class: `route route-${r.art || "gefahr"}`, "data-i": i, d: geoPath(routeGeo[i]) || "" }));
+        });
+      }
+      // Krisenpunkte (pulsierend, rot)
+      const hg = $("lage-hotspots");
+      if (hg && projection) {
+        hg.replaceChildren();
+        for (const h of b.hotspots || []) {
+          const pos = projection([h.lon, h.lat]);
+          const g2 = el("g", { class: "hotspot", transform: `translate(${pos[0].toFixed(1)},${pos[1].toFixed(1)})` });
+          g2.dataset.lon = h.lon; g2.dataset.lat = h.lat;
+          if (!visible(h.lon, h.lat)) g2.style.display = "none";
+          g2.append(el("circle", { r: 14, class: "pulse" }), el("circle", { r: 4, class: "core" }));
+          const t = el("title"); t.textContent = `Brennpunkt: ${h.name}`; g2.append(t);
+          hg.append(g2);
+        }
+      }
+      brennReady = true;
+      redrawGlobe();
+    } catch { /* Brennpunkte optional */ }
+  }
+
+  async function selectRegion(id) {
+    const r = regions.find((x) => x.id === id);
+    if (!r) return;
+    document.querySelectorAll(".lage-region-tab").forEach((b) => b.classList.toggle("active", b.dataset.id === id));
+    selected = null;
+    document.querySelectorAll("#lage-map .land.selected, #lage-markers .selected").forEach((n) => n.classList.remove("selected"));
+    if (id === "welt") { showSide(false); $("lage-land").textContent = "Land wählen"; $("lage-detail").innerHTML = "Tippe auf der Karte, in der Liste oder oben auf einen Brennpunkt."; $("lage-world").classList.add("hidden"); flyToWorld(); return; }
+    $("lage-world").classList.remove("hidden");
+    await mapReady;
+    animateGlobe([-r.lon, -r.lat, 0], baseScale * (r.zoom || 3), 1000);
+    showSide(true);
+    loadShipsFor({ region: id });
+    loadPlanesFor({ region: id });
+    $("lage-land").textContent = r.name;
+    const box = $("lage-detail"); box.className = "";
+    box.innerHTML = `<p class="muted">Lade Lage in ${escapeHtml(r.name)}...</p>`;
+    try {
+      const data = await (await api(`/api/lage-region/${id}`)).json();
+      const news = (data.meldungen || []).slice(0, 14);
+      box.innerHTML = `${lzSection("Live-Bild", "🛰", satBlock(r.lon, r.lat, r.name))}${lzSection(`Meldungen <b class="lz-count">${news.length}</b>`, "≡", newsHtml(news))}`;
+      box.querySelector(".lage-satview")?.addEventListener("click", () => openSat(r.lon, r.lat, 6, r.name));
+    } catch (err) {
+      box.innerHTML = `<p class="error">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  // ---------- Satellitenansicht (Esri, öffentlich, kein Schlüssel) ----------
+  let leafletReady = null, satMap = null;
+  async function ladeLeaflet() {
+    if (!document.getElementById("leaflet-css")) {
+      const l = document.createElement("link"); l.id = "leaflet-css"; l.rel = "stylesheet";
+      l.href = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"; document.head.append(l);
+    }
+    if (!window.L) await import("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet-src.esm.js").then((m) => { window.L = m; });
+  }
+  async function openSat(lon, lat, zoom, title) {
+    $("sat-title").textContent = `Satellit: ${title}`;
+    $("sat").classList.remove("hidden");
+    leafletReady ??= ladeLeaflet();
+    try {
+      await leafletReady;
+      const L = window.L;
+      if (!satMap) {
+        satMap = L.map("sat-map", { attributionControl: false, zoomControl: true });
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 }).addTo(satMap);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, opacity: 0.7 }).addTo(satMap);
+      }
+      satMap.setView([lat, lon], zoom);
+      setTimeout(() => satMap.invalidateSize(), 60);
+      addSatShips(lon, lat);
+    } catch {
+      $("sat-map").innerHTML = '<p class="error" style="padding:16px">Satellitenkarte konnte nicht geladen werden.</p>';
+    }
+  }
+  $("sat-x").addEventListener("click", () => $("sat").classList.add("hidden"));
+
+  // Satellitenbild direkt im Panel (automatisch), klick öffnet die große Karte.
+  function satBlock(lon, lat, name) {
+    const dLon = 9, dLat = 6;
+    const bbox = `${(lon - dLon).toFixed(2)},${(lat - dLat).toFixed(2)},${(lon + dLon).toFixed(2)},${(lat + dLat).toFixed(2)}`;
+    const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${bbox}&bboxSR=4326&imageSR=4326&size=560,300&format=jpg&f=image`;
+    return `<div class="lage-satview" title="Satellitenkarte öffnen">
+      <img loading="lazy" src="${encodeURI(url)}" alt="Satellit ${escapeHtml(name)}" onerror="this.closest('.lage-satview').remove()">
+      <span class="sat-label">🛰 Satellit · tippen für groß</span>
+    </div>`;
+  }
+
+  // Schiffe auf der Satellitenkarte (mit Detail-Popup).
+  let satShipLayer = null;
+  async function addSatShips(lon, lat) {
+    const L = window.L;
+    if (!L || !satMap) return;
+    if (satShipLayer) { satMap.removeLayer(satShipLayer); satShipLayer = null; }
+    try {
+      const data = await (await api(`/api/lage-schiffe?near=${encodeURIComponent(lon + "," + lat)}`)).json();
+      if (!data.aktiv || !data.schiffe?.length) return;
+      satShipLayer = L.layerGroup().addTo(satMap);
+      for (const s of data.schiffe) {
+        if (s.lat == null) continue;
+        const m = L.circleMarker([s.lat, s.lon], { radius: 5, color: "#ff8a1e", weight: 1, fillColor: "#ff8a1e", fillOpacity: 0.8 });
+        m.bindPopup(`<b>🚢 ${escapeHtml(s.name)}</b><br>${escapeHtml(s.typ)}${s.tempo_kn != null ? " · " + s.tempo_kn + " kn" : ""}${s.kurs != null ? " · Kurs " + s.kurs + "°" : ""}${s.laenge_m ? "<br>Länge " + s.laenge_m + " m" : ""}${s.ziel ? "<br>Ziel: " + escapeHtml(s.ziel) : ""}`);
+        satShipLayer.addLayer(m);
+      }
+    } catch { /* Schiffe optional */ }
+  }
+
+  // ---------- Schiffe (AIS, braucht Gratis-Schlüssel) ----------
+  let shipAktiv = true;
+  async function loadShipsFor(params) {
+    // Seit v1.114.0 zeigt schiffe.js ALLE Schiffe weltweit auf der Globus-Leinwand.
+    if (window.FridaySchiffe) return;
+    const g = $("lage-ships");
+    if (g) g.replaceChildren();
+    if (!$("lage-ships-on")?.checked) return;
+    const q = params.region ? `region=${params.region}` : `near=${encodeURIComponent(params.near)}`;
+    try {
+      const data = await (await api(`/api/lage-schiffe?${q}`)).json();
+      shipAktiv = data.aktiv;
+      if (!data.aktiv || !Array.isArray(data.schiffe)) return;
+      renderShips(data.schiffe);
+    } catch { /* Schiffe optional */ }
+  }
+
+  function renderShips(list) {
+    const g = $("lage-ships");
+    if (!g || !projection) return;
+    g.replaceChildren();
+    for (const s of list.slice(0, 60)) {
+      if (s.lat == null) continue;
+      const node = el("g", { class: "ship", role: "button", tabindex: "0" });
+      node.dataset.lon = s.lon; node.dataset.lat = s.lat; node.dataset.cog = s.kurs || 0;
+      if (!visible(s.lon, s.lat)) node.style.display = "none";
+      else { const p = projection([s.lon, s.lat]); node.setAttribute("transform", `translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${s.kurs || 0})`); }
+      node.append(el("path", { d: "M0,-5 L3.2,5 L-3.2,5 Z", class: "ship-tri" }));
+      const t = el("title"); t.textContent = `${s.name} · ${s.typ}${s.tempo_kn != null ? " · " + s.tempo_kn + " kn" : ""}`; node.append(t);
+      node.addEventListener("click", () => showShipCard(s));
+      node.addEventListener("keydown", (e) => { if (e.key === "Enter") showShipCard(s); });
+      g.append(node);
+    }
+  }
+
+  function showShipCard(s) {
+    let card = $("lage-shipcard");
+    if (!card) {
+      card = document.createElement("div"); card.id = "lage-shipcard"; card.className = "lage-shipcard";
+      $("lage").append(card);
+    }
+    card.innerHTML = `<button class="ship-x" aria-label="Schließen">✕</button>
+      <h3>🚢 ${escapeHtml(s.name)}</h3>
+      <div class="ship-rows">
+        <span>Typ</span><b>${escapeHtml(s.typ)}</b>
+        ${s.tempo_kn != null ? `<span>Tempo</span><b>${s.tempo_kn} kn</b>` : ""}
+        ${s.kurs != null ? `<span>Kurs</span><b>${s.kurs}°</b>` : ""}
+        ${s.laenge_m ? `<span>Länge</span><b>${s.laenge_m} m</b>` : ""}
+        ${s.ziel ? `<span>Ziel</span><b>${escapeHtml(s.ziel)}</b>` : ""}
+      </div>`;
+    card.querySelector(".ship-x").addEventListener("click", () => card.remove());
+    card.classList.remove("hidden");
+  }
+
+  // ---------- Flugzeuge (adsb.lol) ----------
+  let planeParams = null;
+  async function loadPlanesFor(params) {
+    planeParams = params;
+    // Seit v1.115.0 zeigt flugzeuge.js ALLE Flugzeuge weltweit auf der Globus-Leinwand.
+    if (window.FridayFlugzeuge) return;
+    const g = $("lage-planes");
+    if (g) g.replaceChildren();
+    if (!$("lage-planes-on")?.checked) return;
+    const q = params.region ? `region=${params.region}` : `near=${encodeURIComponent(params.near)}`;
+    try {
+      const data = await (await api(`/api/lage-flug?${q}`)).json();
+      if (Array.isArray(data.flugzeuge)) renderPlanes(data.flugzeuge);
+    } catch { /* optional */ }
+  }
+  function renderPlanes(list) {
+    const g = $("lage-planes");
+    if (!g || !projection) return;
+    g.replaceChildren();
+    for (const f of list.slice(0, 80)) {
+      if (f.lat == null) continue;
+      const node = el("g", { class: "plane", role: "button", tabindex: "0" });
+      node.dataset.lon = f.lon; node.dataset.lat = f.lat; node.dataset.cog = f.kurs || 0;
+      if (!visible(f.lon, f.lat)) node.style.display = "none";
+      else { const p = projection([f.lon, f.lat]); node.setAttribute("transform", `translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${f.kurs || 0})`); }
+      node.append(el("path", { d: "M0,-5 L1.5,-1 L5,1.5 L1.5,2 L1,4.5 L2.5,5.5 L0,5 L-2.5,5.5 L-1,4.5 L-1.5,2 L-5,1.5 L-1.5,-1 Z", class: "plane-glyph" }));
+      const t = el("title"); t.textContent = `${f.flug} · ${f.typ}${f.hoehe_ft ? " · " + f.hoehe_ft + " ft" : ""}`; node.append(t);
+      node.addEventListener("click", () => showPlaneCard(f));
+      g.append(node);
+    }
+  }
+  function showPlaneCard(f) {
+    let card = $("lage-shipcard");
+    if (!card) { card = document.createElement("div"); card.id = "lage-shipcard"; card.className = "lage-shipcard"; $("lage").append(card); }
+    card.innerHTML = `<button class="ship-x" aria-label="Schließen">✕</button>
+      <h3>✈ ${escapeHtml(f.flug)}</h3>
+      <div class="ship-rows">
+        ${f.typ ? `<span>Typ</span><b>${escapeHtml(f.typ)}</b>` : ""}
+        ${f.hoehe_ft != null ? `<span>Höhe</span><b>${Number(f.hoehe_ft).toLocaleString("de-DE")} ft</b>` : ""}
+        ${f.tempo_kn != null ? `<span>Tempo</span><b>${f.tempo_kn} kn</b>` : ""}
+        ${f.kurs != null ? `<span>Kurs</span><b>${f.kurs}°</b>` : ""}
+      </div>`;
+    card.querySelector(".ship-x").addEventListener("click", () => card.remove());
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target?.id === "lage-ships-on") {
+      if (!e.target.checked) { $("lage-ships")?.replaceChildren(); $("lage-shipcard")?.remove(); }
+      else if (selected) loadShipsFor({ near: (() => { const c = countries.find((x) => x.id === selected); return c ? `${c.lon},${c.lat}` : ""; })() });
+    }
+    if (e.target?.id === "lage-planes-on") {
+      if (!e.target.checked) $("lage-planes")?.replaceChildren();
+      else if (planeParams && !window.FridayFlugzeuge) loadPlanesFor(planeParams);
+    }
+    if (["lage-fires-on", "lage-volc-on", "lage-storms-on", "lage-weitere-on"].includes(e.target?.id)) renderEvents();
+    if (e.target?.id === "lage-night-on") drawNight();
+    if (e.target?.id === "lage-city-on") loadInfra("staedte", "lage-cities", "city", "lage-city-on");
+    if (e.target?.id === "lage-air-on") loadInfra("flughaefen", "lage-airports", "airport", "lage-air-on");
+    if (e.target?.id === "lage-kw-on") loadInfra("kraftwerke", "lage-powerplants", "plant", "lage-kw-on");
+  });
+
+  // Info-Karte beim Antippen eines Markers: Was, Wo (Ort + Koordinaten), Live-Daten
+  const MARKER_KINDS = [
+    ["sat", "🛰️ Satellit"], ["fire", "🔥 Feuer / Brand"], ["volcano", "🌋 Vulkan"],
+    ["storm", "🌪️ Unwetter"], ["eevent", "🌊 Naturereignis"], ["quake", "💥 Erdbeben"],
+    ["city", "🏙️ Stadt"], ["airport", "✈️ Flughafen"], ["plant", "⚡ Kraftwerk"],
+  ];
+  const kindOf = (node) => MARKER_KINDS.find(([c]) => node.classList.contains(c)) || ["", "Objekt"];
+  const fmtCoord = (lat, lon) => `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "O" : "W"}`;
+  function nearestCountry(lon, lat) {
+    let best = null, bd = Infinity;
+    for (const c of countries) { const d = (c.lat - lat) ** 2 + (c.lon - lon) ** 2; if (d < bd) { bd = d; best = c; } }
+    return best ? best.name : "";
+  }
+  async function reverseGeo(lat, lon) {
+    try {
+      const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=de`);
+      const d = await r.json();
+      const parts = [d.city || d.locality, d.principalSubdivision, d.countryName].filter(Boolean);
+      return [...new Set(parts)].join(", ");
+    } catch { return ""; }
+  }
+  let markerCardTimer = null;
+  $("lage-map")?.addEventListener("click", (e) => {
+    if (dragMoved) return;
+    const n = e.target.closest(".sat, .fire, .volcano, .storm, .eevent, .quake, .city, .airport, .plant");
+    if (n) showMarkerCard(n);
+  });
+  function fillLive(card, node) {
+    const lat = +node.dataset.lat, lon = +node.dataset.lon;
+    const live = card.querySelector(".mc-live");
+    if (!live) return;
+    let html = `<span>Koordinaten</span><b>${fmtCoord(lat, lon)}</b>`;
+    if (node.classList.contains("sat")) {
+      if (node.dataset.alt) html += `<span>Höhe</span><b>${Number(node.dataset.alt).toLocaleString("de-DE")} km</b>`;
+      if (node.dataset.spd) html += `<span>Tempo</span><b>${Number(node.dataset.spd).toLocaleString("de-DE")} km/h</b>`;
+    }
+    if (node.dataset.mag) html += `<span>Stärke</span><b>M ${node.dataset.mag}</b>`;
+    if (node.dataset.zeit) { const d = new Date(node.dataset.zeit); if (!isNaN(d)) html += `<span>Stand</span><b>${d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</b>`; }
+    live.innerHTML = html;
+  }
+  function showMarkerCard(node) {
+    clearInterval(markerCardTimer); markerCardTimer = null;
+    $("lage-markercard")?.remove();
+    const [, label] = kindOf(node);
+    const titel = node.dataset.titel || node.querySelector("title")?.textContent || label;
+    const link = node.dataset.link || "";
+    const lat = +node.dataset.lat, lon = +node.dataset.lon;
+    const isSat = node.classList.contains("sat");
+    const card = document.createElement("div");
+    card.id = "lage-markercard"; card.className = "lage-shipcard";
+    card.innerHTML = `<button class="ship-x" title="Schließen">✕</button>
+      <div class="mc-type">${label}${isSat ? ' · <span class="mc-dot">● live</span>' : ""}</div>
+      <div class="mc-title">${escapeHtml(titel)}</div>
+      <div class="mc-rows"><span>Ort</span><b class="mc-ort">${escapeHtml(nearestCountry(lon, lat) || "wird ermittelt…")}</b></div>
+      <div class="mc-rows mc-live"></div>
+      ${link ? `<a class="chip" href="${encodeURI(link)}" target="_blank" rel="noopener">Mehr dazu</a>` : ""}`;
+    $("lage")?.append(card);
+    fillLive(card, node);
+    card.querySelector(".ship-x").addEventListener("click", () => { clearInterval(markerCardTimer); markerCardTimer = null; card.remove(); });
+    // Genauen Ort (Stadt/Land) live nachladen
+    reverseGeo(lat, lon).then((ort) => { const b = card.querySelector(".mc-ort"); if (b && ort) b.textContent = ort; });
+    // Satelliten: Position/Höhe/Tempo laufend aktualisieren
+    if (isSat) markerCardTimer = setInterval(() => { if (!document.body.contains(card)) { clearInterval(markerCardTimer); return; } fillLive(card, node); }, 2000);
+  }
+
+  // ---------- Ein Land ----------
+  // ---------- Bausteine für das Länder-Panel ----------
+  function lzSection(title, icon, body, cls = "") {
+    return `<section class="lz-sec ${cls}"><h3 class="lz-h"><i>${icon}</i>${title}</h3>${body}</section>`;
+  }
+
+  // Meldungen als Karten: erste groß (Top-Meldung), Quelle als Etikett, Zeit relativ.
+  function newsHtml(list) {
+    if (!list.length) return `<p class="muted lz-empty">Keine Meldungen in den letzten 24 Stunden.</p>`;
+    return `<ol class="lz-news">${list.map((n, i) => {
+      const d = new Date(n.date);
+      const when = Number.isNaN(d.getTime()) ? "" : relTime(d);
+      const title = escapeHtml(n.title);
+      const inner = `<span class="lz-n-meta"><span class="lz-src">${escapeHtml(n.source || "Quelle")}</span>${n.bewertung ? `<span class="lz-vt s${Number(n.bewertung.stufe) || 3}" title="Quellen-Art: ${escapeHtml(n.bewertung.name || "")}${n.quellen > 1 ? ` · von ${n.quellen} Quellen gemeldet` : ""}">${escapeHtml(n.bewertung.name || "")}${n.quellen > 1 ? ` · ✓ ${n.quellen} Quellen` : ""}</span>` : ""}${when ? `<time>${escapeHtml(when)}</time>` : ""}</span><span class="lz-n-title">${title}</span>`;
+      const tag = n.link ? `a href="${escapeHtml(n.link)}" target="_blank" rel="noopener noreferrer"` : "div";
+      return `<li class="lz-n${i === 0 ? " top" : ""}"><${tag} class="lz-n-link">${i === 0 ? '<span class="lz-n-img"></span><span class="lz-top-tag">Top-Meldung</span>' : ""}${inner}</${tag.split(" ")[0]}></li>`;
+    }).join("")}</ol>`;
+  }
+
+  // Großansicht für Bilder (mit Blättern und Link zur Quelle).
+  let lbList = [], lbIdx = 0;
+  const lightbox = document.createElement("div");
+  lightbox.className = "lz-lightbox hidden";
+  lightbox.innerHTML = `<button class="lz-lb-x" aria-label="Schließen">✕</button>
+    <button class="lz-lb-nav prev" aria-label="Zurück">‹</button>
+    <figure><img alt=""><figcaption><span class="lz-lb-title"></span><a class="lz-lb-src" target="_blank" rel="noopener noreferrer">Quelle öffnen ↗</a></figcaption></figure>
+    <button class="lz-lb-nav next" aria-label="Weiter">›</button>`;
+  document.body.append(lightbox);
+  function showLightbox(i) {
+    if (!lbList.length) return;
+    lbIdx = (i + lbList.length) % lbList.length;
+    const f = lbList[lbIdx];
+    lightbox.querySelector("img").src = f.bild;
+    lightbox.querySelector("img").alt = f.titel || "";
+    lightbox.querySelector(".lz-lb-title").textContent = [f.titel, f.quelle].filter(Boolean).join(" · ");
+    lightbox.querySelector(".lz-lb-src").href = f.seite || f.bild;
+    lightbox.classList.remove("hidden");
+  }
+  lightbox.addEventListener("click", (e) => {
+    if (e.target.closest(".prev")) showLightbox(lbIdx - 1);
+    else if (e.target.closest(".next")) showLightbox(lbIdx + 1);
+    else if (e.target === lightbox || e.target.closest(".lz-lb-x")) lightbox.classList.add("hidden");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (lightbox.classList.contains("hidden")) return;
+    if (e.key === "Escape") lightbox.classList.add("hidden");
+    if (e.key === "ArrowLeft") showLightbox(lbIdx - 1);
+    if (e.key === "ArrowRight") showLightbox(lbIdx + 1);
+  });
+
+  const ytEmbed = (vid, muted) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&mute=${muted ? 1 : 0}&playsinline=1&rel=0&modestbranding=1`;
+
+  // ---------- Welt-Alarm: die größten aktuellen Katastrophen als Lage-Briefing ----------
+  let alarmRun = 0, alarmEv = null;
+  const pauseMs = (ms) => new Promise((r) => setTimeout(r, ms));
+  const nf = (v, d = 0) => Number(v).toLocaleString("de-DE", { maximumFractionDigits: d });
+  const people = (n) => (n >= 1e6 ? `${nf(n / 1e6, 1)} Millionen` : nf(n));
+  const prettyName = (n) => String(n || "").replace(/-\d+$/, "").toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+
+  function placeAlarm() {
+    const g = $("lage-alarm");
+    if (!g || !projection) return;
+    if (!alarmEv) { g.replaceChildren(); return; }
+    let track = g.querySelector(".alarm-track"), ring = g.querySelector(".alarm-ring"), core = g.querySelector(".alarm-core");
+    if (!track) { track = el("path", { class: "alarm-track" }); ring = el("circle", { class: "alarm-ring", r: 26 }); core = el("circle", { class: "alarm-core", r: 6 }); g.replaceChildren(track, ring, core); }
+    track.setAttribute("d", alarmEv.spur.length > 1 ? geoPath({ type: "LineString", coordinates: alarmEv.spur }) || "" : "");
+    const show = visible(alarmEv.lon, alarmEv.lat);
+    const [x, y] = projection([alarmEv.lon, alarmEv.lat]);
+    for (const c of [ring, core]) { c.style.display = show ? "" : "none"; c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1)); }
+  }
+
+  function countUp(node, to, decimals, ms = 1400) {
+    const start = performance.now();
+    const step = (now) => {
+      if (!node.isConnected) return;
+      const k = Math.min(1, (now - start) / ms), e = 1 - Math.pow(1 - k, 3);
+      node.textContent = nf(to * e, decimals);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  async function speakLine(text) {
+    $("alarm-sub2").textContent = text;
+    if ($("voice-toggle")?.checked) await say(text); else await pauseMs(Math.min(7000, 1500 + text.length * 50));
+  }
+
+  function sentence(ev) {
+    const land = ev.laender.split(",").slice(0, 2).join(" und ").trim();
+    const stufe = ev.stufe === "Red" ? "Höchste Warnstufe. " : "";
+    if (ev.typ === "TC") return `${ev.titel === ev.titel.toUpperCase() ? ev.titel.charAt(0) + ev.titel.slice(1).toLowerCase() : ev.titel} ${prettyName(ev.name)}, ${land}. ${stufe}Wind bis ${nf(ev.wert)} Kilometer pro Stunde.${ev.menschen ? ` ${people(ev.menschen)} Menschen im Sturmgebiet.` : ""}`;
+    if (ev.typ === "EQ") return `Erdbeben, ${land}. Stärke ${nf(ev.wert, 1)}. ${stufe}${ev.menschen ? `${people(ev.menschen)} Menschen im betroffenen Gebiet.` : ""}`;
+    return `${ev.titel.charAt(0) + ev.titel.slice(1).toLowerCase()}, ${land}. ${stufe}${ev.text}`;
+  }
+
+  function stopAlarm() {
+    alarmRun++;
+    alarmEv = null;
+    $("lage-alarm-hud")?.classList.add("hidden");
+    document.querySelector(".lage-map-wrap")?.classList.remove("alarm-sweeping");
+    placeAlarm();
+  }
+
+  async function playAlarm() {
+    const run = ++alarmRun;
+    if ($("lage").classList.contains("hidden")) open();
+    await mapReady;
+    const hud = $("lage-alarm-hud"), wrap = document.querySelector(".lage-map-wrap");
+    spinning = false;
+    hud.classList.remove("hidden");
+    $("alarm-titel").textContent = "SCANNE ERDE …"; $("alarm-zahl").textContent = ""; $("alarm-einheit").textContent = ""; $("alarm-stufe").textContent = ""; $("alarm-sub").textContent = ""; $("alarm-bild").removeAttribute("src");
+    wrap.classList.add("alarm-sweeping");
+    const dataP = api("/api/lage-alarm").then((r) => r.json());
+    await speakLine("Oh nein, Chef. Da ist was.");
+    let data;
+    try { data = await dataP; } catch { data = null; } // Fehler = keine Daten, nicht "Entwarnung"
+    wrap.classList.remove("alarm-sweeping");
+    if (run !== alarmRun) return;
+    if (!data || !Array.isArray(data.ereignisse)) { $("alarm-titel").textContent = "DATEN NICHT ERREICHBAR"; await speakLine("Chef, ich komme gerade nicht an die Katastrophen-Daten. Ich versuche es später noch einmal."); return stopAlarm(); }
+    if (!data.ereignisse.length) { $("alarm-titel").textContent = "KEINE GROSSE LAGE"; await speakLine("Entwarnung, Chef. Gerade gibt es keine große Katastrophe."); return stopAlarm(); }
+    for (const ev of data.ereignisse) {
+      if (run !== alarmRun) return;
+      alarmEv = ev;
+      animateGlobe([-ev.lon, -ev.lat, 0], baseScale * 2.6, 1600);
+      $("alarm-stufe").textContent = ev.stufe === "Red" ? "HÖCHSTE WARNSTUFE" : ev.stufe === "Orange" ? "WARNSTUFE ORANGE" : "BEOBACHTUNG";
+      $("alarm-stufe").className = `alarm-stufe ${String(ev.stufe).toLowerCase()}`;
+      $("alarm-titel").textContent = ev.titel;
+      $("alarm-sub").textContent = `${prettyName(ev.name)} · ${ev.laender.split(",").slice(0, 3).join(",")}`;
+      const unit = ev.typ === "EQ" ? "MAGNITUDE" : ev.einheit === "km/h" ? "KM/H" : (ev.einheit || "").toUpperCase();
+      $("alarm-einheit").textContent = unit;
+      countUp($("alarm-zahl"), ev.wert, ev.typ === "EQ" ? 1 : 0);
+      const img = $("alarm-bild");
+      if (ev.bild) { img.src = ev.bild; img.onerror = () => img.removeAttribute("src"); } else img.removeAttribute("src");
+      const talk = speakLine(sentence(ev));
+      if (ev.menschen) {
+        await pauseMs(2600);
+        if (run !== alarmRun) return;
+        $("alarm-einheit").textContent = "MENSCHEN IM GEBIET";
+        countUp($("alarm-zahl"), ev.menschen, 0, 1800);
+      }
+      await talk;
+      await pauseMs(900);
+    }
+    if (run !== alarmRun) return;
+    alarmEv = null; placeAlarm();
+    $("alarm-titel").textContent = `${data.ereignisse.length} KATASTROPHEN`; $("alarm-zahl").textContent = ""; $("alarm-einheit").textContent = ""; $("alarm-stufe").textContent = ""; $("alarm-sub").textContent = `Quelle: ${data.quelle}`; $("alarm-bild").removeAttribute("src");
+    flyToWorld();
+    await speakLine(`${data.ereignisse.length} Katastrophen in wenigen Wochen, Chef. Und hier merkt keiner was davon.`);
+    if (run === alarmRun) setTimeout(() => { if (run === alarmRun) stopAlarm(); }, 2500);
+  }
+  $("lage-alarm-btn")?.addEventListener("click", () => playAlarm());
+  $("alarm-x")?.addEventListener("click", () => stopAlarm());
+  window.FridayAlarm = { play: playAlarm, stop: stopAlarm };
+  // Von außen (Länder-Fenster): Lagezentrum öffnen und direkt ein Land anfliegen
+  // Bewertung aus dem Sprach-Briefing anzeigen (Friday liest die Einschätzung selbst vor).
+  function zeigeBewertung(id, wert) {
+    const box = $("lage-assess");
+    const label = { gut: "GUT", schlecht: "SCHLECHT", gemischt: "GEMISCHT" }[wert];
+    if (!box || !label || selected !== String(id)) return;
+    box.innerHTML = `<span class="rating ${wert}">${label}</span><span class="speaking-note">🔊 Friday spricht</span>`;
+    const c = countries.find((x) => x.id === String(id));
+    if (c) { c.bewertung = wert; render(); }
+  }
+  window.FridayLage = {
+    open,
+    offen: () => !$("lage").classList.contains("hidden"),
+    showCountry: async (id, opts = {}) => {
+      leicht = Boolean(opts.leicht);
+      if (leicht) detailAus();
+      // v2.0.1: Auf dem iPhone bricht ein startendes Video (auch stumm) Fridays Stimme ab. Spricht sie
+      // gleich (stumm = Friday erzählt selbst, z. B. Welt-Runde), starten Videos und Live-Kamera erst per Tipp.
+      open(opts); await mapReady; await select(String(id), { ohneAutoplay: AUF_IOS && Boolean(opts.stumm) });
+      if (opts.bewertung) zeigeBewertung(id, opts.bewertung);
+    },
+  };
+
+  // ---------- Robuster YouTube-Player ----------
+  // Lädt die YouTube-IFrame-API einmal; der Player überspringt nicht einbettbare
+  // Videos (Fehler 150/153/100/101) automatisch, damit immer direkt etwas läuft.
+  let ytApiReady = null;
+  function loadYtApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (ytApiReady) return ytApiReady;
+    ytApiReady = new Promise((resolve) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(); };
+      if (!document.getElementById("yt-iframe-api")) {
+        const s = document.createElement("script");
+        s.id = "yt-iframe-api"; s.src = "https://www.youtube.com/iframe_api";
+        document.head.append(s);
+      }
+    });
+    return ytApiReady;
+  }
+  // Baut einen Player in container, spielt ids der Reihe nach, überspringt kaputte.
+  // Gibt ein Handle mit play(vid) und onActive-Callback (für aktive Miniatur).
+  async function mountYtPlayer(container, ids, { muted = true, onActive } = {}) {
+    if (!container || !ids || !ids.length) return null;
+    try { await Promise.race([loadYtApi(), new Promise((r) => setTimeout(r, 3500))]); } catch { /* API nicht erreichbar */ }
+    if (!window.YT || !window.YT.Player) {
+      container.innerHTML = `<iframe src="${ytEmbed(ids[0], muted)}" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+      return { play: (vid) => { const f = container.querySelector("iframe"); if (f) f.src = ytEmbed(vid, false); } };
+    }
+    container.innerHTML = '<div class="yt-mount"></div><a class="yt-fallback hidden" target="_blank" rel="noopener noreferrer"></a>';
+    const fb = container.lastElementChild;
+    let list = ids.slice();
+    let idx = 0;
+    let autoSkip = true; // beim ersten Laden kaputte Videos überspringen; nach Klick nicht
+    const showFallback = (vid) => {
+      fb.href = `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`;
+      fb.innerHTML = `<img src="https://img.youtube.com/vi/${encodeURIComponent(vid)}/hqdefault.jpg" alt="" onerror="this.style.display='none'">
+        <span class="yt-fb-play">▶</span>
+        <span class="yt-fb-note">Dieses Video erlaubt kein Einbetten · auf YouTube ansehen</span>`;
+      fb.classList.remove("hidden");
+      if (onActive) onActive(vid);
+    };
+    const hideFallback = () => fb.classList.add("hidden");
+    const player = new window.YT.Player(container.firstElementChild, {
+      width: "100%", height: "100%", videoId: list[0],
+      playerVars: { autoplay: 1, mute: muted ? 1 : 0, playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+      events: {
+        onReady: (e) => { try { if (muted) e.target.mute(); e.target.playVideo(); } catch { /* egal */ } if (onActive) onActive(list[idx]); },
+        onStateChange: (e) => { if (e.data === 1 || e.data === 3) hideFallback(); }, // läuft -> Hinweis weg
+        onError: () => { // nicht einbettbar
+          if (autoSkip && idx < list.length - 1) { idx++; try { player.loadVideoById(list[idx]); } catch { /* egal */ } if (onActive) onActive(list[idx]); }
+          else showFallback(list[idx]); // nichts mehr/Klick -> Vorschau + YouTube-Link statt Fehler
+        },
+      },
+    });
+    return {
+      play: (vid) => { autoSkip = false; hideFallback(); idx = Math.max(0, list.indexOf(vid)); try { player.loadVideoById(vid); } catch { /* egal */ } if (onActive) onActive(vid); },
+    };
+  }
+
+  // ---------- Welt-Videos: aktuelle Nachrichten-Videos direkt im Weltgeschehen ----------
+  let worldVids = null, worldPlayer = null;
+  async function openWorldVideos() {
+    const box = $("lage-vids");
+    if (!box) return;
+    box.classList.remove("hidden");
+    const player = $("lage-vids-player"), thumbs = $("lage-vids-thumbs");
+    const titleEl = box.querySelector(".lage-vids-top h2");
+    if (player) player.innerHTML = `<div class="lz-skel-video"></div>`;
+    if (thumbs) thumbs.innerHTML = "";
+    // Ist ein Land gewählt? Dann dessen Videos, sonst Welt-Videos.
+    const c = selected ? countries.find((x) => x.id === selected) : null;
+    if (titleEl) titleEl.textContent = c ? `📺 Videos: ${c.name}` : "📺 Welt-Videos";
+    try {
+      let ids = [];
+      if (c) {
+        const m = await (await api(`/api/lage/${c.id}/medien`)).json();
+        ids = m.videos && m.videos.length ? m.videos : (m.video ? [m.video] : []);
+      } else {
+        if (!worldVids) worldVids = await (await api("/api/lage-videos")).json();
+        ids = worldVids.videos || [];
+      }
+      if (!ids.length) { if (player) player.innerHTML = `<p class="muted" style="padding:16px">Gerade keine Videos gefunden.</p>`; return; }
+      const markActive = (vid) => thumbs?.querySelectorAll(".lz-thumb").forEach((x) => x.classList.toggle("on", x.dataset.vid === vid));
+      worldPlayer = await mountYtPlayer(player, ids, { muted: true, onActive: markActive });
+      if (thumbs) {
+        thumbs.innerHTML = ids.map((vid, k) =>
+          `<button type="button" class="lz-thumb${k === 0 ? " on" : ""}" data-vid="${escapeHtml(vid)}" title="Dieses Video abspielen">
+             <img loading="lazy" src="https://img.youtube.com/vi/${encodeURIComponent(vid)}/mqdefault.jpg" alt="Video ${k + 1}" onerror="this.closest('button').remove()">
+             <span class="play">▶</span></button>`).join("");
+        thumbs.querySelectorAll(".lz-thumb").forEach((b) => b.addEventListener("click", () => worldPlayer?.play(b.dataset.vid)));
+      }
+    } catch { if (player) player.innerHTML = `<p class="error" style="padding:16px">Videos konnten nicht geladen werden.</p>`; }
+  }
+  function closeWorldVideos() {
+    $("lage-vids")?.classList.add("hidden");
+    const p = $("lage-vids-player"); if (p) p.innerHTML = ""; // stoppt das Video
+    worldPlayer = null;
+  }
+  $("lage-videos-btn")?.addEventListener("click", openWorldVideos);
+  $("lage-vids-x")?.addEventListener("click", closeWorldVideos);
+
+  // iPhone/iPad (auch iPad mit "Desktop-Seite"): Video-Wiedergabe nimmt dort der Stimme den Ton.
+  const AUF_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  async function select(id, { ohneAutoplay = false } = {}) {
+    selected = id;
+    showSide(true);
+    document.querySelectorAll(".lage-region-tab.active").forEach((b) => b.classList.remove("active"));
+    render();
+    const c = countries.find((x) => x.id === id);
+    $("lage-land").textContent = c ? c.name : "Land";
+    await mapReady;
+    flyToCountry(id);
+    const box = $("lage-detail");
+    box.className = "";
+    box.innerHTML = `<p class="muted">Lade Meldungen...</p>`;
+    try {
+      const data = await (await api(`/api/lage/${id}`)).json();
+      if (data.error) throw new Error(data.error);
+      if (selected !== id) return;
+      const news = data.meldungen.slice(0, 14);
+      box.innerHTML = `
+        <div id="lage-info" class="lz-stats"><span class="lz-stat skel"></span><span class="lz-stat skel"></span><span class="lz-stat skel"></span></div>
+        <div id="lage-assess" class="lage-assess">
+          <button id="lage-assess-btn" class="lz-assess-btn"><span class="lz-pulse"></span>Friday, schätz die Lage ein</button>
+        </div>
+        ${c ? lzSection("Live-Bild", "🛰", satBlock(c.lon, c.lat, c.name)) : ""}
+        ${lzSection("Videos", "▶", `<div id="lage-video" class="lage-video-wrap"><div class="lz-skel-video"></div></div>`, "lz-sec-video")}
+        ${lzSection("Bilder", "◧", `<div id="lage-media" class="lage-media"><div class="lage-fotos lage-skeleton"><span></span><span></span><span></span></div></div>`, "lz-sec-media")}
+        ${lzSection(`Meldungen <b class="lz-count">${news.length}</b>`, "≡", newsHtml(news))}`;
+      $("lage-assess-btn").addEventListener("click", () => assess(id));
+      box.querySelector(".lage-satview")?.addEventListener("click", () => { if (c) openSat(c.lon, c.lat, 6, c.name); });
+      loadInfo(id);
+      loadMedia(id, { ohneAutoplay });
+      if (!leicht) {
+        loadShipsFor({ near: `${c?.lon},${c?.lat}` });
+        loadPlanesFor({ near: `${c?.lon},${c?.lat}` });
+      }
+    } catch (err) {
+      box.innerHTML = `<p class="error">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  // Echte Bilder aus aktuellen Nachrichten (GDELT).
+  async function loadNewsImages(id) {
+    const wrap = $("lage-newsimg");
+    if (!wrap) return;
+    try {
+      const imgs = await (await api(`/api/lage/${id}/nachrichten-bilder`)).json();
+      if (selected !== id || !wrap.isConnected) return;
+      wrap.classList.remove("lage-skeleton");
+      if (!Array.isArray(imgs) || !imgs.length) { wrap.remove(); return; }
+      wrap.innerHTML = imgs.slice(0, 9).map((f) =>
+        `<a href="${escapeHtml(f.seite || f.bild)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(f.titel)}${f.quelle ? " · " + escapeHtml(f.quelle) : ""}">
+           <img loading="lazy" src="${escapeHtml(f.bild)}" alt="${escapeHtml(f.titel)}" onerror="this.closest('a').remove()"></a>`).join("");
+    } catch {
+      wrap.remove();
+    }
+  }
+
+  // Steckbrief zum Land (Flagge, Hauptstadt, Einwohner, Währung, Luft) – alles kostenlos.
+  async function loadInfo(id) {
+    const wrap = $("lage-info");
+    if (!wrap) return;
+    try {
+      const i = await (await api(`/api/lage/${id}/info`)).json();
+      if (selected !== id || !wrap.isConnected || i.error) return;
+      // Flagge neben den Ländernamen in die Überschrift.
+      const h = $("lage-land");
+      if (h && i.flagge && !h.querySelector(".lage-flag")) h.insertAdjacentHTML("afterbegin", `<span class="lage-flag">${escapeHtml(i.flagge)}</span> `);
+      // Steckbrief als kleine Kacheln.
+      const tiles = [];
+      const tile = (label, value, cls = "") => tiles.push(`<div class="lz-stat ${cls}"><small>${label}</small><b>${escapeHtml(value)}</b></div>`);
+      if (i.hauptstadt) tile("Hauptstadt", i.hauptstadt);
+      if (i.einwohner) tile("Einwohner", i.einwohner >= 1e6 ? `${(i.einwohner / 1e6).toFixed(1).replace(".", ",")} Mio.` : Math.round(i.einwohner).toLocaleString("de-DE"));
+      if (i.waehrung) tile("Währung", i.waehrung);
+      if (i.region) tile("Region", i.region);
+      if (i.luft && i.luft.luftqualitaet_index != null) {
+        const b = String(i.luft.bewertung || "");
+        tile("Luft", b, /schlecht|ungesund|sehr/i.test(b) ? "bad" : /gut/i.test(b) ? "good" : "");
+      }
+      wrap.innerHTML = tiles.join("");
+      if (!tiles.length) wrap.remove();
+    } catch { wrap.remove(); }
+  }
+
+  // Öffentliche Kameras/Videos als Links + Fotos als Rückfall, falls keine Nachrichtenbilder.
+  async function loadMedia(id, { ohneAutoplay = false } = {}) {
+    const wrap = $("lage-media");
+    if (!wrap) return;
+    try {
+      const m = await (await api(`/api/lage/${id}/medien`)).json();
+      if (selected !== id || !wrap.isConnected) return;
+      // Mehrere aktuelle Videos als anklickbare Vorschau (öffnen das echte Video).
+      const vids = (m.videos && m.videos.length ? m.videos : (m.video ? [m.video] : []));
+      const vbox = $("lage-video");
+      if (vbox) {
+        // Echte Live-Kamera (Windy) automatisch, darunter aktuelle Videos (erstes spielt automatisch).
+        let html = "";
+        if (ohneAutoplay && (m.webcam?.embed || vids.length)) {
+          // v2.0.1 iPhone: nichts von selbst abspielen, solange Friday spricht. Ein Tipp startet das Video
+          // (und hält die Welt-Runde an, damit Video und Stimme sich nicht gegenseitig abwürgen).
+          const vorschau = vids.slice(0, 8);
+          vbox.innerHTML = `${m.webcam?.embed ? `<button type="button" class="chip lz-cam-tipp">📹 Live-Kamera${m.webcam.titel ? " · " + escapeHtml(m.webcam.titel) : ""} ansehen</button>` : ""}
+            ${vorschau.length ? `<div class="lz-thumbs lz-tipp">${vorschau.map((vid) =>
+              `<button type="button" class="lz-thumb" data-vid="${escapeHtml(vid)}" title="Video abspielen">
+                 <img loading="lazy" src="https://img.youtube.com/vi/${encodeURIComponent(vid)}/mqdefault.jpg" alt="Video" onerror="this.closest('button').remove()">
+                 <span class="play">▶</span></button>`).join("")}</div>
+              <p class="muted lz-tipp-hinweis">Antippen zum Abspielen</p>` : ""}`;
+          const anhalten = () => { try { window.FridayWelttour?.pause?.(); } catch { /* egal */ } };
+          vbox.querySelector(".lz-cam-tipp")?.addEventListener("click", (e) => {
+            anhalten();
+            e.currentTarget.outerHTML = `<div class="lage-player livecam"><iframe src="${escapeHtml(m.webcam.embed)}" title="Live-Kamera" allow="autoplay; fullscreen"></iframe>
+              <span class="vlabel">📹 Live-Kamera · ${escapeHtml(m.webcam.titel || "")}</span></div>`;
+          });
+          vbox.querySelectorAll(".lz-tipp .lz-thumb").forEach((b) => b.addEventListener("click", async () => {
+            anhalten();
+            const start = b.dataset.vid;
+            const rest = vorschau.filter((v) => v !== start);
+            vbox.querySelector(".lz-tipp")?.remove(); vbox.querySelector(".lz-tipp-hinweis")?.remove();
+            const ziel = document.createElement("div");
+            ziel.className = "lage-player lz-main"; ziel.id = "lage-mainvid";
+            vbox.append(ziel);
+            await mountYtPlayer(ziel, [start, ...rest], { muted: false });
+          }));
+        } else {
+        if (m.webcam && m.webcam.embed) {
+          html += `<div class="lage-player livecam">
+            <iframe src="${escapeHtml(m.webcam.embed)}" title="Live-Kamera" allow="autoplay; fullscreen" loading="lazy"></iframe>
+            <span class="vlabel">📹 Live-Kamera · ${escapeHtml(m.webcam.titel || "")}</span></div>`;
+        }
+        if (vids.length) {
+          html += `<div class="lage-player lz-main" id="lage-mainvid"></div>
+            ${vids.length > 1 ? `<div class="lz-thumbs">${vids.slice(0, 8).map((vid, k) =>
+              `<button type="button" class="lz-thumb${k === 0 ? " on" : ""}" data-vid="${escapeHtml(vid)}" title="Dieses Video abspielen">
+                 <img loading="lazy" src="https://img.youtube.com/vi/${encodeURIComponent(vid)}/mqdefault.jpg" alt="Video ${k + 1}" onerror="this.closest('button').remove()">
+                 <span class="play">▶</span></button>`).join("")}</div>` : ""}`;
+        }
+        if (!html) vbox.innerHTML = `<p class="muted lz-empty">Gerade keine Videos gefunden.</p>`;
+        else vbox.innerHTML = html;
+        if (vids.length) {
+          // Robuster Player: überspringt nicht einbettbare Videos automatisch (Fehler 153).
+          const markActive = (vid) => vbox.querySelectorAll(".lz-thumb").forEach((x) => x.classList.toggle("on", x.dataset.vid === vid));
+          const cvp = await mountYtPlayer($("lage-mainvid"), vids, { muted: true, onActive: markActive });
+          vbox.querySelectorAll(".lz-thumb").forEach((b) => b.addEventListener("click", () => cvp?.play(b.dataset.vid)));
+        }
+        }
+      }
+      if (m.nachrichten_videos && vbox) vbox.insertAdjacentHTML("beforeend", `<a class="lz-more" href="${escapeHtml(m.nachrichten_videos)}" target="_blank" rel="noopener noreferrer">Mehr Videos ansehen ↗</a>`);
+      wrap.innerHTML = `<div id="lage-images" class="lage-fotos lz-gallery lage-skeleton"><span></span><span></span><span></span></div>`;
+      loadImages(id, m.fotos || []);
+    } catch {
+      document.querySelectorAll("#lage-detail .lz-sec-video, #lage-detail .lz-sec-media").forEach((n) => n.remove());
+    }
+  }
+
+  // Aktuelle Bilder: zuerst Nachrichtenbilder (GDELT), sonst allgemeine Fotos (Openverse).
+  function imgHtml(list) {
+    return list.map((f, k) => `<button type="button" class="lz-ph${k === 0 ? " big" : ""}" data-k="${k}" title="${escapeHtml(f.titel || "")}">
+        <img loading="lazy" src="${escapeHtml(f.bild)}" alt="${escapeHtml(f.titel || "")}" onerror="this.closest('button').remove()">
+        ${f.quelle ? `<span class="lz-ph-src">${escapeHtml(f.quelle)}</span>` : ""}</button>`).join("");
+  }
+  async function loadImages(id, fallback) {
+    const wrap = $("lage-images");
+    if (!wrap) return;
+    let news = [];
+    try { news = await (await api(`/api/lage/${id}/nachrichten-bilder`)).json(); } catch { /* optional */ }
+    if (selected !== id || !wrap.isConnected) return;
+    wrap.classList.remove("lage-skeleton");
+    const list = (Array.isArray(news) && news.length ? news : fallback).filter((f) => f && f.bild).slice(0, 9);
+    if (!list.length) { wrap.closest(".lz-sec")?.remove(); return; }
+    wrap.innerHTML = imgHtml(list);
+    wrap.querySelectorAll(".lz-ph").forEach((b) => b.addEventListener("click", () => { lbList = list; showLightbox(Number(b.dataset.k)); }));
+    // Top-Meldung mit dem ersten Nachrichtenbild schmücken.
+    const top = document.querySelector("#lage-detail .lz-n.top .lz-n-img");
+    if (top && Array.isArray(news) && news.length) {
+      const img = new Image();
+      img.onload = () => { top.style.backgroundImage = `url("${encodeURI(news[0].bild)}")`; top.closest(".lz-n").classList.add("has-img"); };
+      img.src = news[0].bild;
+    }
+  }
+
+  async function assess(id) {
+    const box = $("lage-assess");
+    box.innerHTML = `<p class="muted">Friday analysiert die Meldungen...</p>`;
+    try {
+      const res = await api(`/api/lage/${id}/einschaetzung`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Fehler");
+      if (selected !== id) return;
+      const label = { gut: "GUT", schlecht: "SCHLECHT", gemischt: "GEMISCHT" }[data.bewertung];
+      // Nur vorlesen: Text nur zeigen, wenn Vorlesen aus ist.
+      const voiceOn = $("voice-toggle")?.checked;
+      box.innerHTML = `<span class="rating ${data.bewertung}">${label}</span>${voiceOn ? '<span class="speaking-note">🔊 Friday spricht</span>' : `<p>${escapeHtml(data.zusammenfassung)}</p>`}`;
+      const c = countries.find((x) => x.id === id);
+      if (c) { c.bewertung = data.bewertung; render(); }
+      say(data.zusammenfassung);
+    } catch (err) {
+      box.innerHTML = `<p class="error">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  // Erdbeben-Schalter
+  document.addEventListener("change", (e) => {
+    if (e.target?.id === "lage-quakes-on") renderQuakes();
+  });
+})();

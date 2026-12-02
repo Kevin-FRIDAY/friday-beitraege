@@ -1,0 +1,167 @@
+# natur|Natur & Wissenschaft|🔬
+# Titel|Text|Aliase
+Photosynthese|Bei der Photosynthese machen Pflanzen aus Sonnenlicht, Wasser und Kohlendioxid Zucker und geben dabei Sauerstoff ab.|fotosynthese
+Atom|Ein Atom ist der kleinste Baustein eines chemischen Elements. Es hat einen Kern aus Protonen und Neutronen, um den Elektronen kreisen.|atome
+Molekül|Ein Molekül besteht aus mehreren verbundenen Atomen. Wasser ist H2O: zwei Wasserstoffatome und ein Sauerstoffatom.|moleküle,molekuel
+Wasser|Wasser, H2O, gefriert bei 0 Grad Celsius und kocht auf Meereshöhe bei 100 Grad. Am dichtesten ist es bei 4 Grad, darum frieren Seen von oben zu.|h2o
+Kohlendioxid|Kohlendioxid, CO2, entsteht beim Verbrennen und beim Ausatmen. Es ist ein Treibhausgas und der Hauptgrund für den Klimawandel.|co2,kohlenstoffdioxid
+Klimawandel|Der Klimawandel ist die Erwärmung der Erde vor allem durch Treibhausgase aus Kohle, Öl und Gas. Die Erde ist schon etwa 1,3 Grad wärmer als vor der Industrialisierung.|erderwärmung,globale erwärmung
+Treibhauseffekt|Der Treibhauseffekt hält Wärme in der Atmosphäre fest. Natürlich ist er lebenswichtig, zu viel CO2 verstärkt ihn aber.|treibhausgase
+Ozonschicht|Die Ozonschicht in 15 bis 35 Kilometern Höhe schützt vor UV-Strahlung. Das Ozonloch erholt sich seit dem Verbot der FCKW langsam.|ozonloch
+DNA|Die DNA ist das Erbgut aller Lebewesen, ein Doppelstrang in Form einer Spirale, der Doppelhelix. Sie enthält den Bauplan des Körpers.|dns,erbgut
+Gen|Ein Gen ist ein Abschnitt der DNA, der den Bauplan für ein bestimmtes Merkmal enthält. Der Mensch hat etwa 20.000 Gene.|gene
+Zelle|Die Zelle ist die kleinste Einheit des Lebens. Der Mensch besteht aus rund 30 bis 40 Billionen Zellen.|zellen
+Bakterien|Bakterien sind winzige Einzeller. Die meisten sind harmlos oder nützlich, etwa im Darm, einige machen krank. Gegen sie helfen Antibiotika.|bakterium
+Virus|Ein Virus ist viel kleiner als ein Bakterium und kann sich nur in fremden Zellen vermehren. Antibiotika helfen nicht gegen Viren.|viren
+Evolution|Evolution ist die Entwicklung der Lebewesen über sehr lange Zeit durch Veränderung und natürliche Auslese, beschrieben von Charles Darwin.|evolutionstheorie
+Dinosaurier|Dinosaurier lebten vor etwa 230 bis 66 Millionen Jahren. Ein Asteroideneinschlag in Mexiko trug zu ihrem Aussterben bei. Vögel sind ihre heutigen Nachfahren.|dinos,dino
+Schwerkraft auf der Erde|Auf der Erde fallen Dinge mit 9,81 Metern pro Sekunde zum Quadrat. Ohne Luftwiderstand fallen eine Feder und ein Hammer gleich schnell.|fallbeschleunigung
+Schall|Schall sind Druckwellen in der Luft. In Luft ist er etwa 343 Meter pro Sekunde schnell. Zählt man nach dem Blitz die Sekunden bis zum Donner und teilt durch 3, hat man die Entfernung in Kilometern.|schallgeschwindigkeit,blitz entfernung
+Blitz|Ein Blitz ist eine riesige elektrische Entladung, bis zu 30.000 Grad heiß. Im Gewitter ist man im Auto sicher, weil es wie ein Faradayscher Käfig wirkt.|blitze,gewitter
+Regenbogen|Ein Regenbogen entsteht, wenn Sonnenlicht in Regentropfen gebrochen wird. Die Farben sind Rot, Orange, Gelb, Grün, Blau, Indigo und Violett. Man sieht ihn nur mit der Sonne im Rücken.|regenbogen farben
+Elektrischer Strom|Strom ist fließende elektrische Ladung. Spannung misst man in Volt, Stromstärke in Ampere, Leistung in Watt. In deutschen Steckdosen sind es 230 Volt.|strom,volt,ampere
+Watt|Watt ist die Einheit der Leistung. Eine Kilowattstunde ist die Energie, wenn ein Gerät mit 1.000 Watt eine Stunde läuft. Eine kWh kostet in Deutschland etwa 30 bis 40 Cent.|kilowattstunde,kwh
+Magnetismus|Magnete haben einen Nord- und einen Südpol. Gleiche Pole stoßen sich ab, ungleiche ziehen sich an. Auch die Erde ist ein riesiger Magnet.|magnet
+Aggregatzustand|Stoffe können fest, flüssig oder gasförmig sein. Wasser ist Eis, Wasser oder Dampf.|aggregatzustände
+Energieerhaltung|Energie geht nie verloren, sie wird nur umgewandelt, zum Beispiel von Bewegung in Wärme.|energieerhaltungssatz
+Relativitätstheorie|Einsteins Relativitätstheorie sagt unter anderem: Zeit und Raum sind nicht fest, bei hoher Geschwindigkeit vergeht die Zeit langsamer, und Masse ist Energie, E gleich m c Quadrat.|e=mc2,e gleich mc quadrat
+Quantenphysik|Die Quantenphysik beschreibt die Welt der kleinsten Teilchen. Dort verhalten sich Dinge sehr seltsam, ein Teilchen kann an mehreren Orten gleichzeitig wahrscheinlich sein.|quantenmechanik
+Kernspaltung|Bei der Kernspaltung werden schwere Atomkerne wie Uran gespalten. Dabei wird viel Energie frei, genutzt in Kernkraftwerken. Entdeckt 1938 von Otto Hahn.|kernkraft,atomkraft
+Kernfusion|Bei der Kernfusion verschmelzen leichte Atomkerne. So leuchtet die Sonne. Fusionskraftwerke sind noch in Entwicklung.|fusion,fusionsreaktor
+Erneuerbare Energie|Erneuerbare Energien sind Sonne, Wind, Wasser, Biomasse und Erdwärme. In Deutschland kommt inzwischen mehr als die Hälfte des Stroms daraus.|erneuerbare energien,ökostrom
+Wärmepumpe|Eine Wärmepumpe holt Wärme aus Luft, Erde oder Wasser und bringt sie ins Haus, ähnlich wie ein Kühlschrank rückwärts. Aus 1 Teil Strom macht sie etwa 3 bis 4 Teile Wärme.|waermepumpe
+Erdbeben|Erdbeben entstehen, wenn sich Platten der Erdkruste ruckartig verschieben. Ihre Stärke misst man mit der Magnitude, früher Richterskala.|richterskala,beben
+Vulkan|Ein Vulkan ist eine Öffnung in der Erdkruste, aus der Magma als Lava austritt. Aktive Vulkane in Europa sind zum Beispiel Ätna, Vesuv und die auf Island.|vulkane
+Plattentektonik|Die Erdkruste besteht aus großen Platten, die sich jedes Jahr wenige Zentimeter bewegen, etwa so schnell wie Fingernägel wachsen.|kontinentaldrift
+Erdkern|Der Erdkern ist etwa so heiß wie die Oberfläche der Sonne, rund 5.000 bis 6.000 Grad, und besteht vor allem aus Eisen und Nickel.|inneres der erde
+Atmosphäre|Die Atmosphäre ist die Lufthülle der Erde. Sie besteht aus etwa 78 Prozent Stickstoff, 21 Prozent Sauerstoff und rund 1 Prozent Argon.|lufthülle,luft
+Wolken|Wolken bestehen aus winzigen Wassertröpfchen oder Eiskristallen. Eine normale Haufenwolke wiegt so viel wie etwa 100 Elefanten.|wolke
+Hurrikan|Ein Hurrikan ist ein tropischer Wirbelsturm über dem Atlantik. Im Pazifik heißt er Taifun, im Indischen Ozean Zyklon. Ab 119 Kilometern pro Stunde Wind spricht man davon.|taifun,zyklon,wirbelsturm
+Tornado|Ein Tornado ist ein kleiner, aber extrem heftiger Luftwirbel, der vom Gewitter bis zum Boden reicht. Auch in Deutschland gibt es jedes Jahr einige.|windhose
+Golfstrom|Der Golfstrom ist eine warme Meeresströmung, die Wärme aus der Karibik nach Europa bringt und unser Klima mild macht.|golfstrom europa
+Pi|Pi ist das Verhältnis von Kreisumfang zu Durchmesser, etwa 3,14159. Die Ziffern hören nie auf und wiederholen sich nicht.|kreiszahl,π
+Primzahl|Eine Primzahl ist nur durch 1 und sich selbst teilbar: 2, 3, 5, 7, 11, 13, 17, 19, 23 und so weiter. 2 ist die einzige gerade Primzahl.|primzahlen
+Fibonacci-Folge|In der Fibonacci-Folge ist jede Zahl die Summe der beiden vorherigen: 1, 1, 2, 3, 5, 8, 13, 21, 34. Sie taucht oft in der Natur auf, etwa bei Sonnenblumen.|fibonacci
+Goldener Schnitt|Der Goldene Schnitt ist ein Teilungsverhältnis von etwa 1 zu 1,618, das als besonders harmonisch gilt.|goldener schnitt verhältnis
+Satz des Pythagoras|Im rechtwinkligen Dreieck gilt: a Quadrat plus b Quadrat gleich c Quadrat. c ist die längste Seite gegenüber dem rechten Winkel.|pythagoras formel
+Kreisfläche|Die Fläche eines Kreises ist Pi mal Radius zum Quadrat, der Umfang ist 2 mal Pi mal Radius.|kreis fläche,kreisumfang
+Prozentrechnung|Prozent heißt von Hundert. 20 Prozent von 50 rechnet man 50 mal 20 durch 100, also 10.|prozent rechnen,prozentrechnen
+Dreisatz|Mit dem Dreisatz rechnet man von einer Menge auf eine andere: Kosten 3 Äpfel 1,50 Euro, kostet einer 50 Cent, also kosten 7 Äpfel 3,50 Euro.|dreisatz rechnen
+Durchschnitt|Den Durchschnitt, das arithmetische Mittel, bekommt man, indem man alle Werte addiert und durch ihre Anzahl teilt.|mittelwert
+Unendlich|Unendlich ist keine Zahl, sondern beschreibt etwas ohne Ende. Das Zeichen sieht aus wie eine liegende Acht.|unendlichkeit
+Null|Die Null als Zahl kam aus Indien über die arabische Welt nach Europa. Durch Null kann man nicht teilen.|0
+Römische Zahlen|Römische Zahlen: I gleich 1, V gleich 5, X gleich 10, L gleich 50, C gleich 100, D gleich 500, M gleich 1000. 2026 ist MMXXVI.|römische ziffern
+Kalorie|Eine Kilokalorie ist die Energie, die man braucht, um einen Liter Wasser um ein Grad zu erwärmen. Ein Erwachsener braucht etwa 2.000 bis 2.500 Kilokalorien am Tag.|kalorien,kcal
+Ökosystem|Ein Ökosystem ist eine Lebensgemeinschaft von Pflanzen, Tieren und Mikroorganismen samt ihrer Umgebung, zum Beispiel ein Wald oder ein See.|ökosystem natur
+Nahrungskette|In einer Nahrungskette frisst ein Lebewesen das andere, etwa Gras, Hase, Fuchs.|nahrungsnetz
+Bienen|Bienen bestäuben einen großen Teil unserer Nutzpflanzen. Für ein Glas Honig fliegen sie etwa 100.000 Kilometer.|biene,honigbiene
+Bäume|Bäume speichern CO2. Eine große Buche bindet etwa 12 Kilo CO2 im Jahr. Der älteste bekannte Baum ist über 4.800 Jahre alt.|baum
+Regenwald|Tropische Regenwälder wie am Amazonas beherbergen mehr als die Hälfte aller Tier- und Pflanzenarten der Erde.|amazonas regenwald
+Wüste|Eine Wüste ist ein Gebiet mit sehr wenig Niederschlag. Die größte ist die Antarktis, die größte heiße Wüste die Sahara.|wüsten
+Mikroplastik|Mikroplastik sind Plastikteilchen kleiner als 5 Millimeter. Man findet sie inzwischen überall, sogar im Blut von Menschen.|plastik im meer
+Proton|Ein Proton ist ein positiv geladenes Teilchen im Atomkern. Die Anzahl der Protonen bestimmt das Element.|protonen
+Neutron|Ein Neutron ist ein ungeladenes Teilchen im Atomkern.|neutronen
+Elektron|Ein Elektron ist ein winziges, negativ geladenes Teilchen, das den Atomkern umgibt und Strom leitet.|elektronen
+Isotop|Isotope sind Atome desselben Elements mit unterschiedlich vielen Neutronen, etwa Kohlenstoff-12 und Kohlenstoff-14.|isotope
+Radioaktivität|Radioaktive Atomkerne zerfallen von selbst und senden dabei Strahlung aus.|radioaktiv,strahlung
+Halbwertszeit|Die Halbwertszeit ist die Zeit, nach der die Hälfte eines radioaktiven Stoffs zerfallen ist.|
+C14-Methode|Mit der Radiokarbonmethode bestimmt man das Alter organischer Funde bis etwa 50.000 Jahre.|radiokarbon,c 14
+Periodensystem|Das Periodensystem ordnet alle 118 chemischen Elemente nach Ordnungszahl, Dmitri Mendelejew stellte es 1869 auf.|periodensystem der elemente
+Chemische Reaktion|Bei einer chemischen Reaktion entstehen aus Ausgangsstoffen neue Stoffe, etwa beim Verbrennen.|
+Oxidation|Oxidation ist eine Reaktion mit Sauerstoff oder Elektronenabgabe, Rost ist oxidiertes Eisen.|rost
+Säure und Base|Säuren haben einen pH-Wert unter 7, Basen oder Laugen über 7, Wasser ist mit 7 neutral.|ph wert
+pH-Wert|Der pH-Wert zeigt, wie sauer oder basisch etwas ist: Zitronensaft etwa 2, Wasser 7, Seife etwa 10.|
+Salz Chemie|Kochsalz ist Natriumchlorid, NaCl.|natriumchlorid
+Kohlenstoff|Kohlenstoff ist die Grundlage allen Lebens, Diamant und Graphit bestehen beide aus reinem Kohlenstoff.|
+Sauerstoff Luft|Die Luft besteht zu etwa 78 Prozent aus Stickstoff, 21 Prozent Sauerstoff und knapp 1 Prozent Argon.|luft zusammensetzung
+Ozon|Ozon ist eine Form von Sauerstoff aus drei Atomen, oben schützt es vor UV-Strahlung, am Boden reizt es die Atemwege.|
+Methan|Methan ist ein starkes Treibhausgas, das etwa aus Rindermägen, Reisfeldern und Erdgas stammt.|
+Wasserstoff Energie|Wasserstoff kann als Energiespeicher dienen, beim Verbrennen entsteht nur Wasser.|wasserstoff auto
+Legierung|Eine Legierung ist eine Mischung aus Metallen, etwa Bronze aus Kupfer und Zinn oder Messing aus Kupfer und Zink.|bronze,messing,stahl
+Siedepunkt|Wasser siedet auf Meereshöhe bei 100 Grad, auf der Zugspitze schon bei etwa 90 Grad.|wann kocht wasser
+Gefrierpunkt|Wasser gefriert bei 0 Grad, Salzwasser erst bei niedrigeren Temperaturen, darum streut man Salz.|
+Anomalie des Wassers|Wasser ist bei 4 Grad am dichtesten, darum frieren Seen von oben zu und Fische überleben unten.|
+Absoluter Nullpunkt|Der absolute Nullpunkt liegt bei minus 273,15 Grad Celsius oder 0 Kelvin, kälter geht es nicht.|null kelvin
+Kelvin|Kelvin ist die Temperatureinheit der Physik, 0 Grad Celsius sind 273,15 Kelvin.|
+Fahrenheit umrechnen|Celsius in Fahrenheit: mal 1,8 plus 32. 20 Grad Celsius sind 68 Grad Fahrenheit.|celsius fahrenheit
+Druck|Druck ist Kraft pro Fläche. Der Luftdruck auf Meereshöhe beträgt etwa 1.013 Hektopascal.|luftdruck
+Newtonsche Gesetze|Newtons Gesetze: Ein Körper bleibt in Ruhe oder Bewegung, wenn keine Kraft wirkt. Kraft ist Masse mal Beschleunigung. Zu jeder Kraft gibt es eine Gegenkraft.|bewegungsgesetze
+Trägheit|Trägheit ist das Bestreben eines Körpers, in seinem Bewegungszustand zu bleiben, deshalb fliegt man bei einer Vollbremsung nach vorne.|
+Reibung|Reibung bremst Bewegungen, ohne sie könnten wir nicht laufen.|
+Hebel|Mit einem Hebel kann man mit wenig Kraft viel bewegen. Archimedes: Gebt mir einen festen Punkt und ich hebe die Welt.|hebelgesetz
+Auftrieb|Ein Körper im Wasser wird um das Gewicht des verdrängten Wassers leichter, das Prinzip des Archimedes.|archimedisches prinzip
+Fliegen Physik|Flugzeuge fliegen, weil die Tragflächen die Luft nach unten lenken und so Auftrieb erzeugen.|warum fliegt ein flugzeug
+Schallgeschwindigkeit|Schall ist in Luft etwa 343 Meter pro Sekunde schnell, rund 1.235 Kilometer pro Stunde.|mach 1
+Überschall|Wer schneller als der Schall fliegt, erzeugt einen Überschallknall. Die Concorde flog mit doppelter Schallgeschwindigkeit.|ueberschall,concorde
+Blitz Abstand|Sekunden zwischen Blitz und Donner geteilt durch drei ergibt grob die Entfernung des Gewitters in Kilometern.|wie weit ist das gewitter
+Donner|Donner entsteht, weil der Blitz die Luft explosionsartig auf bis zu 30.000 Grad erhitzt.|
+Licht|Licht ist eine elektromagnetische Welle, das sichtbare Spektrum reicht von Violett bis Rot.|
+Farben Licht|Weißes Licht besteht aus allen Regenbogenfarben, ein Prisma fächert sie auf.|prisma
+Warum ist der Himmel blau|Der Himmel ist blau, weil die Luft blaues Licht stärker streut als rotes.|himmel blau
+Abendrot|Bei Sonnenauf- und -untergang ist der Weg durch die Luft länger, das Blau wird weggestreut, Rot bleibt.|morgenrot,sonnenuntergang rot
+Infrarot|Infrarotstrahlung ist Wärmestrahlung, unsichtbar für das Auge.|
+Ultraviolett|UV-Strahlung ist unsichtbar und verursacht Sonnenbrand.|uv strahlung
+Röntgenstrahlung|Röntgenstrahlen durchdringen Gewebe, Knochen halten sie besser auf.|
+Mikrowellen|Mikrowellen bringen Wassermoleküle zum Schwingen und erhitzen so das Essen.|
+Radiowellen|Radiowellen übertragen Radio, Handy und WLAN.|
+Spannung Strom|Spannung in Volt treibt den Strom an, Stromstärke in Ampere, Leistung in Watt ist Spannung mal Strom.|volt,ampere
+Steckdose Spannung|In Deutschland hat die Steckdose 230 Volt Wechselspannung mit 50 Hertz.|230 volt
+Gleichstrom und Wechselstrom|Batterien liefern Gleichstrom, das Stromnetz Wechselstrom.|
+Kurzschluss|Ein Kurzschluss entsteht, wenn Strom ohne Widerstand fließt, die Sicherung schaltet dann ab.|
+Leiter|Metalle wie Kupfer leiten Strom gut, Gummi und Plastik isolieren.|isolator
+Supraleiter|Supraleiter leiten Strom bei sehr tiefen Temperaturen ganz ohne Widerstand.|
+Halbleiter|Halbleiter wie Silizium sind die Grundlage von Computerchips.|silizium
+Elektromagnet|Ein Elektromagnet ist eine Spule, die mit Strom magnetisch wird.|
+Erdmagnetfeld|Das Erdmagnetfeld schützt uns vor dem Sonnenwind, Kompassnadeln zeigen danach.|
+Energieformen|Energie gibt es als Bewegung, Wärme, Licht, Strom, chemische Energie und Kernenergie, sie wird nur umgewandelt.|
+Wirkungsgrad|Der Wirkungsgrad gibt an, wie viel der eingesetzten Energie nutzbar wird. Ein Elektromotor schafft über 90 Prozent, ein Benzinmotor etwa 30.|
+Photovoltaik|Photovoltaik wandelt Sonnenlicht direkt in Strom um.|solaranlage,pv anlage
+Windkraft|Windräder wandeln die Bewegung des Windes in Strom um, in Deutschland liefern sie den größten Anteil am Ökostrom.|windrad,windenergie
+Wasserkraft|Wasserkraftwerke nutzen fließendes oder gestautes Wasser.|
+Atomkraft Deutschland|Deutschland hat im April 2023 die letzten Atomkraftwerke abgeschaltet.|atomausstieg
+Kohleausstieg|Deutschland will spätestens 2038 aus der Kohleverstromung aussteigen.|
+Biogas|Biogas entsteht aus Gülle und Pflanzen durch Gärung.|
+Geothermie|Geothermie nutzt die Wärme aus der Erde.|erdwaerme
+Treibhausgase|Die wichtigsten Treibhausgase sind Kohlendioxid, Methan, Lachgas und Wasserdampf.|
+Pariser Klimaabkommen|2015 einigten sich fast alle Staaten, die Erderwärmung auf deutlich unter 2 Grad, möglichst 1,5 Grad zu begrenzen.|klimaabkommen
+CO2-Fußabdruck|Der CO2-Fußabdruck eines Deutschen liegt bei rund 10 Tonnen pro Jahr.|co2 fussabdruck
+Artensterben|Laut Weltbiodiversitätsrat sind rund eine Million Arten vom Aussterben bedroht.|
+Zellteilung|Bei der Mitose teilt sich eine Zelle in zwei gleiche Tochterzellen.|mitose
+Chromosomen|Menschen haben 46 Chromosomen, 23 Paare. Frauen haben zwei X-Chromosomen, Männer X und Y.|
+Genom|Das menschliche Genom besteht aus rund 3 Milliarden Basenpaaren, es wurde 2003 vollständig entschlüsselt.|humangenom
+Gentechnik|Mit der Genschere CRISPR kann man Erbgut gezielt verändern, Nobelpreis 2020.|crispr,genschere
+Klonen|1996 wurde das Schaf Dolly als erstes geklontes Säugetier geboren.|dolly
+Stammzellen|Stammzellen können sich in verschiedene Zelltypen entwickeln.|
+Enzym|Enzyme sind Eiweiße, die chemische Reaktionen im Körper beschleunigen.|enzyme
+Stoffwechsel|Der Stoffwechsel sind alle chemischen Vorgänge, mit denen der Körper Energie gewinnt und Stoffe aufbaut.|metabolismus
+Symbiose|Eine Symbiose ist eine Partnerschaft zum gegenseitigen Nutzen, etwa Clownfisch und Anemone.|
+Parasit|Ein Parasit lebt auf Kosten eines anderen Lebewesens, etwa Zecken oder Bandwürmer.|parasiten
+Säugetiere|Säugetiere säugen ihre Jungen mit Milch, haben meist Fell und sind warmblütig.|saeugetier
+Reptilien|Reptilien wie Schlangen und Echsen sind wechselwarm und haben Schuppen.|reptil
+Amphibien|Amphibien wie Frösche leben im Wasser und an Land.|amphibie,lurche
+Insekten|Insekten haben sechs Beine und drei Körperteile, es sind die artenreichste Tiergruppe.|insekt
+Wirbeltiere|Wirbeltiere haben eine Wirbelsäule: Fische, Amphibien, Reptilien, Vögel und Säugetiere.|wirbellose
+Artenzahl|Bekannt sind rund 2 Millionen Arten, geschätzt gibt es aber viel mehr, vielleicht 8 Millionen.|wie viele arten
+Fotosynthese Gleichung|Kohlendioxid und Wasser werden mit Licht zu Traubenzucker und Sauerstoff.|
+Wasserkreislauf|Wasser verdunstet, bildet Wolken, regnet ab und fließt über Flüsse ins Meer zurück.|
+Gezeiten Ursache|Ebbe und Flut entstehen vor allem durch die Anziehungskraft des Mondes.|ebbe und flut
+Jahreszeiten Ursache|Jahreszeiten entstehen durch die schräge Erdachse, nicht durch die Entfernung zur Sonne.|
+Erdbeben Deutschland|Leichte Erdbeben gibt es in Deutschland vor allem am Oberrheingraben, in der Kölner Bucht und im Vogtland.|
+Mineralien|Mineralien sind natürliche Feststoffe mit fester Zusammensetzung, etwa Quarz oder Feldspat.|mineral
+Härteste Stoff|Diamant ist das härteste natürliche Material.|haertestes material
+Edelsteine|Bekannte Edelsteine sind Diamant, Rubin, Saphir und Smaragd.|edelstein
+Bernstein|Bernstein ist versteinertes Baumharz, oft mit eingeschlossenen Insekten.|
+Kristall|In einem Kristall sind die Atome regelmäßig angeordnet.|kristalle
+Plasma|Plasma ist der vierte Aggregatzustand, ein heißes Gas aus geladenen Teilchen, etwa in Blitzen und Sternen.|
+Nanotechnologie|Nanotechnologie arbeitet mit Strukturen kleiner als 100 Nanometer, ein Nanometer ist ein Milliardstel Meter.|nano
+Graphen|Graphen ist eine Schicht aus Kohlenstoff, nur ein Atom dick, und extrem stabil.|
+Higgs-Boson|Das Higgs-Teilchen erklärt, warum Teilchen eine Masse haben.|higgs
+Teilchenbeschleuniger|Der größte Teilchenbeschleuniger ist der LHC am CERN bei Genf mit 27 Kilometern Umfang.|lhc
+Antimaterie|Antimaterie ist das Spiegelbild normaler Materie, treffen beide aufeinander, zerstrahlen sie.|
+Schrödingers Katze|Schrödingers Katze ist ein Gedankenexperiment: Eine Katze in einer Kiste ist nach der Quantenphysik gleichzeitig tot und lebendig, bis man nachschaut.|
+Unschärferelation|Nach Heisenberg kann man Ort und Impuls eines Teilchens nicht gleichzeitig genau messen.|heisenberg
+Zeitdilatation|Bei hoher Geschwindigkeit oder starker Schwerkraft vergeht die Zeit langsamer, GPS-Satelliten müssen das berücksichtigen.|
+E gleich mc²|Einsteins Formel E gleich m mal c Quadrat besagt, dass Masse und Energie gleichwertig sind.|e mc2,e=mc2
+Entropie|Entropie ist ein Maß für Unordnung, sie nimmt in geschlossenen Systemen immer zu.|
+Perpetuum mobile|Ein Perpetuum mobile, eine Maschine, die ewig ohne Energiezufuhr läuft, ist physikalisch unmöglich.|
+Wissenschaftliche Methode|Wissenschaft heißt: beobachten, Hypothese aufstellen, im Experiment prüfen, Ergebnisse veröffentlichen und von anderen überprüfen lassen.|

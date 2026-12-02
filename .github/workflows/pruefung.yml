@@ -22,16 +22,16 @@ jobs:
           git diff --name-only "origin/${{ github.base_ref }}...HEAD" > geaendert.txt || true
           cat geaendert.txt
 
-      - name: Nur unter eingang/ erlaubt
+      - name: Nur unter eingang/ oder friday-original/ erlaubt
         run: |
-          bad=$(grep -v '^eingang/' geaendert.txt || true)
+          bad=$(grep -vE '^(eingang|friday-original)/' geaendert.txt || true)
           if [ -n "$bad" ]; then
-            echo "::error::Beiträge bitte nur unter eingang/ ablegen. Außerhalb geändert:"; echo "$bad"; exit 1
+            echo "::error::Beiträge bitte nur unter eingang/ oder friday-original/ ablegen. Außerhalb geändert:"; echo "$bad"; exit 1
           fi
 
       - name: BEITRAG.md vorhanden
         run: |
-          dirs=$(cut -d/ -f1-3 geaendert.txt | sort -u | grep -v 'README.md$' || true)
+          dirs=$(grep '^eingang/' geaendert.txt | cut -d/ -f1-3 | sort -u | grep -v 'README.md$' || true)
           for d in $dirs; do
             [ -d "$d" ] || continue
             [ -f "$d/BEITRAG.md" ] || { echo "::error::$d/BEITRAG.md fehlt"; exit 1; }

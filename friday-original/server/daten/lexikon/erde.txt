@@ -1,0 +1,242 @@
+# erde|Erde & Rekorde|🌍
+# Titel|Text|Aliase
+Mount Everest|Der Mount Everest im Himalaya ist mit 8.849 Metern der höchste Berg der Erde. 1953 standen Edmund Hillary und Tenzing Norgay als Erste oben.|everest,höchster berg der welt,hoechster berg
+K2|Der K2 im Karakorum ist mit 8.611 Metern der zweithöchste Berg der Erde und gilt als schwieriger als der Everest.|k 2
+Mont Blanc|Der Mont Blanc ist mit rund 4.806 Metern der höchste Berg der Alpen, an der Grenze von Frankreich und Italien.|höchster berg der alpen
+Zugspitze|Die Zugspitze ist mit 2.962 Metern der höchste Berg Deutschlands, an der Grenze zu Österreich.|höchster berg deutschlands,hoechster berg deutschlands
+Kilimandscharo|Der Kilimandscharo in Tansania ist mit 5.895 Metern der höchste Berg Afrikas.|kilimanjaro
+Aconcagua|Der Aconcagua in Argentinien ist mit 6.961 Metern der höchste Berg Amerikas.|
+Mount Kosciuszko|Der Mount Kosciuszko ist mit 2.228 Metern der höchste Berg des australischen Festlands.|
+Denali|Der Denali in Alaska ist mit 6.190 Metern der höchste Berg Nordamerikas.|mount mckinley
+Elbrus|Der Elbrus im Kaukasus ist mit 5.642 Metern der höchste Berg Russlands und oft auch Europas.|
+Nil|Der Nil in Afrika ist mit rund 6.650 Kilometern einer der zwei längsten Flüsse der Erde, je nach Messung knapp vor oder hinter dem Amazonas.|längster fluss der welt,laengster fluss
+Amazonas|Der Amazonas in Südamerika führt mit Abstand das meiste Wasser aller Flüsse und ist rund 6.400 bis 7.000 Kilometer lang.|amazonas fluss
+Rhein|Der Rhein ist rund 1.230 Kilometer lang, davon etwa 865 in Deutschland. Er entspringt in der Schweiz und mündet in den Niederlanden in die Nordsee.|rhein fluss
+Donau|Die Donau ist mit rund 2.850 Kilometern der zweitlängste Fluss Europas. Sie entspringt im Schwarzwald und fließt durch zehn Länder ins Schwarze Meer.|donau fluss
+Elbe|Die Elbe ist rund 1.094 Kilometer lang, entspringt in Tschechien und mündet bei Cuxhaven in die Nordsee.|
+Wolga|Die Wolga in Russland ist mit rund 3.530 Kilometern der längste Fluss Europas.|längster fluss europas
+Längster Fluss Deutschlands|Der längste Fluss durch Deutschland ist der Rhein mit etwa 865 Kilometern auf deutschem Gebiet. Der längste nur in Deutschland fließende Fluss ist die Weser mit Werra, rund 744 Kilometer.|längster fluss in deutschland
+Pazifik|Der Pazifische Ozean ist der größte und tiefste Ozean, größer als alle Landflächen zusammen. Im Marianengraben ist er fast 11.000 Meter tief.|pazifischer ozean,stiller ozean
+Atlantik|Der Atlantische Ozean ist der zweitgrößte Ozean und trennt Europa und Afrika von Amerika.|atlantischer ozean
+Marianengraben|Der Marianengraben im Pazifik ist mit rund 10.935 Metern die tiefste Stelle der Ozeane.|tiefste stelle des meeres
+Ozeane|Es gibt fünf Ozeane: Pazifik, Atlantik, Indischer Ozean, Südlicher Ozean und Arktischer Ozean.|weltmeere
+Kontinente|Es gibt sieben Kontinente: Asien, Afrika, Nordamerika, Südamerika, Antarktika, Europa und Australien. Asien ist der größte.|erdteile,wie viele kontinente
+Sahara|Die Sahara in Nordafrika ist mit rund 9 Millionen Quadratkilometern die größte heiße Wüste der Erde, fast so groß wie die USA.|größte wüste
+Antarktis|Die Antarktis ist der kälteste Ort der Erde, dort wurden minus 89 Grad gemessen. Sie ist mit Eis bedeckt, das bis zu 4,8 Kilometer dick ist.|antarktika,südpol
+Nordpol|Am Nordpol gibt es kein Land, nur Meereis auf dem Arktischen Ozean.|arktis
+Grönland|Grönland ist die größte Insel der Erde und gehört zu Dänemark. Der größte Teil ist von Eis bedeckt.|größte insel
+Kaspisches Meer|Das Kaspische Meer ist der größte See der Erde, obwohl es Meer heißt.|größter see
+Baikalsee|Der Baikalsee in Sibirien ist mit über 1.600 Metern der tiefste und älteste See der Erde und enthält etwa ein Fünftel des Süßwassers aller Seen.|baikal
+Bodensee|Der Bodensee ist mit 536 Quadratkilometern der größte See Deutschlands, er grenzt an Deutschland, Österreich und die Schweiz.|größter see deutschlands
+Müritz|Die Müritz in Mecklenburg-Vorpommern ist der größte See, der ganz in Deutschland liegt.|mueritz
+Totes Meer|Das Tote Meer liegt über 400 Meter unter dem Meeresspiegel, so tief wie kein anderes Land. Es ist so salzig, dass man darin nicht untergeht.|tiefster ort an land
+Victoriafälle|Die Victoriafälle zwischen Sambia und Simbabwe gehören zu den größten Wasserfällen der Erde.|victoria fälle
+Angel Falls|Der Salto Ángel in Venezuela ist mit 979 Metern der höchste Wasserfall der Erde.|höchster wasserfall,salto angel
+Niagarafälle|Die Niagarafälle liegen an der Grenze zwischen den USA und Kanada.|niagara
+Rheinfall|Der Rheinfall bei Schaffhausen in der Schweiz ist der wasserreichste Wasserfall Europas.|
+Russland|Russland ist das flächengrößte Land der Erde mit rund 17 Millionen Quadratkilometern und elf Zeitzonen.|größtes land
+Vatikanstadt|Die Vatikanstadt in Rom ist mit 0,44 Quadratkilometern das kleinste Land der Erde.|kleinstes land,vatikan
+Indien|Indien ist seit 2023 das bevölkerungsreichste Land der Erde mit über 1,4 Milliarden Menschen.|bevölkerungsreichstes land
+Weltbevölkerung|Auf der Erde leben über 8 Milliarden Menschen (Stand 2026, etwa 8,2 Milliarden). Die 8-Milliarden-Marke wurde im November 2022 erreicht.|wie viele menschen leben auf der erde
+Deutschland|Deutschland hat rund 83 Millionen Einwohner und 16 Bundesländer, die Hauptstadt ist Berlin. Fläche rund 357.600 Quadratkilometer, neun Nachbarländer.|bundesrepublik deutschland,brd
+Nachbarländer Deutschlands|Deutschland hat neun Nachbarländer: Dänemark, Polen, Tschechien, Österreich, die Schweiz, Frankreich, Luxemburg, Belgien und die Niederlande.|nachbarn deutschland
+Europäische Union|Die EU hat 27 Mitgliedsstaaten. Sie entstand 1993, ihre Vorläufer gibt es seit 1957. Wichtige Sitze sind Brüssel, Straßburg und Luxemburg.|eu,europaeische union
+Vereinte Nationen|Die UNO wurde 1945 gegründet, hat ihren Hauptsitz in New York und 193 Mitgliedsstaaten.|uno,un
+Äquator|Der Äquator teilt die Erde in Nord- und Südhalbkugel und ist rund 40.075 Kilometer lang.|aequator
+Zeitzonen|Die Erde ist in 24 Zeitzonen eingeteilt. Deutschland hat die Mitteleuropäische Zeit, im Sommer eine Stunde später, die Sommerzeit.|zeitzone
+Sommerzeit|Die Sommerzeit beginnt am letzten Sonntag im März, die Uhr wird von 2 auf 3 Uhr vorgestellt. Sie endet am letzten Sonntag im Oktober, dann geht es von 3 auf 2 Uhr zurück. Merkhilfe: Im Sommer stellt man die Gartenmöbel vor das Haus, im Winter zurück.|zeitumstellung,uhr umstellen
+Schaltjahr|Ein Schaltjahr hat 366 Tage mit dem 29. Februar. Es kommt alle vier Jahre, außer in vollen Jahrhunderten, die nicht durch 400 teilbar sind. 2028 ist das nächste.|schaltjahre,29. februar
+Burj Khalifa|Der Burj Khalifa in Dubai ist mit 828 Metern das höchste Gebäude der Welt.|höchstes gebäude der welt,hoechstes gebaeude
+Fernsehturm Berlin|Der Berliner Fernsehturm ist mit 368 Metern das höchste Bauwerk Deutschlands.|höchstes bauwerk deutschlands
+Chinesische Mauer|Die Chinesische Mauer ist mit allen Abschnitten über 21.000 Kilometer lang. Vom Weltall aus sieht man sie mit bloßem Auge übrigens nicht.|große mauer
+Eiffelturm|Der Eiffelturm in Paris wurde 1889 zur Weltausstellung gebaut und ist rund 330 Meter hoch.|eiffel turm
+Freiheitsstatue|Die Freiheitsstatue in New York war 1886 ein Geschenk Frankreichs an die USA.|statue of liberty
+Kolosseum|Das Kolosseum in Rom wurde im Jahr 80 eröffnet und bot Platz für rund 50.000 Zuschauer.|colosseum
+Neuschwanstein|Schloss Neuschwanstein bei Füssen ließ König Ludwig II. ab 1869 bauen. Es war Vorbild für das Disney-Schloss.|schloss neuschwanstein
+Brandenburger Tor|Das Brandenburger Tor in Berlin wurde 1791 fertig und ist Symbol der deutschen Einheit.|brandenburger tor berlin
+Kölner Dom|Der Kölner Dom ist mit 157 Metern eine der höchsten Kirchen der Welt, gebaut von 1248 bis 1880, Weltkulturerbe.|koelner dom
+Taj Mahal|Das Taj Mahal in Agra, Indien, ist ein Grabmal aus weißem Marmor, das ein Großmogul für seine Frau bauen ließ.|
+Machu Picchu|Machu Picchu ist eine Inka-Stadt hoch in den Anden in Peru aus dem 15. Jahrhundert.|
+Sieben Weltwunder der Antike|Die sieben Weltwunder der Antike: Pyramiden von Gizeh, Hängende Gärten von Babylon, Tempel der Artemis in Ephesos, Zeus-Statue von Olympia, Mausoleum von Halikarnassos, Koloss von Rhodos und Leuchtturm von Alexandria. Nur die Pyramiden stehen noch.|weltwunder der antike,7 weltwunder
+Neue sieben Weltwunder|Die neuen sieben Weltwunder von 2007: Chinesische Mauer, Petra, Christus-Statue in Rio, Machu Picchu, Chichén Itzá, Kolosseum und Taj Mahal.|neue weltwunder
+Heißester Ort der Erde|Die höchste je gemessene Lufttemperatur sind 56,7 Grad im Death Valley in den USA, 1913.|heissester ort,death valley
+Höchste Temperatur in Deutschland|Der deutsche Hitzerekord liegt bei 41,2 Grad, gemessen am 25. Juli 2019 in Lingen im Emsland.|hitzerekord deutschland
+Kälterekord Deutschland|Die kälteste gemessene Temperatur in Deutschland waren minus 37,8 Grad, 2001 am Funtensee in Bayern.|kältester ort deutschland
+Rügen|Rügen in der Ostsee ist mit rund 926 Quadratkilometern die größte Insel Deutschlands, bekannt für die Kreidefelsen.|größte insel deutschlands
+Sylt|Sylt ist die nördlichste deutsche Insel und die größte nordfriesische Insel.|
+Nordsee und Ostsee|Deutschland grenzt an Nordsee und Ostsee. Die Nordsee hat Ebbe und Flut und das Wattenmeer, die Ostsee ist ein fast salzarmes Binnenmeer ohne starke Gezeiten.|nordsee,ostsee
+Wattenmeer|Das Wattenmeer an der Nordsee ist das größte zusammenhängende Wattgebiet der Welt und UNESCO-Weltnaturerbe.|watt
+Schwarzwald|Der Schwarzwald in Baden-Württemberg ist das größte zusammenhängende Mittelgebirge Deutschlands, höchster Gipfel der Feldberg mit 1.493 Metern.|schwarzwald gebirge
+Harz|Der Harz ist das nördlichste Mittelgebirge Deutschlands, höchster Berg ist der Brocken mit 1.141 Metern.|brocken
+Alpen|Die Alpen sind das höchste Gebirge Europas, rund 1.200 Kilometer lang, durch acht Länder.|alpen gebirge
+Himalaya|Der Himalaya ist das höchste Gebirge der Erde mit allen 14 Achttausendern zusammen mit dem Karakorum.|himalaja
+Größte Städte der Welt|Die größten Ballungsräume der Welt sind Tokio, Delhi, Shanghai, Dhaka und São Paulo mit jeweils über 20 Millionen Menschen.|größte stadt der welt
+Istanbul|Istanbul ist die einzige Millionenstadt, die auf zwei Kontinenten liegt, in Europa und Asien.|
+Meeresspiegelanstieg|Der Meeresspiegel steigt durch den Klimawandel derzeit um etwa 4 Millimeter pro Jahr.|meeresspiegel
+Kangchendzönga|Der Kangchendzönga im Himalaya ist mit 8.586 Metern der dritthöchste Berg der Erde.|kangchenjunga
+Lhotse|Der Lhotse neben dem Everest ist mit 8.516 Metern der vierthöchste Berg.|
+Nanga Parbat|Der Nanga Parbat in Pakistan ist 8.126 Meter hoch und gilt als Schicksalsberg der Deutschen.|
+Achttausender|Es gibt 14 Berge über 8.000 Meter, alle im Himalaya und Karakorum.|achttausender anzahl
+Matterhorn|Das Matterhorn in der Schweiz ist 4.478 Meter hoch und berühmt für seine Pyramidenform.|
+Großglockner|Der Großglockner ist mit 3.798 Metern der höchste Berg Österreichs.|grossglockner
+Dufourspitze|Die Dufourspitze ist mit 4.634 Metern der höchste Berg der Schweiz.|
+Watzmann|Der Watzmann in den Berchtesgadener Alpen ist 2.713 Meter hoch.|
+Brocken|Der Brocken im Harz ist mit 1.141 Metern der höchste Berg Norddeutschlands.|
+Feldberg|Der Feldberg ist mit 1.493 Metern der höchste Berg des Schwarzwalds.|
+Fichtelberg|Der Fichtelberg im Erzgebirge ist mit 1.215 Metern der höchste Berg Sachsens.|
+Wasserkuppe|Die Wasserkuppe in der Rhön ist mit 950 Metern der höchste Berg Hessens und Wiege des Segelflugs.|
+Ätna|Der Ätna auf Sizilien ist mit rund 3.300 Metern der höchste aktive Vulkan Europas.|aetna,etna
+Vesuv|Der Vesuv bei Neapel begrub im Jahr 79 Pompeji.|
+Fuji|Der Fuji ist mit 3.776 Metern Japans höchster Berg und ein Vulkan.|fujisan,fudschijama
+Mauna Kea|Der Mauna Kea auf Hawaii ist vom Meeresboden gemessen über 10.000 Meter hoch und damit höher als der Everest.|
+Mount Rushmore|Am Mount Rushmore in South Dakota sind die Köpfe von vier US-Präsidenten in den Fels gehauen.|
+Table Mountain|Der Tafelberg ist der flache Hausberg von Kapstadt.|tafelberg
+Ararat|Der Ararat in der Türkei ist 5.137 Meter hoch, dort soll die Arche Noah gestrandet sein.|
+Kaukasus|Der Kaukasus zwischen Schwarzem und Kaspischem Meer ist Heimat des Elbrus.|
+Anden|Die Anden sind mit rund 7.000 Kilometern das längste Gebirge der Welt über Land.|
+Rocky Mountains|Die Rocky Mountains ziehen sich durch Kanada und die USA.|rockies
+Ural|Der Ural gilt als Grenze zwischen Europa und Asien.|
+Pyrenäen|Die Pyrenäen trennen Spanien und Frankreich, mittendrin liegt Andorra.|pyrenaeen
+Karpaten|Die Karpaten ziehen sich in einem Bogen durch Osteuropa.|
+Apenninen|Die Apenninen bilden das Rückgrat Italiens.|
+Dolomiten|Die Dolomiten in Südtirol sind UNESCO-Welterbe.|
+Erzgebirge|Das Erzgebirge an der Grenze zu Tschechien ist bekannt für Bergbau und Holzkunst wie Nussknacker.|
+Bayerischer Wald|Der Bayerische Wald ist Deutschlands ältester Nationalpark, gegründet 1970.|
+Sächsische Schweiz|Die Sächsische Schweiz ist ein Elbsandsteingebirge mit der Basteibrücke.|saechsische schweiz,bastei
+Grand Canyon|Der Grand Canyon in Arizona ist bis zu 1.800 Meter tief, ausgegraben vom Colorado River.|
+Jangtse|Der Jangtse ist mit rund 6.300 Kilometern der längste Fluss Asiens, an ihm steht der Drei-Schluchten-Damm.|yangtze
+Mississippi|Der Mississippi ist zusammen mit dem Missouri das größte Flusssystem Nordamerikas.|
+Ganges|Der Ganges ist der heilige Fluss der Hindus.|
+Mekong|Der Mekong fließt durch sechs Länder Südostasiens.|
+Kongo|Der Kongo ist der tiefste Fluss der Welt, über 200 Meter tief.|kongo fluss
+Themse|Die Themse fließt durch London.|thames
+Seine|Die Seine fließt durch Paris.|
+Tiber|Der Tiber fließt durch Rom.|
+Weser|Die Weser entsteht in Hann. Münden aus Werra und Fulda und mündet bei Bremerhaven in die Nordsee.|
+Main|Der Main fließt durch Frankfurt und Würzburg und mündet bei Mainz in den Rhein.|
+Mosel|Die Mosel ist bekannt für steile Weinberge und mündet in Koblenz am Deutschen Eck in den Rhein.|
+Neckar|Der Neckar fließt durch Stuttgart und Heidelberg.|
+Oder|Die Oder bildet einen großen Teil der Grenze zu Polen.|
+Isar|Die Isar fließt durch München.|
+Spree|Die Spree fließt durch Berlin.|
+Ems|Die Ems mündet in den Dollart an der Nordsee.|
+Saale|Die Saale fließt durch Thüringen und Sachsen-Anhalt, durch Jena und Halle.|
+Ruhr|Die Ruhr gab dem Ruhrgebiet den Namen.|
+Inn|Der Inn kommt aus der Schweiz und mündet bei Passau in die Donau.|
+Chiemsee|Der Chiemsee ist mit 80 Quadratkilometern der größte See Bayerns, das Bayerische Meer.|
+Starnberger See|Der Starnberger See ist einer der tiefsten Seen Deutschlands, hier starb König Ludwig II.|
+Gardasee|Der Gardasee ist der größte See Italiens.|lago di garda
+Genfersee|Der Genfersee zwischen Schweiz und Frankreich ist der größte See Westeuropas.|lac leman
+Ladogasee|Der Ladogasee in Russland ist der größte See Europas.|
+Obere See|Der Obere See an der Grenze von USA und Kanada ist der flächenmäßig größte Süßwassersee der Welt.|lake superior
+Große Seen|Die Großen Seen Nordamerikas sind Oberer See, Michigansee, Huronsee, Eriesee und Ontariosee.|great lakes
+Victoriasee|Der Victoriasee ist der größte See Afrikas, aus ihm fließt der Nil.|
+Titicacasee|Der Titicacasee zwischen Peru und Bolivien ist der höchstgelegene schiffbare See der Welt, auf 3.810 Metern.|
+Aralsee|Der Aralsee ist durch Bewässerung fast ausgetrocknet, eine der größten Umweltkatastrophen.|
+Mittelmeer|Das Mittelmeer verbindet Europa, Afrika und Asien und ist über die Straße von Gibraltar mit dem Atlantik verbunden.|
+Ostsee|Die Ostsee ist ein Brackmeer mit wenig Salz und kaum Gezeiten.|
+Nordsee|Die Nordsee hat starke Gezeiten und das Wattenmeer.|
+Schwarzes Meer|Das Schwarze Meer liegt zwischen Europa und Asien, der Bosporus verbindet es mit dem Mittelmeer.|
+Rotes Meer|Das Rote Meer zwischen Afrika und Arabien ist über den Suezkanal mit dem Mittelmeer verbunden.|
+Karibik|Die Karibik ist ein Meer mit Tausenden Inseln zwischen Nord- und Südamerika.|karibisches meer
+Indischer Ozean|Der Indische Ozean ist der drittgrößte Ozean.|indik
+Arktischer Ozean|Der Arktische Ozean um den Nordpol ist der kleinste Ozean.|nordpolarmeer
+Südlicher Ozean|Der Südliche Ozean umgibt die Antarktis.|suedpolarmeer
+Panamakanal|Der Panamakanal verbindet seit 1914 Atlantik und Pazifik.|
+Suezkanal Bedeutung|Durch den Suezkanal läuft etwa ein Zehntel des Welthandels.|
+Straße von Gibraltar|Die Straße von Gibraltar ist an der engsten Stelle nur 14 Kilometer breit.|strasse von gibraltar
+Bosporus|Der Bosporus trennt in Istanbul Europa und Asien.|
+Ärmelkanal|Der Ärmelkanal trennt England und Frankreich, seit 1994 fährt der Eurotunnel darunter.|aermelkanal,eurotunnel
+Straße von Hormus|Durch die Straße von Hormus fließt ein großer Teil des weltweit verschifften Öls.|hormus
+Nord-Ostsee-Kanal|Der Nord-Ostsee-Kanal ist die meistbefahrene künstliche Wasserstraße der Welt.|kiel kanal
+Größte Insel|Grönland ist die größte Insel der Welt, Australien gilt als Kontinent.|groesste insel
+Madagaskar|Madagaskar ist die viertgrößte Insel der Welt mit vielen Tieren, die es nur dort gibt.|
+Borneo|Borneo ist die drittgrößte Insel und teilt sich auf Indonesien, Malaysia und Brunei.|
+Island|Island liegt auf dem Mittelatlantischen Rücken und hat Vulkane, Geysire und Gletscher.|
+Sizilien|Sizilien ist die größte Insel im Mittelmeer.|
+Mallorca|Mallorca ist die größte Baleareninsel und eines der beliebtesten Urlaubsziele der Deutschen.|malle
+Kreta|Kreta ist die größte griechische Insel.|
+Zypern|Zypern ist seit 1974 geteilt.|
+Kanarische Inseln|Die Kanaren gehören zu Spanien, liegen aber vor Afrika, größte Insel ist Teneriffa mit dem Teide.|kanaren,teneriffa
+Malediven|Die Malediven sind das flachste Land der Welt und vom Meeresspiegelanstieg bedroht.|
+Hawaii|Hawaii ist der 50. Bundesstaat der USA und eine Vulkaninselkette im Pazifik.|
+Galápagos|Auf den Galápagos-Inseln studierte Charles Darwin Finken und Schildkröten.|galapagos
+Osterinsel|Die Osterinsel ist berühmt für ihre großen Steinfiguren, die Moai.|moai
+Helgoland|Helgoland ist Deutschlands einzige Hochseeinsel.|
+Usedom|Usedom teilen sich Deutschland und Polen.|
+Fehmarn|Fehmarn ist Deutschlands drittgrößte Insel.|
+Föhr|Föhr ist eine nordfriesische Insel im Wattenmeer.|foehr
+Insel Mainau|Die Mainau im Bodensee ist eine Blumeninsel.|mainau
+Gobi|Die Gobi ist eine kalte Wüste in der Mongolei und China.|wueste gobi
+Atacama|Die Atacama in Chile ist die trockenste Wüste der Welt außerhalb der Pole.|trockenster ort
+Kalahari|Die Kalahari ist eine Savanne und Wüste im südlichen Afrika.|
+Namib|Die Namib in Namibia hat einige der höchsten Dünen der Welt.|
+Death Valley|Im Death Valley in Kalifornien wurde mit 56,7 Grad die höchste Lufttemperatur gemessen.|tal des todes
+Arabische Wüste|Die Rub al-Chali in Arabien ist das größte Sandmeer der Welt.|rub al khali
+Amazonas-Regenwald|Der Amazonas-Regenwald ist der größte Regenwald der Erde, rund 60 Prozent liegen in Brasilien.|regenwald amazonas
+Serengeti|Die Serengeti in Tansania ist berühmt für die große Tierwanderung.|
+Savanne|Eine Savanne ist eine Graslandschaft mit vereinzelten Bäumen, typisch für Afrika.|
+Tundra|Die Tundra ist eine baumlose Landschaft mit Dauerfrostboden im hohen Norden.|
+Taiga|Die Taiga ist der große Nadelwaldgürtel im Norden Russlands und Kanadas, das größte Waldgebiet der Erde.|
+Steppe|Eine Steppe ist eine trockene Graslandschaft ohne Bäume.|
+Gletscher|Gletscher sind Eisströme. Die Alpengletscher schrumpfen wegen des Klimawandels stark.|
+Fjord|Ein Fjord ist ein von Gletschern ausgehobenes, ins Meer geflutetes Tal, typisch für Norwegen.|fjorde
+Geysir|Ein Geysir schießt regelmäßig heißes Wasser in die Höhe, bekannt sind Strokkur in Island und Old Faithful in den USA.|geysire
+Höhle|Die größte Höhle der Welt ist die Son-Doong-Höhle in Vietnam.|hoehle
+Tropfsteinhöhle|In Tropfsteinhöhlen hängen Stalaktiten von der Decke, Stalagmiten wachsen vom Boden.|stalaktit,stalagmit
+Great Barrier Reef|Das Great Barrier Reef vor Australien ist das größte Korallenriff der Welt.|
+Kontinentaldrift|Vor rund 300 Millionen Jahren bildeten alle Kontinente den Superkontinent Pangäa.|pangaea,pangaea
+Erdalter|Die Erde ist rund 4,54 Milliarden Jahre alt.|wie alt ist die erde
+Erdumfang|Der Erdumfang am Äquator beträgt rund 40.075 Kilometer.|umfang der erde
+Erddurchmesser|Die Erde hat einen Durchmesser von rund 12.742 Kilometern.|
+Erdoberfläche|Etwa 71 Prozent der Erdoberfläche sind mit Wasser bedeckt.|wasseranteil erde
+Erddrehung|Die Erde dreht sich am Äquator mit etwa 1.670 Kilometern pro Stunde.|
+Breitengrad|Breitengrade laufen parallel zum Äquator, Längengrade von Pol zu Pol.|laengengrad
+Nullmeridian|Der Nullmeridian verläuft durch Greenwich in London.|greenwich
+Polarkreis|Nördlich des Polarkreises geht im Sommer die Sonne mindestens einen Tag lang nicht unter, die Mitternachtssonne.|mitternachtssonne,polarnacht
+Wendekreise|Die Wendekreise begrenzen das Gebiet, in dem die Sonne mittags senkrecht stehen kann.|
+Tropen|Die Tropen liegen zwischen den Wendekreisen, dort ist es das ganze Jahr warm.|
+Monsun|Der Monsun ist ein jahreszeitlicher Wind, der in Südasien starke Regenzeit bringt.|
+El Niño|El Niño ist eine Erwärmung des Pazifiks, die das Wetter weltweit beeinflusst.|el nino
+Jetstream|Der Jetstream ist ein schneller Höhenwind, der unser Wetter steuert.|
+Hoch und Tief|Ein Hochdruckgebiet bringt meist schönes Wetter, ein Tief Wolken und Regen.|hochdruckgebiet,tiefdruckgebiet
+Föhn|Der Föhn ist ein warmer, trockener Fallwind in den Alpen.|foehn
+Nebel|Nebel ist eine Wolke am Boden.|
+Hagel|Hagelkörner entstehen in Gewitterwolken, wenn Tropfen mehrmals hoch- und runtergewirbelt werden.|
+Schnee|Jede Schneeflocke ist sechseckig.|schneeflocke
+Taifun|Taifun heißt ein Wirbelsturm im Westpazifik, Hurrikan im Atlantik und Zyklon im Indischen Ozean.|zyklon
+Tsunami|Ein Tsunami ist eine riesige Welle, meist durch ein Seebeben. 2004 starben im Indischen Ozean über 200.000 Menschen.|
+Richterskala|Die Stärke von Erdbeben wird heute meist mit der Momenten-Magnitude angegeben, jede Stufe ist etwa 32-mal stärker.|magnitude,erdbebenstaerke
+Stärkstes Erdbeben|Das stärkste gemessene Erdbeben war 1960 in Chile mit Magnitude 9,5.|staerkstes erdbeben
+Ring of Fire|Der Pazifische Feuerring ist eine Zone mit vielen Vulkanen und Erdbeben rund um den Pazifik.|feuerring
+Supervulkan|Der Yellowstone in den USA ist ein Supervulkan.|yellowstone
+Kontinente Größe|Asien ist der größte Kontinent, danach kommen Afrika, Nordamerika, Südamerika, Antarktis, Europa und Australien.|groesster kontinent
+Kleinster Kontinent|Australien ist der kleinste Kontinent.|
+Größtes Land Afrika|Algerien ist flächenmäßig das größte Land Afrikas, Nigeria hat die meisten Einwohner.|
+Größtes Land Südamerika|Brasilien ist das größte Land Südamerikas.|
+Kanada Größe|Kanada ist nach Russland das zweitgrößte Land der Welt.|
+Bevölkerungsreichstes Land|Indien hat seit 2023 mehr Einwohner als China, beide über 1,4 Milliarden.|meiste einwohner
+Kleinste Länder|Die kleinsten Länder der Welt sind Vatikanstadt, Monaco, Nauru, Tuvalu und San Marino.|kleinstes land
+Liechtenstein|Liechtenstein ist ein kleines Fürstentum zwischen der Schweiz und Österreich.|
+San Marino|San Marino ist die älteste noch bestehende Republik der Welt.|
+Andorra|Andorra liegt in den Pyrenäen zwischen Spanien und Frankreich.|
+Längste Grenze|Die längste Grenze der Welt liegt zwischen Kanada und den USA, fast 9.000 Kilometer.|
+Höchste Hauptstadt|La Paz in Bolivien ist der höchstgelegene Regierungssitz der Welt.|
+Tiefster Punkt an Land|Das Ufer des Toten Meeres liegt über 430 Meter unter dem Meeresspiegel.|
+Tiefster Punkt Deutschland|Der tiefste Punkt Deutschlands liegt bei Neuendorf-Sachsenbande in Schleswig-Holstein, rund 3,5 Meter unter dem Meer.|
+Mittelpunkt Deutschlands|Als geografischer Mittelpunkt Deutschlands gilt Niederdorla in Thüringen.|
+Mittelpunkt Europas|Je nach Berechnung liegt der Mittelpunkt Europas in Litauen, der Ukraine oder Deutschland.|
+Größe Deutschland|Deutschland ist rund 357.600 Quadratkilometer groß und hat rund 84 Millionen Einwohner.|flaeche deutschland
+Größte Stadt Europas|Istanbul ist die größte Stadt Europas, Moskau und London folgen.|groesste stadt europas
+Regenreichster Ort|Mawsynram in Indien gilt als regenreichster Ort der Welt.|
+Kältester Ort|Die tiefste Temperatur wurde in der Antarktis gemessen, rund minus 89 Grad bei der Wostok-Station.|kaeltester ort der welt
+Bewohnter kältester Ort|Oimjakon in Sibirien gilt als kältester bewohnter Ort, mit unter minus 67 Grad.|oimjakon
+Welterbe Deutschland|Deutschland hat über 50 UNESCO-Welterbestätten, etwa den Kölner Dom, das Wattenmeer und den Aachener Dom.|unesco welterbe
+Nationalparks Deutschland|Deutschland hat 16 Nationalparks, darunter Bayerischer Wald, Wattenmeer, Harz, Jasmund und Sächsische Schweiz.|
+Seen Deutschland|Die größten Seen Deutschlands sind Bodensee, Müritz und Chiemsee.|groesster see deutschland
+Ruhrgebiet|Das Ruhrgebiet ist mit rund 5 Millionen Menschen der größte Ballungsraum Deutschlands.|ruhrpott
+Lüneburger Heide|Die Lüneburger Heide in Niedersachsen blüht im Spätsommer lila.|lueneburger heide
+Spreewald|Im Spreewald fährt man mit Kähnen durch Kanäle, bekannt sind die Spreewaldgurken.|spreewaldgurken
+Allgäu|Das Allgäu ist eine Voralpenlandschaft in Bayern und Baden-Württemberg mit viel Milchwirtschaft.|
+Eifel|Die Eifel ist ein Mittelgebirge mit Maaren, kreisrunden Vulkanseen.|maar
+Rügen Kreidefelsen|Die Kreidefelsen auf Rügen malte Caspar David Friedrich.|koenigsstuhl

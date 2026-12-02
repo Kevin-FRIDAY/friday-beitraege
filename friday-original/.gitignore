@@ -1,0 +1,8 @@
+node_modules/
+.env
+server/data/
+.DS_Store
+server/eigene-protokolle.json
+
+__pycache__/
+dashboard/vendor/

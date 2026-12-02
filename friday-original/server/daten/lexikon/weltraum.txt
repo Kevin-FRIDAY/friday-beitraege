@@ -1,0 +1,198 @@
+# weltraum|Weltraum|🪐
+# Titel|Text|Aliase
+Sonne|Die Sonne ist ein Stern im Zentrum unseres Sonnensystems, etwa 4,6 Milliarden Jahre alt. Ihr Durchmesser ist rund 109-mal so groß wie der der Erde, an der Oberfläche ist sie etwa 5.500 Grad heiß. Ihr Licht braucht etwa 8 Minuten und 20 Sekunden bis zur Erde.|unsere sonne
+Merkur|Merkur ist der kleinste und sonnennächste Planet. Ein Jahr dauert dort nur 88 Tage. Er hat keinen Mond und kaum Atmosphäre, tagsüber über 400 Grad heiß, nachts unter minus 170 Grad.|planet merkur
+Venus|Die Venus ist der zweite Planet von der Sonne und mit rund 460 Grad der heißeste, weil ihre dichte Kohlendioxid-Atmosphäre die Wärme festhält. Sie dreht sich rückwärts, ein Venustag ist länger als ein Venusjahr. Am Himmel ist sie als Morgen- oder Abendstern zu sehen.|planet venus,abendstern,morgenstern
+Erde|Die Erde ist der dritte Planet von der Sonne und der einzige bekannte mit Leben. Sie ist rund 4,5 Milliarden Jahre alt, hat einen Durchmesser von etwa 12.742 Kilometern und ist im Mittel rund 150 Millionen Kilometer von der Sonne entfernt. Etwa 71 Prozent der Oberfläche sind Wasser.|planet erde,unsere erde,blauer planet
+Mond|Der Mond ist der einzige natürliche Begleiter der Erde, im Mittel etwa 384.400 Kilometer entfernt. Er umrundet die Erde in rund 27,3 Tagen, von Vollmond zu Vollmond vergehen etwa 29,5 Tage. 1969 betraten mit Apollo 11 die ersten Menschen den Mond.|erdmond,der mond,unser mond
+Mars|Der Mars ist der vierte Planet, der rote Planet. Seine Farbe kommt von Eisenoxid, also Rost, im Staub. Er hat zwei kleine Monde, Phobos und Deimos, und den höchsten Vulkan im Sonnensystem, den Olympus Mons mit rund 22 Kilometern Höhe. Ein Marstag dauert etwa 24 Stunden und 37 Minuten. Von der Erde ist er je nach Stellung zwischen etwa 55 und 400 Millionen Kilometer entfernt.|planet mars,roter planet
+Jupiter|Jupiter ist der größte Planet des Sonnensystems, ein Gasriese mit mehr als der doppelten Masse aller anderen Planeten zusammen. Sein Großer Roter Fleck ist ein Wirbelsturm, größer als die Erde. Er hat fast 100 bekannte Monde, darunter Ganymed, den größten Mond im Sonnensystem.|planet jupiter
+Saturn|Saturn ist der sechste Planet und bekannt für seine prächtigen Ringe aus Eis und Gestein. Er ist ein Gasriese mit so geringer Dichte, dass er in einer riesigen Badewanne schwimmen würde. Sein größter Mond heißt Titan.|planet saturn,saturnringe
+Uranus|Uranus ist der siebte Planet, ein Eisriese, der fast auf der Seite liegt. Dadurch hat er extreme Jahreszeiten von je rund 21 Jahren. Er wurde 1781 von Wilhelm Herschel entdeckt.|planet uranus
+Neptun|Neptun ist der achte und äußerste Planet, ein tiefblauer Eisriese mit den schnellsten Winden im Sonnensystem, über 2.000 Kilometer pro Stunde. Ein Neptunjahr dauert etwa 165 Erdjahre. Entdeckt wurde er 1846.|planet neptun
+Pluto|Pluto galt bis 2006 als neunter Planet und ist heute ein Zwergplanet im Kuipergürtel. Er ist kleiner als unser Mond. 2015 flog die Sonde New Horizons an ihm vorbei und fand eine herzförmige Eisebene.|zwergplanet pluto
+Zwergplanet|Ein Zwergplanet umkreist die Sonne und ist rund, hat seine Umlaufbahn aber nicht freigeräumt. Bekannte Zwergplaneten sind Pluto, Ceres, Eris, Haumea und Makemake.|zwergplaneten
+Planeten|Unser Sonnensystem hat acht Planeten, von innen nach außen: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus und Neptun. Merksatz: Mein Vater erklärt mir jeden Sonntag unsere Nachthimmel.|planeten im sonnensystem,wie viele planeten gibt es,alle planeten
+Sonnensystem|Das Sonnensystem besteht aus der Sonne, acht Planeten, Zwergplaneten, über 200 Monden, Asteroiden und Kometen. Es ist etwa 4,6 Milliarden Jahre alt und liegt in einem Spiralarm der Milchstraße.|unser sonnensystem
+Milchstraße|Die Milchstraße ist unsere Heimatgalaxie, eine Balkenspiralgalaxie mit geschätzt 100 bis 400 Milliarden Sternen und rund 100.000 Lichtjahren Durchmesser. In ihrem Zentrum sitzt das Schwarze Loch Sagittarius A Stern.|milchstrasse,unsere galaxie
+Galaxie|Eine Galaxie ist eine riesige Ansammlung aus Sternen, Gas, Staub und dunkler Materie, die durch Schwerkraft zusammengehalten wird. Im beobachtbaren Universum gibt es geschätzt hunderte Milliarden bis zwei Billionen Galaxien.|galaxien
+Andromedagalaxie|Die Andromedagalaxie ist die nächste große Galaxie, rund 2,5 Millionen Lichtjahre entfernt. Sie ist mit bloßem Auge als Nebelfleck zu sehen und wird in einigen Milliarden Jahren mit der Milchstraße zusammenstoßen.|andromeda,andromedanebel
+Schwarzes Loch|Ein Schwarzes Loch ist ein Bereich im All, dessen Schwerkraft so stark ist, dass nicht einmal Licht entkommen kann. Es entsteht zum Beispiel, wenn ein sehr großer Stern kollabiert. 2019 wurde das erste Foto eines Schwarzen Lochs veröffentlicht.|schwarze loecher,schwarze löcher
+Lichtjahr|Ein Lichtjahr ist eine Entfernung, keine Zeit: die Strecke, die Licht in einem Jahr zurücklegt, rund 9,46 Billionen Kilometer.|lichtjahre
+Lichtgeschwindigkeit|Licht ist im Vakuum genau 299.792.458 Meter pro Sekunde schnell, also fast 300.000 Kilometer pro Sekunde. Nichts kann schneller sein.|wie schnell ist licht,geschwindigkeit des lichts
+Urknall|Der Urknall ist der Beginn des Universums vor rund 13,8 Milliarden Jahren. Seitdem dehnt sich das Universum aus.|big bang
+Universum|Das Universum umfasst alles: Raum, Zeit, Materie und Energie. Es ist rund 13,8 Milliarden Jahre alt, der beobachtbare Teil hat einen Durchmesser von etwa 93 Milliarden Lichtjahren.|weltall,all,kosmos
+Stern|Ein Stern ist eine riesige leuchtende Kugel aus Gas, meist Wasserstoff und Helium, in der Kernfusion Energie erzeugt. Die Sonne ist ein Stern. Der nächste Stern nach der Sonne ist Proxima Centauri, rund 4,2 Lichtjahre entfernt.|sterne
+Proxima Centauri|Proxima Centauri ist der sonnennächste Stern, etwa 4,2 Lichtjahre entfernt. Er ist ein kleiner roter Zwerg und hat mindestens einen Planeten.|naechster stern,nächster stern
+Polarstern|Der Polarstern steht fast genau über dem Nordpol am Himmel und zeigt damit die Nordrichtung. Er ist der hellste Stern im Kleinen Wagen.|nordstern
+Sirius|Sirius ist der hellste Stern am Nachthimmel, rund 8,6 Lichtjahre entfernt, im Sternbild Großer Hund.|hundsstern
+Großer Wagen|Der Große Wagen ist eine auffällige Gruppe aus sieben Sternen im Sternbild Großer Bär. Verlängert man die hintere Wagenkante fünfmal, findet man den Polarstern.|grosser wagen
+Komet|Ein Komet ist ein Brocken aus Eis, Staub und Gestein. Kommt er der Sonne nahe, verdampft Eis und es bildet sich ein leuchtender Schweif. Bekannt ist der Halleysche Komet, der etwa alle 76 Jahre wiederkommt, zuletzt 1986, das nächste Mal 2061.|kometen,halleyscher komet
+Asteroid|Ein Asteroid ist ein felsiger Kleinkörper, der die Sonne umkreist. Die meisten liegen im Asteroidengürtel zwischen Mars und Jupiter. Ein Asteroid trug vor 66 Millionen Jahren zum Aussterben der Dinosaurier bei.|asteroiden,asteroidengürtel
+Meteor|Ein Meteor ist die Leuchtspur, wenn ein kleiner Brocken in der Erdatmosphäre verglüht, umgangssprachlich Sternschnuppe. Erreicht ein Stück den Boden, heißt es Meteorit.|sternschnuppe,meteorit,sternschnuppen
+Perseiden|Die Perseiden sind ein Sternschnuppen-Strom, der jedes Jahr um den 12. August seinen Höhepunkt hat. Dann sind bis zu 100 Sternschnuppen pro Stunde möglich.|sternschnuppen august
+Sonnenfinsternis|Bei einer Sonnenfinsternis schiebt sich der Mond zwischen Sonne und Erde und verdeckt die Sonne. Niemals ohne Schutzbrille hineinschauen! Die nächste totale Sonnenfinsternis in Deutschland ist am 3. September 2081.|sonnenfinsternisse
+Mondfinsternis|Bei einer Mondfinsternis steht die Erde zwischen Sonne und Mond, der Erdschatten fällt auf den Mond. Er wirkt dann oft kupferrot, man spricht vom Blutmond. Man kann sie ohne Schutz ansehen.|blutmond
+Polarlicht|Polarlichter entstehen, wenn geladene Teilchen der Sonne auf die Erdatmosphäre treffen und Gase zum Leuchten bringen, meist grün. Man sieht sie vor allem nahe den Polen, bei starken Sonnenstürmen auch in Deutschland.|nordlicht,polarlichter,aurora
+Internationale Raumstation|Die ISS ist eine bemannte Raumstation in rund 400 Kilometern Höhe. Sie umrundet die Erde etwa alle 90 Minuten mit rund 28.000 Kilometern pro Stunde und ist seit 2000 durchgehend bewohnt.|iss,raumstation
+Mondlandung|Am 20. Juli 1969 landete Apollo 11 auf dem Mond. Neil Armstrong betrat ihn als erster Mensch mit den Worten: Ein kleiner Schritt für einen Menschen, ein riesiger Sprung für die Menschheit. Bis 1972 waren insgesamt zwölf Menschen auf dem Mond.|apollo 11,erste mondlandung
+Sputnik|Sputnik 1 war der erste künstliche Satellit, gestartet am 4. Oktober 1957 von der Sowjetunion. Damit begann das Weltraumzeitalter.|sputnik 1
+Juri Gagarin|Juri Gagarin war am 12. April 1961 der erste Mensch im Weltraum. Er umrundete die Erde einmal in seiner Kapsel Wostok 1.|gagarin,erster mensch im weltraum
+James-Webb-Teleskop|Das James-Webb-Weltraumteleskop ist seit 2022 das stärkste Teleskop im All. Es beobachtet im Infrarot und sieht Galaxien aus der Frühzeit des Universums.|james webb,webb teleskop
+Hubble-Teleskop|Das Hubble-Weltraumteleskop kreist seit 1990 um die Erde und hat einige der berühmtesten Bilder des Universums gemacht.|hubble
+Satellit|Ein Satellit ist ein Körper, der einen anderen umkreist. Künstliche Satelliten dienen zum Beispiel für GPS, Wetter, Fernsehen und Internet. Inzwischen kreisen über 10.000 aktive Satelliten um die Erde.|satelliten
+Exoplanet|Ein Exoplanet ist ein Planet außerhalb unseres Sonnensystems. Bis heute sind über 5.000 bekannt.|exoplaneten
+Schwerkraft|Die Schwerkraft, auch Gravitation, ist die Kraft, mit der sich Massen anziehen. Auf der Erde beschleunigt sie fallende Dinge mit rund 9,81 Metern pro Sekunde zum Quadrat. Auf dem Mond ist sie etwa sechsmal schwächer.|gravitation,erdanziehung
+Mondphasen|Der Mond durchläuft in etwa 29,5 Tagen die Phasen Neumond, zunehmender Mond, Vollmond und abnehmender Mond. Merkhilfe: Sieht er aus wie ein a für abnehmend ist er abnehmend, wie ein z für zunehmend ist er zunehmend.|mondphase
+Sternbild|Ein Sternbild ist eine Gruppe von Sternen, die von der Erde aus ein Bild ergibt. Es gibt offiziell 88 Sternbilder, zum Beispiel Orion, Großer Bär und Kassiopeia.|sternbilder
+Orion|Orion ist ein auffälliges Wintersternbild, ein Himmelsjäger mit drei Gürtelsternen in einer Reihe. Darin liegen der rote Riese Beteigeuze und der blaue Stern Rigel.|sternbild orion
+Ceres|Ceres ist der größte Körper im Asteroidengürtel und ein Zwergplanet, rund 940 Kilometer groß.|zwergplanet ceres
+Titan (Mond)|Titan ist der größte Mond des Saturn und der einzige Mond mit dichter Atmosphäre. Auf ihm gibt es Seen aus flüssigem Methan.|saturnmond titan
+Europa (Mond)|Europa ist ein Jupitermond mit einer Eiskruste, unter der ein riesiger Ozean vermutet wird. Er gilt als ein möglicher Ort für Leben.|jupitermond europa
+Ganymed|Ganymed ist ein Jupitermond und der größte Mond im Sonnensystem, sogar größer als der Planet Merkur.|größter mond
+Neutronenstern|Ein Neutronenstern ist der extrem dichte Rest eines explodierten Sterns. Ein Teelöffel seiner Materie würde auf der Erde Milliarden Tonnen wiegen.|neutronensterne
+Supernova|Eine Supernova ist die gewaltige Explosion eines Sterns am Ende seines Lebens. Sie kann kurzzeitig heller strahlen als eine ganze Galaxie.|supernovae
+Dunkle Materie|Dunkle Materie ist unsichtbare Materie, die man nur über ihre Schwerkraft bemerkt. Sie macht wohl etwa fünfmal so viel aus wie die normale Materie. Woraus sie besteht, ist noch unbekannt.|dunkle energie
+Raumfahrt|Raumfahrt ist das Reisen und Forschen im Weltall mit Raketen, Satelliten und Raumsonden. Wichtige Raumfahrtagenturen sind NASA (USA), ESA (Europa), Roskosmos (Russland) und CNSA (China).|weltraumfahrt
+NASA|Die NASA ist die Weltraumbehörde der USA, gegründet 1958. Sie führte die Apollo-Mondlandungen durch und betreibt viele Raumsonden und Teleskope.|nasa raumfahrt
+ESA|Die ESA ist die Europäische Weltraumorganisation mit Sitz in Paris. Ihr Kontrollzentrum ESOC steht in Darmstadt.|europäische weltraumorganisation
+Voyager|Die Raumsonden Voyager 1 und 2 starteten 1977. Voyager 1 ist das am weitesten entfernte menschengemachte Objekt und hat den interstellaren Raum erreicht. Sie trägt eine goldene Schallplatte mit Grüßen der Menschheit.|voyager 1,voyager 2
+SpaceX|SpaceX ist ein Raumfahrtunternehmen von Elon Musk, gegründet 2002. Es baut wiederverwendbare Raketen wie die Falcon 9 und das Starship und betreibt das Satelliten-Internet Starlink.|starship,falcon 9,starlink
+Astronaut|Ein Astronaut ist ein Raumfahrer. In Russland sagt man Kosmonaut, in China Taikonaut. Der erste Deutsche im All war Sigmund Jähn 1978.|astronauten,kosmonaut
+Alexander Gerst|Alexander Gerst ist ein deutscher ESA-Astronaut. 2018 war er der erste deutsche Kommandant der Internationalen Raumstation.|astro alex
+Sommersonnenwende|Die Sommersonnenwende um den 21. Juni ist auf der Nordhalbkugel der längste Tag des Jahres. Die Wintersonnenwende um den 21. Dezember ist der kürzeste.|sonnenwende,längster tag,kürzester tag,wintersonnenwende
+Tagundnachtgleiche|An der Tagundnachtgleiche, um den 20. März und den 22. oder 23. September, sind Tag und Nacht überall etwa gleich lang. Dann beginnen Frühling und Herbst.|äquinoktium
+Gezeiten|Ebbe und Flut entstehen vor allem durch die Anziehungskraft des Mondes. Etwa alle 12 Stunden und 25 Minuten wiederholt sich das Hochwasser.|ebbe und flut,ebbe,flut
+Jahreszeiten|Jahreszeiten entstehen, weil die Erdachse um rund 23,4 Grad geneigt ist. So bekommt im Sommer die Nordhalbkugel mehr Sonnenlicht, nicht weil die Erde näher an der Sonne ist.|warum gibt es jahreszeiten
+Phobos und Deimos|Der Mars hat zwei kleine Monde, Phobos und Deimos, wohl eingefangene Asteroiden.|marsmonde
+Io|Io ist ein Jupitermond und der vulkanisch aktivste Körper im Sonnensystem.|io mond
+Kallisto|Kallisto ist ein Jupitermond mit sehr alter, verkraterter Oberfläche.|callisto
+Enceladus|Der Saturnmond Enceladus spritzt Wasserfontänen aus einem Ozean unter dem Eis ins All.|
+Triton|Triton ist der größte Neptunmond und kreist rückwärts um seinen Planeten.|
+Charon|Charon ist der größte Mond des Zwergplaneten Pluto.|
+Eris|Eris ist ein Zwergplanet hinter Pluto, seine Entdeckung führte 2006 zur Herabstufung Plutos.|
+Haumea|Haumea ist ein eiförmiger Zwergplanet, der sich in nur vier Stunden dreht.|
+Kuipergürtel|Der Kuipergürtel ist ein Ring aus eisigen Körpern jenseits von Neptun, Pluto gehört dazu.|kuiper guertel
+Asteroidengürtel|Der Asteroidengürtel liegt zwischen Mars und Jupiter.|asteroidenguertel
+Oortsche Wolke|Die Oortsche Wolke ist eine riesige Hülle aus Kometen weit außerhalb des Sonnensystems.|oort wolke
+Halleyscher Komet|Der Halleysche Komet kommt alle etwa 76 Jahre zurück, das nächste Mal 2061.|halley
+Saturnringe|Die Saturnringe bestehen aus Eis- und Gesteinsbrocken und sind nur etwa 10 bis 100 Meter dick.|ringe des saturn
+Großer Roter Fleck|Der Große Rote Fleck auf dem Jupiter ist ein Sturm, größer als die Erde, seit mindestens 350 Jahren.|roter fleck jupiter
+Olympus Mons|Der Olympus Mons auf dem Mars ist mit rund 22 Kilometern der höchste Vulkan im Sonnensystem.|
+Valles Marineris|Die Valles Marineris auf dem Mars sind ein Canyonsystem, so lang wie die USA breit.|
+Marsrover|Die NASA-Rover Curiosity und Perseverance erkunden den Mars, Perseverance hatte den Hubschrauber Ingenuity dabei.|curiosity,perseverance,ingenuity
+Wasser auf dem Mars|Auf dem Mars gibt es Wassereis an den Polen und im Boden, früher floss dort flüssiges Wasser.|
+Mondentfernung|Der Mond ist im Schnitt etwa 384.400 Kilometer entfernt und entfernt sich jedes Jahr um 3,8 Zentimeter.|wie weit ist der mond
+Sonnenentfernung|Die Erde ist im Schnitt etwa 150 Millionen Kilometer von der Sonne entfernt, eine Astronomische Einheit.|astronomische einheit,wie weit ist die sonne
+Mondrückseite|Wir sehen vom Mond immer dieselbe Seite, die Rückseite ist aber nicht dunkler, sie wird genauso beleuchtet.|dunkle seite des mondes
+Mondgestein|Die Apollo-Missionen brachten 382 Kilogramm Mondgestein zur Erde.|
+Apollo 11|Am 20. Juli 1969 landeten Neil Armstrong und Buzz Aldrin mit Apollo 11 auf dem Mond, Michael Collins blieb im Orbit.|apollo
+Apollo 13|Apollo 13 musste 1970 nach einer Explosion umkehren, die Crew kam gerettet zurück. Houston, wir haben ein Problem.|
+Artemis|Mit dem Artemis-Programm will die NASA wieder Menschen zum Mond bringen.|artemis programm
+Spaceshuttle|Das Spaceshuttle flog von 1981 bis 2011, zwei der fünf Raumfähren verunglückten.|space shuttle
+Mir|Die russische Raumstation Mir war von 1986 bis 2001 im All.|raumstation mir
+Tiangong|Tiangong ist Chinas eigene Raumstation.|chinesische raumstation
+Starship|Starship von SpaceX ist die größte Rakete, die je gebaut wurde, sie soll wiederverwendbar sein.|
+Falcon 9|Die Falcon 9 von SpaceX landet ihre erste Stufe wieder und fliegt sie mehrfach.|
+Starlink|Starlink ist ein Netz aus Tausenden SpaceX-Satelliten für Internet aus dem All.|
+Saturn V|Die Saturn V war die Mondrakete der Apollo-Missionen, 110 Meter hoch.|saturn 5
+Raumanzug|Ein Raumanzug ist ein kleines Raumschiff mit Sauerstoff, Kühlung und Druck.|
+Schwerelosigkeit|Astronauten auf der ISS sind nicht ohne Schwerkraft, sie fallen ständig um die Erde, daher fühlen sie sich schwerelos.|schwerelos
+ISS Umlauf|Die ISS umkreist die Erde in etwa 90 Minuten in rund 400 Kilometern Höhe, die Crew sieht 16 Sonnenaufgänge am Tag.|
+Kármán-Linie|Die Kármán-Linie in 100 Kilometern Höhe gilt als Grenze zum Weltall.|weltraum grenze
+Weltraumschrott|Um die Erde kreisen Millionen Trümmerteile, sogenannter Weltraumschrott.|
+Geostationär|Geostationäre Satelliten in 36.000 Kilometern Höhe stehen scheinbar still über einem Punkt, etwa für Fernsehen.|
+Kepler-Teleskop|Das Kepler-Teleskop fand Tausende Exoplaneten.|
+Euclid|Das ESA-Teleskop Euclid kartiert dunkle Materie und dunkle Energie.|
+Event Horizon Telescope|2019 zeigte das Event Horizon Telescope das erste Bild eines Schwarzen Lochs in der Galaxie M87.|bild schwarzes loch
+Sagittarius A*|Im Zentrum der Milchstraße sitzt das Schwarze Loch Sagittarius A* mit vier Millionen Sonnenmassen.|sagittarius a
+Ereignishorizont|Hinter dem Ereignishorizont eines Schwarzen Lochs kann nicht einmal Licht entkommen.|
+Gravitationswellen|Gravitationswellen sind Erschütterungen der Raumzeit, 2015 erstmals gemessen.|
+Dunkle Energie|Dunkle Energie treibt die beschleunigte Ausdehnung des Universums an, sie macht etwa 68 Prozent aus.|
+Rotverschiebung|Das Licht entfernter Galaxien ist ins Rote verschoben, weil sie sich von uns entfernen.|
+Hintergrundstrahlung|Die kosmische Hintergrundstrahlung ist das Nachglühen des Urknalls.|
+Alter des Universums|Das Universum ist rund 13,8 Milliarden Jahre alt.|wie alt ist das universum
+Größe der Milchstraße|Die Milchstraße hat einen Durchmesser von rund 100.000 Lichtjahren und enthält 100 bis 400 Milliarden Sterne.|
+Lokale Gruppe|Die Milchstraße gehört mit Andromeda und rund 80 kleineren Galaxien zur Lokalen Gruppe.|
+Andromeda Kollision|In etwa 4 bis 5 Milliarden Jahren könnten Milchstraße und Andromeda verschmelzen.|
+Roter Riese|Wenn der Sonne in etwa 5 Milliarden Jahren der Wasserstoff ausgeht, bläht sie sich zum Roten Riesen auf.|zukunft der sonne
+Weißer Zwerg|Ein Weißer Zwerg ist der heiße Rest eines Sterns wie der Sonne.|
+Pulsar|Ein Pulsar ist ein schnell rotierender Neutronenstern, der Strahlung wie ein Leuchtturm aussendet.|
+Quasar|Quasare sind extrem helle Zentren ferner Galaxien mit riesigen Schwarzen Löchern.|
+Nebel (Astronomie)|Ein Nebel im All ist eine Wolke aus Gas und Staub, in der Sterne entstehen können, etwa der Orionnebel.|orionnebel
+Sternschnuppe|Eine Sternschnuppe ist ein Staubkorn, das in der Atmosphäre verglüht.|sternschnuppen
+Meteorit|Ein Meteorit ist ein Stein aus dem All, der den Erdboden erreicht.|
+Chicxulub|Vor 66 Millionen Jahren schlug in Mexiko ein Asteroid ein und löste das Aussterben der Dinosaurier aus.|dinosaurier aussterben
+Nördlinger Ries|Das Nördlinger Ries in Bayern ist ein Einschlagkrater von vor rund 15 Millionen Jahren.|ries krater
+Beteigeuze|Beteigeuze ist ein roter Riesenstern im Orion, der irgendwann als Supernova explodieren wird.|betelgeuse
+Vega|Vega ist einer der hellsten Sterne am Nordhimmel.|
+Kassiopeia|Kassiopeia ist ein Sternbild in W-Form.|
+Kreuz des Südens|Das Kreuz des Südens ist ein Sternbild des Südhimmels und auf vielen Flaggen.|
+Plejaden|Die Plejaden sind ein Sternhaufen, auch Siebengestirn.|siebengestirn
+Venus Helligkeit|Nach Sonne und Mond ist die Venus das hellste Objekt am Himmel.|abendstern,morgenstern
+Planeten Reihenfolge|Die Planeten von innen nach außen: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus, Neptun. Merkspruch: Mein Vater erklärt mir jeden Sonntag unseren Nachthimmel.|reihenfolge der planeten
+Größter Planet|Jupiter ist der größte Planet, über 1.300 Erden würden hineinpassen.|
+Heißester Planet|Die Venus ist mit rund 460 Grad der heißeste Planet, heißer als der Merkur.|
+Monde Anzahl|Saturn hat mit über 140 bekannten Monden die meisten, Jupiter folgt mit über 90.|meiste monde
+Tag auf dem Mars|Ein Marstag, ein Sol, dauert 24 Stunden und 37 Minuten.|sol
+Uranus Neigung|Uranus rollt quasi auf seiner Bahn, seine Achse ist um rund 98 Grad gekippt.|
+Neptun Wind|Auf Neptun wehen die schnellsten Winde im Sonnensystem, über 2.000 Kilometer pro Stunde.|
+Sonnenwind|Der Sonnenwind ist ein Strom geladener Teilchen von der Sonne, er erzeugt Polarlichter.|
+Sonnensturm|Starke Sonnenstürme können Satelliten und Stromnetze stören.|sonnensturm
+Sonnenflecken|Sonnenflecken sind kühlere Stellen auf der Sonne, ihre Zahl schwankt in einem Elf-Jahres-Zyklus.|
+Kernfusion Sonne|In der Sonne verschmelzen jede Sekunde rund 600 Millionen Tonnen Wasserstoff zu Helium.|
+Licht Mond Erde|Licht braucht vom Mond zur Erde etwa 1,3 Sekunden.|
+Parsec|Ein Parsec sind etwa 3,26 Lichtjahre.|
+Teleskop Tipp|Für Anfänger reicht ein Fernglas, um Mondkrater, Jupitermonde und die Plejaden zu sehen.|sterne beobachten
+Lichtverschmutzung|Künstliches Licht macht den Nachthimmel heller, in Städten sieht man kaum Sterne.|
+Sternenpark|In Sternenparks wie der Rhön oder dem Westhavelland ist der Himmel besonders dunkel.|
+Außerirdisches Leben|Bisher wurde kein außerirdisches Leben gefunden. Kandidaten für Suche sind Mars, Europa, Enceladus und Exoplaneten.|aliens,gibt es aliens
+Fermi-Paradoxon|Das Fermi-Paradoxon fragt: Wenn es so viele Sterne gibt, warum haben wir noch keine Außerirdischen getroffen?|fermi paradox
+Drake-Gleichung|Die Drake-Gleichung schätzt die Zahl möglicher Zivilisationen in der Milchstraße.|
+SETI|SETI sucht mit Radioteleskopen nach Signalen außerirdischer Intelligenz.|
+Goldene Schallplatte|Die Voyager-Sonden tragen eine goldene Schallplatte mit Grüßen und Musik der Erde.|voyager platte
+Laika|Die Hündin Laika flog 1957 als erstes Lebewesen in eine Erdumlaufbahn.|weltraumhund
+Ulf Merbold|Ulf Merbold flog 1983 als erster Westdeutscher ins All.|merbold
+Thomas Reiter|Thomas Reiter war der erste Deutsche auf der ISS und bei einem Weltraumspaziergang.|reiter
+Raumfahrt Deutschland|Deutschland ist über das DLR und die ESA an der Raumfahrt beteiligt, Raketen starten aber in Französisch-Guayana.|kourou
+Sonnenalter|Die Sonne ist etwa 4,6 Milliarden Jahre alt und hat etwa die Hälfte ihres Lebens hinter sich.|wie alt ist die sonne
+Sonnentemperatur|Die Oberfläche der Sonne ist etwa 5.500 Grad heiß, ihr Kern etwa 15 Millionen Grad.|wie heiß ist die sonne
+Sonnengröße|In die Sonne würden etwa 1,3 Millionen Erden passen.|wie groß ist die sonne
+Erdalter|Die Erde ist etwa 4,5 Milliarden Jahre alt.|wie alt ist die erde
+Erdumfang|Der Erdumfang am Äquator beträgt etwa 40.075 Kilometer.|umfang der erde
+Erdmasse|Die Erde wiegt etwa 6 Trilliarden Tonnen, eine 6 mit 21 Nullen.|wie schwer ist die erde
+Mondgröße|Der Mond ist etwa ein Viertel so groß wie die Erde, mit 3.474 Kilometern Durchmesser.|
+Mond entfernt sich|Der Mond entfernt sich jedes Jahr etwa 3,8 Zentimeter von der Erde.|
+Gebundene Rotation|Wir sehen vom Mond immer dieselbe Seite, weil er sich in derselben Zeit einmal um sich selbst dreht, in der er die Erde umrundet.|warum sieht man immer die gleiche seite vom mond
+Supermond|Ein Supermond ist ein Vollmond, wenn der Mond der Erde besonders nah ist. Er wirkt etwa 14 Prozent größer.|
+Blutmond|Bei einer totalen Mondfinsternis färbt sich der Mond rötlich, weil nur rotes Licht durch die Erdatmosphäre gestreut zu ihm gelangt.|roter mond
+Blauer Mond|Ein Blue Moon ist der zweite Vollmond in einem Kalendermonat, er ist nicht wirklich blau.|blue moon
+Neumond|Bei Neumond steht der Mond zwischen Sonne und Erde, wir sehen ihn nicht. Gute Nacht für Sternenbeobachtung.|
+Abendstern|Der Abendstern ist kein Stern, sondern der Planet Venus. Morgens heißt sie Morgenstern.|morgenstern
+Mars Farbe|Der Mars ist rot, weil sein Boden viel Eisenoxid enthält, also Rost.|warum ist der mars rot
+Jupiter Monde|Jupiter hat über 90 bekannte Monde. Die vier großen entdeckte Galileo Galilei 1610.|galileische monde
+Saturn Monde|Saturn hat die meisten bekannten Monde im Sonnensystem, über 270.|
+Uranus Entdeckung|Uranus wurde 1781 von Wilhelm Herschel als erster Planet mit dem Teleskop entdeckt.|
+Neptun Entdeckung|Neptun wurde 1846 zuerst berechnet und dann in Berlin von Johann Galle entdeckt.|
+Pluto Entdeckung|Pluto wurde 1930 von Clyde Tombaugh entdeckt und 2006 zum Zwergplaneten herabgestuft.|
+New Horizons|Die Sonde New Horizons flog 2015 an Pluto vorbei und machte die ersten nahen Bilder.|
+Rosetta|Die ESA-Sonde Rosetta landete 2014 mit dem Lander Philae als erste auf einem Kometen, Tschurjumow-Gerassimenko.|philae
+Juice|Die ESA-Sonde Juice ist auf dem Weg zum Jupiter und soll ab 2031 seine Eismonde erforschen.|
+Ariane|Ariane ist die europäische Rakete, gestartet wird sie in Kourou in Französisch-Guayana. Ariane 6 startete 2024 zum ersten Mal.|ariane 6
+Kourou|Der europäische Weltraumbahnhof liegt in Kourou in Französisch-Guayana, nahe am Äquator, wo Raketen Schwung durch die Erddrehung bekommen.|weltraumbahnhof
+Cape Canaveral|Von Cape Canaveral in Florida starten die meisten Raketen der USA, auch die Apollo-Mondflüge.|kennedy space center
+Baikonur|Von Baikonur in Kasachstan startete Gagarin, bis heute fliegen von dort russische Raumschiffe.|
+Sojus|Die Sojus ist das russische Raumschiff, mit dem seit Jahrzehnten Astronauten zur ISS fliegen.|
+Crew Dragon|Crew Dragon von SpaceX bringt seit 2020 Astronauten zur ISS.|dragon
+Blue Origin|Blue Origin ist die Raumfahrtfirma von Jeff Bezos, mit New Shepard für kurze Flüge ins All und New Glenn.|new shepard
+Weltraumtourismus|Kurze Flüge ins All bieten Blue Origin und Virgin Galactic. Tickets kosten Hunderttausende Dollar.|
+Chandrayaan-3|Indien landete 2023 mit Chandrayaan-3 als erstes Land nahe dem Südpol des Mondes.|indien mond
+Chang'e|Mit den Chang'e-Sonden landete China als erstes auf der Mondrückseite und brachte 2024 Proben von dort zur Erde.|china mond
+Lagrange-Punkte|Lagrange-Punkte sind Orte, an denen sich Schwerkräfte so ausgleichen, dass Sonden dort stehen bleiben. Das James-Webb-Teleskop sitzt am Punkt L2.|l2
+Raumzeit|Nach Einstein bilden Raum und Zeit eine Einheit, die Raumzeit. Masse krümmt sie, das erleben wir als Schwerkraft.|
+Zeitdilatation|Je schneller man sich bewegt oder je stärker die Schwerkraft, desto langsamer vergeht die Zeit. GPS-Satelliten müssen das ausgleichen.|zeit langsamer
+Sternentstehung|Sterne entstehen in riesigen Gas- und Staubwolken, die sich durch die Schwerkraft zusammenziehen, bis im Kern Kernfusion zündet.|wie entsteht ein stern
+Sterne zählen|Mit bloßem Auge sieht man in einer klaren, dunklen Nacht etwa 2.500 bis 3.000 Sterne gleichzeitig.|wie viele sterne sieht man
+Sterne im Universum|Im beobachtbaren Universum gibt es schätzungsweise mehr Sterne als Sandkörner an allen Stränden der Erde.|wie viele sterne gibt es
+Fermi-Paradox|Das Fermi-Paradox fragt: Wenn es so viele Sterne gibt, warum haben wir noch keine Außerirdischen gefunden?|
+Wow-Signal|Das Wow-Signal von 1977 war ein starkes Radiosignal aus dem All, das nie wieder empfangen wurde.|

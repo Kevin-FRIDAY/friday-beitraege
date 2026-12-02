@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>F.R.Ai.D.A.Y</title>
+  <meta name="theme-color" content="#050403">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Friday">
+  <meta name="application-name" content="Friday">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=orbit">
+  <!-- Startbildschirm fuer die iPhone-App (Home-Bildschirm) -->
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1320x2868.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1260x2736.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1206x2622.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1290x2796.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1179x2556.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1284x2778.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1170x2532.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1242x2688.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1125x2436.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-828x1792.jpg">
+  <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-750x1334.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600&family=Exo+2:wght@500;700&family=Audiowide&family=Chakra+Petch:wght@500;600&family=Oxanium:wght@500;700&family=Michroma&family=Saira:wght@500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="markt.css">
+  <link rel="stylesheet" href="designs.css">
+  <link rel="stylesheet" href="menue.css">
+  <script src="eve-start.js"></script>
+  <script src="einstellungen-sync.js"></script>
+  <script src="designs.js"></script>
+  <script src="gespeichert.js"></script>
+  <script src="leistung.js"></script>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <!-- Anmeldung -->
+  <section id="login" class="login hidden">
+    <form id="login-form" class="panel login-box">
+      <div class="mini-reactor" aria-hidden="true"></div>
+      <h1>F.R.Ai.D.A.Y</h1>
+      <p class="muted">Identifikation erforderlich</p>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Passwort" required>
+      <button type="submit">Zugang anfordern</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="app" class="hud hidden">
+    <!-- Linke Seitenleiste -->
+    <aside class="sidebar">
+      <div class="side-logo"><span class="side-logo-ic"></span><span class="side-logo-tx">FRIDAY</span></div>
+      <nav class="side-nav">
+        <div class="panel side-panel">
+          <h2>Navigation</h2>
+          <button class="nav-item active" data-nav="home"><svg viewBox="0 0 24 24" class="ni" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button>
+          <button class="nav-item" data-nav="modi"><svg viewBox="0 0 24 24" class="ni" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span>Modi</span></button>
+          <button class="nav-item" data-nav="wissen"><svg viewBox="0 0 24 24" class="ni" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h11"/></svg><span>Wissen</span></button>
+          <button class="nav-item" data-nav="system"><svg viewBox="0 0 24 24" class="ni" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg><span>System</span></button>
+          <button class="nav-item" data-nav="einstellungen"><svg viewBox="0 0 24 24" class="ni" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Einstellungen</span></button>
+          <button class="nav-item" data-nav="archiv"><svg viewBox="0 0 24 24" class="ni" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Archiv</span></button>
+        </div>
+        <div class="panel side-panel">
+          <h2>Meine Dienste</h2>
+          <button class="nav-item nav-svc" data-url="https://www.amazon.de"><svg viewBox="0 0 24 24" class="ni" aria-hidden="true"><path d="M3.5 8.5h3V17h-3zM8.5 8.5h2.8v1.2c.6-.9 1.6-1.4 2.7-1.4 2 0 3 1.3 3 3.4V17h-3v-4.6c0-1-.4-1.6-1.3-1.6-.8 0-1.4.6-1.4 1.6V17h-2.8z" fill="#ff9900" stroke="none"/><path d="M4 19.5c3.6 2.2 9 2.2 13-.3" fill="none" stroke="#ff9900" stroke-width="1.6" stroke-linecap="round"/></svg><span>Amazon</span></button>
+          <button class="nav-item nav-svc" data-url="https://www.netflix.com"><svg viewBox="0 0 24 24" class="ni" aria-hidden="true"><path d="M8 3v18l2.3.3V11l3.4 10.4 2.3.3V3h-2.3v9.3L10.3 3z" fill="#e50914" stroke="none"/></svg><span>Netflix</span></button>
+          <button class="nav-item nav-svc" data-url="https://www.youtube.com"><svg viewBox="0 0 24 24" class="ni" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3.5" fill="#ff0000" stroke="none"/><path d="M10 9l5 3-5 3z" fill="#fff" stroke="none"/></svg><span>YouTube</span></button>
+          <button class="nav-item nav-apps" type="button" data-target="apps-open"><svg viewBox="0 0 24 24" class="ni" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg><span>Alle Apps</span></button>
+        </div>
+      </nav>
+      <!-- v1.129.0: Diagnose fest in der Seitenleiste (vorher schwebend unten links) -->
+      <div class="panel side-panel side-diag-panel" id="side-diag-panel">
+        <h2>Diagnose</h2>
+        <div id="diag" class="diag" role="log"><div class="diag-leer">Alles ruhig. Hier siehst du live, was Friday gerade tut.</div></div>
+      </div>
+      <div class="panel side-panel side-user-panel">
+        <h2>Profil</h2>
+      <div class="side-user">
+        <span class="side-ava">
+          <svg viewBox="0 0 40 40" class="ava-ai" aria-hidden="true">
+            <circle class="ava-ring" cx="20" cy="20" r="18"/>
+            <circle class="ava-ring2" cx="20" cy="20" r="18"/>
+            <g class="ava-orbit">
+              <ellipse cx="20" cy="20" rx="18" ry="7"/>
+              <circle class="ava-e" cx="38" cy="20" r="1.8"/>
+            </g>
+            <circle class="ava-core" cx="20" cy="20" r="3.2"/>
+            <text class="ava-tx" x="20" y="25.5" text-anchor="middle">AI</text>
+          </svg>
+        </span>
+        <div><div class="side-uname">Kevin</div><div class="side-ustat">Online</div></div>
+      </div>
+      </div>
+    </aside>
+
+    <!-- Echte Funktions-Knöpfe (versteckt): Handler + Ziele für das Menü -->
+    <div class="hidden" aria-hidden="true">
+      <button id="lage-btn"></button>
+      <button id="brain-btn"></button>
+      <button id="gehirn-open" type="button"></button>
+      <button id="camera-live-btn"></button>
+      <button id="look-btn"></button>
+      <button id="briefing-btn"></button>
+      <button id="new-chat-btn"></button>
+      <button id="organizer-btn"></button>
+      <button id="mail-btn"></button>
+      <button id="aktiv-btn"></button>
+      <button id="syscheck-btn"></button>
+      <button id="backups-btn"></button>
+      <button id="settings-btn"></button>
+      <button id="update-btn" class="upd-unknown"><span class="upd-dot"></span><span id="update-label"></span></button>
+      <button id="logout"></button>
+    </div>
+
+    <!-- Werkzeug-Menü (Lagezentrum, Kamera, Bildschirm, Briefing) -->
+    <button id="menu-fab" class="menu-fab" title="Werkzeuge" aria-label="Werkzeuge">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="18" r="1.4"/><path d="M10 6h9M10 12h9M10 18h9"/></svg>
+    </button>
+    <div id="menu-pop" class="menu-pop hidden" role="menu">
+      <button class="menu-row menu-cockpit" data-target="cockpit-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Gehirn-Cockpit</button>
+      <button class="menu-row menu-zentrale" data-target="zentrale-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6.2" stroke-dasharray="3 2.2"/><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="2.5" r="1.3" fill="currentColor"/><circle cx="20.2" cy="16.8" r="1.3" fill="currentColor"/><circle cx="3.8" cy="16.8" r="1.3" fill="currentColor"/></svg>Modul-Zentrale</button>
+      <button class="menu-row menu-oeko" data-target="oekosystem-open"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="4" width="5" height="5" rx="1.2"/><rect x="3" y="15" width="5" height="5" rx="1.2"/><rect x="9.5" y="9" width="5" height="6" rx="1.2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M8 6.5c2 0 2 4.5 1.5 4.5M8 17.5c2 0 2-4.5 1.5-4.5M14.5 12c2 0 2.5-6 2.5-6M14.5 12c2 0 2.5 6 2.5 6"/></svg>Tool-Ökosystem</button>
+      <div class="menu-sep" role="presentation">Welt</div>
+      <button class="menu-row" data-target="lage-btn"><svg viewBox="0 0 24 24" class="mi"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Weltgeschehen</button>
+      <button class="menu-row" data-target="markt-open"><svg viewBox="0 0 24 24" class="mi"><path d="M4 19h16M5 15l4-5 3 3 4-6 3 3"/></svg>Traden</button>
+      <button class="menu-row" data-target="handelsbudget-open"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Handelsbudget</button>
+      <button class="menu-row menu-sport" data-target="sport-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5L7 18.5M8 10L3.5 8.5"/></svg>Live-Sport</button>
+      <button class="menu-row" data-target="oeffentlich-open"><svg viewBox="0 0 24 24" class="mi"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></svg>Öffentliche Daten</button>
+      <div class="menu-sep" role="presentation">Erschaffen</div>
+      <button class="menu-row" data-target="werkstatt-open"><svg viewBox="0 0 24 24" class="mi"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Werkstatt (3D)</button>
+      <button class="menu-row" data-target="webseiten-open"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 13l-2 2 2 2M16 13l2 2-2 2M13 12l-2 6"/></svg>Webseiten-Werkstatt</button>
+      <button class="menu-row" data-target="ideen-open"><svg viewBox="0 0 24 24" class="mi"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Ideen-Schmiede</button>
+      <button class="menu-row" data-target="schnitt-open"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4M10 12.5l4 2.5-4 2.5z"/></svg>Schnitt-Team</button>
+      <div class="menu-sep" role="presentation">Daten &amp; Archiv</div>
+      <button class="menu-row" data-target="archiv-open"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg>Archiv (Fotos &amp; Werke)</button>
+      <button class="menu-row" data-target="logbuch-open"><svg viewBox="0 0 24 24" class="mi"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"/><path d="M9 8h7M9 12h7M9 16h4"/></svg>Logbuch (alles, was Friday tut)</button>
+      <button class="menu-row" data-target="dokwissen-open"><svg viewBox="0 0 24 24" class="mi"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/><circle cx="17" cy="16" r="2.6"/><path d="M19 18l2 2"/></svg>Dokumenten-Wissen</button>
+      <button class="menu-row" data-target="backups-btn"><svg viewBox="0 0 24 24" class="mi"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Sicherungen</button>
+      <div class="menu-sep" role="presentation">Friday</div>
+      <button class="menu-row" data-target="gehirn-open"><svg viewBox="0 0 24 24" class="mi"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/><path d="M12 9h2M12 14h3"/></svg>Fridays Gehirn</button>
+      <button class="menu-row" data-target="call-btn"><svg viewBox="0 0 24 24" class="mi"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Friday anrufen</button>
+      <button class="menu-row" data-target="agents-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-2.8 2.2-5 5-5M21 19c0-2.8-2.2-5-5-5M9.5 19h5"/></svg>Agenten-Team</button>
+      <button class="menu-row" data-target="vorschlaege-open"><svg viewBox="0 0 24 24" class="mi"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/><path d="M10.5 9.5l1.2 1.2 2.3-2.4"/></svg>Agenten-Vorschläge</button>
+
+      <button class="menu-row menu-kern" data-target="kern-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Kontrollraum (Regeln, Seele, Kosten)</button>
+
+
+      <button class="menu-row" data-target="glocke-open"><svg viewBox="0 0 24 24" class="mi"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Freigabe-Glocke</button>
+      <button class="menu-row menu-wache" data-target="wache-open"><svg viewBox="0 0 24 24" class="mi"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><circle cx="12" cy="11.5" r="3"/><circle cx="12" cy="11.5" r="1" fill="currentColor"/></svg>Kamera-Wache (Zuhause)</button>
+      <button class="menu-row" data-target="vision-open"><svg viewBox="0 0 24 24" class="mi"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Friday Vision</button>
+      <a class="menu-row" href="/core.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="mi"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8.5"/></svg>Kern (Zweitgerät)</a>
+      <button class="menu-row" data-target="camera-live-btn"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.2"/><path d="M8 7l1.5-3h5L16 7"/></svg>Kamera</button>
+      <button class="menu-row" data-target="look-btn"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Bildschirm</button>
+      <div class="menu-sep" role="presentation">Alltag</div>
+      <button class="menu-row menu-konten" data-target="konten-open"><svg viewBox="0 0 24 24" class="mi"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg>Meine Konten</button>
+      <button class="menu-row" data-target="lernen-open"><svg viewBox="0 0 24 24" class="mi"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg>Carlas Lernecke</button>
+      <button class="menu-row" data-target="apple-open"><svg viewBox="0 0 24 24" class="mi"><path d="M12 7c-1-2.5 1-4 2.5-4.5M8.5 7.5C5 7.5 4 11 4.6 14c.7 3.3 2.6 6.5 4.6 6.5 1.2 0 1.8-.7 2.8-.7s1.6.7 2.8.7c2 0 3.9-3.2 4.6-6.5.6-3-.4-6.5-3.9-6.5-1.4 0-2.4.8-3.5.8s-2.1-.8-3.5-.8z"/></svg>Apple-Apps</button>
+      <button class="menu-row" data-target="dwaechter-open"><svg viewBox="0 0 24 24" class="mi"><path d="M3 14l9-3 2 6-9 3z"/><path d="M12 11l7-2.5 2 6-7 2.5"/><path d="M9 20l-2 2M15 17.5l2 4.5"/></svg>Dauer-Wächter</button>
+      <button class="menu-row" data-target="routen-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h6.5a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7H16"/></svg>Routen &amp; Verbindungen</button>
+      <button class="menu-row" data-target="briefing-btn"><svg viewBox="0 0 24 24" class="mi"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Briefing</button>
+      <button class="menu-row" data-target="mail-btn"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Mails</button>
+      <button class="menu-row menu-apps" data-target="apps-open"><svg viewBox="0 0 24 24" class="mi"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg>App-Zentrale (21 Apps)</button>
+      <button class="menu-row" data-target="dienste-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 11l7.6-3.8M8.2 13l7.6 3.8"/></svg>Verbindungen</button>
+      <button class="menu-row" data-target="alexa-open"><svg viewBox="0 0 24 24" class="mi"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5c.9-.9 2.1-1.4 3.5-1.4 2.6 0 4.6 1.9 5 4.4"/><circle cx="12" cy="10" r="2.2"/></svg>Alexa</button>
+      <button class="menu-row" data-target="aktiv-btn"><svg viewBox="0 0 24 24" class="mi"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>Tagesbericht</button>
+      <div class="menu-sep" role="presentation">System</div>
+
+      <button class="menu-row" data-target="syscheck-btn"><svg viewBox="0 0 24 24" class="mi"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>System-Check</button>
+      <button class="menu-row" data-target="new-chat-btn"><svg viewBox="0 0 24 24" class="mi"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Neues Gespräch</button>
+    </div>
+
+    <!-- Mitte -->
+    <section class="center">
+      <div class="hud-bar" aria-label="Systemübersicht">
+        <span class="hb-chip" id="hb-mac"><i class="hb-dot"></i>Mac <b>–</b></span>
+        <button type="button" class="hb-chip hb-btn" id="hb-backup" title="Sicherungen öffnen"><i class="hb-dot"></i>Sicherung <b>–</b></button>
+        <button type="button" class="hb-chip hb-btn" id="hb-energie" title="Fridays Energie"><i class="hb-dot"></i>Energie <b>–</b></button>
+        <button type="button" class="hb-chip hb-btn" id="hb-vollbild" title="Vollbild (Taste F)"><span class="hb-vb">⛶</span><b>Vollbild</b></button>
+        <span class="hb-chip hb-ver">v<b id="hb-version">-</b></span>
+      </div>
+      <div class="hero">
+        <button id="reactor" class="reactor" aria-label="Mit Friday sprechen">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span>
+          <span class="core core-dim"></span>
+          <svg class="hud-rings" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="hr-ticks" cx="100" cy="100" r="97"/>
+            <circle class="hr-arc a1" cx="100" cy="100" r="92"/>
+            <circle class="hr-arc a2" cx="100" cy="100" r="88"/>
+            <circle class="hr-thin" cx="100" cy="100" r="84"/>
+          </svg>
+          <span class="face-host" id="face-host"></span>
+        </button>
+        <div class="hero-text">
+          <h1 id="greeting">Guten Abend, Kevin.</h1>
+          <form id="chat-form" class="hero-input">
+            <button type="button" id="camera-btn" class="ghost" title="Foto zeigen">◉</button>
+            <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+            <input id="text" type="text" placeholder="Schreibe oder sprich mit mir ..." autocomplete="off">
+            <button type="submit" id="mic-send" class="mic" title="Senden / Sprechen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          </form>
+          <div id="state" class="state ruhe">Bereit, Boss.</div>
+          <div id="transcript" class="transcript" aria-live="polite"></div>
+          <button type="button" id="verlauf-link" class="verlauf-link hidden" data-nav="wissen">Ganzer Verlauf in der Datenbank ›</button>
+          <div id="photo-preview" class="photo-preview hidden"></div>
+        </div>
+      </div>
+      <div class="quick">
+        <h2 class="quick-h">Schnellzugriff</h2>
+        <div class="quick-grid">
+          <button class="quick-card" data-nav="kalender"><svg viewBox="0 0 24 24" class="qi" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><b>Kalender</b><small id="q-kal">Nächster Termin</small></button>
+          <button class="quick-card" data-nav="aufgaben"><svg viewBox="0 0 24 24" class="qi" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg><b>Aufgaben</b><small id="q-auf">– offen</small></button>
+          <button class="quick-card" data-nav="dateien"><svg viewBox="0 0 24 24" class="qi" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Dateien</b><small>Suchen</small></button>
+          <button class="quick-card" data-nav="websuche"><svg viewBox="0 0 24 24" class="qi" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><b>Websuche</b><small>Online</small></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rechte Spalte -->
+    <aside class="rightcol">
+      <div class="panel weathercard">
+        <div class="wc-time"><div id="clock" class="clock">--:--</div><div id="date" class="date-line">-</div></div>
+        <div id="weather" class="wc-weather muted">Lade...</div>
+      </div>
+      <div class="panel" id="panel-status">
+        <h2>System Status</h2>
+        <div id="system-body" class="muted">Lade...</div>
+      </div>
+      <div class="panel" id="panel-proc">
+        <h2>Aktive Prozesse</h2>
+        <ul id="proc-list" class="list"><li class="muted">–</li></ul>
+      </div>
+      <div class="panel" id="panel-heute">
+        <h2>Heute</h2>
+        <ul id="today-list" class="list"><li class="muted">Nichts geplant</li></ul>
+      </div>
+      <div class="panel backup-card" id="panel-backup">
+        <h2>Sicherung</h2>
+        <div class="bk-mini"><span class="bk-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+          <div><div id="bk-last">Noch keine</div><small id="bk-count" class="muted">–</small></div></div>
+        <div class="bk-actions"><button id="bk-now" class="chip">Jetzt sichern</button><button id="bk-open" class="chip ghostchip">Verwalten</button></div>
+      </div>
+      <b id="st-version" hidden>-</b>
+    </aside>
+
+    <!-- Kalender -->
+    <section id="kalender" class="sheet hidden" aria-label="Kalender">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>Kalender &amp; Termine</h2><button id="kalender-x" class="ghost small">✕</button></header>
+        <form id="kal-form" class="org-add"><input id="kal-input" placeholder="Termin, z. B. Arzt morgen 10:00" autocomplete="off"><button class="chip">+</button></form>
+        <p class="muted small-text">Erinnerungen und Termine. Du kannst auch sagen: "Erinner mich morgen um 8 an ...".</p>
+        <ul id="kal-list" class="org-list"></ul>
+      </div>
+    </section>
+
+    <!-- Dateien -->
+    <section id="dateien" class="sheet hidden" aria-label="Dateien">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>Dateien suchen</h2><button id="dateien-x" class="ghost small">✕</button></header>
+        <form id="file-form" class="org-add"><input id="file-input" placeholder="Dateiname suchen..." autocomplete="off"><button class="chip">Suchen</button></form>
+        <ul id="file-list" class="org-list"><li class="muted">Tippe einen Namen ein.</li></ul>
+      </div>
+    </section>
+
+    <!-- Organizer: Aufgaben + Einkaufsliste -->
+    <section id="organizer" class="sheet hidden" aria-label="Organizer">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>✓ Organizer</h2><button id="organizer-x" class="ghost small">✕</button></header>
+        <div class="org-grid">
+          <div>
+            <h3>Aufgaben</h3>
+            <form id="task-form" class="org-add"><input id="task-input" placeholder="Neue Aufgabe..." autocomplete="off"><button class="chip">+</button></form>
+            <ul id="task-list" class="org-list"></ul>
+          </div>
+          <div>
+            <h3>Einkaufsliste</h3>
+            <form id="shop-form" class="org-add"><input id="shop-input" placeholder="Artikel..." autocomplete="off"><button class="chip">+</button></form>
+            <ul id="shop-list" class="org-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Postfach: iCloud-Mails lesen + sortieren -->
+    <section id="mail" class="sheet hidden" aria-label="Postfach">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>✉️ Postfach</h2>
+          <button id="mail-sort" class="chip">Newsletter sortieren</button>
+          <button id="mail-x" class="ghost small">✕</button>
+        </header>
+        <div id="mail-body"><p class="muted">Lade...</p></div>
+      </div>
+    </section>
+
+    <!-- Verbindungen: Kalender, Stimme, Spotify, Home Assistant, Hue, Todoist, Notion -->
+    <button id="dienste-open" class="hidden" aria-hidden="true"></button>
+    <section id="dienste" class="sheet hidden" aria-label="Verbindungen">
+      <div class="panel sheet-box dienste-box">
+        <header class="sheet-top"><h2>🔗 Verbindungen</h2>
+          <span id="dienste-zahl" class="muted small-text"></span>
+          <button id="dienste-x" class="ghost small" aria-label="Schließen">✕</button>
+        </header>
+        <p class="muted dv-intro">Tipp auf einen Dienst, um ihn zu verbinden. Schlüssel bleiben auf deinem Mac und werden nie angezeigt. Die Anleitung „Verbindungen“ erklärt jeden Schritt.</p>
+        <div id="dienste-liste" class="dv-liste"><p class="muted">Lade …</p></div>
+        <div class="alexa-row"><button id="dienste-refresh" class="ghost small">↻ Aktualisieren</button></div>
+      </div>
+    </section>
+
+    <!-- Alexa: Routinen auslösen und Ansagen über Voice Monkey -->
+    <section id="land" class="sheet hidden" aria-label="Länder-Info">
+      <div id="land-box" class="panel sheet-box land-box">
+        <header class="land-head">
+          <span id="land-flag" class="land-flag"></span>
+          <div class="land-title"><h2 id="land-name">Land</h2><small id="land-sub"></small></div>
+          <button id="land-x" class="ghost small" aria-label="Schließen">✕</button>
+        </header>
+        <div class="land-top">
+          <canvas id="land-globe" class="land-globe" aria-hidden="true"></canvas>
+          <div id="land-tiles" class="land-tiles"></div>
+        </div>
+        <div id="land-fotos" class="land-fotos hidden"></div>
+        <div id="land-text" class="land-text"></div>
+        <div id="land-news" class="land-news"></div>
+        <div class="land-actions">
+          <button id="land-lage" class="chip primary">🌍 Im Lagezentrum zeigen</button>
+          <button id="land-sprich" class="chip">🔊 Vorlesen</button>
+        </div>
+      </div>
+    </section>
+    <button id="alexa-open" class="hidden" aria-hidden="true"></button>
+    <section id="alexa" class="sheet hidden" aria-label="Alexa">
+      <div class="panel sheet-box alexa-box">
+        <header class="sheet-top"><h2>🔵 Alexa</h2>
+          <button id="alexa-x" class="ghost small" aria-label="Schließen">✕</button>
+        </header>
+        <div id="alexa-setup" class="hidden">
+          <p class="muted">Friday steuert Alexa über den kostenlosen Dienst <b>Voice Monkey</b>. Lege dort ein Konto an, aktiviere den Voice-Monkey-Skill in der Alexa-App und kopiere deinen Schlüssel (v3) von <b>app.voicemonkey.io/tokens</b> hier hinein. Die Anleitung „Alexa“ erklärt jeden Schritt.</p>
+          <div class="alexa-row">
+            <input id="alexa-token" type="password" placeholder="Voice-Monkey-Schlüssel" autocomplete="off" spellcheck="false">
+            <button id="alexa-save" class="chip">Verbinden</button>
+          </div>
+        </div>
+        <div id="alexa-main" class="hidden">
+          <h3>ROUTINEN</h3>
+          <div id="alexa-routines" class="alexa-grid"></div>
+          <h3>ANSAGE</h3>
+          <div class="alexa-row">
+            <input id="alexa-speech" type="text" placeholder="Was soll Alexa sagen?" maxlength="900" autocomplete="off">
+          </div>
+          <div class="alexa-row">
+            <select id="alexa-speaker"></select>
+            <button id="alexa-say" class="chip">📢 Ansagen</button>
+          </div>
+          <p id="alexa-msg" class="muted alexa-msg"></p>
+          <p class="muted alexa-hint">Per Sprache: „Friday, Alexa Licht an“, „Alexa Gute Nacht“, „Alexa, sag Essen ist fertig“, „Lass Alexa im Wohnzimmer Hallo sagen“.</p>
+          <div class="alexa-row">
+            <button id="alexa-refresh" class="ghost small">↻ Aktualisieren</button>
+            <button id="alexa-forget" class="ghost small">Schlüssel entfernen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tagesbericht: was Friday getan hat (Diagramme) -->
+    <!-- System-Check: prüft alle Dienste -->
+    <section id="syscheck" class="sheet hidden" aria-label="System-Check">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>🩺 System-Check</h2>
+          <button id="syscheck-run" class="chip">Erneut prüfen</button>
+          <button id="syscheck-x" class="ghost small">✕</button>
+        </header>
+        <div id="syscheck-body"><p class="muted">Bereit.</p></div>
+      </div>
+    </section>
+
+    <!-- Fernbedienung: Samsung-Fernseher im WLAN -->
+    <button id="tv-open" class="hidden" aria-hidden="true"></button>
+    <section id="tv" class="sheet hidden" aria-label="Fernbedienung">
+      <div class="panel sheet-box tv-box">
+        <header class="sheet-top"><h2>📺 Fernbedienung</h2>
+          <button id="tv-x" class="ghost small" aria-label="Schließen">✕</button>
+        </header>
+        <div id="tv-setup" class="hidden">
+          <p class="muted">Fernseher und Mac müssen im selben WLAN sein. Tipp auf Suchen. Beim ersten Verbinden fragt der Fernseher, ob Friday darf: einmal <b>Zulassen</b> drücken.</p>
+          <div class="tv-row"><button id="tv-search" class="chip">🔍 Fernseher suchen</button></div>
+          <div id="tv-found" class="tv-found"></div>
+          <div class="tv-row tv-manual">
+            <input id="tv-ip" type="text" inputmode="decimal" placeholder="oder IP eintragen, z. B. 192.168.178.40" autocomplete="off">
+            <button id="tv-pair" class="chip">Verbinden</button>
+          </div>
+        </div>
+        <div id="tv-remote" class="hidden">
+          <div class="tv-head"><span id="tv-name">Fernseher</span><span id="tv-state" class="tv-state">–</span></div>
+          <div class="tv-grid">
+            <button class="tv-btn tv-power" data-tv="an" title="Einschalten">⏻ An</button>
+            <button class="tv-btn tv-power off" data-tv="aus" title="Ausschalten">⏻ Aus</button>
+            <button class="tv-btn" data-tv="stumm" title="Stumm">🔇</button>
+          </div>
+          <div class="tv-pads">
+            <div class="tv-rocker"><button class="tv-btn" data-tv="lauter" data-n="2">＋</button><span>Lautst.</span><button class="tv-btn" data-tv="leiser" data-n="2">－</button></div>
+            <div class="tv-dpad">
+              <button class="tv-btn up" data-key="hoch">▲</button>
+              <button class="tv-btn left" data-key="links">◀</button>
+              <button class="tv-btn mid" data-key="ok">OK</button>
+              <button class="tv-btn right" data-key="rechts">▶</button>
+              <button class="tv-btn down" data-key="runter">▼</button>
+            </div>
+            <div class="tv-rocker"><button class="tv-btn" data-tv="sender_hoch">▲</button><span>Sender</span><button class="tv-btn" data-tv="sender_runter">▼</button></div>
+          </div>
+          <div class="tv-grid">
+            <button class="tv-btn" data-key="zurueck">↩ Zurück</button>
+            <button class="tv-btn" data-key="home">⌂ Home</button>
+            <button class="tv-btn" data-key="quelle">⇄ Quelle</button>
+            <button class="tv-btn" data-key="pause">❚❚ Pause</button>
+            <button class="tv-btn" data-key="play">▶ Play</button>
+            <button class="tv-btn" data-key="info">ℹ Info</button>
+          </div>
+          <div class="tv-row tv-chan">
+            <input id="tv-chan" type="text" inputmode="numeric" placeholder="Sender-Nr." maxlength="4" autocomplete="off">
+            <button id="tv-chan-go" class="chip">Los</button>
+          </div>
+          <h3>APPS</h3>
+          <div class="tv-apps">
+            <button class="tv-app" data-app="netflix">Netflix</button>
+            <button class="tv-app" data-app="youtube">YouTube</button>
+            <button class="tv-app" data-app="prime video">Prime Video</button>
+            <button class="tv-app" data-app="disney+">Disney+</button>
+            <button class="tv-app" data-app="spotify">Spotify</button>
+            <button class="tv-app" data-app="apple tv">Apple TV</button>
+          </div>
+          <p id="tv-msg" class="muted tv-msg"></p>
+          <p class="muted tv-hint">Per Sprache: „Friday, mach Netflix an“, „Fernseher leiser“, „Fernseher aus“, „Fernseher Sender 3“.</p>
+          <div class="tv-row"><button id="tv-forget" class="ghost small">Anderen Fernseher einrichten</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sicherungen: Backups anlegen und zurückholen -->
+    <section id="backups" class="sheet hidden" aria-label="Sicherungen">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>🛡 Sicherungen</h2>
+          <button id="backups-new" class="chip">Jetzt sichern</button>
+          <button id="backups-x" class="ghost small">✕</button>
+        </header>
+        <p class="muted small-text">Friday sichert sich jeden Tag und vor jedem Update von selbst: Einstellungen, Schlüssel, Gedächtnis, Aufgaben, Erinnerungen und eigene Protokolle. Mit „Zurückholen“ springst du auf diesen Stand zurück. Der jetzige Stand wird vorher noch gesichert.</p>
+        <div id="backups-body"><p class="muted">Lade...</p></div>
+      </div>
+    </section>
+
+    <section id="aktiv" class="sheet hidden" aria-label="Tagesbericht">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>📊 Tagesbericht</h2>
+          <div class="akt-range" id="akt-range"><button class="chip on" data-days="1">Heute</button><button class="chip" data-days="7">7 Tage</button><button class="chip" data-days="30">30 Tage</button></div>
+          <button id="aktiv-x" class="ghost small">✕</button>
+        </header>
+        <div id="aktiv-body"><p class="muted">Lade...</p></div>
+      </div>
+    </section>
+
+    <!-- Einstellungen (v1.155.0: neu gestaltet – Reiter links, Karten rechts, Schnellschalter) -->
+    <section id="settings" class="sheet hidden" aria-label="Einstellungen">
+      <div class="panel sheet-box set-neu">
+        <header class="sheet-top"><h2>⚙ Einstellungen</h2><button id="settings-x" class="ghost small">✕</button></header>
+        <div class="set-suche-leiste">
+          <span class="set-suche-ico" aria-hidden="true">⌕</span>
+          <input id="set-suche" type="search" placeholder="Einstellung suchen … z. B. Uhr, Stimme, Farbe" autocomplete="off" data-kein-haken>
+        </div>
+
+        <div class="set-layout">
+          <nav class="set-tabs" role="tablist" aria-label="Bereiche">
+            <button type="button" class="set-tab" role="tab" data-set-tab="schnell" data-kein-haken><span class="set-tab-ico">⚡</span><span class="set-tab-txt"><b>Schnellzugriff</b><small>Das Wichtigste</small></span></button>
+            <button type="button" class="set-tab" role="tab" data-set-tab="profil" data-kein-haken><span class="set-tab-ico">👤</span><span class="set-tab-txt"><b>Profil &amp; Start</b><small>Name, Uhr, Startseite</small></span></button>
+            <button type="button" class="set-tab" role="tab" data-set-tab="aussehen" data-kein-haken><span class="set-tab-ico">🎨</span><span class="set-tab-txt"><b>Aussehen</b><small>Farbe, Kopf, Schrift</small></span></button>
+            <button type="button" class="set-tab" role="tab" data-set-tab="stimme" data-kein-haken><span class="set-tab-ico">🔊</span><span class="set-tab-txt"><b>Stimme &amp; Hören</b><small>Vorlesen, Weckwort</small></span></button>
+            <button type="button" class="set-tab" role="tab" data-set-tab="assistent" data-kein-haken><span class="set-tab-ico">🧠</span><span class="set-tab-txt"><b>Assistent</b><small>Denken, Verhalten</small></span></button>
+            <button type="button" class="set-tab" role="tab" data-set-tab="welt" data-kein-haken><span class="set-tab-ico">🌍</span><span class="set-tab-txt"><b>Welt &amp; Werkzeuge</b><small>Globus, Markt, Vision</small></span></button>
+            <button type="button" class="set-tab" role="tab" data-set-tab="system" data-kein-haken><span class="set-tab-ico">🛠</span><span class="set-tab-txt"><b>System &amp; Daten</b><small>Updates, Sicherung</small></span></button>
+          </nav>
+
+          <div class="set-inhalt">
+            <p id="set-nichts" class="set-leer hidden">Keine passende Einstellung gefunden.</p>
+
+            <!-- ===== Schnellzugriff ===== -->
+            <div class="set-pane" data-pane="schnell" role="tabpanel">
+              <div class="set-pane-kopf"><span>⚡</span><div><h3 class="set-pane-titel">Schnellzugriff</h3><small>Die wichtigsten Schalter auf einen Blick. Antippen schaltet um.</small></div></div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">◉</span><div class="set-g-txt"><h3>Schnellschalter</h3><small>Gleiche Schalter wie in den Bereichen</small></div></div>
+                <div class="set-g-body">
+                  <div class="set-kacheln" id="set-kacheln"></div>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">ℹ</span><div class="set-g-txt"><h3>Über Friday</h3><small>Version, Gerät, Speicherort</small></div></div>
+                <div class="set-g-body">
+                  <div class="set-info" id="set-ueber"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== Profil & Start ===== -->
+            <div class="set-pane" data-pane="profil" role="tabpanel">
+              <div class="set-pane-kopf"><span>👤</span><div><h3 class="set-pane-titel">Profil &amp; Start</h3><small>Wie Friday dich nennt und was du beim Öffnen siehst.</small></div></div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">👤</span><div class="set-g-txt"><h3>Profil</h3><small>Wie Friday dich nennt, deine Stadt</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Anrede</span><input id="srv-anrede" type="text" maxlength="40" placeholder="z. B. Kevin oder Boss" autocomplete="off"></label>
+                  <label class="row-field"><span>Stadt fürs Wetter</span><input id="srv-stadt" type="text" maxlength="40" placeholder="z. B. Berlin" autocomplete="off"></label>
+                  <div class="set-row"><span id="profil-info" class="muted small-text">Leer lassen = Wert aus der Installation.</span><button id="profil-save" class="chip" type="button">Speichern</button></div>
+                  <label class="switch"><input type="checkbox" id="set-gruss" checked><span>Begrüßung anzeigen<small>„Guten Abend, Kevin.“ über dem Eingabefeld</small></span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🕒</span><div class="set-g-txt"><h3>Uhr &amp; Datum</h3><small>Zeitformat oben rechts</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Zeitformat</span><select id="set-uhr12"><option value="0">24 Stunden (14:30)</option><option value="1">12 Stunden (2:30 PM)</option></select></label>
+                  <label class="switch"><input type="checkbox" id="set-uhrsek" checked><span>Sekunden anzeigen</span></label>
+                  <label class="row-field"><span>Datum</span><select id="set-datum"><option value="lang">Lang (Mittwoch, 18. November 2026)</option><option value="kurz">Kurz (Mi., 18.11.2026)</option><option value="aus">Ausblenden</option></select></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🏠</span><div class="set-g-txt"><h3>Startseite</h3><small>Welche Karten zu sehen sind, was sich beim Start öffnet</small></div></div>
+                <div class="set-g-body">
+                  <div class="set-feld"><span class="set-label">Karten auf der Startseite</span>
+                    <div class="set-chips" id="set-karten">
+                      <label><input type="checkbox" data-karte="weather" checked><span>Wetter</span></label>
+                      <label><input type="checkbox" data-karte="panel-status" checked><span>System Status</span></label>
+                      <label><input type="checkbox" data-karte="panel-proc" checked><span>Aktive Prozesse</span></label>
+                      <label><input type="checkbox" data-karte="panel-heute" checked><span>Heute</span></label>
+                      <label><input type="checkbox" data-karte="panel-backup" checked><span>Sicherung</span></label>
+                      <label><input type="checkbox" data-karte="quick" checked><span>Schnellzugriff</span></label>
+                      <label><input type="checkbox" data-karte="hudbar" checked><span>Obere Leiste</span></label>
+                      <label><input type="checkbox" data-karte="chips" checked><span>Befehls-Vorschläge</span></label>
+                      <label><input type="checkbox" data-karte="transcript" checked><span>Gesprächsverlauf</span></label>
+                    </div>
+                  </div>
+                  <label class="row-field"><span>Beim Start öffnen<small>Fenster, das nach dem Öffnen von Friday von selbst aufgeht</small></span>
+                    <select id="set-startfenster"><option value="">Nichts (nur Friday)</option><option value="welt">Weltgeschehen</option><option value="system">System-Zentrale</option><option value="wissen">Fridays Datenbank</option><option value="archiv">Archiv</option></select>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== Aussehen ===== -->
+            <div class="set-pane" data-pane="aussehen" role="tabpanel">
+              <div class="set-pane-kopf"><span>🎨</span><div><h3 class="set-pane-titel">Aussehen</h3><small>Farbe, Glas, Leuchten, Fridays Kopf und Schrift.</small></div></div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🎨</span><div class="set-g-txt"><h3>Farbe &amp; Glas</h3><small>Akzentfarbe, Tiefschwarz, Ecken</small></div></div>
+                <div class="set-g-body">
+                  <div class="set-feld"><span class="set-label">Akzentfarbe</span>
+                    <div id="theme-swatches" class="swatches">
+                      <button class="swatch" data-theme="orange" style="--sw:#ff8a1e" title="Orange"></button>
+                      <button class="swatch" data-theme="cyan" style="--sw:#4fd8ff" title="Cyan"></button>
+                      <button class="swatch" data-theme="gruen" style="--sw:#46e0a0" title="Grün"></button>
+                      <button class="swatch" data-theme="rot" style="--sw:#ff5d6c" title="Rot"></button>
+                      <button class="swatch" data-theme="lila" style="--sw:#b57bff" title="Lila"></button>
+                      <button class="swatch" data-theme="gold" style="--sw:#ffcc4d" title="Gold"></button>
+                      <button class="swatch" data-theme="pink" style="--sw:#ff6ec7" title="Pink"></button>
+                      <button class="swatch" data-theme="eis" style="--sw:#8fb6ff" title="Eisblau"></button>
+                      <label class="swatch swatch-eigen" title="Eigene Farbe"><input type="color" id="set-eigenfarbe" value="#ff8a1e" aria-label="Eigene Farbe"></label>
+                    </div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="amoled-toggle"><span>Tiefschwarz (AMOLED)<small>Reines Schwarz, spart Akku auf dem iPhone</small></span></label>
+                  <label class="row-field"><span>Glas-Deckkraft</span><input type="range" id="set-glas" min="0.6" max="1" step="0.02" value="0.94"></label>
+                  <label class="row-field"><span>Ecken</span>
+                    <select id="set-ecken"><option value="rund">Rund (Standard)</option><option value="weich">Sehr rund</option><option value="kantig">Kantig</option></select>
+                  </label>
+                  <label class="switch"><input type="checkbox" id="set-raster"><span>HUD-Raster im Hintergrund<small>Feines Gitter hinter allen Karten</small></span></label>
+                  <label class="switch"><input type="checkbox" id="set-netz" checked><span>Neuronen-Netz in Fenstern<small>Leuchtende Linien im Hintergrund jedes Fensters</small></span></label>
+                  <label class="switch"><input type="checkbox" id="set-kontrast"><span>Hoher Kontrast<small>Hellere graue Schrift, besser lesbar bei Sonne</small></span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">✨</span><div class="set-g-txt"><h3>Leuchten</h3><small>Wie stark das Neon glüht</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Glow-Stärke</span><input type="range" id="set-glow" min="0" max="2" step="0.1" value="1"></label>
+                  <label class="switch"><input type="checkbox" id="set-glowbreathe"><span>Neon atmet<small>Karten pulsieren ganz sanft</small></span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🗿</span><div class="set-g-txt"><h3>Fridays Kopf</h3><small>Stil und Bewegung in der Mitte</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Kopf-Stil</span>
+                    <select id="set-kopfstil">
+                      <option value="neuronen">Neuronen-Netz (Sternenhaut)</option>
+                      <option value="kristall">Kristall-Glas</option>
+                      <option value="detail">Detail-Scan</option>
+                      <option value="holo">Hologramm</option>
+                      <option value="partikel">Lichtpunkt-Wolke</option>
+                      <option value="kern">KI-Kern (ohne Gesicht)</option>
+                      <option value="facetten">Facetten-Skulptur</option>
+                      <option value="visier">HUD-Visier</option>
+                      <option value="linien">Neon-Linien</option>
+                    </select>
+                  </label>
+                  <label class="switch"><input type="checkbox" id="set-mouth" checked><span>Mund bewegt sich beim Reden</span></label>
+                  <label class="switch"><input type="checkbox" id="set-headmove" checked><span>Kopf wiegt sich leicht</span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">Aa</span><div class="set-g-txt"><h3>Schrift</h3><small>Schriftart und Größe</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Schriftart</span>
+                    <select id="font-select">
+                      <option value="1">Orbitron + Rajdhani (Standard)</option>
+                      <option value="2">Exo 2 (modern)</option>
+                      <option value="3">Audiowide + Chakra Petch (fett)</option>
+                      <option value="4">Oxanium (techy)</option>
+                      <option value="5">Michroma + Saira (edel)</option>
+                    </select>
+                  </label>
+                  <label class="row-field"><span>Textgröße</span>
+                    <select id="text-size">
+                      <option value="s">Klein</option>
+                      <option value="m" selected>Normal</option>
+                      <option value="l">Groß</option>
+                      <option value="xl">Sehr groß</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🚀</span><div class="set-g-txt"><h3>Leistung &amp; Bildschirm</h3><small>Flüssig oder schön, Vollbild, Akku</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Leistung</span>
+                    <select id="set-leistung">
+                      <option value="auto">Automatisch</option>
+                      <option value="schoen">Schön (volle Grafik)</option>
+                      <option value="fluessig">Flüssig (ruckelfrei)</option>
+                    </select>
+                  </label>
+                  <small id="set-leistung-info" class="muted small-text"></small>
+                  <label class="switch"><input type="checkbox" id="set-reduce"><span>Weniger Animationen<small>Schont den Akku</small></span></label>
+                  <label class="switch"><input type="checkbox" id="set-vollbild"><span>Immer im Vollbild<small>Ab dem ersten Klick, Taste F schaltet um</small></span></label>
+                  <label class="switch"><input type="checkbox" id="set-wach"><span>Bildschirm wach halten<small>Solange Friday offen ist, geht das Display nicht aus (gut am Ladekabel)</small></span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== Stimme & Hören ===== -->
+            <div class="set-pane" data-pane="stimme" role="tabpanel">
+              <div class="set-pane-kopf"><span>🔊</span><div><h3 class="set-pane-titel">Stimme &amp; Hören</h3><small>Wie Friday spricht und wann sie dir zuhört.</small></div></div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🔊</span><div class="set-g-txt"><h3>Stimme</h3><small>Vorlesen, Stimme, Tempo</small></div></div>
+                <div class="set-g-body">
+                  <label class="switch"><input type="checkbox" id="voice-toggle" checked><span>Vorlesen<small>Friday spricht ihre Antworten</small></span></label>
+                  <label class="row-field"><span>Gerätestimme</span><select id="voice-select"></select></label>
+                  <div class="voice-info-box">
+                    <p id="voice-info">Stimmen werden geladen …</p>
+                    <div class="voice-knoepfe"><button type="button" id="voice-probe" class="chip">▶ Probehören</button><button type="button" id="voice-reload" class="chip">↻ Liste neu laden</button></div>
+                    <details class="voice-mehr">
+                      <summary>Mehr Apple-Stimmen laden (kostenlos)</summary>
+                      <p><a href="stimmen-anleitung.html" target="_blank" rel="noopener" class="chip">📷 Anleitung mit Bildern öffnen</a></p>
+                      <p><b>Mac:</b> Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → bei „Systemstimme“ auf ⓘ bzw. „Stimmen verwalten …“ → Deutsch → z. B. <i>Anna (Premium)</i>, <i>Helena</i>, <i>Petra</i>, <i>Markus</i>, <i>Yannick</i> mit ⬇ laden.</p>
+                      <p><b>iPhone:</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → Stimme antippen → „Premium“ oder „Erweitert“ laden.</p>
+                      <p>Danach Friday neu laden (oder „Liste neu laden“). ★ = Premium, ☆ = Erweitert, klingen am natürlichsten. Siri-Stimmen gibt Apple für Webseiten leider nicht frei.</p>
+                    </details>
+                  </div>
+                  <label class="row-field"><span>Tempo</span><input type="range" id="voice-rate" min="0.6" max="1.6" step="0.05" value="1.05"></label>
+                  <label class="row-field"><span>Tonhöhe</span><input type="range" id="voice-pitch" min="0.6" max="1.6" step="0.05" value="1"></label>
+                  <label class="row-field"><span>Lautstärke</span><input type="range" id="set-lautstaerke" min="0.1" max="1" step="0.05" value="1"></label>
+                  <div class="set-row"><span class="muted small-text">Hör dir die eingestellte Stimme an</span><button id="voice-test" class="chip" type="button">▶ Stimme testen</button></div>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🎧</span><div class="set-g-txt"><h3>Zuhören</h3><small>Weckwort „Friday“ und Gespräche</small></div></div>
+                <div class="set-g-body">
+                  <label class="switch"><input type="checkbox" id="wake-toggle" checked><span>Auf „Friday“ hören<small>Weckwort ist immer an. Aus pausiert nur bis zum Neuladen</small></span></label>
+                  <label class="row-field" id="mikro-reihe"><span>Mikrofon-Empfindlichkeit<small id="set-mikro-text">Hoch: Leises Sprechen reicht.</small></span><input type="range" id="set-mikro" min="1" max="5" step="1" value="4"></label>
+                  <div class="set-row mikro-test"><div class="mikro-pegel" id="mikro-pegel" aria-hidden="true"><i class="mp-fuell"></i><b class="mp-schwelle"></b></div><button id="set-mikro-test" class="chip" type="button">🎙 Pegel testen</button></div>
+                  <small id="set-mikro-info" class="muted small-text">Höher = Friday versteht dich auch, wenn du leise sprichst. Gilt für „Friday“, deine Befehle und Whisper, auf Mac und iPhone.</small>
+                  <label class="switch"><input type="checkbox" id="set-unterbrechen"><span>Unterbrechen mit „Friday“<small>Sagst du „Friday“, während sie spricht, hört sie sofort auf und hört dir zu</small></span></label>
+                  <label class="switch"><input type="checkbox" id="set-gespraech"><span>Gesprächsmodus<small>Nach ihrer Antwort hört Friday weiter zu, ohne neues „Friday“. Standard aus, sonst redet sie dazwischen, wenn du mit anderen sprichst</small></span></label>
+                  <label class="row-field" id="gespraech-lang-reihe"><span>Nachhören nach „Friday …“<small>So lange bleibt sie nach jeder Antwort dran</small></span><select id="set-gespraech-dauer"><option value="0">Aus (nur ein Satz)</option><option value="15">15 Sekunden</option><option value="30">30 Sekunden (Standard)</option><option value="60">60 Sekunden</option></select></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🎙</span><div class="set-g-txt"><h3>Spracherkennung (Whisper)</h3><small>Friday versteht dich mit Whisper direkt auf dem Mac</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Wer versteht dich?</span>
+                    <select id="set-hoeren">
+                      <option value="auto">Automatisch (Gerät, Whisper nur wenn nötig)</option>
+                      <option value="whisper">Whisper auf dem Mac (genauer, ohne Cloud)</option>
+                      <option value="geraet">Nur Gerät (Safari / Chrome)</option>
+                    </select>
+                  </label>
+                  <label class="row-field"><span>Whisper-Modell</span>
+                    <select id="set-hoeren-modell">
+                      <option value="schnell">Schnell (klein, ca. 1 Sekunde)</option>
+                      <option value="genau">Genau (groß, 2–4 Sekunden, lädt einmal 1,6 GB)</option>
+                    </select>
+                  </label>
+                  <small id="set-hoeren-info" class="muted small-text">Das Weckwort „Friday“ hört weiter das Gerät. Mit Whisper nimmt Friday danach deinen Befehl auf und lässt ihn auf dem Mac verstehen – auch in der iPhone-App, wenn Safari dort keine Spracherkennung erlaubt.</small>
+                  <div class="hf-reihe"><button id="set-hoeren-test" class="chip" type="button">🎙 Whisper testen (5 Sekunden sprechen)</button></div>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🔔</span><div class="set-g-txt"><h3>Töne</h3><small>Signale bei Timern, Erinnerungen und Tippen</small></div></div>
+                <div class="set-g-body">
+                  <label class="switch"><input type="checkbox" id="set-toene" checked><span>Signalton bei Timern und Erinnerungen</span></label>
+                  <label class="row-field"><span>Signalton-Lautstärke</span><input type="range" id="set-tonlaut" min="0.05" max="1" step="0.05" value="0.6"></label>
+                  <label class="switch"><input type="checkbox" id="set-klick"><span>Klick-Töne<small>Leises Sci-Fi-Klicken beim Antippen von Knöpfen</small></span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== Assistent ===== -->
+            <div class="set-pane" data-pane="assistent" role="tabpanel">
+              <div class="set-pane-kopf"><span>🧠</span><div><h3 class="set-pane-titel">Assistent</h3><small>Wie schnell Friday denkt und wann sie sich meldet.</small></div></div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🧠</span><div class="set-g-txt"><h3>Denken</h3><small>Tempo und Gründlichkeit</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Denk-Tempo</span>
+                    <select id="srv-tempo">
+                      <option value="blitz">⚡ Blitz – am schnellsten, einfache Sachen</option>
+                      <option value="schnell">🚀 Schnell – schnell und klug (Standard)</option>
+                      <option value="gruendlich">🧠 Gründlich – langsamer, für schwere Aufgaben</option>
+                      <option value="auto">🎯 Automatisch – Friday wählt je nach Frage</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">💬</span><div class="set-g-txt"><h3>Melden &amp; Ruhe</h3><small>Wann Friday von sich aus spricht</small></div></div>
+                <div class="set-g-body">
+                  <label class="switch"><input type="checkbox" id="set-vonselbst"><span>Friday darf von sich aus sprechen<small>Timer, Erinnerungen, Energie, „Video fertig“. Aus: nur ein stiller Hinweis am Ring</small></span></label>
+                  <label class="switch"><input type="checkbox" id="set-ruhe"><span>Ruhezeit (Nicht stören)<small>In dieser Zeit spricht Friday nichts von selbst und spielt keine Signaltöne</small></span></label>
+                  <div class="row-field set-zeiten" id="set-ruhe-zeiten"><span>Ruhe von … bis</span><span class="set-zeit-paar"><input type="time" id="set-ruhe-von" value="22:00" aria-label="Ruhezeit von"><i>bis</i><input type="time" id="set-ruhe-bis" value="07:00" aria-label="Ruhezeit bis"></span></div>
+                  <label class="switch"><input type="checkbox" id="set-diagnose"><span>Diagnose anzeigen<small>Linke Leiste: gehört → gesendet → Antwort → gesprochen</small></span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🌐</span><div class="set-g-txt"><h3>Übersetzer</h3><small>Friday antwortet in einer anderen Sprache</small></div></div>
+                <div class="set-g-body">
+                  <label class="switch"><input type="checkbox" id="translate-toggle"><span>Übersetzer an</span></label>
+                  <select id="translate-lang" class="hidden" aria-label="Zielsprache">
+                    <option>Englische</option><option>Spanische</option><option>Französische</option>
+                    <option>Italienische</option><option>Türkische</option><option>Polnische</option>
+                    <option>Japanische</option><option>Kroatische</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== Welt & Werkzeuge ===== -->
+            <div class="set-pane" data-pane="welt" role="tabpanel">
+              <div class="set-pane-kopf"><span>🌍</span><div><h3 class="set-pane-titel">Welt &amp; Werkzeuge</h3><small>Globus, Traden, Vision, Schnitt und Werkstatt.</small></div></div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🌍</span><div class="set-g-txt"><h3>Globus (Weltgeschehen)</h3><small>Stil, Länder-Namen, Drehung, Alarm</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Stil</span>
+                    <select id="globe-style">
+                      <option value="echt">Echt (realistisch)</option>
+                      <option value="holo">Hologramm (neon)</option>
+                    </select>
+                  </label>
+                  <label class="switch"><input type="checkbox" id="set-globelabels" checked><span>Länder-Namen anzeigen</span></label>
+                  <label class="switch"><input type="checkbox" id="set-globespin" checked><span>Globus dreht automatisch</span></label>
+                  <label class="switch"><input type="checkbox" id="set-ticker" checked><span>Live-Ticker einblenden</span></label>
+                  <label class="switch"><input type="checkbox" id="set-osiris-default"><span>Direkt mit Osiris-Karte öffnen</span></label>
+                  <label class="switch"><input type="checkbox" id="set-alarmauto"><span>Welt-Alarm beim Öffnen abspielen<small>Höchstens alle 30 Minuten</small></span></label>
+                  <label class="switch"><input type="checkbox" id="set-lagedetail"><span>Beim Land tief hineinzoomen<small>Wechselt auf die Detailkarte mit Städten und Straßen</small></span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">📈</span><div class="set-g-txt"><h3>Traden</h3><small>Start-Markt und Ansage</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Markt beim Öffnen</span><select id="set-marktdefault"><option value="gold">Gold</option><option value="bitcoin">Bitcoin</option><option value="ethereum">Ethereum</option></select></label>
+                  <label class="switch"><input type="checkbox" id="set-marktspeak" checked><span>Markt-Ergebnis ansagen</span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">👁</span><div class="set-g-txt"><h3>Friday Vision</h3><small>Kamera-Erkennung und Gesten</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Erkennen ab<small>Wie sicher Friday sein muss (in %)</small></span><input type="range" id="set-visionschwelle" min="30" max="80" step="5" value="45"></label>
+                  <label class="switch"><input type="checkbox" id="set-visiongesten" checked><span>Hand-Gesten erkennen</span></label>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🎬</span><div class="set-g-txt"><h3>Schnitt &amp; Werkstatt</h3><small>Video-Look und 3D-Start</small></div></div>
+                <div class="set-g-body">
+                  <label class="row-field"><span>Schnitt: Standard-Look</span><select id="set-schnittlook"><option value="natürlich">natürlich</option><option value="warm">warm</option><option value="kühl">kühl</option><option value="kino">kino</option></select></label>
+                  <label class="switch"><input type="checkbox" id="set-werkstattmassiv"><span>Werkstatt startet massiv<small>Statt Hologramm</small></span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== System & Daten ===== -->
+            <div class="set-pane" data-pane="system" role="tabpanel">
+              <div class="set-pane-kopf"><span>🛠</span><div><h3 class="set-pane-titel">System &amp; Daten</h3><small>Updates, Verbindungen, Sicherungen und Werkseinstellung.</small></div></div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">⬆</span><div class="set-g-txt"><h3>Immer aktuell</h3><small>Updates und Vorladen im Hintergrund</small></div></div>
+                <div class="set-g-body">
+                  <div class="set-row"><span id="upd-info" class="muted small-text">Version wird geprüft …</span><button id="upd-check" class="chip" type="button">Jetzt prüfen</button></div>
+                  <div id="upd-neu" class="upd-neu hidden" role="status">
+                    <div class="upd-neu-txt"><b id="upd-neu-titel">Update verfügbar</b><small id="upd-neu-sub">Neue Version bereit</small></div>
+                    <button id="upd-install" class="upd-install">⬇ Jetzt installieren</button>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="srv-autoUpdate"><span>Updates automatisch installieren<small>Nur wenn gerade nichts los ist, vorher wird gesichert</small></span></label>
+                  <label class="switch"><input type="checkbox" id="srv-vorladen"><span>Welt-Alarm und Videos vorladen</span></label>
+                  <label class="switch"><input type="checkbox" id="srv-marktVorrechnen"><span>Markt-Prognose (Kronos) im Hintergrund vorrechnen<small>Braucht etwas Rechenleistung</small></span></label>
+                  <div class="set-row"><span id="gh-info" class="muted small-text">GitHub-Schlüssel: wird geprüft …</span><button id="gh-forget" class="chip hidden" type="button">Entfernen</button></div>
+                  <div class="alexa-row">
+                    <input id="gh-token" type="password" placeholder="GitHub-Schlüssel (nur für privates Repo)" autocomplete="off" spellcheck="false">
+                    <button id="gh-save" class="chip" type="button">Speichern</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🔗</span><div class="set-g-txt"><h3>Verbindungen</h3><small>Kalender, Stimme, Spotify, Smart Home, Todoist, Notion</small></div></div>
+                <div class="set-g-body">
+                  <div class="set-row"><span class="muted small-text">Schlüssel eintragen und Dienste verbinden</span><button id="dienste-open2" class="chip" type="button">Öffnen</button></div>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">🗂</span><div class="set-g-txt"><h3>Protokolle &amp; Werkzeuge</h3><small>Routinen, Kurzbefehle, Sicherungen</small></div></div>
+                <div class="set-g-body">
+                  <div id="protocols" class="chips"></div>
+                  <div class="chips">
+                    <button id="key-btn" class="chip" type="button">🔑 Kurzbefehl-Schlüssel</button>
+                    <button id="briefing-btn2" class="chip" type="button">📰 Briefing jetzt</button>
+                    <button id="backups-btn2" class="chip" type="button">💾 Sicherungen</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-g-head"><span class="set-g-ico">💾</span><div class="set-g-txt"><h3>Einstellungen sichern</h3><small>Exportieren, importieren, zurücksetzen</small></div></div>
+                <div class="set-g-body">
+                  <p class="muted small-text">Deine Einstellungen liegen auf dem Mac und gelten auf allen Geräten. Hier kannst du sie zusätzlich als Datei speichern oder alles auf Werkseinstellung stellen.</p>
+                  <div class="chips">
+                    <button id="set-export" class="chip" type="button">⬇ Als Datei speichern</button>
+                    <label class="chip set-import-btn">⬆ Datei laden<input id="set-import" type="file" accept="application/json,.json" hidden></label>
+                    <button id="set-reset" class="chip set-gefahr" type="button">↺ Alles zurücksetzen</button>
+                  </div>
+                  <p id="set-daten-msg" class="muted small-text"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Energie: Guthaben, Sparmodus, Notstrom, Einnahmen -->
+    <section id="energie" class="sheet hidden" aria-label="Fridays Energie">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>⚡ Fridays Energie</h2><button id="energie-x" class="ghost small">✕</button></header>
+        <div id="en-zustand" class="en-zustand">–</div>
+        <div class="en-track"><div id="en-bar" class="en-bar"></div></div>
+        <div id="en-zahlen" class="en-zahlen"></div>
+        <p class="muted small-text">Friday rechnet jede Antwort mit (geschätzt nach Anthropic-Preisen). Unter 20 % schaltet sie in den Sparmodus (günstigeres Modell, kürzere Antworten, keine Websuche). Bei leerem Guthaben läuft nur noch, was nichts kostet.</p>
+        <form id="en-auf-form" class="en-form"><label>Ich habe aufgeladen</label><input id="en-auf" inputmode="decimal" placeholder="z. B. 10"><span>$</span><button class="chip primary">Füttern</button></form>
+        <div id="en-bilanz" class="en-bilanz"></div>
+        <h3>So kann Friday sich verdienen</h3>
+        <p class="muted small-text">Geld bewegt Friday nie selbst. Sie macht die Arbeit, du verkaufst sie und trägst die Einnahme hier ein. Das zählt für ihre Überlebens-Bilanz.</p>
+        <div class="en-ideen">
+          <button data-go="schnitt-open"><b>🎬 Kurzvideos schneiden</b><span>Clips mit Untertiteln für Social Media, für dich oder Kunden</span></button>
+          <button data-go="werkstatt-open"><b>🧊 3D-Entwürfe</b><span>Grundrisse und Modelle als Bild oder Video</span></button>
+          <button data-go="lage-btn"><b>🌍 Lage-Briefings</b><span>Welt-Alarm und Länderlagen als Video für einen Kanal</span></button>
+          <button data-go="vision-open"><b>👁 Fokus-Coach</b><span>Weniger Handyzeit, mehr erledigt</span></button>
+        </div>
+        <form id="en-ein-form" class="en-form"><label>Einnahme eintragen</label><input id="en-ein" inputmode="decimal" placeholder="Betrag"><input id="en-ein-wofuer" placeholder="wofür, z. B. Video für Kunde"><button class="chip">Eintragen</button></form>
+        <p id="en-msg" class="muted small-text"></p>
+        <div class="en-listen">
+          <div><h3>Letzte Kosten</h3><ul id="en-kosten" class="en-list"></ul></div>
+          <div><h3>Einnahmen</h3><ul id="en-einnahmen" class="en-list"></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agenten-Team -->
+    <button id="agents-open" class="hidden" aria-hidden="true"></button>
+    <section id="agents" class="sheet hidden" aria-label="Agenten-Team">
+      <div class="panel sheet-box">
+        <header class="sheet-top"><h2>🤖 Agenten-Team <span id="agents-count" class="agents-count"></span></h2>
+          <div class="bu-umschalter" role="group" aria-label="Ansicht"><button type="button" id="agents-ansicht-buero" class="ghost small">🏢 Büro</button><button type="button" id="agents-ansicht-liste" class="ghost small">☰ Liste</button></div>
+          <button id="agents-x" class="ghost small">✕</button></header>
+        <div id="buero" class="buero">
+          <div id="buero-kopf" class="bu-kopf"></div>
+          <div class="bu-buehne">
+            <canvas id="buero-leinwand" class="bu-leinwand" tabindex="0" aria-label="3D-Büro des Agenten-Teams. Ziehen zum Drehen, antippen für Details."></canvas>
+            <p id="buero-fallback" class="bu-fallback hidden"></p>
+            <aside id="buero-detail" class="bu-detail hidden" aria-live="polite"></aside>
+            <p class="bu-tipp">Ziehen = drehen · Zwei Finger/Mausrad = zoomen · Antippen = Details</p>
+          </div>
+        </div>
+        <p class="muted small-text agents-intro">Fridays Team aus Spezial-Agenten. 🟢 einsatzbereit · 🟡 braucht den Mac · ⚪ braucht noch Einrichtung. Tipp auf ein Beispiel, um es ins Chatfeld zu übernehmen.</p>
+        <div id="agents-list" class="agents-list"><p class="muted">Lade Team…</p></div>
+      </div>
+    </section>
+
+    <!-- System-Zentrale (früher "Fridays Gehirn"): Live-Werte, Dienste, Gedächtnis, Werkzeuge -->
+    <section id="brain" class="sheet hidden sz" aria-label="System-Zentrale">
+      <div class="panel sheet-box sz-box">
+        <header class="sz-head">
+          <div class="sz-core" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle class="sz-c1" cx="60" cy="60" r="54"/><circle class="sz-c2" cx="60" cy="60" r="44"/><circle class="sz-c3" cx="60" cy="60" r="34"/></svg>
+            <b id="sz-score">–</b>
+          </div>
+          <div class="sz-title">
+            <small>F.R.Ai.D.A.Y · SYSTEM</small>
+            <h2>System-Zentrale</h2>
+            <p id="sz-summary" class="sz-summary">Verbinde …</p>
+          </div>
+          <div class="sz-meta">
+            <span class="sz-pill"><i class="sz-live"></i>LIVE</span>
+            <span class="sz-pill">v<b id="sz-version">–</b></span>
+          </div>
+          <button id="brain-x" class="ghost small sz-x" title="Schließen">✕</button>
+        </header>
+
+        <nav class="sz-tabs" role="tablist">
+          <button type="button" class="active" data-sz="gehirn" role="tab">🧠 Gehirn</button>
+          <button type="button" data-sz="uebersicht" role="tab">◈ Übersicht</button>
+          <button type="button" data-sz="dienste" role="tab">◉ Dienste</button>
+          <button type="button" data-sz="gedaechtnis" role="tab">◆ Gedächtnis</button>
+          <button type="button" data-sz="werkzeuge" role="tab">⚙ Werkzeuge</button>
+        </nav>
+
+        <!-- Fridays Gehirn (KI-Kern): Glas-Bildschirm oben, Leitungen, leuchtendes Gehirn auf Sockel. Alle Zahlen echt (GET /api/gehirn). -->
+        <div class="sz-pane gh" data-pane="gehirn">
+          <div class="gh-stage" id="gh-stage">
+            <div class="gh-screen">
+              <div class="gh-screen-in">
+                <div class="gh-col gh-left">
+                  <div class="gh-logo"><b>AI CORE</b><span>F.R.Ai.D.A.Y · v<i id="gh-ver">–</i></span></div>
+                  <div class="gh-kachel" id="gh-k-akt"><span class="gh-ico"><svg viewBox="0 0 24 24"><path d="M2 12h4l2-5 4 10 3-7 2 2h5"/></svg></span><div><small>Neuronale Aktivität</small><b>–</b><em>–</em><i class="gh-bar"><s></s></i></div></div>
+                  <div class="gh-kachel" id="gh-k-wissen"><span class="gh-ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg></span><div><small>Wissensspeicher</small><b>–</b><em>–</em></div></div>
+                  <div class="gh-kachel" id="gh-k-verb"><span class="gh-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="4" cy="5" r="1.8"/><circle cx="20" cy="5" r="1.8"/><circle cx="4" cy="19" r="1.8"/><circle cx="20" cy="19" r="1.8"/><path d="M5.5 6.3l4.6 4M18.5 6.3l-4.6 4M5.5 17.7l4.6-4M18.5 17.7l-4.6-4"/></svg></span><div><small>Verbindung</small><b>–</b><em>–</em></div></div>
+                  <div class="gh-kachel" id="gh-k-lern"><span class="gh-ico"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span><div><small>Lernstatus</small><b>–</b><em>–</em></div></div>
+                </div>
+                <div class="gh-col gh-mid">
+                  <h4>Neuronale Pfade <span id="gh-synapsen" class="gh-klein"></span></h4>
+                  <svg id="gh-pfade" viewBox="0 0 420 210" aria-label="Neuronale Pfade"></svg>
+                  <h4>Automatischer Ablauf <span id="gh-phase-text" class="gh-klein">Bereit</span></h4>
+                  <div class="gh-flow" id="gh-flow">
+                    <div data-stufe="0"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Analyse</span></div>
+                    <i></i>
+                    <div data-stufe="1"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Verarbeitung</span></div>
+                    <i></i>
+                    <div data-stufe="2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg><span>Entscheidung</span></div>
+                    <i></i>
+                    <div data-stufe="3"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Aktion</span></div>
+                  </div>
+                </div>
+                <div class="gh-col gh-right">
+                  <h4>Aktivität heute <span id="gh-heute" class="gh-klein"></span></h4>
+                  <svg id="gh-stunden" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+                  <div class="gh-achse"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+                  <h4>Mac-Auslastung <span id="gh-last-text" class="gh-klein"></span></h4>
+                  <svg id="gh-last" viewBox="0 0 240 46" preserveAspectRatio="none"><path class="gh-l-ram" d=""/><path class="gh-l-cpu" d=""/></svg>
+                  <h4>Datenstrom</h4>
+                  <ul id="gh-strom" class="gh-strom"><li class="muted">Lade …</li></ul>
+                </div>
+              </div>
+            </div>
+            <svg class="gh-kabel" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
+              <path class="k1" d="M120 0 C120 60, 300 50, 430 105"/><path class="k2" d="M200 0 C200 50, 360 60, 455 105"/>
+              <path class="k3" d="M880 0 C880 60, 700 50, 570 105"/><path class="k4" d="M800 0 C800 50, 640 60, 545 105"/>
+              <path class="k5" d="M500 0 L500 105"/>
+            </svg>
+            <div class="gh-unten">
+              <div class="gh-seite gh-links">
+                <div class="gh-ring" id="gh-ring"><svg viewBox="0 0 100 100"><circle class="gh-r-bg" cx="50" cy="50" r="42"/><circle class="gh-r-val" cx="50" cy="50" r="42"/></svg><div><b>–</b><small>KI-Leistung</small><em>Erfolg heute</em></div></div>
+                <div class="gh-zentren" id="gh-zentren-l"></div>
+              </div>
+              <div class="gh-kern">
+                <canvas id="gh-canvas" aria-label="Fridays Gehirn"></canvas>
+                <span class="gh-denkt" id="gh-denkt">denkt …</span>
+              </div>
+              <div class="gh-seite gh-rechts">
+                <div class="gh-zentren" id="gh-zentren-r"></div>
+                <div class="gh-energie" id="gh-energie"><span class="gh-ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><div><small>Energie (Guthaben)</small><b>–</b><i class="gh-bar"><s></s></i></div></div>
+              </div>
+            </div>
+            <div class="gh-fuss"><span>DENKEN · LERNEN · HANDELN</span><span id="gh-modell"></span></div>
+          </div>
+        </div>
+
+        <div class="sz-pane hidden" data-pane="uebersicht">
+          <div class="sz-gauges">
+            <div class="sz-gauge" id="sz-g-cpu"><svg viewBox="0 0 100 100"><circle class="sz-g-bg" cx="50" cy="50" r="42"/><circle class="sz-g-val" cx="50" cy="50" r="42"/></svg><div class="sz-g-txt"><b>–</b><small>Prozessor</small></div></div>
+            <div class="sz-gauge" id="sz-g-ram"><svg viewBox="0 0 100 100"><circle class="sz-g-bg" cx="50" cy="50" r="42"/><circle class="sz-g-val" cx="50" cy="50" r="42"/></svg><div class="sz-g-txt"><b>–</b><small>Arbeitsspeicher</small></div></div>
+            <div class="sz-gauge" id="sz-g-disk"><svg viewBox="0 0 100 100"><circle class="sz-g-bg" cx="50" cy="50" r="42"/><circle class="sz-g-val" cx="50" cy="50" r="42"/></svg><div class="sz-g-txt"><b>–</b><small>Festplatte</small></div></div>
+            <div class="sz-gauge" id="sz-g-fri"><svg viewBox="0 0 100 100"><circle class="sz-g-bg" cx="50" cy="50" r="42"/><circle class="sz-g-val" cx="50" cy="50" r="42"/></svg><div class="sz-g-txt"><b>–</b><small>Friday selbst</small></div></div>
+          </div>
+          <div class="sz-chart">
+            <div class="sz-chart-head"><span>Auslastung · letzte 5 Minuten</span><span class="sz-legend"><i class="l-cpu"></i>Prozessor <i class="l-ram"></i>Speicher</span></div>
+            <svg id="sz-spark" viewBox="0 0 300 70" preserveAspectRatio="none"><path class="sz-sp-ram" d=""/><path class="sz-sp-cpu" d=""/></svg>
+          </div>
+          <div class="sz-facts" id="sz-facts"></div>
+        </div>
+
+        <div class="sz-pane hidden" data-pane="dienste">
+          <div class="sz-services">
+            <div class="sz-svc"><span class="sz-ico">🧠</span><div><span>Gehirn (Claude)</span><b id="st-server" class="ok">online</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">🗄</span><div><span>Datenbank</span><b id="st-db" class="ok">bereit</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">💻</span><div><span>Mac</span><b id="st-mac">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">🔊</span><div><span>Stimme</span><b id="st-voice">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">👁</span><div><span>Kamera</span><b id="st-eyes" class="ok">bereit</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">🖥</span><div><span>Bildschirm</span><b id="st-screen">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">✈️</span><div><span>Telegram</span><b id="st-telegram">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">📲</span><div><span>Push</span><b id="st-push">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">🏠</span><div><span>Smart Home</span><b id="st-home">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">🔋</span><div><span>Akku (dieses Gerät)</span><b id="st-battery">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">👂</span><div><span>Weckwort</span><b id="st-wake">-</b></div><i class="sz-dot"></i></div>
+            <div class="sz-svc"><span class="sz-ico">🌐</span><div><span>Internet (Gerät)</span><b id="st-net">-</b></div><i class="sz-dot"></i></div>
+          </div>
+          <p class="muted small-text sz-hint">Grün = läuft · Grau = aus oder nicht eingerichtet · Rot = Störung. Genaue Prüfung aller Quellen: Werkzeuge → System-Check.</p>
+        </div>
+
+        <div class="sz-pane hidden" data-pane="gedaechtnis">
+          <div id="brain-memory" class="sz-mem muted">Lade...</div>
+        </div>
+
+        <div class="sz-pane hidden" data-pane="werkzeuge">
+          <div class="sz-actions">
+            <button type="button" data-sz-go="syscheck-btn"><b>🩺 System-Check</b><span>Alle Dienste und Datenquellen prüfen</span></button>
+            <button type="button" data-sz-act="sichern"><b>🛡 Jetzt sichern</b><span>Sicherung von Daten und Programm</span></button>
+            <button type="button" data-sz-go="hb-backup"><b>🗂 Sicherungen</b><span>Ansehen und zurückholen</span></button>
+            <button type="button" data-sz-act="update"><b>⬇ Nach Update suchen</b><span id="sz-upd-sub">GitHub prüfen</span></button>
+            <button type="button" data-sz-go="hb-energie"><b>⚡ Energie</b><span>Guthaben und Sparmodus</span></button>
+            <button type="button" data-sz-go="dienste-open2"><b>🔗 Verbindungen</b><span>Dienste und Schlüssel</span></button>
+            <button type="button" data-sz-nav="wissen"><b>🗄 Datenbank</b><span>Alles, was gesprochen wurde</span></button>
+            <button type="button" data-sz-nav="einstellungen"><b>⚙ Einstellungen</b><span>Alles anpassen</span></button>
+            <button type="button" data-sz-act="neuladen"><b>↻ Dashboard neu laden</b><span>Lädt die Oberfläche frisch</span></button>
+            <button type="button" data-sz-act="cache"><b>🧹 Zwischenspeicher leeren</b><span>Hilft bei weißen oder alten Seiten</span></button>
+          </div>
+          <p id="sz-msg" class="muted small-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="wissen" class="sheet hidden" aria-label="Fridays Datenbank">
+      <div class="panel sheet-box wissen-box db-box">
+        <header class="sheet-top db-top">
+          <h2>🗄 Fridays Datenbank</h2>
+          <span id="db-unter" class="db-unter">Lade …</span>
+          <button id="wissen-x" class="ghost small" aria-label="Schließen">✕</button>
+        </header>
+        <div class="db-screen">
+          <div class="db-screen-in">
+            <div class="db-col">
+              <div class="db-h">DATENKERN <span id="db-seit" class="db-klein"></span></div>
+              <div id="wissen-stats" class="db-kacheln"></div>
+              <form id="db-notiz" class="db-notiz" autocomplete="off">
+                <div class="db-h">WISSEN EINTRAGEN</div>
+                <input id="db-notiz-text" type="text" maxlength="4000" placeholder="z. B. WLAN-Passwort steht hinten am Router">
+                <div class="db-notiz-reihe"><input id="db-notiz-tags" type="text" maxlength="120" placeholder="Stichworte (optional)"><button class="chip" type="submit">＋ Speichern</button></div>
+              </form>
+            </div>
+            <div class="db-col db-mitte">
+              <div class="db-h">SPEICHER-KARTE <span id="db-quellen" class="db-klein"></span></div>
+              <svg id="db-karte" class="db-karte" viewBox="0 0 400 300" role="img" aria-label="Quellen der Datenbank"></svg>
+            </div>
+            <div class="db-col">
+              <div class="db-h">AKTIVITÄT 30 TAGE <span id="db-woche" class="db-klein"></span></div>
+              <div id="db-tage" class="db-tage" aria-label="Einträge pro Tag"></div>
+              <div class="db-achse"><span id="db-tag-von"></span><span>heute</span></div>
+              <div class="db-h">HÄUFIGE THEMEN</div>
+              <div id="db-themen" class="db-themen"><span class="muted">–</span></div>
+              <div class="db-h">RÜCKBLICK</div>
+              <div id="db-rueck" class="db-rueck"><span class="muted">–</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="wissen-leiste">
+          <input id="wissen-q" class="wissen-suche" type="search" placeholder="Alles durchsuchen … z. B. Türkei, Einkauf, Montag" autocomplete="off">
+          <button id="wissen-export" class="chip" type="button" title="Alles als JSON-Datei speichern">⬇ JSON</button>
+          <button id="wissen-csv" class="chip" type="button" title="Aktuelle Auswahl als Tabelle (Excel/Numbers)">⬇ Tabelle</button>
+        </div>
+        <div id="wissen-filter" class="wissen-filter" role="tablist">
+          <button type="button" data-typ="" class="active">Alles</button>
+        </div>
+        <div id="wissen-treffer" class="db-klein db-treffer"></div>
+        <div id="wissen-liste" class="wissen-liste"><span class="muted">Lade …</span></div>
+        <button id="wissen-mehr" class="chip wissen-mehr hidden" type="button">Ältere laden</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Satellitenansicht (Esri, öffentlich) -->
+  <section id="sat" class="sat hidden" aria-label="Satellit">
+    <div class="sat-box">
+      <header class="sat-top">
+        <h2 id="sat-title">Satellit</h2>
+        <button id="sat-x" class="ghost small" title="Schließen">✕</button>
+      </header>
+      <div id="sat-map" class="sat-map"></div>
+      <p class="muted small-text">Satellitenbilder: Esri World Imagery (öffentlich)</p>
+    </div>
+  </section>
+
+  <!-- Kamera (deine eigene, mit Erlaubnis) -->
+  <section id="camera" class="camera hidden" aria-label="Kamera">
+    <div class="panel camera-box">
+      <header class="camera-top">
+        <h2>Fridays Auge</h2>
+        <button id="camera-x" class="ghost small" title="Schließen">✕</button>
+      </header>
+      <video id="camera-video" playsinline autoplay muted></video>
+      <p id="camera-hint" class="muted small-text">Richte die Kamera auf etwas und tippe auf "Friday, was siehst du?".</p>
+      <div class="chips camera-actions">
+        <button id="camera-switch" class="chip">Kamera wechseln</button>
+        <button id="camera-shot" class="chip primary">Friday, was siehst du?</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anruf: freihändiges Sprach-Gespräch mit Friday -->
+  <button id="call-btn" class="hidden" aria-hidden="true"></button>
+  <section id="call" class="call hidden" aria-label="Anruf mit Friday">
+    <div class="call-inner">
+      <div id="call-orb" class="call-orb">
+        <span class="call-ring"></span><span class="call-ring"></span><span class="call-ring"></span>
+        <span class="call-core">◉</span>
+      </div>
+      <div class="call-name">F.R.Ai.D.A.Y</div>
+      <div id="call-status" class="call-status">Verbinde…</div>
+      <div id="call-transcript" class="call-transcript"></div>
+      <div class="call-actions">
+        <button id="call-mute" class="call-btn mute" title="Stummschalten" aria-label="Mikrofon stumm">🎤</button>
+        <button id="call-hang" class="call-btn hang" title="Auflegen" aria-label="Auflegen">⤵ Auflegen</button>
+      </div>
+      <p class="call-hint muted small-text">Sprich einfach – Friday hört zu und antwortet.</p>
+    </div>
+  </section>
+
+  <!-- Friday Vision: Objekte + Hand-Gesten vor der eigenen Kamera (alles lokal im Browser) -->
+  <button id="vision-open" class="hidden" aria-hidden="true"></button>
+  <section id="vision" class="vision hidden" aria-label="Friday Vision">
+    <header class="vision-top">
+      <div class="vision-title">FRIDAY VISION · CAM 01</div>
+      <span id="vision-live" class="vision-live hidden">● KAMERA LÄUFT</span>
+      <span id="vision-count" class="vision-count"></span>
+      <button id="vision-x" class="ghost small" title="Schließen">✕</button>
+    </header>
+    <div class="vision-stage">
+      <video id="vision-video" playsinline autoplay muted></video>
+      <canvas id="vision-canvas"></canvas>
+      <div id="vision-gesture" class="vision-gesture"></div>
+      <p id="vision-hint" class="vision-hint hidden"></p>
+      <div id="vision-scanrahmen" class="vision-scanrahmen hidden" aria-hidden="true"><i></i><span>STRICHCODE HIER HINEIN</span></div>
+      <aside id="vision-produkt" class="vision-produkt hidden" aria-live="polite"></aside>
+    </div>
+    <section id="face-intelligence-panel" class="panel" style="margin:12px;padding:14px;border:1px solid rgba(255,138,30,.28)">
+      <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <b style="color:#ff8a1e">FACE INTELLIGENCE</b>
+        <span id="face-intelligence-state" class="muted small-text" aria-live="polite">Lade Datenschutzstatus …</span>
+      </header>
+      <label class="switch" style="margin:10px 0"><input type="checkbox" id="face-intelligence-enabled"><span>Modul aktivieren (standardmäßig aus)</span></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="chip" data-face-mode="detection">Detection · Personen erkennen</button>
+        <button type="button" class="chip" data-face-mode="security">Security · Ereigniswache</button>
+        <button type="button" class="chip" data-face-mode="recognition" disabled title="Bis zur Datenschutz- und Hardwareprüfung gesperrt">Recognition · gesperrt</button>
+      </div>
+      <p class="muted small-text" style="margin:10px 0 0">Lokale Steuerung. Keine Gesichtsvorlagen oder Bilder in diesem Modul. Recognition bleibt gesperrt; Kamera-Live-Erkennung wird erst nach Eve-Hardwaretests freigegeben.</p>
+    </section>
+    <footer class="vision-bar">
+      <label class="switch"><input type="checkbox" id="vision-focus"><span>Fokus-Modus</span></label>
+      <span id="vision-phone" class="vision-phone">Handy heute: 0 Sek.</span>
+      <button id="vision-summary" class="chip">Tagesbilanz</button>
+      <button id="vision-switch" class="chip" title="Vorder-/Rückkamera">🔄 Kamera</button>
+      <button id="vision-foto" class="chip">📸 Foto</button>
+      <button id="vision-scan" class="chip">🛒 Produkt scannen</button>
+      <button id="vision-ask" class="chip primary">Friday, was siehst du?</button>
+    </footer>
+    <p class="muted small-text vision-note">Läuft auf diesem Gerät, keine Gesichtserkennung. Sag überall „Friday, was siehst du?“ oder „Friday, scann das“. Produktdaten: Open Food Facts, Preise: von Käufern gemeldet (Open Prices) oder geschätzt, kein Ladenpreis. ✋ offene Hand stoppt Fridays Stimme.</p>
+  </section>
+
+  <!-- Schnitt-Team: Videoschnitt mit 6 Agenten, live angezeigt -->
+  <button id="schnitt-open" class="hidden" aria-hidden="true"></button>
+  <section id="schnitt" class="sheet hidden sz st" aria-label="Schnitt-Team und Video-Studio">
+    <div class="panel sheet-box sz-box st-box">
+      <header class="sz-head">
+        <div class="sz-core" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="sz-c1" cx="60" cy="60" r="54"/><circle class="sz-c2" cx="60" cy="60" r="44"/><circle class="sz-c3" cx="60" cy="60" r="34"/></svg>
+          <b id="st-zahl">–</b>
+        </div>
+        <div class="sz-title">
+          <small>F.R.Ai.D.A.Y · MEDIEN</small>
+          <h2>Schnitt-Team</h2>
+          <p id="schnitt-state" class="sz-summary">Bereit</p>
+        </div>
+        <div class="sz-meta">
+          <span class="sz-pill"><i class="sz-live"></i>LIVE</span>
+          <span class="sz-pill" id="st-pille">12 Agenten</span>
+        </div>
+        <button id="schnitt-x" class="ghost small sz-x" title="Schließen">✕</button>
+      </header>
+
+      <nav class="sz-tabs" role="tablist">
+        <button type="button" class="active" data-st="erstellen" role="tab">🎬 Video erstellen</button>
+        <button type="button" data-st="schneiden" role="tab">✂ Clips schneiden</button>
+        <button type="button" data-st="videos" role="tab">▶ Fertige Videos</button>
+      </nav>
+
+      <!-- Reiter 1: Video auf Zuruf -->
+      <div class="sz-pane st-pane" data-stp="erstellen">
+        <div class="gh-screen"><div class="gh-screen-in st-screen">
+          <div class="gh-col st-auftrag">
+            <div class="gh-logo"><b>VIDEO STUDIO</b><span>auf Zuruf · mit eigener Musik</span></div>
+            <label class="st-feld"><small>Was soll das Video? Schreib es wie einer Regisseurin</small>
+              <textarea id="st-thema" rows="4" maxlength="900" placeholder="z. B. Stell unser Café vor, schnelle Schnitte, warme Farben. Zeig zuerst den Kaffee, dann den Kuchen und das Team. Am Ende: Komm vorbei!"></textarea></label>
+            <div class="st-verstanden hidden" id="st-verstanden" aria-live="polite"></div>
+            <div class="st-feld"><small>Länge</small><div class="st-wahl" id="st-laenge">
+              <button type="button" data-v="10">10 s</button><button type="button" data-v="15">15 s</button><button type="button" data-v="20" class="an">20 s</button><button type="button" data-v="30">30 s</button><button type="button" data-v="60">60 s</button></div></div>
+            <div class="st-feld"><small>Format</small><div class="st-wahl" id="st-format">
+              <button type="button" data-v="hoch" class="an" title="TikTok, Reels, Shorts">▯ 9:16</button><button type="button" data-v="quer" title="YouTube">▭ 16:9</button><button type="button" data-v="quadrat" title="Instagram">□ 1:1</button></div></div>
+            <div class="st-feld"><small>Musik <button type="button" id="st-hoer" class="st-hoer" title="Kurz probehören">▶ probehören</button></small><div class="st-wahl st-wahl-klein" id="st-musik">
+              <button type="button" data-v="auto" class="an">✦ Passend</button><button type="button" data-v="neon">Neon</button><button type="button" data-v="episch">Episch</button><button type="button" data-v="chill">Chill</button><button type="button" data-v="energie">Energie</button><button type="button" data-v="froehlich">Fröhlich</button><button type="button" data-v="spannend">Spannend</button><button type="button" data-v="eigene">Meine</button><button type="button" data-v="aus">Aus</button></div></div>
+            <div class="st-feld"><small>Bilder</small><div class="st-wahl st-wahl-klein" id="st-bilder">
+              <button type="button" data-v="auto" class="an">📷 Freie Fotos</button><button type="button" data-v="eigene">🎞 Meine Clips</button><button type="button" data-v="grafik">✦ Neon-Grafik</button></div></div>
+            <label class="st-schalter"><input type="checkbox" id="st-sprecher"><span></span>Mit Sprecher (Mac-Stimme)</label>
+            <button id="st-go" class="st-go">▶ Video erstellen</button>
+            <p class="st-tipp">Oder sag: <b>„Friday, erstell mir ein 20-Sekunden-Video über Mallorca mit Musik.“</b></p>
+          </div>
+
+          <div class="gh-col st-mitte">
+            <h4>Produktions-Pfade <span class="gh-klein" id="st-pfad-info">bereit</span></h4>
+            <div class="st-flow" id="st-flow"></div>
+            <h4>Drehbuch <span class="gh-klein" id="st-db-info"></span></h4>
+            <ol class="st-story" id="st-story"><li class="muted">Das Drehbuch erscheint, sobald die Regie fertig ist.</li></ol>
+            <h4>Zeitleiste <span class="gh-klein" id="st-tl-info"></span></h4>
+            <div class="st-tl" id="st-tl"></div>
+          </div>
+
+          <div class="gh-col st-rechts">
+            <h4>Vorschau <span class="gh-klein" id="st-vs-info"></span></h4>
+            <div class="st-vorschau" id="st-vorschau"><div class="st-leer"><i></i><span>Hier läuft gleich dein Video.</span></div></div>
+            <div class="st-ergebnis hidden" id="st-ergebnis"></div>
+            <h4>Datenstrom</h4>
+            <ul class="gh-strom st-strom" id="st-strom"></ul>
+          </div>
+        </div></div>
+        <div class="st-agenten" id="st-agenten"></div>
+        <p class="st-fuss muted small-text">Alles echt und bleibt auf deinem Mac: Fotos nur gemeinfrei (CC0, keine Namensnennung nötig), Musik komponiert Friday selbst, fertige Videos landen in ~/Friday-Video/Fertig. Ohne Guthaben schreibt Friday das Drehbuch aus Wikipedia.</p>
+      </div>
+
+      <!-- Reiter 2: Clips schneiden (Schnitt-Team v1.62) -->
+      <div class="sz-pane st-pane hidden" data-stp="schneiden">
+        <div class="schnitt-grid">
+          <aside class="schnitt-panel">
+            <h3>CLIPS · EINGANG</h3>
+            <ul id="schnitt-clips" class="schnitt-clips"></ul>
+            <div class="chips"><button class="chip" data-open="eingang">Eingang öffnen</button><button class="chip" data-open="fertig">Fertig öffnen</button></div>
+            <label class="st-feld"><small>Was soll das Team machen?</small>
+              <textarea id="vt-anweisung" rows="3" maxlength="900" placeholder="z. B. Auf 30 Sekunden kürzen, nur die Stellen über mein Auto, schnelle Schnitte, Kino-Look, Titel: „Mein Tag“"></textarea></label>
+            <div class="st-verstanden hidden" id="vt-verstanden" aria-live="polite"></div>
+            <label class="row-field"><span>Look</span><select id="schnitt-look"></select></label>
+            <button id="schnitt-start" class="schnitt-go st-go">▶ Schneide das Video</button>
+            <p class="muted small-text">Tipp: Eine .cube-Datei im Ordner „LUTs" ersetzt den Look, eine Musikdatei im Ordner „Musik" läuft leise unter der Sprache. Alles bleibt auf deinem Mac.</p>
+          </aside>
+          <div class="schnitt-panel schnitt-main">
+            <h3>ZEITLEISTE</h3>
+            <div id="schnitt-timeline" class="schnitt-timeline"></div>
+            <h3>PEGEL · LUFS JE CLIP</h3>
+            <div id="schnitt-levels" class="schnitt-levels"></div>
+            <div id="schnitt-result" class="schnitt-result hidden"></div>
+            <h3>AKTIVITÄT</h3>
+            <ul id="schnitt-log" class="schnitt-log"></ul>
+          </div>
+          <aside class="schnitt-panel">
+            <h3>AGENTEN</h3>
+            <ul id="schnitt-agents" class="schnitt-agents"></ul>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Reiter 3: fertige Videos -->
+      <div class="sz-pane st-pane hidden" data-stp="videos">
+        <div class="st-videos" id="st-videos"><p class="muted">Lade …</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Friday Traden (früher Markt-Radar): ausschließlich echter Revolut-X-Handel -->
+  <button id="markt-open" class="hidden" aria-hidden="true"></button>
+  <button id="handelsbudget-open" class="hidden" aria-hidden="true"></button>
+  <section id="markt" class="markt mx hidden" aria-label="Traden">
+    <header class="markt-top mx-top">
+      <div class="mx-titel"><div class="markt-title">TRADEN</div><small>Revolut X · echtes Geld · EUR-Krypto</small></div>
+      <span id="markt-live-state" class="mx-state">VERBINDE …</span>
+      <button id="mx-budget" class="mx-knopf" type="button" title="Einsatzlimit und Not-Stopp">⚙ <span>Budget</span></button>
+      <button id="markt-x" class="ghost small" title="Schließen" aria-label="Traden schließen">✕</button>
+    </header>
+    <nav class="markt-tabs mx-tabs" role="tablist">
+      <button type="button" data-markt-tab="uebersicht" class="on" role="tab">Übersicht</button>
+      <button type="button" data-markt-tab="kurse" role="tab">Kurse <em id="mx-n-kurse"></em></button>
+      <button type="button" data-markt-tab="verlauf" role="tab">Verlauf <em id="mx-n-verlauf"></em></button>
+    </nav>
+    <div class="mx-body">
+      <section class="mx-pane on" data-markt-pane="uebersicht">
+        <div id="mx-warnung" class="mx-warnung" hidden></div>
+        <div id="markt-live-stats" class="mx-kpis"></div>
+        <p id="mx-meldung" class="mx-meldung" aria-live="polite">Friday lädt die Märkte …</p>
+        <div class="mx-raster">
+          <article class="mx-karte mx-chartkarte">
+            <div class="mx-karte-kopf"><h3>LIVE-VERLAUF</h3><div id="mx-chart-wahl" class="mx-chips"></div></div>
+            <div class="mx-chart-box"><div id="mx-chart-info" class="mx-chart-info"></div><canvas id="markt-live-chart" aria-label="Live-Kursverlauf"></canvas></div>
+            <div id="markt-live-analysis" class="mx-einschaetzung"></div>
+          </article>
+          <article class="mx-karte">
+            <div class="mx-karte-kopf"><h3>OFFENE POSITIONEN</h3><span id="mx-n-pos" class="mx-zahl"></span></div>
+            <div id="markt-live-position" class="mx-positionen"></div>
+            <div id="mx-pos-summe" class="mx-summe" hidden></div>
+          </article>
+        </div>
+      </section>
+      <section class="mx-pane" data-markt-pane="kurse">
+        <div class="mx-leiste">
+          <input id="mx-suche" type="search" placeholder="Markt suchen, z. B. BTC" autocomplete="off" enterkeyhint="search" aria-label="Markt suchen">
+          <div class="mx-sort" id="mx-sort"><button type="button" data-sort="d24" class="on">24 Std.</button><button type="button" data-sort="h1">1 Std.</button><button type="button" data-sort="vol">Umsatz</button></div>
+        </div>
+        <div class="mx-tabelle-kopf"><span>Markt</span><span>Kurs</span><span>1 Std.</span><span>24 Std.</span><span>Umsatz 24 Std.</span></div>
+        <div id="markt-live-quotes" class="mx-tabelle"><div class="mx-leer">Kurse werden geladen …</div></div>
+      </section>
+      <section class="mx-pane" data-markt-pane="verlauf">
+        <div id="mx-bilanz" class="mx-bilanz"></div>
+        <div id="markt-live-log" class="mx-log"><div class="mx-leer">Lade Handelsverlauf …</div></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Separater Menüpunkt: Handelsbudget und Handelssteuerung -->
+  <section id="handelsbudget" class="handelsbudget hidden" aria-label="Handelsbudget">
+    <header class="handelsbudget-top">
+      <div><div class="markt-title">FRIDAY · HANDELSBUDGET</div><p class="markt-control-note">Hier stellst du das Einsatzlimit und den Verluststopp ein. Die Marktübersicht bleibt davon getrennt.</p></div>
+      <button id="handelsbudget-x" class="ghost small" title="Schließen" aria-label="Handelsbudget schließen">✕</button>
+    </header>
+    <aside class="markt-controls">
+        <div class="markt-controls-head"><small>STEUERUNG</small><b>Einsatzlimit für echte Aufträge</b></div>
+        <label>Maximales Einsatzlimit (€)<input id="markt-budget" type="number" min="5" max="500" step="1" value="20"></label>
+        <label>Autostopp bei Verlust (€)<input id="markt-verlust" type="number" min="1" max="20" step="1" value="10"></label>
+        <button id="markt-budget-save" class="chip">Budget speichern</button>
+        <button id="markt-start" class="markt-start">Autohandel starten</button>
+        <button id="markt-stop" class="markt-stop">⏹ Not-Stopp · Handel pausieren</button>
+        <p id="markt-live-message" class="markt-live-message" aria-live="polite">Lade Status …</p>
+        <p class="markt-control-note">Das Einsatzlimit ist nur die Obergrenze für Fridays Aufträge, kein Kontostand. Der echte Kontostand wird direkt von Revolut X geladen. Friday prüft aktive EUR-Kryptopaare; der Not-Stopp verhindert neue Aufträge, offene Positionen bleiben bestehen.</p>
+      </aside>
+  </section>
+
+  <!-- Werkstatt: Friday entwirft 3D-Hologramme Schritt für Schritt -->
+  <button id="werkstatt-open" class="hidden" aria-hidden="true"></button>
+  <section id="werkstatt" class="werkstatt hidden" aria-label="Werkstatt">
+    <canvas id="werkstatt-canvas" class="werkstatt-canvas"></canvas>
+    <header class="werkstatt-top">
+      <div class="werkstatt-brand">FRIDAY · WERKSTATT</div>
+      <div id="werkstatt-title" class="werkstatt-title"></div>
+      <span id="werkstatt-state" class="werkstatt-state">BEREIT</span>
+      <button id="werkstatt-quellen-open" class="werkstatt-go werkstatt-quellen-trigger" type="button" aria-expanded="false" aria-controls="werkstatt-quellen">◈ Bibliothek & Quellen</button>
+      <button id="engine3d-open" class="werkstatt-go werkstatt-quellen-trigger e3d-trigger" type="button" aria-expanded="false" aria-controls="engine3d">⚙ 3D-Engine</button>
+      <button id="werkstatt-x" class="ghost small" title="Schließen">✕</button>
+    </header>
+    <aside class="werkstatt-side">
+      <div id="werkstatt-step" class="werkstatt-step"></div>
+      <ul id="werkstatt-facts" class="werkstatt-facts"></ul>
+      <label class="switch"><input type="checkbox" id="werkstatt-solid"><span>Massiv statt Hologramm</span></label>
+    </aside>
+    <!-- Hausmodus: Etagen, Leitungsebenen, Schnitt, Grundriss -->
+    <details id="werkstatt-haus" class="werkstatt-haus hidden" open>
+      <summary>HAUS-STEUERUNG</summary>
+      <p class="wh-hinweis">⚠︎ Schematischer Entwurf zum Anschauen – kein genehmigungsfähiger Bauplan, keine Statik, keine Haustechnik-Planung.</p>
+      <div class="wh-label">ETAGE</div>
+      <div id="wh-etagen" class="wh-etagen"></div>
+      <div class="wh-label">EBENEN</div>
+      <div id="wh-ebenen" class="wh-ebenen"></div>
+      <div class="wh-row">
+        <label class="wh-check"><input type="checkbox" id="wh-schnitt"> Schnitt</label>
+        <input type="range" id="wh-schnitt-pos" min="0" max="100" value="50" disabled aria-label="Schnitt-Position">
+      </div>
+      <div class="wh-row">
+        <button type="button" id="wh-oben" class="wh-btn">Von oben</button>
+        <button type="button" id="wh-3d" class="wh-btn">3D</button>
+        <button type="button" id="wh-plan" class="wh-btn">Grundriss</button>
+        <button type="button" id="wh-rundgang" class="wh-btn" title="Durch die Räume gehen (auch per Sprache: „zeig mir die Wohnung von innen“)">Von innen</button>
+      </div>
+      <details id="wh-kosten" class="wh-kosten hidden">
+        <summary><span>KOSTEN (GROB)</span><b id="wh-kosten-summe"></b></summary>
+        <ul id="wh-kosten-liste"></ul>
+        <p id="wh-kosten-hinweis" class="wh-kosten-hinweis"></p>
+      </details>
+    </details>
+    <section id="werkstatt-plan" class="werkstatt-plan hidden" aria-label="Grundriss">
+      <header><b id="wp-titel">GRUNDRISS</b><button type="button" id="wp-x" class="ghost small" title="Schließen">✕</button></header>
+      <div id="wp-svg" class="wp-svg"></div>
+      <ul id="wp-liste" class="wp-liste"></ul>
+    </section>
+    <div id="werkstatt-info" class="werkstatt-info hidden" role="status"></div>
+    <aside id="werkstatt-quellen" class="werkstatt-quellen hidden" aria-label="3D-Bibliothek und technische Datenquellen">
+      <header class="wq-kopf">
+        <div><small>FRIDAY ENGINEERING HUB</small><b>Bibliothek & Datenquellen</b><span>3D-Modelle · CAD · Materialien · Fahrzeuge · Bau & Forschung</span></div>
+        <button id="werkstatt-quellen-close" class="ghost small" type="button" aria-label="Quellen schließen">✕</button>
+      </header>
+      <form id="werkstatt-quellen-form" class="wq-suche">
+        <input id="werkstatt-quellen-query" type="search" maxlength="120" placeholder="z. B. Turbine, BMW M4, Aluminium, Brücke …" autocomplete="off">
+        <select id="werkstatt-quellen-provider" aria-label="Datenquelle"><option value="sketchfab">3D-Modelle · Sketchfab</option><option value="alle">Alle Live-Quellen</option></select>
+        <button class="werkstatt-go" type="submit">Suchen</button>
+      </form>
+      <div id="werkstatt-quellen-status" class="wq-status" aria-live="polite">Wähle eine Datenquelle oder suche gleichzeitig in allen verfügbaren Live-APIs.</div>
+      <section class="wq-ergebnisse">
+        <div class="wq-abschnitt"><b>SUCHERGEBNISSE</b><span id="wq-treffer">0 Treffer</span></div>
+        <div id="werkstatt-quellen-results" class="wq-results"></div>
+      </section>
+      <section class="wq-katalog">
+        <div class="wq-abschnitt"><b>QUELLEN-KATALOG</b><span id="wq-quellen-count">Lade …</span></div>
+        <div id="werkstatt-quellen-catalog" class="wq-catalog"></div>
+      </section>
+      <p class="wq-fuss">Friday kennzeichnet offene APIs, Schlüsselpflicht und reine CAD-Portale getrennt. Externe Modelle behalten Urheber- und Lizenzangaben.</p>
+    </aside>
+    <aside id="engine3d" class="werkstatt-quellen e3d hidden" aria-label="Friday 3D-Engine">
+      <header class="wq-kopf">
+        <div><small>FRIDAY 3D ENGINE</small><b>Projekte & Profi-Programme</b><span id="e3d-zaehler">70 Programme · lokal auf dem Mac</span></div>
+        <button id="engine3d-close" class="ghost small" type="button" aria-label="3D-Engine schließen">✕</button>
+      </header>
+      <nav class="e3d-tabs" role="tablist">
+        <button type="button" class="e3d-tab an" data-tab="projekte">Projekte</button>
+        <button type="button" class="e3d-tab" data-tab="programme">70 Programme</button>
+        <button type="button" class="e3d-tab" data-tab="auswahl">Programm-Auswahl</button>
+      </nav>
+      <div id="e3d-status" class="wq-status" aria-live="polite">Lade …</div>
+      <section class="e3d-seite" data-seite="projekte"><div id="e3d-projekt" class="e3d-scroll"></div></section>
+      <section class="e3d-seite hidden" data-seite="programme">
+        <div class="e3d-scroll">
+          <div class="e3d-legende"><span class="e3d-chip c-ok">✅ installiert</span><span class="e3d-chip c-frei">⬇ kostenlos installierbar</span><span class="e3d-chip c-konto">🔑/🌐 Konto, Abo oder Browser</span><span class="e3d-chip c-warn">⚠︎ eingeschränkt</span><span class="e3d-chip c-nein">⛔ nicht für Mac</span><button id="e3d-erkennen" class="ghost small" type="button">↻ Neu erkennen</button></div>
+          <div id="e3d-programme"></div>
+        </div>
+      </section>
+      <section class="e3d-seite hidden" data-seite="auswahl">
+        <form id="e3d-form" class="wq-suche e3d-suche"><input id="e3d-wunsch" type="text" maxlength="300" placeholder="z. B. Getriebe, das 500 N aushält und 3D-gedruckt wird" autocomplete="off"><button class="werkstatt-go" type="submit">Auswählen</button></form>
+        <div id="e3d-auswahl" class="e3d-scroll"></div>
+      </section>
+      <p class="wq-fuss">Friday rechnet nur mit Programmen, die wirklich auf deinem Mac installiert sind. Ergebnisse sind rechnerische Prüfungen – keine Freigabe für sicherheitskritische Bauteile. Cloud- und Bezahl-KI nur mit deiner Freigabe.</p>
+    </aside>
+    <div id="werkstatt-vorlagen" class="werkstatt-vorlagen hidden" role="menu" aria-label="Vorlagen"></div>
+    <div id="werkstatt-caption" class="werkstatt-caption">Sag mir, was ich bauen soll, Chef.</div>
+    <form id="werkstatt-form" class="werkstatt-form">
+      <input id="werkstatt-input" type="text" placeholder="z. B. BMW M Modelle, Audi RS 6, Kampfjet, Haus mit 4 Etagen" autocomplete="off">
+      <label class="werkstatt-extend" title="Das aktuelle Modell ergänzen statt neu bauen"><input type="checkbox" id="werkstatt-extend"> ergänzen</label>
+      <button type="submit" class="werkstatt-go">Bauen</button>
+      <button type="button" id="werkstatt-beispiel" class="werkstatt-go werkstatt-bsp" title="Fertige Vorlagen – ohne Claude-Guthaben">📦 Vorlagen</button>
+      <button type="button" id="werkstatt-zerlegen" class="werkstatt-go werkstatt-bsp" title="Modelle zerlegen: Motor raus, Explosionsansicht, Motor läuft">🔧 Zerlegen</button>
+    </form>
+  </section>
+
+  <!-- Webseiten-Werkstatt: Friday baut Webseiten, du verkaufst sie -->
+  <button id="webseiten-open" class="hidden" aria-hidden="true"></button>
+  <button id="grossauftrag-open" class="hidden" aria-hidden="true"></button>
+  <button id="archiv-open" class="hidden" aria-hidden="true"></button>
+  <section id="webseiten" class="webseiten hidden" aria-label="Webseiten-Werkstatt">
+    <header class="ws-top">
+      <div class="ws-brand">FRIDAY · WEBSEITEN-WERKSTATT</div>
+      <span id="ws-sum" class="ws-sum"></span>
+      <span id="ws-state" class="ws-state"></span>
+      <button id="webseiten-x" class="ghost small" title="Schließen">✕</button>
+    </header>
+    <div class="ws-grid">
+      <aside class="ws-side">
+        <form id="ws-form" class="ws-form">
+          <label for="ws-auftrag">Neuer Auftrag</label>
+          <textarea id="ws-auftrag" rows="4" placeholder="z. B. Friseursalon „Mira“ in Berlin-Neukölln, Leistungen mit Preisen, Online-Termin per Mail, Öffnungszeiten"></textarea>
+          <div class="ws-wahl"><span>Stil</span><div id="ws-stile" class="ws-stile" role="radiogroup" aria-label="Design-Stil"></div></div>
+          <label class="ws-wahl"><span>Branche</span><select id="ws-branche"><option value="">Automatisch erkennen</option></select></label>
+          <label class="ws-eigen" title="Für euch selbst, nicht für einen Kunden: kein Angebot, kein Preis. Friday erkennt das auch selbst, z. B. „bau eine Webseite von uns und stell uns vor“."><input id="ws-eigen" type="checkbox"> <span>Eigene Seite · stellt uns vor, ohne Preis</span></label>
+          <button id="ws-go" class="ws-go">✦ Webseite entwerfen (Claude)</button>
+          <button id="ws-sofort" type="button" class="ws-sofort" title="Friday baut sofort aus ihren Profi-Vorlagen – ohne Claude, kostet kein Guthaben">⚡ Sofort-Vorlage · kostenlos</button>
+          <span id="ws-live-marke" class="ws-live-marke" title="Du siehst live, wie Friday programmiert – mit Countdown. Tipp: „… in 30 Minuten“"><span>⚡ Live-Bau mit Countdown</span></span>
+        </form>
+        <p id="ws-msg" class="ws-msg"></p>
+        <h3>PROJEKTE</h3>
+        <ul id="ws-list" class="ws-list"></ul>
+        <p class="muted small-text">Verkaufen und kassieren tust du über dein eigenes Konto. Trag einen Verkauf hier ein, dann zählt er für Fridays Überlebens-Bilanz.</p>
+      </aside>
+      <div id="ws-live" class="ws-live hidden" aria-live="polite">
+        <div class="wl-kopf">
+          <div class="wl-uhr"><span id="wl-zeit">0:00</span><small id="wl-uhr-text">bis fertig</small></div>
+          <div class="wl-info">
+            <b id="wl-titel">Friday baut …</b>
+            <span id="wl-spruch" class="wl-spruch"></span>
+            <span id="wl-phase" class="wl-phase">Plant die Seite …</span>
+          </div>
+          <div class="wl-zahlen"><span id="wl-zeilen">0</span> Zeilen<br><span id="wl-zeichen">0</span> Zeichen<br><span id="wl-modell" class="wl-modell"></span></div>
+        </div>
+        <div class="wl-balken"><i id="wl-fuell"></i><em id="wl-prozent">0 %</em></div>
+        <div class="wl-fenster">
+          <div class="wl-code-box"><div class="wl-leiste"><span class="wl-p r"></span><span class="wl-p g"></span><span class="wl-p y"></span>index.html · Friday tippt live</div><pre id="wl-code" class="wl-code"></pre></div>
+          <div class="wl-vorschau-box"><div class="wl-leiste">Vorschau · wächst mit</div><iframe id="wl-frame" class="wl-frame" sandbox="" title="Live-Vorschau"></iframe></div>
+        </div>
+      </div>
+      <div id="ws-detail" class="ws-detail hidden">
+        <div class="ws-bar">
+          <b id="ws-titel"></b>
+          <div id="ws-geraet" class="ws-geraet" role="group" aria-label="Vorschau-Größe"><button type="button" data-w="" class="on" title="Computer">🖥</button><button type="button" data-w="820" title="Tablet">▭</button><button type="button" data-w="390" title="Handy">📱</button></div>
+          <button id="ws-note" type="button" class="ws-note hidden" title="Qualitäts-Check"></button>
+          <button id="ws-download" class="chip primary">Herunterladen</button>
+          <button id="ws-ordner" class="chip">Im Finder</button>
+        </div>
+        <ul id="ws-checks" class="ws-checks hidden"></ul>
+        <div class="ws-frame-box"><iframe id="ws-frame" class="ws-frame" sandbox="allow-scripts allow-forms" title="Vorschau"></iframe></div>
+        <div class="ws-bottom">
+          <div class="ws-angebot"><h3>ANGEBOT</h3><p id="ws-angebot"></p><span id="ws-preis" class="ws-preis"></span> <button id="ws-copy" class="chip">Angebot kopieren</button></div>
+          <div class="ws-actions">
+            <form id="ws-change-form" class="ws-row"><input id="ws-change" placeholder="Ändern, z. B. „Farben wärmer, Preisliste größer“" autocomplete="off"><button id="ws-change-go" class="chip">Überarbeiten</button></form>
+            <form id="ws-sold-form" class="ws-row"><input id="ws-sold-betrag" inputmode="decimal" placeholder="Verkaufspreis"><span>€</span><button class="chip primary">Als verkauft eintragen</button></form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lagezentrum -->
+  <section id="lage" class="lage hidden" aria-label="Lagezentrum">
+    <header class="lage-top">
+      <div class="brand">LAGE<span>ZENTRUM</span></div>
+      <div id="lage-stand" class="muted small-text">Lade Weltlage...</div>
+      <button id="lage-alarm-btn" class="ghost small alarm-btn" title="Größte aktuelle Katastrophen">⚠ Welt-Alarm</button>
+      <button id="lage-lb-btn" class="ghost small" title="Lagebild: alles auf einen Blick">📡<span class="lb-btn-txt"> Lagebild</span></button>
+      <button id="lage-videos-btn" class="ghost small" title="Welt-Videos ansehen">📺 Videos</button>
+      <button id="osiris-btn" class="ghost small" title="Osiris Live-Karte öffnen">◎ Osiris Live</button>
+      <button id="lage-close" class="ghost small" title="Schließen">✕</button>
+    </header>
+    <div id="lage-vids" class="lage-vids hidden" aria-label="Welt-Videos">
+      <div class="lage-vids-box">
+        <header class="lage-vids-top">
+          <h2>📺 Welt-Videos</h2>
+          <button id="lage-vids-x" class="ghost small" title="Schließen">✕</button>
+        </header>
+        <div id="lage-vids-player" class="lage-vids-player"></div>
+        <div id="lage-vids-thumbs" class="lage-vids-thumbs"></div>
+        <p class="muted small-text">Aktuelle Nachrichten-Videos – spielen direkt hier, ohne YouTube zu öffnen.</p>
+      </div>
+    </div>
+    <div class="lage-search">
+      <input id="lage-q" type="text" placeholder="Land sagen oder tippen, z. B. USA" autocomplete="off" list="lage-countries">
+      <datalist id="lage-countries"></datalist>
+      <button id="lage-world" class="ghost small hidden" title="Zurück zur Weltkarte">🌍 Welt</button>
+    </div>
+    <div id="lage-regions" class="lage-regions"></div>
+    <div class="lage-body">
+      <div class="lage-map-wrap panel">
+        <svg id="lage-map" class="lage-map" viewBox="0 0 960 500" role="img" aria-label="Weltkarte"></svg>
+        <div class="alarm-sweep" aria-hidden="true"></div>
+        <div id="lage-detailmap" class="lage-detailmap hidden">
+          <div id="lage-dm-map"></div>
+          <div id="lage-dm-3dmap" class="hidden"></div>
+          <div class="lage-dm-bar">
+            <div id="lage-dm-stil" class="lage-dm-stil">
+              <button type="button" data-stil="sat">🛰 Satellit</button>
+              <button type="button" data-stil="karte">🗺 Karte</button>
+            </div>
+            <button type="button" id="lage-dm-3d" class="lage-dm-3d" title="Berge und Täler in 3D (nur am Mac)">⛰ 3D</button>
+            <button type="button" id="lage-dm-globus" class="lage-dm-globus" title="Zurück zum Globus">◎ Globus</button>
+          </div>
+        </div>
+        <div id="lage-alarm-hud" class="alarm-hud hidden">
+          <button id="alarm-x" class="alarm-x" title="Alarm beenden">✕</button>
+          <div id="alarm-stufe" class="alarm-stufe"></div>
+          <div id="alarm-titel" class="alarm-titel"></div>
+          <div id="alarm-zahl" class="alarm-zahl"></div>
+          <div id="alarm-einheit" class="alarm-einheit"></div>
+          <div id="alarm-sub" class="alarm-sub"></div>
+          <img id="alarm-bild" class="alarm-bild" alt="">
+          <div id="alarm-sub2" class="alarm-sub2"></div>
+        </div>
+        <div class="lage-legend" id="lage-legend">
+          <button type="button" class="legend-toggle" aria-label="Ebenen-Fenster öffnen oder schließen" aria-expanded="false" title="Ebenen">⚙ <span>Ebenen</span></button>
+          <div class="legend-body" role="dialog" aria-label="Ebenen">
+            <div class="legend-kopf"><b>Ebenen</b><button type="button" class="legend-zu" aria-label="Ebenen schließen" title="Schließen (Esc)">✕</button></div>
+            <div class="legend-keys">
+              <span><i class="dot gut"></i>gut</span><span><i class="dot gemischt"></i>gemischt</span>
+              <span><i class="dot schlecht"></i>schlecht</span><span><i class="dot aktiv"></i>Aktivität</span>
+            </div>
+            <div class="legend-groups">
+              <div class="legend-group"><div class="lg-head"><i>⚠</i>Gefahren</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-quakes-on" checked><span>Erdbeben</span></label><label class="switch small-switch"><input type="checkbox" id="lage-fires-on" checked><span>Feuer<i id="cnt-fires"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-volc-on" checked><span>Vulkane<i id="cnt-volc"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-storms-on" checked><span>Unwetter<i id="cnt-storms"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-weitere-on" checked><span>Weitere<i id="cnt-weitere"></i></span></label></div></div>
+              <div class="legend-group"><div class="lg-head"><i>⚔</i>Konflikte &amp; Netz</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-lb-konflikt-on" checked><span>Konflikt-Meldungen<i id="cnt-konflikt"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-netz-on" checked><span>Internet-Störungen<i id="cnt-netz"></i></span></label></div></div>
+              <div class="legend-group"><div class="lg-head"><i>⚠</i>Krisen &amp; Warnungen</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-lp-brenn-on" checked><span>Brennpunkte<i id="cnt-lp-brenn"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-reise-on"><span>Reisewarnungen (AA)<i id="cnt-lp-reise"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-stabil-on"><span>Stabilitäts-Wert</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-ausbruch-on" checked><span>WHO-Ausbrüche<i id="cnt-lp-ausbruch"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-hurrikan-on" checked><span>Hurrikan-Kegel<i id="cnt-lp-hurrikan"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-strahlung-on"><span>Strahlung<i id="cnt-lp-strahlung"></i></span></label></div></div>
+              <div class="legend-group"><div class="lg-head"><i>◐</i>Klima &amp; Gelände</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-klima-on"><span>Klimazonen</span></label><label class="switch small-switch nur-mac-switch"><input type="checkbox" id="lage-3d-on"><span>3D-Gelände beim Land <small>(Mac)</small></span></label></div><div id="klima-keys" class="klima-keys"></div></div>
+              <div class="legend-group"><div class="lg-head"><i>☁</i>Wetter &amp; Luft</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-lb-wind-on"><span>Wind</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-temp-on"><span>Temperatur</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-regen-on"><span>Regen</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-luft-on"><span>Luftqualität<i id="cnt-luft"></i></span></label></div></div>
+              <div class="legend-group"><div class="lg-head"><i>✦</i>Weltraum</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-sats-on" checked><span>Satelliten</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-raketen-on" checked><span>Raketenstarts<i id="cnt-raketen"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-polar-on"><span>Polarlicht</span></label><label class="switch small-switch"><input type="checkbox" id="lage-night-on"><span>Tag/Nacht</span></label></div></div>
+              <div class="legend-group"><div class="lg-head"><i>➤</i>Verkehr</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-ships-on" checked><span>Schiffe</span></label><label class="switch small-switch"><input type="checkbox" id="lage-planes-on" checked><span>Flugzeuge</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-notflug-on" checked><span>Flugzeuge in Not<i id="cnt-lp-notflug"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-enge-on" checked><span>Meerengen-Verkehr<i id="cnt-lp-enge"></i></span></label></div></div>
+              <div class="legend-group"><div class="lg-head"><i>▦</i>Infrastruktur</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-city-on"><span>Städte</span></label><label class="switch small-switch"><input type="checkbox" id="lage-air-on"><span>Flughäfen</span></label><label class="switch small-switch"><input type="checkbox" id="lage-kw-on"><span>Kraftwerke</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-kabel-on"><span>Seekabel</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-atom-on"><span>Atomkraftwerke<i id="cnt-lp-atom"></i></span></label><label class="switch small-switch"><input type="checkbox" id="lage-lp-hafen-on"><span>Große Häfen</span></label></div></div>
+              <div class="legend-group"><div class="lg-head"><i>◱</i>Detailkarte (beim Land)</div><div class="legend-switches"><label class="switch small-switch"><input type="checkbox" id="lage-lb-radar-on"><span>Regenradar</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-wolken-on"><span>Wolken heute</span></label><label class="switch small-switch"><input type="checkbox" id="lage-lb-lichter-on"><span>Nachtlichter</span></label></div></div>
+              <details class="legend-grenzen"><summary>Was Friday bewusst nicht zeigt</summary><ul id="lage-lb-grenzen"><li>Militär live, fremde Kameras, Cyber-Angriffe live, weltweite Stromausfälle</li></ul></details>
+            </div>
+          </div>
+        </div>
+        <div id="lage-lb" class="lage-lb hidden" aria-label="Lagebild"></div>
+        <div id="lage-ticker" class="lage-ticker" aria-hidden="true"></div>
+        <div class="lage-zoom">
+          <button id="lage-zoom-in" title="Näher">+</button>
+          <button id="lage-zoom-out" title="Weiter weg">−</button>
+          <button id="lage-zoom-reset" title="Ganze Erde">⤢</button>
+        </div>
+      </div>
+      <aside class="lage-side">
+        <div class="panel">
+          <h2 id="lage-land">Land wählen</h2>
+          <div id="lage-detail" class="muted">Tippe auf der Karte oder oben auf einen Brennpunkt.</div>
+        </div>
+      </aside>
+      <div id="lage-osiris" class="lage-osiris hidden">
+        <div class="lage-osiris-bar">
+          <span>◎ Osiris Live-Lagekarte</span>
+          <a id="lage-osiris-open" href="#" target="_blank" rel="noopener" class="chip">In eigenem Fenster ↗</a>
+        </div>
+        <iframe id="lage-osiris-frame" title="Osiris Live-Lagekarte" allow="geolocation; microphone; fullscreen" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <script src="fenster.js"></script>
+  <script src="app.js"></script>
+  <script src="lagezentrum.js"></script>
+  <script src="agenten.js"></script>
+  <script src="energie.js"></script>
+  <script src="webseiten.js"></script>
+  <script src="vision.js"></script>
+  <script src="face-intelligence-ui.js"></script>
+  <script src="schnitt.js"></script>
+  <script src="markt.js"></script>
+  <script src="marktplus.js"></script>
+  <script src="alexa.js"></script>
+  <script src="land.js"></script>
+  <script src="dienste.js"></script>
+  <script src="aktiv.js"></script>
+  <script src="postfach.js"></script>
+  <script src="syscheck.js"></script>
+  <script src="systemzentrale.js"></script>
+  <script src="gehirn.js"></script>
+  <script src="einstellungen-plus.js"></script>
+  <script src="fernseher.js"></script>
+  <script src="sicherung.js"></script>
+  <script src="update-balken.js"></script>
+  <script src="auftrag-balken.js"></script>
+  <script src="dokumente.js"></script>
+  <script src="grossauftrag.js"></script>
+  <script src="archiv.js"></script>
+  <script src="logbuch.js"></script>
+  <script src="zentrale.js"></script>
+  <script src="oekosystem.js"></script>
+  <script src="spiele.js"></script>
+  <script src="routen.js"></script>
+  <script src="helfer.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="werkzeugkasten.js"></script>
+  <script src="oeffentlich.js"></script>
+  <script src="kuehlschrank.js"></script>
+  <script src="profil.js"></script>
+  <script src="kennenlernen.js"></script>
+  <script src="glocke.js"></script>
+  <script src="eve.js"></script>
+  <script src="dauerwaechter.js"></script>
+  <script src="dokwissen.js"></script>
+  <script src="apple.js"></script>
+  <script src="konten.js"></script>
+  <script src="appzentrale.js"></script>
+  <script src="hoeren.js"></script>
+  <script src="wache.js"></script>
+  <script src="kern.js"></script>
+  <script src="cockpit.js"></script>
+  <script src="cockpit-gedaechtnis.js"></script>
+  <script src="cockpit-agenten.js"></script>
+  <script src="cockpit-welt.js"></script>
+  <script src="cockpit-alltag.js"></script>
+  <script src="cockpit-arzt.js"></script>
+  <script src="cockpit-denken.js"></script>
+  <script src="cockpit-firma.js"></script>
+  <script src="cockpit-labor.js"></script>
+  <script src="cockpit-forschung.js"></script>
+  <script src="cockpit-zwilling.js"></script>
+  <script src="cockpit-steuerung.js"></script>
+  <script src="cockpit-meintag.js"></script>
+  <script src="cockpit-omniverse.js"></script>
+  <script src="lernen.js"></script>
+  <script src="kaufberater.js"></script>
+  <script src="gegenrede.js"></script>
+  <script src="ideen.js"></script>
+  <script src="wunschliste.js"></script>
+  <script src="vorschlaege.js"></script>
+  <script src="sternideen.js"></script>
+  <script src="datenbank.js"></script>
+  <script src="klangbild.js"></script>
+  <script src="klangraum.js"></script>
+  <script src="lagebild.js"></script>
+  <script src="lageplus.js"></script>
+  <script src="modi-daten.js"></script>
+  <script src="menue-plus.js"></script>
+  <script src="gehirn-stil.js"></script>
+  <script src="modi.js"></script>
+  <script src="klimazonen.js"></script>
+  <script src="gelaende.js"></script>
+  <script src="globus-leinwand.js"></script>
+  <script src="satelliten.js"></script>
+  <script src="schiffe.js"></script>
+  <script src="flugzeuge.js"></script>
+  <script src="welttour.js"></script>
+  <script src="vollbild.js"></script>
+  <script src="hud.js"></script>
+  <script src="status-ring.js"></script>
+  <script src="kachel-aufbau.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="buero.js"></script>
+  <script src="face.js"></script>
+  <script src="vendor/RGBELoader.js"></script>
+  <script src="fotostudio.js"></script>
+  <script src="autostudio.js"></script>
+  <script src="werkstatt.js"></script>
+  <script src="werkstatt-quellen.js"></script>
+  <script src="engine3d.js"></script>
+  <script src="zerlegelabor.js"></script>
+  <script src="sport.js"></script>
+</body>
+</html>

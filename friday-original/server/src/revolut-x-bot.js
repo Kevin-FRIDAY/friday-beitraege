@@ -1,0 +1,457 @@
+// Budget-capped Revolut X spot bot. Disabled by default; starts only after explicit dashboard action.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { DATA_DIR, IST_EVE, envWert } from "./config.js";
+
+// Real-money orders are fail-closed. Enable only after separate security review and explicit server-side configuration.
+// v1.203.0: Der Schalter steht in server/.env. Früher wurde nur process.env gelesen, die .env-Datei aber nie
+// in process.env übernommen, darum blieb der Handel trotz Freigabe gesperrt. Eve (Testkopie) handelt nie.
+const LIVE_TRADING_ENABLED = !IST_EVE && envWert("FRIDAY_LIVE_TRADING_ENABLED") === "true";
+
+const FILE = path.join(DATA_DIR, "revolut-x", "autohandel.json");
+const API = "https://revx.revolut.com";
+const MIN_VOLUME_EUR = 25000;
+const MAX_OPEN_POSITIONS = 7; // v1.202.0: auf Kevins Wunsch 7 statt 5 gleichzeitige Positionen
+const MAX_POSITION_SHARE = 0.4;
+const FEE_RESERVE_EUR = 1;
+const TRADE_INTERVAL_MS = 60000;
+const DEFAULT = { an: false, budget: 20, verlustLimit: 10, startKapital: 0, einsatz: 0, positions: [], position: null, pending: null, beobachtungen: {}, trades: [], letzteAktion: 0, meldung: "Ausgeschaltet" };
+let state = load();
+let timer = null;
+let observationTimer = null;
+let tickLaeuft = false;
+let observeLaeuft = false;
+let quoteRequest = null;
+let historyHydrationRunning = false;
+const historyHydratedAt = new Map();
+
+function load() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(FILE, "utf8"));
+    const loaded = { ...DEFAULT, ...raw };
+    loaded.positions = Array.isArray(raw.positions) ? raw.positions : (raw.position ? [raw.position] : []);
+    delete loaded.position;
+    return loaded;
+  } catch { return { ...DEFAULT }; }
+}
+function save() {
+  fs.mkdirSync(path.dirname(FILE), { recursive: true, mode: 0o700 });
+  const tmp = FILE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 0o600 });
+  fs.chmodSync(tmp, 0o600); fs.renameSync(tmp, FILE);
+}
+function auth() {
+  const c = JSON.parse(fs.readFileSync(path.join(path.dirname(FILE), "zugang.json"), "utf8"));
+  const privateKey = fs.readFileSync(path.join(path.dirname(FILE), "private.pem"), "utf8");
+  return c?.apiKey && privateKey ? { apiKey: c.apiKey, privateKey } : null;
+}
+// v2.5.1: Revolut X signiert Pfad und Abfrage OHNE das "?" dazwischen (timestamp + method + path + query + body).
+// Vorher wurde "pfad?abfrage" signiert, darum lehnte Revolut X jede Abfrage mit Parametern ab (401),
+// z. B. die Auftrags-Historie, mit der Friday einen Auftrag nachprüft.
+export function signaturText(ts, method, route, raw = "") {
+  const i = route.indexOf("?");
+  return ts + method + (i < 0 ? route : route.slice(0, i) + route.slice(i + 1)) + raw;
+}
+// v2.5.1: Revolut X hat den Auftrag sicher NICHT ausgeführt (z. B. Market-IOC wegen Preisschutz abgebrochen).
+export function sicherNichtAusgefuehrt(o) {
+  const status = String(o?.status || "").toLowerCase();
+  return ["rejected", "cancelled", "canceled", "expired"].includes(status) && !(Number(o?.filled_quantity) > 0);
+}
+function grundText(o) {
+  const r = String(o?.reject_reason || "");
+  if (r.includes("slippage")) return "Preisschutz von Revolut X (Kurs wäre zu stark abgewichen)";
+  return r ? `Revolut X: ${r}` : `Status ${o?.status}`;
+}
+const SPERRE_NACH_ABBRUCH_MS = 60 * 60000;
+async function signed(method, route, body) {
+  const a = auth(); if (!a) throw Error("Revolut-X-Zugang fehlt.");
+  const ts = Date.now().toString(), raw = body ? JSON.stringify(body) : "";
+  const sig = crypto.sign(null, Buffer.from(signaturText(ts, method, route, raw)), a.privateKey).toString("base64");
+  const r = await fetch(API + route, { method, headers: { "X-Revx-API-Key": a.apiKey, "X-Revx-Timestamp": ts, "X-Revx-Signature": sig, Accept: "application/json", "Content-Type": "application/json" }, ...(raw ? { body: raw } : {}), signal: AbortSignal.timeout(12000) });
+  const text = await r.text(); let data = {}; try { data = text ? JSON.parse(text) : {}; } catch { /* safe generic error below */ }
+  if (!r.ok) {
+    // v1.204.0: Grund von Revolut X mitgeben (ohne Schlüssel), damit Kevin und das Log wissen, was falsch war.
+    const grund = String(data?.message || data?.error?.message || data?.error || text || "").replace(/\s+/g, " ").slice(0, 160);
+    const error = Error(`Revolut X antwortet mit Fehler ${r.status} bei ${method} ${route.split("?")[0]}${grund ? `: ${grund}` : "."}`);
+    error.status = r.status;
+    console.log("Revolut X Fehler", r.status, method, route.split("?")[0], grund);
+    throw error;
+  }
+  return data?.data ?? data;
+}
+async function quotes() {
+  if (quoteRequest) return quoteRequest;
+  quoteRequest = (async () => {
+  // Revolut X returns all active pairs when symbols is omitted. Friday trades EUR pairs only,
+  // matching the user's EUR-denominated budget and avoiding implicit FX conversion.
+  const url = API + "/api/1.0/public/tickers?region=EEA";
+  const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw Error("Kursdaten sind gerade nicht verfügbar.");
+  const d = await r.json();
+  return (d?.data || []).map((x) => {
+    const symbol = String(x.symbol || "").replaceAll("/", "-"), [base, quote] = symbol.split("-");
+    const last = Number(x.last_price), change = Number(x.price_change_24h), previous = last - change;
+    const day = previous > 0 ? change / previous * 100 : 0;
+    return { symbol, base, quote, bid: Number(x.bid), ask: Number(x.ask), mid: Number(x.mid), day, change24h: day, quoteVolume24h: Number(x.quote_volume_24h || 0), region: x.region || "EEA" };
+  }).filter((x) => x.quote === "EUR" && x.region === "EEA" && x.mid > 0 && x.bid > 0 && x.ask > 0);
+  })();
+  try { return await quoteRequest; }
+  finally { quoteRequest = null; }
+}
+function startWert() {
+  const kurse = state.kurse || [];
+  return Number(state.einsatz || 0) + state.positions.reduce((sum, p) => {
+    const q = kurse.find((x) => x.symbol === p.symbol);
+    return sum + Number(p.menge || 0) * Number(q?.bid || q?.mid || p.einstieg || 0);
+  }, 0);
+}
+function invested() { return state.positions.reduce((sum, p) => sum + Number(p.einsatz || 0), 0); }
+function portfolioValue(qs) {
+  return Number(state.einsatz || 0) + state.positions.reduce((sum, p) => {
+    const q = qs.find((x) => x.symbol === p.symbol);
+    return sum + Number(p.menge || 0) * Number(q?.bid || q?.mid || p.einstieg || 0);
+  }, 0);
+}
+function logTrade(t) { state.trades.push({ zeit: new Date().toISOString(), ...t }); state.trades = state.trades.slice(-100); }
+async function orderDetails(venueOrderId, clientOrderId, symbol, createdAt) {
+  let latest = null;
+  const waits = [0, 500, 1000, 2000, 4000];
+  for (const wait of waits) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    if (!venueOrderId) break;
+    try {
+      latest = await signed("GET", `/api/1.0/orders/${encodeURIComponent(venueOrderId)}`);
+      if (Number(latest?.filled_quantity) > 0 || ["rejected", "cancelled", "expired"].includes(String(latest?.status || "").toLowerCase())) return latest;
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+  }
+  const since = Math.max(0, Number(createdAt || Date.now()) - 5 * 60000);
+  const query = `symbols=${encodeURIComponent(symbol)}&start_date=${since}&end_date=${Date.now()}&limit=1000`;
+  const history = await signed("GET", `/api/1.0/orders/historical?${query}`);
+  const rows = Array.isArray(history) ? history : (Array.isArray(history?.orders) ? history.orders : []);
+  const match = rows.find((row) => row.client_order_id === clientOrderId);
+  if (match) return match;
+  throw Error("Auftrag ist bei Revolut X noch nicht sicher bestätigt. Friday bleibt pausiert; bitte Auftrag in Revolut X prüfen. Kein Neuversuch.");
+}
+async function order(side, q, price, position = null) {
+  if (!LIVE_TRADING_ENABLED) throw Error("Echtgeldhandel ist aus Sicherheitsgründen gesperrt. Friday kann den Markt beobachten, aber keine echten Aufträge senden.");
+  const clientOrderId = crypto.randomUUID();
+  const sellSize = side === "sell" ? await verkaufsMenge(q.symbol, position.menge) : null;
+  const body = { client_order_id: clientOrderId, symbol: q.symbol, side, order_configuration: { market: side === "buy" ? { quote_size: String(Math.floor(price * 100) / 100) } : { base_size: sellSize } } };
+  state.pending = { clientOrderId, symbol: q.symbol, side, seit: Date.now() }; save();
+  let result;
+  try { result = await signed("POST", "/api/1.0/orders", body); }
+  catch (e) {
+    // v1.204.0: 4xx = Revolut X hat den Auftrag abgelehnt, er existiert nicht. Keine Prüf-Sperre nötig,
+    // Position bleibt, Bot pausiert mit Grund. Bei Netzfehlern/5xx bleibt die Sperre (Ausgang unklar).
+    if (e.status >= 400 && e.status < 500) { state.pending = null; save(); }
+    throw e;
+  }
+  if (!result?.venue_order_id && !result?.client_order_id) throw Error("Revolut-X-Antwort unklar; Bot pausiert, bitte Aufträge in Revolut X prüfen.");
+  if (!Number(result.filled_quantity)) result = await orderDetails(result.venue_order_id, clientOrderId, q.symbol, state.pending.seit);
+  if (sicherNichtAusgefuehrt(result)) {
+    // v2.5.1: Revolut X bestätigt selbst, dass nichts gekauft/verkauft wurde. Kein unklarer Auftrag,
+    // also keine Prüf-Sperre. Das Paar wird eine Stunde gesperrt, damit Friday es nicht jede Minute neu versucht.
+    state.pending = null;
+    state.sperren = { ...(state.sperren || {}), [q.symbol]: Date.now() + SPERRE_NACH_ABBRUCH_MS };
+    save();
+    console.log("Revolut X: Auftrag nicht ausgeführt", q.symbol, side, result.status, result.reject_reason || "");
+    const error = Error(`${side === "buy" ? "Kauf" : "Verkauf"} ${q.symbol} nicht ausgeführt: ${grundText(result)}. Es wurde nichts ${side === "buy" ? "gekauft" : "verkauft"}.`);
+    error.nichtAusgefuehrt = true;
+    throw error;
+  }
+  if (!Number(result.filled_quantity || result.quantity)) throw Error("Ausführung nicht bestätigt; Bot pausiert. Bitte Auftrag in Revolut X prüfen.");
+  state.pending = null; save();
+  return result;
+}
+// v1.204.0: Verkaufsmenge an echten Bestand und Schrittweite des Paares anpassen.
+// Revolut X lehnt (422) ab, wenn mehr verkauft wird als verfügbar ist oder die Menge zu viele Nachkommastellen hat.
+const ohneNullen = (t) => (t.includes(".") ? t.replace(/\.?0+$/, "") : t);
+export function rundeMenge(menge, schritt) {
+  const m = Number(menge), st = Number(schritt);
+  if (!(m > 0)) return "0";
+  if (!(st > 0)) return ohneNullen((Math.floor(m * 1e8) / 1e8).toFixed(8));
+  const stellen = Math.max(0, Math.min(12, Math.ceil(-Math.log10(st) - 1e-9)));
+  const n = Math.floor(m / st + 1e-9) * st;
+  return ohneNullen(n.toFixed(stellen)) || "0";
+}
+async function verkaufsMenge(symbol, menge) {
+  const [base, quote] = symbol.split("-");
+  let verfuegbar = Number(menge), schritt = 0;
+  try {
+    const bal = await signed("GET", "/api/1.0/balances");
+    const row = (Array.isArray(bal) ? bal : []).find((b) => String(b.currency).toUpperCase() === base);
+    if (row && Number.isFinite(Number(row.available))) verfuegbar = Math.min(verfuegbar, Number(row.available));
+  } catch { /* Bestand nicht lesbar: gespeicherte Menge verwenden */ }
+  try {
+    const pairs = await signed("GET", "/api/1.0/configuration/pairs");
+    const p = pairs?.[`${base}/${quote}`] || pairs?.[symbol];
+    schritt = Number(p?.base_step || p?.base_increment || 0);
+  } catch { /* Regeln nicht lesbar: auf 8 Nachkommastellen abrunden */ }
+  const size = rundeMenge(verfuegbar, schritt);
+  if (!(Number(size) > 0)) throw Error(`Kein verkaufbarer ${base}-Bestand bei Revolut X gefunden; bitte in der App prüfen.`);
+  return size;
+}
+export function pruefeRisikogrenzen({ budget, verlustLimit, einsatz, investiert = 0, offenePositionen = 0, tradesHeute: anzahlTradesHeute = 0 } = {}) {
+  const values = [budget, verlustLimit, einsatz, investiert, offenePositionen, anzahlTradesHeute].map(Number);
+  if (!values.every(Number.isFinite)) return { ok: false, error: "Risikoprüfung abgebrochen: ungültige Zahlenwerte." };
+  const [b, limit, cash, used, positions, dailyTrades] = values;
+  if (b < 5 || b > 500 || limit < 1 || limit > b) return { ok: false, error: "Risikoprüfung abgebrochen: Budget oder Verlustgrenze außerhalb der erlaubten Grenzen." };
+  if (cash < 0 || used < 0 || cash + used > b + 0.01) return { ok: false, error: "Risikoprüfung abgebrochen: Budgetüberschreitung oder negativer Kassenbestand." };
+  if (!Number.isInteger(positions) || positions < 0 || positions >= MAX_OPEN_POSITIONS) return { ok: false, error: "Risikoprüfung abgebrochen: maximale Zahl offener Positionen erreicht." };
+  if (!Number.isInteger(dailyTrades) || dailyTrades < 0 || dailyTrades >= 10) return { ok: false, error: "Risikoprüfung abgebrochen: Tageslimit von 10 Trades erreicht." };
+  return { ok: true };
+}
+
+export function berechneMaximalenEinsatz(einsatz, budget) {
+  const cash = Number(einsatz), cap = Number(budget);
+  if (!Number.isFinite(cash) || !Number.isFinite(cap) || cash <= FEE_RESERVE_EUR || cap <= 0) return 0;
+  return Math.max(0, Math.floor(Math.min(cash - FEE_RESERVE_EUR, cap * MAX_POSITION_SHARE) * 100) / 100);
+}
+function eintrittsschwelle() {
+  return lernProfil().threshold;
+}
+function tradesHeute() {
+  const today = new Date().toISOString().slice(0, 10);
+  return state.trades.filter((t) => String(t.zeit || "").slice(0, 10) === today).length;
+}
+function geschlosseneVerkaeufe(symbol) {
+  return state.trades.filter((t) => t.art === "Verkauf" && Number.isFinite(t.pnl) && (!symbol || t.symbol === symbol));
+}
+function lernProfil(symbol) {
+  const sales = geschlosseneVerkaeufe(symbol).slice(-10);
+  const wins = sales.filter((t) => t.pnl > 0).length;
+  const winRate = sales.length ? wins / sales.length : null;
+  const avgReturn = sales.length ? sales.reduce((sum, t) => sum + Number(t.pnl) / Math.max(1, Number(t.basis || t.betrag || 0)), 0) / sales.length : 0;
+  let lossesInRow = 0;
+  for (const sale of [...sales].reverse()) { if (sale.pnl < 0) lossesInRow++; else break; }
+  let threshold = 0.003;
+  if (lossesInRow >= 3 || (sales.length >= 5 && winRate < 0.4)) threshold = 0.006;
+  else if (sales.length >= 10 && winRate >= 0.7 && avgReturn > 0) threshold = 0.002;
+  if (symbol && sales.length >= 5) {
+    if (winRate < 0.4) threshold += 0.002;
+    else if (winRate >= 0.7 && avgReturn > 0) threshold -= 0.0005;
+  }
+  return { sales: sales.length, winRate, avgReturn, lossesInRow, threshold: Math.max(0.002, Math.min(0.01, threshold)) };
+}
+function analysiere(qs, now = Date.now()) {
+  return qs.map((q) => {
+    const hist = state.beobachtungen[q.symbol] || [];
+    const old1h = hist.filter((x) => x.at <= now - 55 * 60000).at(-1);
+    const old3h = hist.filter((x) => x.at <= now - 165 * 60000).at(-1);
+    const change1h = old1h ? q.mid / old1h.mid - 1 : null;
+    const change3h = old3h ? q.mid / old3h.mid - 1 : null;
+    const spread = (q.ask - q.bid) / q.mid;
+    const learning = lernProfil(q.symbol);
+    const score = change1h == null ? null : change1h * 0.55 + (change3h || 0) * 0.25 + (q.day / 100) * 0.2 - spread * 1.5;
+    const eligible = change1h != null && change1h > learning.threshold && q.day > 0 && (change3h == null || change3h > -0.01) && spread < 0.003 && q.quoteVolume24h >= MIN_VOLUME_EUR;
+    return { ...q, change1h, change3h, spread, score, threshold: learning.threshold, learningTrades: learning.sales, eligible };
+  }).sort((a, b) => Number(b.eligible) - Number(a.eligible) || Number(b.score || -Infinity) - Number(a.score || -Infinity) || b.quoteVolume24h - a.quoteVolume24h);
+}
+function recordObservations(qs, now) {
+  if (now - Number(state.letzteBeobachtung || 0) < 4 * 60000) return false;
+  const active = new Set(qs.map((q) => q.symbol));
+  for (const q of qs) {
+    const h = state.beobachtungen[q.symbol] || [];
+    h.push({ at: now, mid: q.mid });
+    state.beobachtungen[q.symbol] = h.filter((x) => x.at > now - 4 * 3600000).slice(-50);
+  }
+  for (const symbol of Object.keys(state.beobachtungen)) {
+    state.beobachtungen[symbol] = state.beobachtungen[symbol].filter((x) => x.at > now - 4 * 3600000);
+    if (!state.beobachtungen[symbol].length && !active.has(symbol)) delete state.beobachtungen[symbol];
+  }
+  state.letzteBeobachtung = now;
+  state.analysen = analysiere(qs, now);
+  return true;
+}
+async function observeMarket() {
+  if (observeLaeuft || tickLaeuft) return;
+  observeLaeuft = true;
+  try {
+    const qs = await quotes(), now = Date.now();
+    if (qs.length) {
+      state.kurse = qs.map((q) => ({ ...q, zeit: now }));
+      recordObservations(qs, now);
+      state.analysen = analysiere(qs, now);
+      state.scanZeit = now;
+      save();
+      hydrateHistory(qs);
+    }
+  } catch { /* Public market outages do not place orders or change trading state. */ }
+  finally { observeLaeuft = false; }
+}
+function scheduleObservation() {
+  if (observationTimer) return;
+  observationTimer = setInterval(observeMarket, 5 * 60000);
+  observationTimer.unref?.();
+  observeMarket();
+}
+async function hydrateHistory(qs) {
+  if (historyHydrationRunning) return;
+  historyHydrationRunning = true;
+  try {
+    const symbols = [...qs].filter((q) => q.quoteVolume24h >= MIN_VOLUME_EUR).sort((a, b) => b.quoteVolume24h - a.quoteVolume24h);
+    for (const q of symbols) {
+      if (historyHydratedAt.get(q.symbol) > Date.now() - 30 * 60000) continue;
+      historyHydratedAt.set(q.symbol, Date.now());
+      try {
+        const until = Date.now(), since = until - 4 * 3600000;
+        const url = `${API}/api/1.0/public/candles/${encodeURIComponent(q.symbol)}?interval=5&since=${since}&until=${until}&region=EEA`;
+        const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+        if (r.ok) {
+          const data = await r.json();
+          const rows = (data?.data || []).map((c) => ({ at: Number(c.start), mid: Number(c.close) })).filter((x) => x.at > 0 && x.mid > 0);
+          if (rows.length) {
+            const current = state.beobachtungen[q.symbol] || [];
+            const unique = new Map([...rows, ...current].map((x) => [x.at, x]));
+            state.beobachtungen[q.symbol] = [...unique.values()].filter((x) => x.at > until - 4 * 3600000).sort((a, b) => a.at - b.at).slice(-50);
+          }
+        }
+      } catch { /* Keep local observations if a historical request is unavailable. */ }
+      save();
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    }
+  } finally { historyHydrationRunning = false; }
+}
+async function tick() {
+  if (!state.an || tickLaeuft) return;
+  tickLaeuft = true;
+  try {
+    const qs = await quotes();
+    if (qs.length < 1) throw Error("Keine aktiven EUR-Kryptopaare gefunden.");
+    const now = Date.now();
+    state.kurse = qs.map((q) => ({ ...q, change24h: q.day, zeit: now }));
+    recordObservations(qs, now);
+    state.analysen = analysiere(qs, now);
+    const stopAt = Math.max(0, state.startKapital - state.verlustLimit);
+    if (state.positions.length && portfolioValue(qs) <= stopAt) {
+      state.meldung = "Verlustgrenze erreicht; offene Positionen werden geschlossen …"; save();
+      for (const pos of [...state.positions]) {
+        const q = qs.find((x) => x.symbol === pos.symbol);
+        if (!q) throw Error(`Kurs für ${pos.symbol} fehlt; Bot pausiert.`);
+        const result = await order("sell", q, q.bid, pos);
+        const qty = Number(result.filled_quantity || result.quantity || pos.menge);
+        const exit = Number(result.average_fill_price || result.price || q.bid);
+        state.einsatz += qty * exit; state.positions = state.positions.filter((p) => p.symbol !== pos.symbol);
+        logTrade({ art: "Verkauf", symbol: q.symbol, menge: qty, preis: exit, betrag: qty * exit, basis: qty * pos.einstieg, grund: "Verlustlimit", pnl: qty * (exit - pos.einstieg), status: result.status || result.state || "ausgeführt" });
+      }
+      state.an = false; state.letzteAktion = now; state.meldung = "Verlustgrenze erreicht; Positionen verkauft und Autohandel gestoppt."; save(); return;
+    }
+
+    for (const pos of [...state.positions]) {
+      const q = qs.find((x) => x.symbol === pos.symbol);
+      if (!q) throw Error(`Kurs für ${pos.symbol} fehlt; Bot pausiert.`);
+      const hist = state.beobachtungen[q.symbol] || [], old = hist.filter((x) => x.at <= now - 55 * 60000).at(-1);
+      const change1h = old ? q.mid / old.mid - 1 : 0;
+      if (change1h < -0.012 || q.mid >= pos.einstieg * 1.025) {
+        state.meldung = `Verkauf ${q.symbol} wird verarbeitet …`; save();
+        let result;
+        try { result = await order("sell", q, q.bid, pos); }
+        catch (e) { if (!e.nichtAusgefuehrt) throw e; state.meldung = e.message; save(); continue; } // Position bleibt, nächster Versuch im nächsten Durchlauf
+        const qty = Number(result.filled_quantity || result.quantity || pos.menge);
+        const exit = Number(result.average_fill_price || result.price || q.bid);
+        state.einsatz += qty * exit; state.positions = state.positions.filter((p) => p.symbol !== pos.symbol);
+        state.letzteAktion = now;
+        logTrade({ art: "Verkauf", symbol: q.symbol, menge: qty, preis: exit, betrag: qty * exit, basis: qty * pos.einstieg, grund: change1h < -0.012 ? "Trendabbruch" : "Gewinnziel", pnl: qty * (exit - pos.einstieg), status: result.status || result.state || "ausgeführt" });
+      }
+    }
+
+    const held = new Set(state.positions.map((p) => p.symbol));
+    const sperren = Object.fromEntries(Object.entries(state.sperren || {}).filter(([, bis]) => bis > now));
+    state.sperren = sperren;
+    const candidates = analysiere(qs, now).filter((q) => q.eligible && !held.has(q.symbol) && !sperren[q.symbol]);
+    let abbruch = "";
+    let bought = 0;
+    while (candidates.length && state.positions.length < MAX_OPEN_POSITIONS && state.einsatz > FEE_RESERVE_EUR && tradesHeute() < 10) {
+      const q = candidates.shift();
+      const risk = pruefeRisikogrenzen({
+        budget: state.budget, verlustLimit: state.verlustLimit, einsatz: state.einsatz,
+        investiert: invested(), offenePositionen: state.positions.length, tradesHeute: tradesHeute(),
+      });
+      if (!risk.ok) { state.meldung = risk.error; break; }
+      const spend = berechneMaximalenEinsatz(state.einsatz, state.budget);
+      if (spend < 1) break;
+      state.meldung = `Kauf ${q.symbol} wird verarbeitet …`; save();
+      let result;
+      try { result = await order("buy", q, spend); }
+      catch (e) { if (!e.nichtAusgefuehrt) throw e; abbruch = e.message; break; } // nichts gekauft; nächster Versuch im nächsten Durchlauf
+      const qty = Number(result.filled_quantity || result.quantity || 0);
+      const fill = Number(result.average_fill_price || result.price || q.ask);
+      if (!(qty > 0)) throw Error("Füllung nicht bestätigt; Bot pausiert, bitte Revolut X prüfen.");
+      const cost = qty * fill;
+      state.einsatz = Math.max(0, state.einsatz - cost);
+      state.positions.push({ symbol: q.symbol, menge: qty, einstieg: fill, einsatz: cost, seit: now });
+      held.add(q.symbol); state.letzteAktion = now; bought++;
+      logTrade({ art: "Kauf", symbol: q.symbol, menge: qty, preis: fill, betrag: cost, grund: `Signal aus ${qs.length} Märkten; Score ${q.score.toFixed(4)}, 1 Std. ${(q.change1h * 100).toFixed(2)} %, 24 Std. ${q.day.toFixed(2)} %, Spread ${(q.spread * 100).toFixed(2)} %`, trend1h: q.change1h, trend3h: q.change3h, trend24h: q.day, score: q.score, threshold: q.threshold, status: result.status || result.state || "ausgeführt" });
+    }
+    state.meldung = abbruch && !bought ? `${abbruch} Erneuter Versuch für dieses Paar frühestens in 60 Min.` : bought ? `${bought} ${bought === 1 ? "Kauf" : "Käufe"} nach Marktsignal ausgeführt; ${state.positions.length} Position${state.positions.length === 1 ? "" : "en"} offen.` : candidates.length ? "Freies Budget wird für weitere passende Signale zurückgehalten." : `Analysiert ${qs.length} EUR-Märkte; derzeit kein neues ausreichend starkes Signal.`;
+    save();
+  } catch (e) { state.an = false; state.meldung = `Pausiert: ${String(e.message || e).slice(0, 160)}`; save(); }
+  finally { tickLaeuft = false; }
+}
+function schedule() { if (timer) clearInterval(timer); timer = setInterval(tick, TRADE_INTERVAL_MS); timer.unref?.(); }
+export function revxBotStatus() {
+  const exits = geschlosseneVerkaeufe().slice(-10);
+  return {
+    an: state.an, budget: state.budget, verlustLimit: state.verlustLimit, startKapital: state.startKapital,
+    einsatz: state.einsatz, positions: state.positions, position: state.positions[0] || null, pending: state.pending, kurse: state.kurse || [],
+    analysen: state.analysen || [], anzahlMaerkte: (state.kurse || []).length, scanZeit: state.scanZeit || null,
+    lernen: lernProfil(), eintrittsschwelle: eintrittsschwelle(),
+    treffer: exits.length ? exits.filter((t) => t.pnl > 0).length / exits.length : null,
+    meldung: state.meldung, trades: state.trades.slice(-100).reverse()
+  };
+}
+export function revxBotEinstellen({ budget, verlustLimit } = {}) {
+  const b = Number(budget), l = Number(verlustLimit);
+  if (!Number.isFinite(b) || b < 5 || b > 500) return { ok: false, error: "Budget muss zwischen 5 € und 500 € liegen." };
+  if (!Number.isFinite(l) || l < 1 || l > b) return { ok: false, error: "Die Verlustgrenze muss zwischen 1 € und dem Budget liegen." };
+  state.budget = b; state.verlustLimit = l;
+  if (invested() > b - FEE_RESERVE_EUR) { state.an = false; state.meldung = "Budget liegt unter dem bereits eingesetzten Betrag; Bot pausiert, offene Positionen bleiben bestehen."; }
+  else {
+    state.einsatz = Math.max(0, b - invested());
+    // v1.203.0: alte Warnung nicht stehen lassen, wenn das neue Budget passt.
+    if (/^Budget liegt unter/.test(state.meldung || "")) state.meldung = state.an ? "Budget angepasst; Handel läuft weiter." : "Budget gespeichert. Autohandel ist pausiert.";
+  }
+  save();
+  return { ok: true, status: revxBotStatus() };
+}
+export function revxBotStart() {
+  if (!LIVE_TRADING_ENABLED) return { ok: false, error: "Echtgeldhandel ist gesperrt. Erst Sicherheitsprüfung und separate Freigabe abschließen." };
+  if (state.pending) { state.an = false; state.meldung = "Ein Auftrag muss erst in Revolut X geprüft werden; kein automatischer Neuversuch."; save(); return { ok: false, error: state.meldung }; }
+  try { auth(); } catch { return { ok: false, error: "Bitte zuerst Revolut X verbinden." }; }
+  state.einsatz = Math.max(0, state.budget - invested());
+  // v1.203.0: Startwert = freies Geld + heutiger Wert der offenen Positionen (nicht das Budget).
+  // Sonst würde der Verluststopp sofort alles verkaufen, wenn alte Positionen leicht im Minus liegen.
+  state.startKapital = startWert();
+  state.an = true; state.meldung = `Läuft; Friday prüft alle liquiden EUR-Kryptopaare und kann bis zu ${MAX_OPEN_POSITIONS} passende Positionen parallel aufbauen.`; save(); scheduleObservation(); schedule(); tick();
+  return { ok: true, status: revxBotStatus() };
+}
+// v1.202.0: Kevin bestätigt, dass er den unklaren Auftrag in Revolut X selbst geprüft hat.
+// Löscht nur die Sperre; der Handel bleibt aus und muss danach bewusst neu gestartet werden.
+export function revxBotPendingGeprueft() {
+  if (!state.pending) return { ok: true, status: revxBotStatus() };
+  console.log("Revolut X: unklarer Auftrag von Kevin als geprüft markiert", state.pending.symbol, state.pending.side);
+  state.pending = null; state.an = false;
+  state.meldung = "Auftrag als geprüft markiert. Handel ist pausiert; starte ihn im Handelsbudget neu, wenn alles stimmt.";
+  save();
+  return { ok: true, status: revxBotStatus() };
+}
+export function revxBotStop() { state.an = false; if (timer) clearInterval(timer); timer = null; state.meldung = "Gestoppt. Offene Positionen bleiben bestehen; Friday verkauft sie nicht automatisch beim Stoppen."; save(); return revxBotStatus(); }
+export function revxBotStartBeiNeustart() { scheduleObservation(); if (!LIVE_TRADING_ENABLED && state.an) { state.an = false; state.meldung = "Autohandel beim Start aus Sicherheitsgründen pausiert; Echtgeldhandel ist gesperrt."; save(); } if (state.pending) { state.an = false; state.meldung = "Neustart mit unklarem Auftrag; bitte Revolut X prüfen."; save(); } else if (state.an) schedule(); }
+export function revolutXBotRouten(app) {
+  app.get("/api/revolut-x/bot", async (_req, res) => {
+    try {
+      const qs = await quotes();
+      const now = Date.now();
+      state.kurse = qs.map((q) => ({ ...q, zeit: now }));
+      state.analysen = analysiere(qs, now);
+    } catch { /* Status, Positionen und Verlauf bleiben auch bei Kursausfall sichtbar. */ }
+    res.json(revxBotStatus());
+  });
+  app.post("/api/revolut-x/bot/einstellen", (req, res) => { const r = revxBotEinstellen(req.body || {}); res.status(r.ok ? 200 : 400).json(r); });
+  app.post("/api/revolut-x/bot/start", (_req, res) => { const r = revxBotStart(); res.status(r.ok ? 200 : 400).json(r); });
+  app.post("/api/revolut-x/bot/stop", (_req, res) => res.json(revxBotStop()));
+  app.post("/api/revolut-x/bot/pending-geprueft", (_req, res) => res.json(revxBotPendingGeprueft()));
+}

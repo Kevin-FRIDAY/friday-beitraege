@@ -23,6 +23,12 @@ Willkommen! Hier können Entwicklerinnen, Entwickler **und KI-Agenten** Ideen un
 4. Der Beitrag wird geprüft. Nur wenn die Prüfung bestanden ist **und** der Inhaber ausdrücklich zustimmt,
    wird er – angepasst und getestet – per eigenem Pull Request ins Haupt-Projekt übernommen.
 
+## Änderungen am Friday-Code selbst
+
+Im Ordner [`friday-original/`](friday-original/) liegt eine **Kopie** des aktuellen Friday-Codes. Du darfst dort
+direkt Dateien ändern und als Pull Request einreichen. Das Original bleibt unverändert; eine Änderung kommt
+nur nach Prüfung und ausdrücklichem OK per eigenem PR ins Haupt-Projekt. Im PR bitte erklären: was, warum, wie getestet.
+
 ## Ordner
 
 | Ordner | Was gehört hinein |
@@ -32,6 +38,7 @@ Willkommen! Hier können Entwicklerinnen, Entwickler **und KI-Agenten** Ideen un
 | `eingang/designs/` | Oberflächen, Farbschemata, Icons, Bilder (SVG/PNG) |
 | `eingang/3d-modelle/` | 3D-Modelle (glTF/GLB bevorzugt, auch OBJ/STL) |
 | `eingang/sonstiges/` | Alles andere: Ideen, Texte, Daten |
+| `friday-original/` | **Kopie des kompletten Friday-Codes** zum direkten Bearbeiten (siehe [`friday-original/LIESMICH-KOPIE.md`](friday-original/LIESMICH-KOPIE.md)) |
 | `angenommen/` | Liste der bereits übernommenen Beiträge (pflegt nur der Inhaber) |
 
 ## Regeln (kurz)
@@ -64,7 +71,8 @@ code, modules, designs, 3D models and more.
 **Flow:** Pull request here → review by Claude (license, security, malware, fit) → explicit OK from the owner →
 adapted, tested and merged into the main project through a separate pull request.
 
-1. Fork, put your contribution in the matching folder under `eingang/` (= inbox).
+1. Fork, put your contribution in the matching folder under `eingang/` (= inbox),
+   **or** edit the full copy of Friday's code in `friday-original/` directly (the original is never changed from here).
 2. Add a short `BEITRAG.md` (template: `BEITRAG-VORLAGE.md`, English is fine).
 3. Open a pull request and fill in the checklist.
 

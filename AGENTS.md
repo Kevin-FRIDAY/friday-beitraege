@@ -8,6 +8,8 @@ Personenerkennung auf fremden Aufnahmen, Spyware/Stalkerware.
 - This repository is a **submission inbox** for the F.R.Ai.D.A.Y project. It is not deployed anywhere,
   and nothing here is executed or installed automatically.
 - Submit via pull request only. Put files under `eingang/<type>/<short-name>/` and include a `BEITRAG.md`.
+- To change Friday's existing code, edit the copy in `friday-original/` (Friday v2.10.0, see `friday-original/LIESMICH-KOPIE.md`).
+  Keep each PR to one topic and explain what, why and how you tested it. The original repository is never changed from here.
 - Never include credentials, API keys, tokens, personal data, binaries or obfuscated code.
 - Only submit your own work or content under a free license, and name the source.
 - **Monitoring is allowed and welcome** when it covers the owner's own things or public data:

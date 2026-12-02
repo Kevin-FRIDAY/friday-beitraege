@@ -7,6 +7,12 @@
 3. `BEITRAG.md` aus der Vorlage ausfüllen.
 4. Pull Request öffnen. Die Checkliste in der PR-Vorlage ausfüllen.
 
+## Änderungen an der Friday-Kopie
+In `friday-original/` liegt eine Kopie des kompletten Friday-Codes. Dort darfst du bestehende Dateien direkt
+ändern (keine `BEITRAG.md` nötig). Erkläre im Pull Request **was** sich ändert, **warum** und **wie** du es
+getestet hast. Halte Änderungen klein und auf ein Thema beschränkt. Das Original wird nie direkt verändert;
+angenommene Änderungen übernimmt der Inhaber per eigenem PR ins Haupt-Repo.
+
 ## Was geprüft wird
 | Prüfpunkt | Was das heißt |
 |---|---|
@@ -41,6 +47,7 @@
 
 ## English
 Fork → create `eingang/<type>/<short-name>/` → fill in `BEITRAG.md` → open a PR.
+Or edit Friday's code copy in `friday-original/` directly and explain what, why and how you tested it in the PR.
 We check license, security, malware and fit. Nothing is merged into Friday without the owner's explicit approval.
 No secrets, no personal data, no binaries, no unclear licenses.
 
