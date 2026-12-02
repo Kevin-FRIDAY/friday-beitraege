@@ -47,3 +47,23 @@ node --check friday-bridge.js
 node --check upgrade-pack.js
 node tests/smoke-check.mjs
 ```
+
+## MAX+ Erweiterung: Bild- und Geodatenanalyse
+
+### Lokale Bild-Veränderungserkennung
+- Zwei JPG-/PNG-/WebP-Bilder (je maximal 15 MB) werden lokal dekodiert und auf die Abmessungen von Bild A skaliert.
+- Einstellbare RGB-Abweichungsschwelle, rote Pixel-Heatmap, prozentualer Veränderungsanteil und mittlere RGB-Abweichung.
+- Heatmap als PNG und Kennzahlen als JSON exportierbar.
+- Keine Bildübertragung. Gleicher Ausschnitt, Maßstab und Ausrichtung sind wichtig; Schatten, Wolken, Jahreszeiten, Perspektive und Skalierung können Fehlalarme erzeugen. Das ist Pixelvergleich, keine semantische KI- oder Objektverifikation.
+
+### Erweiterte GeoJSON-Analyse
+- Unterstützt Point, MultiPoint, LineString, MultiLineString, Polygon, MultiPolygon und GeometryCollection.
+- Prüft Koordinatenbereiche, Linienlängen und geschlossene Polygonringe; ungültige Features werden übersprungen und gezählt.
+- Berechnet Feature-/Vertex-Zahlen, Geometrietypen, Bounding Box, Linienlängen via Haversine und ungefähre Polygonflächen.
+- Gültige Geometrien können auf der Karte dargestellt werden; Bericht lokal als JSON exportierbar.
+- Eingabebegrenzung: 20 MB und maximal 10.000 Features.
+
+### Analyse-Kern
+- `analysis-core.js` enthält reine, lokal ausführbare Funktionen für Pixelvergleich und GeoJSON-Auswertung.
+- Der Smoke-Test führt synthetische Pixel-, Linien-, Polygon- und ungültige Feature-Fälle tatsächlich aus.
+- Flächenwerte sind sphärische Näherungen; bei Datumsgrenzen oder sehr großen Polygonen ist ein spezialisiertes geodätisches GIS-Werkzeug genauer.

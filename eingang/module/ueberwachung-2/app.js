@@ -249,6 +249,7 @@
     imageUrls[side]=URL.createObjectURL(file);$("preview-"+side).src=imageUrls[side];
   }
   ["before","after"].forEach(side=>$("image-"+side).addEventListener("change",e=>{
+    $("image-diff-output").hidden=true;imageDiffState.canvas=null;imageDiffState.report=null;$("export-image-diff").disabled=true;$("export-image-report").disabled=true;
     try{updateLocalImage(side,e.target.files&&e.target.files[0]);}
     catch(err){e.target.value="";$("image-note").textContent=err.message;}
     const ready=!!imageUrls.before||!!imageUrls.after;
@@ -256,9 +257,89 @@
     if(ready)$("image-note").textContent="Lokaler Sichtvergleich. Die Bilddateien verlassen diesen Browser nicht; unterschiedliche Maßstäbe, Blickwinkel und Aufnahmezeiten beachten.";
   }));
   $("clear-images").onclick=()=>{
+    $("image-diff-output").hidden=true;imageDiffState.canvas=null;imageDiffState.report=null;$("export-image-diff").disabled=true;$("export-image-report").disabled=true;
     ["before","after"].forEach(side=>{if(imageUrls[side])URL.revokeObjectURL(imageUrls[side]);imageUrls[side]=null;$("image-"+side).value="";$("preview-"+side).removeAttribute("src");});
     $("image-compare").hidden=true;$("image-note").textContent="Bilder entfernt. Dateien wurden nicht hochgeladen.";
   };
+
+
+  const imageDiffState={canvas:null,report:null};
+  function downloadLocalBlob(blob,name){
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1200);
+  }
+  function loadImageForAnalysis(file){
+    return new Promise((resolve,reject)=>{
+      if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))return reject(new Error("Bitte ein JPG-, PNG- oder WebP-Bild auswählen."));
+      if(file.size>15*1024*1024)return reject(new Error("Bilddatei darf höchstens 15 MB groß sein."));
+      const url=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+      img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Bild konnte nicht dekodiert werden."));};
+      img.src=url;
+    });
+  }
+  $("image-threshold").addEventListener("input",e=>$("image-threshold-value").textContent=e.target.value+" / 100");
+  $("run-image-analysis").addEventListener("click",async()=>{
+    const aFile=$("image-before").files?.[0],bFile=$("image-after").files?.[0];
+    if(!aFile||!bFile){$("image-analysis-note").textContent="Bitte zuerst Bild A und Bild B auswählen.";return;}
+    const button=$("run-image-analysis");button.disabled=true;button.textContent="BERECHNE …";
+    try{
+      const [a,b]=await Promise.all([loadImageForAnalysis(aFile),loadImageForAnalysis(bFile)]);
+      const maxSide=1600,scale=Math.min(1,maxSide/Math.max(a.naturalWidth,a.naturalHeight));
+      const width=Math.max(1,Math.round(a.naturalWidth*scale)),height=Math.max(1,Math.round(a.naturalHeight*scale));
+
+      const canvasA=document.createElement("canvas"),canvasB=document.createElement("canvas");
+      canvasA.width=canvasB.width=width;canvasA.height=canvasB.height=height;
+      const ctxA=canvasA.getContext("2d",{willReadFrequently:true}),ctxB=canvasB.getContext("2d",{willReadFrequently:true});
+      ctxA.drawImage(a,0,0,width,height);ctxB.drawImage(b,0,0,width,height);
+      const pixelsA=ctxA.getImageData(0,0,width,height).data,pixelsB=ctxB.getImageData(0,0,width,height).data;
+      const out=document.createElement("canvas");out.width=width;out.height=height;
+      const outCtx=out.getContext("2d");
+      const comparison=window.FridayAnalysisCore.comparePixels(pixelsA,pixelsB,Number($("image-threshold").value));
+      const heat=outCtx.createImageData(width,height);heat.data.set(comparison.heatData);
+      outCtx.putImageData(heat,0,0);
+      imageDiffState.canvas=out;imageDiffState.report={format:"friday-local-image-difference",version:1,createdAt:new Date().toISOString(),imageA:{name:aFile.name,width:a.naturalWidth,height:a.naturalHeight},imageB:{name:bFile.name,width:b.naturalWidth,height:b.naturalHeight},processedWidth:width,processedHeight:height,threshold:Number($("image-threshold").value),changedPixels:comparison.changedPixels,totalPixels:comparison.totalPixels,changedPercent:comparison.changedPercent,meanRgbAbsoluteDelta:comparison.meanRgbAbsoluteDelta,method:"RGB pixel difference after resizing both images to image A dimensions. Red overlay marks pixels over threshold.",privacy:"Images processed locally in browser; image bytes are not uploaded."};
+      $("image-diff-canvas").width=width;$("image-diff-canvas").height=height;
+      $("image-diff-canvas").getContext("2d").drawImage(out,0,0);
+      $("image-diff-output").hidden=false;
+      $("image-diff-metrics").innerHTML='<div><b>'+imageDiffState.report.changedPercent+' %</b><small>Pixelabweichung über Schwelle</small></div><div><b>'+width+' × '+height+'</b><small>Analyseauflösung</small></div><div><b>'+threshold+'</b><small>Empfindlichkeit</small></div>';
+      $("export-image-diff").disabled=false;$("export-image-report").disabled=false;
+      $("image-analysis-note").textContent="Analyse abgeschlossen. Bild B wurde auf die Pixelabmessungen von Bild A skaliert. Unterschiedliche Blickwinkel, Schatten, Wolken, Jahreszeiten oder Kamerapositionen können große Abweichungen erzeugen; das Ergebnis ist keine automatische Objekt- oder Ereignisverifikation.";
+    }catch(error){$("image-analysis-note").textContent="Bildanalyse fehlgeschlagen: "+error.message;}
+    finally{button.disabled=false;button.textContent="ERNEUT BERECHNEN";}
+  });
+  $("export-image-diff").addEventListener("click",()=>{if(!imageDiffState.canvas)return;imageDiffState.canvas.toBlob(blob=>{if(blob)downloadLocalBlob(blob,"friday-bild-heatmap.png");},"image/png");});
+  $("export-image-report").addEventListener("click",()=>{if(imageDiffState.report)downloadLocalBlob(new Blob([JSON.stringify(imageDiffState.report,null,2)],{type:"application/json"}),"friday-bildanalyse.json");});
+
+  const geoAnalysisState={data:null,layer:null,report:null};
+  $("geo-analysis-file").addEventListener("change",e=>{
+    $("run-geo-analysis").disabled=!e.target.files?.[0];$("geo-analysis-output").hidden=true;geoAnalysisState.data=null;
+    if(e.target.files?.[0]&&e.target.files[0].size>20*1024*1024){e.target.value="";$("run-geo-analysis").disabled=true;$("geo-analysis-note").textContent="GeoJSON-Datei darf höchstens 20 MB groß sein.";}
+  });
+  $("run-geo-analysis").addEventListener("click",async()=>{
+    const file=$("geo-analysis-file").files?.[0];if(!file)return;
+    const button=$("run-geo-analysis");button.disabled=true;button.textContent="ANALYSIERE …";
+    try{
+      const raw=JSON.parse(await file.text());
+      const analysis=window.FridayAnalysisCore.analyzeGeoJSON(raw,file.name);
+      geoAnalysisState.data=analysis.data;geoAnalysisState.report=analysis.report;
+      const stats=analysis.stats;
+      $("geo-analysis-output").hidden=false;$("show-geo-analysis").disabled=false;$("export-geo-analysis").disabled=false;
+      $("geo-analysis-metrics").innerHTML='<div><b>'+stats.featureCount+'</b><small>Gültige Features</small></div><div><b>'+stats.invalidFeatures+'</b><small>Übersprungene Features</small></div><div><b>'+stats.vertices+'</b><small>Koordinatenpunkte</small></div><div><b>'+(stats.lengthM/1000).toFixed(2)+' km</b><small>Linienlänge</small></div><div><b>'+(stats.perimeterM/1000).toFixed(2)+' km</b><small>Polygon-Umfang</small></div><div><b>'+(stats.areaM2/1e6).toFixed(2)+' km²</b><small>Polygonfläche (Näherung)</small></div><div><b>'+Object.keys(stats.geometryTypes).length+'</b><small>Geometrietypen</small></div>';
+      $("geo-analysis-note").textContent="Auswertung abgeschlossen. Geometrien: "+Object.entries(stats.geometryTypes).map(([k,v])=>k+" "+v).join(" · ")+". Grenzen zeigen den Bounding-Box-Ausschnitt; Flächen sind Näherungswerte.";
+      $("map-status").textContent=stats.featureCount+" GEOJSON-FEATURES AUSGEWERTET";
+    }catch(error){$("geo-analysis-output").hidden=true;$("geo-analysis-note").textContent="Geodatenanalyse fehlgeschlagen: "+error.message;}
+    finally{button.disabled=false;button.textContent="DATEN AUSWERTEN";}
+  });
+  $("show-geo-analysis").addEventListener("click",()=>{
+    if(!geoAnalysisState.data)return;
+    if(geoAnalysisState.layer)map.removeLayer(geoAnalysisState.layer);
+    geoAnalysisState.layer=L.geoJSON(geoAnalysisState.data,{style:()=>({color:"#ff8a32",weight:2,fillColor:"#ff8a32",fillOpacity:.16}),pointToLayer:(_f,latlng)=>L.circleMarker(latlng,{radius:5,color:"#ff8a32",fillColor:"#ff8a32",fillOpacity:.8})}).addTo(map);
+    const bounds=geoAnalysisState.layer.getBounds();if(bounds.isValid())map.fitBounds(bounds.pad(.12));
+    $("map-status").textContent="GEOJSON-ANALYSE AUF KARTE ANGEZEIGT";
+  });
+  $("export-geo-analysis").addEventListener("click",()=>{if(geoAnalysisState.report)downloadLocalBlob(new Blob([JSON.stringify(geoAnalysisState.report,null,2)],{type:"application/json"}),"friday-geodatenanalyse.json");});
 
   // Stable integration surface for the native Friday shell / WebView.
   window.FridayGeo=Object.freeze({

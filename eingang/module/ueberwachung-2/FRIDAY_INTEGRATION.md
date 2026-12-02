@@ -115,3 +115,10 @@ Nach Laden von `upgrade-pack.js` steht `window.FridayUpgrade` bereit:
 - `getDiagnostics()` – liefert Online-Status, Quellenprüfungen, letzte Laufzeitfehler und Startzeit.
 
 Die lokale Speicherung nutzt ausschließlich Browser-Local-Storage. Marker, Suchpositionen und Sitzungsdateien werden nicht automatisch an FRIDAY-Server übertragen. Die native App kann die Funktionen nach Prüfung durch den Host aufrufen; Sitzungsdateien können sensible Standortdaten enthalten und müssen vor dem Teilen geprüft werden.
+
+
+## 9. Lokale Bild- und Geodatenanalyse
+
+Das Modul lädt `analysis-core.js` vor `app.js`. Die API `window.FridayAnalysisCore` stellt `comparePixels(pixelsA, pixelsB, threshold)` und `analyzeGeoJSON(data, sourceFile)` bereit. Beide Funktionen arbeiten synchron und lokal im WebView; sie benötigen keinen Server und übertragen keine Eingabedateien. Die UI bietet PNG-/JSON-Export für Bild-Heatmap und GeoJSON-Analysebericht. Der Host sollte die Exportdateien wie nutzererzeugte lokale Dateien behandeln und nicht automatisch hochladen.
+
+Die Pixelanalyse ist ein RGB-Abweichungsvergleich, keine KI-Erkennung. Die GeoJSON-Flächenberechnung ist eine sphärische Näherung und ersetzt kein geodätisches GIS bei hochpräzisen oder datumsgrenzenüberschreitenden Flächen.
