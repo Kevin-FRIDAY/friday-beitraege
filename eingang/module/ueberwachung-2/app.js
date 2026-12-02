@@ -260,6 +260,141 @@
     $("image-compare").hidden=true;$("image-note").textContent="Bilder entfernt. Dateien wurden nicht hochgeladen.";
   };
 
+
+  const imageDiffState={canvas:null,report:null};
+  function downloadLocalBlob(blob,name){
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1200);
+  }
+  function loadImageForAnalysis(file){
+    return new Promise((resolve,reject)=>{
+      if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))return reject(new Error("Bitte ein JPG-, PNG- oder WebP-Bild auswählen."));
+      if(file.size>15*1024*1024)return reject(new Error("Bilddatei darf höchstens 15 MB groß sein."));
+      const url=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+      img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Bild konnte nicht dekodiert werden."));};
+      img.src=url;
+    });
+  }
+  $("image-threshold").addEventListener("input",e=>$("image-threshold-value").textContent=e.target.value+" / 100");
+  $("run-image-analysis").addEventListener("click",async()=>{
+    const aFile=$("image-before").files?.[0],bFile=$("image-after").files?.[0];
+    if(!aFile||!bFile){$("image-analysis-note").textContent="Bitte zuerst Bild A und Bild B auswählen.";return;}
+    const button=$("run-image-analysis");button.disabled=true;button.textContent="BERECHNE …";
+    try{
+      const [a,b]=await Promise.all([loadImageForAnalysis(aFile),loadImageForAnalysis(bFile)]);
+      const maxSide=1600,scale=Math.min(1,maxSide/Math.max(a.naturalWidth,a.naturalHeight));
+      const width=Math.max(1,Math.round(a.naturalWidth*scale)),height=Math.max(1,Math.round(a.naturalHeight*scale));
+      const makeCanvas=()=>{const c=document.createElement("canvas");c.width=width;c.height=height;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(c===canvasA?a:b,0,0,width,height);return {c,ctx};};
+      const canvasA=document.createElement("canvas"),canvasB=document.createElement("canvas");
+      canvasA.width=canvasB.width=width;canvasA.height=canvasB.height=height;
+      const ctxA=canvasA.getContext("2d",{willReadFrequently:true}),ctxB=canvasB.getContext("2d",{willReadFrequently:true});
+      ctxA.drawImage(a,0,0,width,height);ctxB.drawImage(b,0,0,width,height);
+      const pixelsA=ctxA.getImageData(0,0,width,height).data,pixelsB=ctxB.getImageData(0,0,width,height).data;
+      const out=document.createElement("canvas");out.width=width;out.height=height;
+      const outCtx=out.getContext("2d"),heat=outCtx.createImageData(width,height);
+      const threshold=Number($("image-threshold").value),limit=threshold*4.41;
+      let changed=0,totalDelta=0;
+      for(let i=0;i<pixelsA.length;i+=4){
+        const delta=Math.abs(pixelsA[i]-pixelsB[i])+Math.abs(pixelsA[i+1]-pixelsB[i+1])+Math.abs(pixelsA[i+2]-pixelsB[i+2]);
+        const isChanged=delta>limit;
+        if(isChanged)changed++;
+        totalDelta+=delta;
+        heat.data[i]=255;heat.data[i+1]=isChanged?40:0;heat.data[i+2]=isChanged?20:0;heat.data[i+3]=isChanged?Math.min(235,90+delta/3):0;
+      }
+      outCtx.putImageData(heat,0,0);
+      imageDiffState.canvas=out;imageDiffState.report={format:"friday-local-image-difference",version:1,createdAt:new Date().toISOString(),imageA:{name:aFile.name,width:a.naturalWidth,height:a.naturalHeight},imageB:{name:bFile.name,width:b.naturalWidth,height:b.naturalHeight},processedWidth:width,processedHeight:height,threshold,changedPixels:changed,totalPixels:width*height,changedPercent:Number((changed/(width*height)*100).toFixed(3)),meanRgbAbsoluteDelta:Number((totalDelta/(width*height*3)).toFixed(3)),method:"Per-pixel RGB absolute difference after resizing both images to image A aspect/dimensions; red overlay marks pixels over threshold.",privacy:"Images processed locally in browser; image bytes are not uploaded."};
+      $("image-diff-canvas").width=width;$("image-diff-canvas").height=height;
+      $("image-diff-canvas").getContext("2d").drawImage(out,0,0);
+      $("image-diff-output").hidden=false;
+      $("image-diff-metrics").innerHTML='<div><b>'+imageDiffState.report.changedPercent+' %</b><small>Pixelabweichung über Schwelle</small></div><div><b>'+width+' × '+height+'</b><small>Analyseauflösung</small></div><div><b>'+threshold+'</b><small>Empfindlichkeit</small></div>';
+      $("export-image-diff").disabled=false;$("export-image-report").disabled=false;
+      $("image-analysis-note").textContent="Analyse abgeschlossen. Bild B wurde auf die Pixelabmessungen von Bild A skaliert. Unterschiedliche Blickwinkel, Schatten, Wolken, Jahreszeiten oder Kamerapositionen können große Abweichungen erzeugen; das Ergebnis ist keine automatische Objekt- oder Ereignisverifikation.";
+    }catch(error){$("image-analysis-note").textContent="Bildanalyse fehlgeschlagen: "+error.message;}
+    finally{button.disabled=false;button.textContent="ERNEUT BERECHNEN";}
+  });
+  $("export-image-diff").addEventListener("click",()=>{if(!imageDiffState.canvas)return;imageDiffState.canvas.toBlob(blob=>{if(blob)downloadLocalBlob(blob,"friday-bild-heatmap.png");},"image/png");});
+  $("export-image-report").addEventListener("click",()=>{if(imageDiffState.report)downloadLocalBlob(new Blob([JSON.stringify(imageDiffState.report,null,2)],{type:"application/json"}),"friday-bildanalyse.json");});
+
+  const geoAnalysisState={data:null,layer:null,report:null};
+  const validPosition=position=>Array.isArray(position)&&position.length>=2&&Number.isFinite(position[0])&&Number.isFinite(position[1])&&position[0]>=-180&&position[0]<=180&&position[1]>=-90&&position[1]<=90;
+  const radians=value=>value*Math.PI/180;
+  function haversine(a,b){
+    const dLat=radians(b[1]-a[1]),dLng=radians(b[0]-a[0]),lat1=radians(a[1]),lat2=radians(b[1]);
+    const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;
+    return 6371008.8*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));
+  }
+  function ringArea(ring){
+    let sum=0;for(let i=0;i<ring.length-1;i++){const p1=ring[i],p2=ring[i+1];sum+=radians(p2[0]-p1[0])*(2+Math.sin(radians(p1[1]))+Math.sin(radians(p2[1])));}
+    return Math.abs(sum*6371008.8*6371008.8/2);
+  }
+  function analyzeGeometry(geometry,stats){
+    if(!geometry||typeof geometry!=="object")throw new Error("Geometrie fehlt");
+    if(geometry.type==="GeometryCollection"){
+      if(!Array.isArray(geometry.geometries))throw new Error("Geometriesammlung ungültig");
+      geometry.geometries.forEach(g=>analyzeGeometry(g,stats));return;
+    }
+    const allowed=["Point","MultiPoint","LineString","MultiLineString","Polygon","MultiPolygon"];
+    if(!allowed.includes(geometry.type))throw new Error("Geometrietyp nicht unterstützt: "+geometry.type);
+    const positions=[];
+    const walk=value=>{
+      if(validPosition(value)){positions.push(value);return;}
+      if(!Array.isArray(value))throw new Error("Koordinatenstruktur ungültig");
+      value.forEach(walk);
+    };
+    walk(geometry.coordinates);
+    if(!positions.length)throw new Error("Keine gültigen Koordinaten");
+    positions.forEach(([lng,lat])=>{stats.minLng=Math.min(stats.minLng,lng);stats.maxLng=Math.max(stats.maxLng,lng);stats.minLat=Math.min(stats.minLat,lat);stats.maxLat=Math.max(stats.maxLat,lat);});
+    stats.vertices+=positions.length;
+    const addLine=line=>{for(let i=1;i<line.length;i++)stats.lengthM+=haversine(line[i-1],line[i]);};
+    if(geometry.type==="LineString")addLine(geometry.coordinates);
+    if(geometry.type==="MultiLineString")geometry.coordinates.forEach(addLine);
+    const addPolygon=polygon=>{
+      if(!Array.isArray(polygon)||!polygon.length)throw new Error("Polygonring fehlt");
+      stats.areaM2+=Math.max(0,ringArea(polygon[0])-polygon.slice(1).reduce((sum,ring)=>sum+ringArea(ring),0));
+      polygon.forEach(addLine);
+    };
+    if(geometry.type==="Polygon")addPolygon(geometry.coordinates);
+    if(geometry.type==="MultiPolygon")geometry.coordinates.forEach(addPolygon);
+    stats.geometryTypes[geometry.type]=(stats.geometryTypes[geometry.type]||0)+1;
+  }
+  $("geo-analysis-file").addEventListener("change",e=>{
+    $("run-geo-analysis").disabled=!e.target.files?.[0];$("geo-analysis-output").hidden=true;geoAnalysisState.data=null;
+    if(e.target.files?.[0]&&e.target.files[0].size>20*1024*1024){e.target.value="";$("run-geo-analysis").disabled=true;$("geo-analysis-note").textContent="GeoJSON-Datei darf höchstens 20 MB groß sein.";}
+  });
+  $("run-geo-analysis").addEventListener("click",async()=>{
+    const file=$("geo-analysis-file").files?.[0];if(!file)return;
+    const button=$("run-geo-analysis");button.disabled=true;button.textContent="ANALYSIERE …";
+    try{
+      const raw=JSON.parse(await file.text());
+      const features=raw.type==="FeatureCollection"?raw.features:raw.type==="Feature"?[raw]:[{type:"Feature",properties:{},geometry:raw}];
+      if(!Array.isArray(features)||features.length>10000)throw new Error("FeatureCollection ungültig oder über dem 10.000-Feature-Limit.");
+      const stats={featureCount:0,invalidFeatures:0,vertices:0,lengthM:0,areaM2:0,minLng:Infinity,maxLng:-Infinity,minLat:Infinity,maxLat:-Infinity,geometryTypes:{}};
+      const validFeatures=[];
+      for(const feature of features){
+        try{if(feature?.type!=="Feature")throw new Error("Feature ungültig");const local={...stats,geometryTypes:{...stats.geometryTypes}};analyzeGeometry(feature.geometry,local);stats.featureCount++;stats.vertices+=local.vertices;stats.lengthM+=local.lengthM;stats.areaM2+=local.areaM2;stats.minLng=Math.min(stats.minLng,local.minLng);stats.maxLng=Math.max(stats.maxLng,local.maxLng);stats.minLat=Math.min(stats.minLat,local.minLat);stats.maxLat=Math.max(stats.maxLat,local.maxLat);stats.geometryTypes=local.geometryTypes;validFeatures.push(feature);}catch{stats.invalidFeatures++;}
+      }
+      if(!validFeatures.length)throw new Error("Keine gültigen GeoJSON-Geometrien gefunden.");
+      const hasBounds=Number.isFinite(stats.minLng);
+      geoAnalysisState.data={type:"FeatureCollection",features:validFeatures};
+      geoAnalysisState.report={format:"friday-geospatial-analysis",version:1,createdAt:new Date().toISOString(),sourceFile:file.name,featureCount:stats.featureCount,invalidFeatures:stats.invalidFeatures,vertices:stats.vertices,geometryTypes:stats.geometryTypes,totalLineLengthKm:Number((stats.lengthM/1000).toFixed(3)),polygonAreaKm2:Number((stats.areaM2/1e6).toFixed(3)),bounds:hasBounds?{west:stats.minLng,south:stats.minLat,east:stats.maxLng,north:stats.maxLat}:null,method:"WGS84-like spherical haversine distances and spherical ring-area approximation; polygon areas are approximate and dateline-crossing geometries may need specialized geodesic handling.",privacy:"GeoJSON is parsed locally in browser and not uploaded."};
+      $("geo-analysis-output").hidden=false;$("show-geo-analysis").disabled=false;$("export-geo-analysis").disabled=false;
+      $("geo-analysis-metrics").innerHTML='<div><b>'+stats.featureCount+'</b><small>Gültige Features</small></div><div><b>'+stats.invalidFeatures+'</b><small>Übersprungene Features</small></div><div><b>'+stats.vertices+'</b><small>Koordinatenpunkte</small></div><div><b>'+(stats.lengthM/1000).toFixed(2)+' km</b><small>Linienlänge</small></div><div><b>'+(stats.areaM2/1e6).toFixed(2)+' km²</b><small>Polygonfläche (Näherung)</small></div><div><b>'+Object.keys(stats.geometryTypes).length+'</b><small>Geometrietypen</small></div>';
+      $("geo-analysis-note").textContent="Auswertung abgeschlossen. Geometrien: "+Object.entries(stats.geometryTypes).map(([k,v])=>k+" "+v).join(" · ")+". Grenzen zeigen den Bounding-Box-Ausschnitt; Flächen sind Näherungswerte.";
+      $("map-status").textContent=stats.featureCount+" GEOJSON-FEATURES AUSGEWERTET";
+    }catch(error){$("geo-analysis-output").hidden=true;$("geo-analysis-note").textContent="Geodatenanalyse fehlgeschlagen: "+error.message;}
+    finally{button.disabled=false;button.textContent="DATEN AUSWERTEN";}
+  });
+  $("show-geo-analysis").addEventListener("click",()=>{
+    if(!geoAnalysisState.data)return;
+    if(geoAnalysisState.layer)map.removeLayer(geoAnalysisState.layer);
+    geoAnalysisState.layer=L.geoJSON(geoAnalysisState.data,{style:()=>({color:"#ff8a32",weight:2,fillColor:"#ff8a32",fillOpacity:.16}),pointToLayer:(_f,latlng)=>L.circleMarker(latlng,{radius:5,color:"#ff8a32",fillColor:"#ff8a32",fillOpacity:.8})}).addTo(map);
+    const bounds=geoAnalysisState.layer.getBounds();if(bounds.isValid())map.fitBounds(bounds.pad(.12));
+    $("map-status").textContent="GEOJSON-ANALYSE AUF KARTE ANGEZEIGT";
+  });
+  $("export-geo-analysis").addEventListener("click",()=>{if(geoAnalysisState.report)downloadLocalBlob(new Blob([JSON.stringify(geoAnalysisState.report,null,2)],{type:"application/json"}),"friday-geodatenanalyse.json");});
+
   // Stable integration surface for the native Friday shell / WebView.
   window.FridayGeo=Object.freeze({
     version:"0.3.0",
