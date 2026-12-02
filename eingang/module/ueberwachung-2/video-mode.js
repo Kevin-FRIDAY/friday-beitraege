@@ -165,7 +165,8 @@ async function autoLocateSelectedArticle(){
 async function runLocalAiAnalysis(){
  const a=state.articles[selectedIndex()];if(!a){$("video-ai-status").textContent="Bitte zuerst eine Meldung auswählen.";return;}
  const endpoint=String($("video-ai-endpoint").value||"").trim().replace(/\/+$/,""),model=String($("video-ai-model").value||"").trim();
- if(!/^https?:\/\//i.test(endpoint)||!model){$("video-ai-status").textContent="Bitte eine gültige lokale Ollama-Adresse und ein installiertes Modell eintragen.";return;}
+ let endpointHost="";try{endpointHost=new URL(endpoint).hostname;}catch{}
+ if(!/^https?:\/\//i.test(endpoint)||!["127.0.0.1","localhost","[::1]","::1"].includes(endpointHost)||!model){$("video-ai-status").textContent="Nur eine lokale Ollama-Adresse (localhost oder 127.0.0.1) und ein installiertes Modell sind erlaubt.";return;}
  const imageFile=$("video-ai-image").files?.[0];if(imageFile&&(!/^image\/(jpeg|png|webp)$/.test(imageFile.type)||imageFile.size>12*1024*1024)){$("video-ai-status").textContent="Bildformat nicht unterstützt oder größer als 12 MB.";return;}
  $("video-ai-run").disabled=true;$("video-ai-status").textContent="Verbinde mit deiner lokalen Ollama-Instanz …";$("video-ai-result").textContent="Analyse läuft …";
  try{
@@ -256,6 +257,7 @@ async function loadQuakes(request){
   $("video-ticker-text").textContent="Keine USGS-Ereignisse verfügbar.";
  }finally{if(request===state.request)state.loading=false;}
 }
+window.FridayVideo=Object.freeze({version:"0.2.0",refresh:()=>loadNews(),analyzeSelected:()=>runLocalAiAnalysis(),getSelected:()=>{const a=state.articles[selectedIndex()];return a?{title:String(a.title||""),source:String(a.domain||""),topic:state.topic}:null;}});
 function start(){if(!addShell())return;loadNews();setInterval(()=>{if(!document.hidden&&!state.loading)loadNews();},300000);}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
