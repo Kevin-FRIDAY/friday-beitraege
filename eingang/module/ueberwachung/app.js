@@ -41,7 +41,7 @@
   function makeHistoryLayer(date){
     return L.tileLayer.wms("https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi",{
       layers:"MODIS_Terra_CorrectedReflectance_TrueColor",format:"image/jpeg",
-      transparent:false,version:"1.1.1",srs:"EPSG:3857",time:date,
+      transparent:false,version:"1.1.1",srs:"EPSG:3857",time:date,uppercase:true,
       attribution:"NASA GIBS · MODIS Terra Corrected Reflectance"
     });
   }
@@ -99,6 +99,7 @@
     compareB=L.map("compare-map-b",{zoomControl:true,attributionControl:true}).setView(map.getCenter(),map.getZoom());
     compareLayerA=layerDefs.satellite().addTo(compareA);
     compareLayerB=layerDefs.streets().addTo(compareB);
+    if(historyLayer){compareB.removeLayer(compareLayerB);compareLayerB=makeHistoryLayer($("history-date").value).addTo(compareB);}
     const sync=(source,target)=>{if(syncing)return;syncing=true;target.setView(source.getCenter(),source.getZoom(),{animate:false});syncing=false;};
     compareA.on("moveend",()=>sync(compareA,compareB));compareB.on("moveend",()=>sync(compareB,compareA));
     map.on("moveend",()=>{if(!compareA||syncing)return;syncing=true;compareA.setView(map.getCenter(),map.getZoom(),{animate:false});compareB.setView(map.getCenter(),map.getZoom(),{animate:false});syncing=false;});
