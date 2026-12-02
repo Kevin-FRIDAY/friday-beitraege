@@ -8,7 +8,8 @@ const topics={
  all:{label:"WELTWEIT",query:"(earthquake OR wildfire OR flood OR storm OR explosion OR protest OR election OR summit)"},
  disaster:{label:"EREIGNISSE",query:"(earthquake OR wildfire OR flood OR storm OR volcano OR landslide)"},
  politics:{label:"POLITIK",query:"(election OR parliament OR government OR summit OR diplomacy OR sanctions)"},
- technology:{label:"TECHNOLOGIE",query:"(technology OR cybersecurity OR artificial intelligence OR space launch)"}
+ technology:{label:"TECHNOLOGIE",query:"(technology OR cybersecurity OR artificial intelligence OR space launch)"},
+ quakes:{label:"ERDBEBEN · USGS",query:""}
 };
 function addShell(){
  const ws=$("workspace"),map=ws?.querySelector(".map-wrap"),ins=ws?.querySelector(".inspector");if(!ws||!map||!ins)return false;
@@ -78,6 +79,7 @@ async function locateSelectedArticle(e){
 }
 async function loadNews(){
  const request=++state.request;state.loading=true;$("video-feed-state").textContent="LÄDT …";
+ if(state.topic==="quakes"){await loadQuakes(request);return;}
  try{
   const u=new URL("https://api.gdeltproject.org/api/v2/doc/doc");
   u.searchParams.set("query",topics[state.topic].query);u.searchParams.set("mode","ArtList");u.searchParams.set("format","json");u.searchParams.set("maxrecords","30");u.searchParams.set("sort","HybridRel");u.searchParams.set("timespan","24h");
@@ -94,6 +96,32 @@ async function loadNews(){
   $("video-events").innerHTML='<div class="video-error">GDELT konnte nicht geladen werden ('+esc(err.name==="AbortError"?"Zeitüberschreitung":err.message)+'). Prüfe Internetverbindung und Verfügbarkeit. Es werden keine Beispieldaten als Live-Meldungen angezeigt.</div>';
   $("video-feed-list").innerHTML="";$("video-count").textContent="0";$("video-sources").textContent="0";
   $("video-selected-title").textContent="DATENQUELLE NICHT VERFÜGBAR";$("video-selected-text").textContent="Die Nachrichtenansicht bleibt leer, bis die öffentliche Quelle wieder erreichbar ist.";$("video-ticker-text").textContent="Keine Live-Meldungen verfügbar.";
+ }finally{if(request===state.request)state.loading=false;}
+}
+async function loadQuakes(request){
+ try{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+  let r;try{r=await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",{headers:{Accept:"application/geo+json"},signal:controller.signal});}finally{clearTimeout(timeout);}
+  if(request!==state.request)return;
+  if(!r.ok)throw new Error("USGS HTTP "+r.status);
+  const data=await r.json();
+  if(data.type!=="FeatureCollection"||!Array.isArray(data.features))throw new Error("Ungültiges GeoJSON-Format");
+  state.articles=data.features.filter(f=>f?.geometry?.type==="Point"&&Array.isArray(f.geometry.coordinates)&&Number.isFinite(f.geometry.coordinates[0])&&Number.isFinite(f.geometry.coordinates[1])).slice(0,100).map(f=>{
+   const p=f.properties||{},coords=f.geometry.coordinates;
+   return {url:safeUrl(p.url)||("https://earthquake.usgs.gov/earthquakes/eventpage/"+encodeURIComponent(f.id)),title:(p.place||"Erdbeben")+" · Magnitude "+(Number.isFinite(p.mag)?p.mag:"unbekannt"),domain:"USGS",seendate:p.time?new Date(p.time).toISOString().replace(/[-:TZ.]/g,"").slice(0,14):"",_quake:{coordinates:coords,mag:p.mag,time:p.time}};
+  });
+  state.selectedUrl=null;renderNews();
+  $("video-feed-state").textContent="USGS · GEOREFERENZIERT";
+  $("video-selected-title").textContent="USGS · ERDBEBEN";
+  $("video-selected-text").textContent="USGS liefert für diese Ereignisse Koordinaten. Wähle einen Eintrag, um die Kartenansicht auf das Ereignis zu setzen.";
+ }catch(err){
+  if(request!==state.request)return;
+  $("video-feed-state").textContent="USGS NICHT ERREICHBAR";
+  $("video-events").innerHTML='<div class="video-error">USGS-Daten konnten nicht geladen werden ('+esc(err.name==="AbortError"?"Zeitüberschreitung":err.message)+'). Keine Beispieldaten werden angezeigt.</div>';
+  $("video-feed-list").innerHTML="";$("video-count").textContent="0";$("video-sources").textContent="0";
+  $("video-selected-title").textContent="USGS-DATEN NICHT VERFÜGBAR";
+  $("video-selected-text").textContent="Die Ereignisliste bleibt leer, bis die öffentliche USGS-Quelle wieder erreichbar ist.";
+  $("video-ticker-text").textContent="Keine USGS-Ereignisse verfügbar.";
  }finally{if(request===state.request)state.loading=false;}
 }
 function start(){if(!addShell())return;loadNews();setInterval(()=>{if(!document.hidden&&!state.loading)loadNews();},300000);}
