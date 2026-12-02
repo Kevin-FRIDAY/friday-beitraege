@@ -35,7 +35,7 @@
   function renderMarkers(){
     $("marker-count").textContent=markers.length;
     $("marker-list").innerHTML=markers.length?markers.map((m,i)=>'<div class="marker-item"><span><b>'+escapeHtml(m.label)+'</b><br><small>'+m.lat.toFixed(4)+', '+m.lng.toFixed(4)+'</small></span><button data-remove="'+i+'" aria-label="Markierung entfernen">ENTFERNEN</button></div>').join(""):'<div class="empty">Noch keine Markierungen. Klicke auf die Karte oder auf „Markierung“.</div>';
-    $("marker-list").querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{const item=markers.splice(Number(btn.dataset.remove),1)[0];map.removeLayer(item.marker);renderMarkers();}));
+    $("marker-list").querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{const item=markers.splice(Number(btn.dataset.remove),1)[0];map.removeLayer(item.marker);window.dispatchEvent(new CustomEvent("friday:geo-marker-removed",{detail:{lat:item.lat,lng:item.lng,label:item.label}}));renderMarkers();}));
   }
   function setBase(target,name){
     if(target.hasLayer(target===map?baseLayer:(target===compareA?compareLayerA:compareLayerB))) target.removeLayer(target===map?baseLayer:(target===compareA?compareLayerA:compareLayerB));
@@ -82,7 +82,7 @@
   $("add-marker").onclick=()=>{measureMode=false;$("measure-toggle").classList.remove("active");pendingMarker=!pendingMarker;$("add-marker").textContent=pendingMarker?"KARTE ANKLICKEN":"＋ MARKIERUNG";$("map-status").textContent=pendingMarker?"POSITION FÜR MARKER WÄHLEN":"KARTENANSICHT";};
   $("measure-toggle").onclick=()=>{pendingMarker=false;$("add-marker").textContent="＋ MARKIERUNG";measureMode=!measureMode;$("measure-toggle").classList.toggle("active",measureMode);$("map-status").textContent=measureMode?"MESSMODUS: PUNKTE AUF DER KARTE SETZEN":"KARTENANSICHT";};
   $("measure-clear").onclick=()=>{if(measurementLine)map.removeLayer(measurementLine);measurementDots.forEach(dot=>map.removeLayer(dot));measurementLine=null;measurementDots=[];measurementPoints=[];$("measure-result").textContent="Messmodus aus · 0 Punkte";};
-  $("clear-markers").onclick=()=>{markers.forEach(m=>map.removeLayer(m.marker));markers=[];renderMarkers();};
+  $("clear-markers").onclick=()=>{markers.forEach(m=>map.removeLayer(m.marker));markers=[];renderMarkers();window.dispatchEvent(new CustomEvent("friday:geo-markers-cleared"));};
   $("search-form").addEventListener("submit",async e=>{
     e.preventDefault();const q=$("place-search").value.trim();if(!q)return;
     $("map-status").textContent="SUCHE LÄUFT …";
@@ -221,7 +221,7 @@
       if(!count)throw new Error("Keine gültigen Punkt-Markierungen enthalten.");
       renderMarkers();
       if(lastPoint)selectPoint(lastPoint.lat,lastPoint.lng,"Letzte importierte Markierung");
-      window.dispatchEvent(new CustomEvent("friday:geo-markers-imported",{detail:{count}}));
+      window.dispatchEvent(new CustomEvent("friday:geo-markers-imported",{detail:{count,markers:markers.map(m=>({lat:m.lat,lng:m.lng,label:m.label}))}}));
       const skipped=features.length>500?" · weitere Features wegen des 500-Punkte-Limits ausgelassen":"";
       $("map-status").textContent=count+" GEOJSON-MARKER IMPORTIERT"+skipped;
     }catch(err){$("map-status").textContent=("GEOJSON: "+err.message).toUpperCase();}
@@ -270,7 +270,7 @@
       selectPoint(lat,lng,title);return true;
     },
     clearMarkers(){
-      markers.forEach(m=>map.removeLayer(m.marker));markers=[];renderMarkers();
+      markers.forEach(m=>map.removeLayer(m.marker));markers=[];renderMarkers();window.dispatchEvent(new CustomEvent("friday:geo-markers-cleared"));
     },
     getSelection(){return {...selected};}
   });
