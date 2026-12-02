@@ -20,11 +20,13 @@
     selected={lat,lng};$("coord").textContent=coords(lat,lng);
     $("place-name").textContent=label||"Kartenposition ausgewählt";
     $("coords-footer").textContent=lat.toFixed(4)+" / "+lng.toFixed(4);
+    window.dispatchEvent(new CustomEvent("friday:geo-selection",{detail:{lat,lng,label:label||"Kartenposition ausgewählt"}}));
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function addMarker(lat,lng,label="Eigene Markierung"){
     const marker=L.marker([lat,lng]).addTo(map).bindPopup("<b>"+escapeHtml(label)+"</b><br>"+coords(lat,lng));
     markers.push({marker,lat,lng,label});selectPoint(lat,lng,label);renderMarkers();
+    window.dispatchEvent(new CustomEvent("friday:geo-marker-added",{detail:{lat,lng,label}}));
   }
   function renderMarkers(){
     $("marker-count").textContent=markers.length;
@@ -237,7 +239,25 @@
     ["before","after"].forEach(side=>{if(imageUrls[side])URL.revokeObjectURL(imageUrls[side]);imageUrls[side]=null;$("image-"+side).value="";$("preview-"+side).removeAttribute("src");});
     $("image-compare").hidden=true;$("image-note").textContent="Bilder entfernt. Dateien wurden nicht hochgeladen.";
   };
-\n  function clock(){$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC";}
+\n  // Stable integration surface for the native Friday shell / WebView.
+  window.FridayGeo=Object.freeze({
+    version:"0.3.0",
+    setView(lat,lng,zoom=13){
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)return false;
+      map.setView([lat,lng],Math.max(2,Math.min(19,Number(zoom)||13)));
+      selectPoint(lat,lng,"Von Friday ausgewählte Position");return true;
+    },
+    addMarker(lat,lng,label){
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)return false;
+      addMarker(lat,lng,typeof label==="string"?label.slice(0,100):"Friday-Markierung");return true;
+    },
+    clearMarkers(){
+      markers.forEach(m=>map.removeLayer(m.marker));markers=[];renderMarkers();
+    },
+    getSelection(){return {...selected};}
+  });
+  window.dispatchEvent(new CustomEvent("friday:geo-ready",{detail:{version:window.FridayGeo.version,capabilities:["map","markers","selection","geojson","imagery-compare"]}}));
+  function clock(){$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC";}
   clock();setInterval(clock,1000);renderMarkers();
   $("map-status").textContent="SATELLITENKARTENEBENE AKTIV";
 })();
