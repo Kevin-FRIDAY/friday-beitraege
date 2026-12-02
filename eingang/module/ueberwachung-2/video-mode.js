@@ -48,7 +48,7 @@ function selectArticle(i){
  const a=state.articles[i];if(!a)return;state.selectedUrl=a.url||null;
  if(a._quake){
   const q=a._quake,lat=q.coordinates[1],lng=q.coordinates[0],depth=q.coordinates[2];
-  if(window.FridayGeo?.setView(lat,lng,8))window.FridayGeo.addMarker(lat,lng,"USGS-Erdbeben · M"+(Number.isFinite(q.mag)?q.mag.toFixed(1):"?"));
+  window.FridayGeo?.setView(lat,lng,8);window.FridayGeo?.showEvent(lat,lng,"USGS-Erdbeben · M"+(Number.isFinite(q.mag)?q.mag.toFixed(1):"?"));
   $("video-selected-title").textContent=(a.title||"USGS-Erdbeben").slice(0,120);
   $("video-selected-text").textContent="USGS-Erdbebenereignis. Magnitude: "+(Number.isFinite(q.mag)?q.mag.toFixed(1):"nicht angegeben")+". Tiefe: "+(Number.isFinite(depth)?depth.toFixed(1)+" km":"nicht angegeben")+". Zeitpunkt: "+dateOf(a)+". Koordinaten: "+lat.toFixed(4)+", "+lng.toFixed(4)+". Quelle: United States Geological Survey.";
   $("video-location-query").value="";
