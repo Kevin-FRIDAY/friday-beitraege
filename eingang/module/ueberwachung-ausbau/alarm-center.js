@@ -72,7 +72,7 @@ export class FridayAlarmCenter extends HTMLElement {
       return matchesQuery && matchesCategory && matchesWatch && matchesPeriod;
     }).sort((a,b) => new Date(b.fetchedAt || b.observedAt || 0) - new Date(a.fetchedAt || a.observedAt || 0));
 
-    this.shadowRoot ??= this.attachShadow({ mode: "open" });
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `
       <style>
         :host{display:block;color:var(--friday-text,#eef2f7);font:14px/1.45 system-ui,sans-serif}
