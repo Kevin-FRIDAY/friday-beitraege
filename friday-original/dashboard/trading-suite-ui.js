@@ -56,8 +56,11 @@
     $("mx-bt-result").innerHTML=`<b>Ergebnis: ${num(result.returnPct)} %</b><div>Endwert: ${num(result.finalValue)} · Trades: ${result.trades} · Max. Drawdown: ${num(result.maxDrawdownPct)} %</div><small>${esc(result.disclaimer)}</small>`;
   }));
   $("mx-risk-check").addEventListener("click",e=>action(e.currentTarget,async()=>{
-    const result=await post("/api/trading-suite/risk/check",{proposedValue:Number($("mx-risk-value").value),dailyLoss:Number($("mx-risk-loss").value)});
-    $("mx-risk-result").textContent="Freigabe innerhalb der virtuellen Limits. Max. Positionswert: "+num(result.limits.maxPositionValue)+" · Max. Exposure: "+num(result.limits.maxExposure);
+    try {
+      const result=await post("/api/trading-suite/risk/check",{proposedValue:Number($("mx-risk-value").value),dailyLoss:Number($("mx-risk-loss").value)});
+      $("mx-risk-result").textContent="Freigabe innerhalb der virtuellen Limits. Max. Positionswert: "+num(result.limits.maxPositionValue)+" · Max. Exposure: "+num(result.limits.maxExposure);
+      $("mx-risk-result").classList.remove("error");
+    } catch(error) { $("mx-risk-result").textContent=error.message; $("mx-risk-result").classList.add("error"); }
   }));
   $("mx-rule-add").addEventListener("click",e=>action(e.currentTarget,async()=>{
     await post("/api/trading-suite/rules",{symbol:$("mx-rule-symbol").value,operator:$("mx-rule-op").value,value:Number($("mx-rule-value").value)});
@@ -75,5 +78,4 @@
     if(["paper","strategie","risiko","wache","ki"].includes(b.dataset.marktTab)) refresh();
   }));
   $("markt-open")?.addEventListener("click",refresh);
-  refresh();
 })();
