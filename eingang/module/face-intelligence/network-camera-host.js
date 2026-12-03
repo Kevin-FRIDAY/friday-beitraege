@@ -82,10 +82,14 @@ export async function getONVIFStreamUri({ serviceUrl, username, password }) {
   const endpoint = new URL(serviceUrl);
   assertPrivateIPv4(endpoint.hostname);
   const credentials = { username: String(username || ""), password: String(password || "") };
+  const deviceNs = "http://www.onvif.org/ver10/device/wsdl";
   const mediaNs = "http://www.onvif.org/ver10/media/wsdl";
-  const caps = await soap(serviceUrl, mediaNs + "/GetCapabilities",
-    '<trt:GetCapabilities xmlns:trt="' + mediaNs + '"><trt:Category>All</trt:Category></trt:GetCapabilities>', credentials);
-  const mediaUrl = xmlValue(caps, "XAddr") || serviceUrl;
+  const caps = await soap(serviceUrl, deviceNs + "/GetCapabilities",
+    '<tds:GetCapabilities xmlns:tds="' + deviceNs + '"><tds:Category>Media</tds:Category></tds:GetCapabilities>', credentials);
+  const mediaUrl = xmlValue(caps, "XAddr");
+  if (!mediaUrl) throw new Error("ONVIF-Gerät meldet keinen Media-Service-Endpunkt.");
+  const mediaEndpoint = new URL(mediaUrl);
+  assertPrivateIPv4(mediaEndpoint.hostname);
   const profilesXml = await soap(mediaUrl, mediaNs + "/GetProfiles",
     '<trt:GetProfiles xmlns:trt="' + mediaNs + '"/>', credentials);
   const tokenMatch = profilesXml.match(/<(?:\w+:)?Profiles\b[^>]*token="([^"]+)"/i);
