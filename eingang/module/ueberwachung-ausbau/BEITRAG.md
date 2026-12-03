@@ -44,3 +44,8 @@ Die Funktionen sind ausschließlich für eigene Geräte/Anlagen und rechtmäßig
 ## Sonstiges
 
 Das Beitrags-Repository ist nur ein Eingang. Es installiert oder aktiviert nichts automatisch. Übernahme in Friday erfolgt nach Prüfung und ausdrücklicher Freigabe durch den Projektinhaber.
+
+
+## Erweiterung: automatische Flughafen-Dossiers
+
+Ein Sprachbefehl wie „Friday, zeig mir den Flughafen BER“ soll automatisch ein Flughafen-Dossier starten. Die neue `airport-intelligence.js`-Kernlogik normalisiert öffentliche Stammdaten, Start-/Landebahnen, Bildmetadaten und Bildvergleiche. Sie unterstützt IATA-/ICAO-Suche und zeigt Datenlücken/Quellenfehler explizit. Sie nutzt ausschließlich injizierte öffentliche Datenprovider; keine privaten Feeds oder fremden Kameras. Details: `FLUGHAFEN-AUTOMATIK.md`. Tests: `airport-intelligence.test.js`.
