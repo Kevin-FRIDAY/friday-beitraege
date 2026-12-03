@@ -72,6 +72,8 @@ export function vergleicheLageSnapshots({alt=[],neu=[]}={}) {
   return {zusammenfassung:{vorher:a.size,nachher:b.size,hinzugefuegt:hinzu.length,entfernt:entfernt.length,geaendert:geaendert.length},hinzu,entfernt,geaendert,hinweis:"Vergleicht ausschließlich stabile Datensatz-IDs und nicht-personenbezogene Felder. Kein Personenabgleich oder Bewegungsprofil."};
 }
 
+import { holeWerkstoffkatalog, erstelleStueckliste, erstelleZeichnungsdaten, pruefeKollisionen, pruefeBewegung } from "./werkstatt-plus.js";
+
 export function erweiterungsRouten(app,runtime=()=>({})) {
   app.get("/api/erweiterung/zentrum",(req,res)=>res.json(erweiterungsStatus(typeof runtime==="function"?runtime():runtime)));
   app.post("/api/erweiterung/plan",(req,res)=>{try{return res.json(erstelleArbeitsplan(req.body||{}));}catch(err){return res.status(400).json({error:err.message,code:err.code||"EINGABE_UNGUELTIG"});}});
@@ -79,4 +81,9 @@ export function erweiterungsRouten(app,runtime=()=>({})) {
   app.post("/api/erweiterung/werkstoff",(req,res)=>{try{return res.json(berechneWerkstoff(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
   app.post("/api/erweiterung/quellenbewertung",(req,res)=>{try{return res.json(bewerteQuelle(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
   app.post("/api/erweiterung/lagevergleich",(req,res)=>{try{return res.json(vergleicheLageSnapshots(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+  app.get("/api/erweiterung/werkstoffkatalog",(req,res)=>res.json(holeWerkstoffkatalog()));
+  app.post("/api/erweiterung/stueckliste",(req,res)=>{try{return res.json(erstelleStueckliste(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+  app.post("/api/erweiterung/zeichnung",(req,res)=>{try{return res.json(erstelleZeichnungsdaten(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+  app.post("/api/erweiterung/kollisionspruefung",(req,res)=>{try{return res.json(pruefeKollisionen(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+  app.post("/api/erweiterung/bewegungspruefung",(req,res)=>{try{return res.json(pruefeBewegung(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
 }

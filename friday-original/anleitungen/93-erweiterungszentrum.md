@@ -37,3 +37,12 @@ Die neuen Tests prüfen Bereichskatalog, Arbeitspläne, Eingabevalidierung sowie
 
 ## Dashboard
 Das Erweiterungszentrum zeigt zusätzlich Formulare für Materialabschätzung, Quellenqualität und Snapshot-Vergleich. Die API-Aufrufe nutzen Fridays bestehende authentifizierte `window.Friday.api`-Schnittstelle. Alle neuen POST-Routen liegen hinter der vorhandenen `requireAuth`-Middleware.
+
+
+## 3D-Werkstatt Plus – Bauabschnitt 3
+- `GET /api/erweiterung/werkstoffkatalog`: Planungs-Richtwerte für zehn Metalle und Kunststoffe. Dichten und Preise sind Schätzwerte, keine verbindlichen Materialdaten.
+- `POST /api/erweiterung/stueckliste`: Baugruppen-Stückliste mit Positionsnummern, Mengen, Einzel-/Gesamtmasse, Werkstoffgruppen und Kostenschätzung.
+- `POST /api/erweiterung/zeichnung`: strukturierte Vorder-, Drauf- und Seitenansicht mit Maßangaben und optionaler Toleranz. Noch keine normgerechte Zeichnung und kein DXF-/STEP-Export.
+- `POST /api/erweiterung/kollisionspruefung`: prüft bis zu 100 achsenparallele Begrenzungsboxen (AABB) auf Überschneidungen.
+- `POST /api/erweiterung/bewegungspruefung`: berechnet eine konservative Hüllbox und Weglänge für eine lineare Bewegung eines quaderförmigen Körpers.
+- Alle Endpunkte liegen hinter der vorhandenen Authentifizierung. Diese Vorprüfungen ersetzen keine vollständige CAD-, FEM- oder Maschinen-Sicherheitsprüfung.
