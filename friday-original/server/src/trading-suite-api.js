@@ -1,9 +1,8 @@
 // FRIDAY Traden Command Center – geschützte API und lokale Persistenz.
 import fs from "node:fs";
 import path from "node:path";
-import { DATA_DIR } from "./config.js";
+import { DATA_DIR, envWert } from "./config.js";
 import { createPaperPortfolio, evaluateRisk, backtestSma, evaluateAlert, compareAnalyses } from "./trading-suite.js";
-import { envWert } from "./config.js";
 
 const FILE = path.join(DATA_DIR, "trading-suite.json");
 const DEFAULTS = { startingCash: 10000, currency: "EUR", limits: { maxPositionPct: 20, maxExposurePct: 80, maxDailyLossPct: 3, maxOpenPositions: 7 } };
