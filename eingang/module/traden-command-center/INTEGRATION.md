@@ -1,31 +1,41 @@
-# Integration: Traden Command Center
+# Integration: FRIDAY Traden Command Center
 
-## Status quo (Bestandskopie v2.10.0)
-- `src/markt.js`: lokale Kronos-Prognose für Gold, Bitcoin und Ethereum.
-- `src/marktplus.js`: Marktkatalog, freie Datenquellen, technische Kennzahlen/Prognose und Markt-Wache.
-- `src/revolut-x.js`: Zugang, Konten lesen und zweistufige Spot-Auftragsroute; Live-Order ist hier fest gesperrt.
-- `src/revolut-x-bot.js`: Budget-/Risikologik und Bot; Live-Modus ist serverseitig konfigurationsabhängig und darf nicht durch dieses Paket aktiviert werden.
-- `src/traden.js`: Sprachbefehl zum Öffnen des Fensters.
+## Bereits verdrahtet
+- dashboard/index.html: fünf neue Tabs (Paper-Depot, Strategie-Labor, Risiko, Markt-Wache, KI-Analyse) im bestehenden Traden-Fenster.
+- dashboard/trading-suite-ui.js und dashboard/markt.css: Bedienoberfläche und mobile Darstellung.
+- server/src/index.js: registriert die geschützte Trading-Suite-API hinter der bestehenden Anmeldung.
+- server/src/trading-suite-api.js: Paper-Depot-Speicherung in server/data/trading-suite.json, Regeln/Alarme, Backtest, Risiko-Prüfung und Ollama-Endpunkte.
+- server/src/trading-suite.js: reine Kernlogik; trading-suite.test.js enthält Unit-Tests.
+- Bestehende Markt- und Revolut-X-Dateien bleiben unverändert.
 
-## Empfohlene Menüstruktur
-1. Übersicht – Gesamtwert, Tagesänderung, verfügbare Liquidität, Datenstatus.
-2. Markt-Radar – Filter Aktien / ETFs / Indizes / Krypto / FX / Rohstoffe.
-3. KI-Analyse – Einzelmeinungen, Quellen/Zeitraum, Konsens und Gegenargumente.
-4. Markt-Wache – Preis-, Prozent-, Volumen- und Datenqualitätsregeln.
-5. Paper-Depot – virtuelle Orders, offene Positionen, Historie, Gebühren, Export.
-6. Strategie-Labor – Backtests, Parametervergleich, Drawdown, Benchmark.
-7. Risikomanager – Limits, Exposure, Tagesverlust, Sperrstatus.
-8. KI-Trader – Vorschläge und Begründung; niemals selbstständig Echtgeld ausführen.
-9. Revolut X – Konten/Positionen/Orders als separater, klar gekennzeichneter Brokerbereich.
+## Bedienfunktionen
+1. Paper-Depot: virtuelle Käufe/Verkäufe, Gebühren, Durchschnittseinstand, realisiertes Ergebnis und serverseitig gespeicherter Verlauf. Standardstart: 10.000 EUR. Kauforders werden vor dem Buchen gegen die virtuellen Limits geprüft.
+2. Strategie-Labor: SMA-Crossover-Backtest mit Schlusskursen, die der Benutzer einfügt. Rendite, Tradezahl und maximaler Drawdown werden angezeigt.
+3. Risikomanager: prüft einen geplanten Einsatz gegen den Depotstand und gespeicherte Limits. Der Tagesverlust wird in dieser ersten UI manuell eingetragen und noch nicht automatisch aus echten Broker- oder Tagesdaten berechnet.
+4. Markt-Wache: Regeln werden gespeichert und können über den manuellen Kurscheck ausgelöst werden. Automatisches Abrufen/Pollen von Kursen, Cooldown und Push-Benachrichtigungen sind noch nicht angeschlossen.
+5. KI-Analyse: lädt installierte Ollama-Modelle und vergleicht bis zu vier ausgewählte Modelle mit den vom Benutzer eingefügten Schlusskursen. Ollama muss vom Friday-Server erreichbar sein.
 
-## Verdrahtung
-- Importiere die Funktionen aus `trading-suite.js` in den Traden-Routen-/Service-Layer.
-- Kursanbieter müssen `normalizeQuote` durchlaufen; UI zeigt Quelle, Zeitstempel und `stale`.
-- KI-Provider werden als `{ name, analyze({asset, marketData}) }` injiziert. Ollama kann lokal am Mac angebunden werden; Host/Modell kommt aus lokaler Konfiguration, nie aus diesem Beitrag.
-- Paper-Depot persistent über den bereits vorhandenen lokalen Storage-/Datenlayer speichern. Die Kernfunktion selbst bleibt zustandsgekapselt.
-- Jede Markt-Wache-Regel muss einen eindeutigen ID-Wert und Cooldown/Deduplizierung im Orchestrator bekommen.
-- Vor jeder späteren Broker-Order muss `evaluateRisk` serverseitig laufen. Der Benutzer sieht Symbol, Seite, Menge, Limitpreis, Gebühren, Risikoresultat und Ablaufzeit und bestätigt separat.
-- `createApprovalDraft` erzeugt bewusst nur einen Entwurf. Keine Ausführungsfunktion ist enthalten.
+## Ollama konfigurieren
+In der lokalen server/.env (niemals committen) eintragen:
 
-## Noch notwendige Integration / Abnahme
-Dieses PR liefert die getestete Kernlogik und den verbindlichen Einbauplan. Es verdrahtet keine neuen Dashboard-Routen, Datenprovider, Ollama-Verbindung, Push-Kanäle oder persistente Datenbank in der laufenden Friday-Installation. Diese Schritte müssen gegen die konkrete UI-/API-Struktur des Hauptprojekts integriert und dort getestet werden. Die bestehende Live-Handelssperre bleibt unverändert.
+    FRIDAY_OLLAMA_URL=http://127.0.0.1:11434
+
+Der Standard ist localhost auf dem Server, auf dem Friday läuft. Wenn Ollama auf einem anderen Gerät (z. B. dem Mac) läuft, muss hier dessen intern erreichbare und abgesicherte URL eingetragen werden. Ollama nicht ungeschützt ins öffentliche Internet stellen. Danach Friday neu starten. Die Modellnamen werden live über /api/tags geladen.
+
+## Bestehende Systeme
+- marktplus.js liefert weiterhin den bisherigen Marktkatalog, Chartdaten, technische Analysen und die vorhandene Markt-Wache.
+- revolut-x.js und revolut-x-bot.js bleiben getrennt. Dieser Beitrag aktiviert oder verändert keine Echtgeld-Orderfreigabe.
+- Das neue Paper-Depot ist strikt virtuell und hat eine eigene Datei.
+
+## Tests und Abnahme
+    cd friday-original/server
+    npm run test:trading
+    npm test
+
+GitHub-Vorprüfung (Dateipfade, Beitrag, Geheimnisse, Binärdateien) war erfolgreich. Sie führt keine Node-Unit-Tests aus. Der vollständige Node-Testlauf sowie ein Lauf in der echten Friday-Installation stehen noch aus.
+
+## Bewusste Grenzen / nächste Integrationsstufe
+- Die Markt-Wache im neuen Tab wertet manuell eingegebene Kurse aus; automatische Kursversorgung und Push sind noch offen. Für laufende Kursdaten kann der bestehende marktplus-Dienst nach Freigabe genutzt werden.
+- Backtests verwenden manuell eingefügte Schlusskurse; automatischer Datenimport und Benchmark-Vergleich sind noch offen.
+- KI-Ergebnisse sind Modellantworten, kein Handelssignal. Providerfehler werden einzeln isoliert.
+- Kein autonomer Echtgeldhandel; keine Verbindung des neuen Paper-Depots zu Revolut X.
