@@ -90,7 +90,7 @@
   }
   $("mx-ai-run").addEventListener("click",e=>action(e.currentTarget,async()=>{
     const models=[...document.querySelectorAll("[data-ollama-model]:checked")].map(x=>x.value);
-    const closes=$("mx-ai-closes").value.split(/[;,\\s]+/).filter(Boolean).map(Number);
+    const closes=$("mx-ai-closes").value.split(/[;,\s]+/).filter(Boolean).map(Number);
     const result=await post("/api/trading-suite/ki/analyze",{asset:$("mx-ai-asset").value,models,marketData:closes.map((close,index)=>({index,close}))});
     $("mx-ai-result").innerHTML='<b>Konsens: '+esc(result.consensus)+' · Übereinstimmung '+num(result.agreement*100)+' %</b>'+
       (result.results||[]).map(x=>'<div class="mx-suite-ai-result"><b>'+esc(x.provider)+' · '+esc(x.ok?x.stance:"Fehler")+'</b><p>'+esc(x.ok?x.summary:x.error)+'</p><small>'+(x.ok?"Konfidenz "+num(x.confidence*100)+" %":"")+'</small></div>').join("")+
