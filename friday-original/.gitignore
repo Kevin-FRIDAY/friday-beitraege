@@ -5,4 +5,5 @@ server/data/
 server/eigene-protokolle.json
 
 __pycache__/
-dashboard/vendor/
+# dashboard/vendor/ wird bewusst mitgeliefert (three.js, GLTFLoader, qrcode, zxing,
+# 3D-Assets). Quelle + Lizenzen: dashboard/vendor/LIZENZEN.md
