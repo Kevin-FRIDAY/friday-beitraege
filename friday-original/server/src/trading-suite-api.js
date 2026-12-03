@@ -109,8 +109,11 @@ export function tradingSuiteRouten(app) {
         !finite(quantity)||quantity<=0||!finite(price)||price<=0||!finite(fee)||fee<0) return sendError(res,"Bitte Symbol, Richtung, Menge, Kurs und Gebühr korrekt eingeben.");
     if (side==="buy") {
       const exposure=snap.positions.reduce((sum,x)=>sum+x.quantity*x.averagePrice,0);
+      const today=new Date().toISOString().slice(0,10);
+      const realizedToday=p.snapshot().trades.filter(x=>String(x.at||"").slice(0,10)===today).reduce((sum,x)=>sum+Number(x.realizedPnl||0),0);
+      const dailyLoss=Math.max(0,-realizedToday);
       const risk=evaluateRisk({equity:snap.equity,cash:snap.cash,exposure,proposedValue:quantity*price+fee,
-        openPositions:snap.positions.length,...state.settings.limits});
+        dailyLoss,openPositions:snap.positions.length,...state.settings.limits});
       if (!risk.ok) return res.status(409).json({ok:false,error:"Paper-Order durch Risikomanager blockiert.",reasons:risk.reasons,risk});
     }
     const trade={symbol,side,quantity,price,fee,at:new Date().toISOString()};
