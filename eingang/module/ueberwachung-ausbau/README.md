@@ -78,3 +78,10 @@ Zusätzlich liegen jetzt `watch-engine.js`, `watch-engine.test.js` und `ALARMZEN
 - Alarmobjekte entstehen nur bei ausdrücklich aktivierten Benachrichtigungen.
 - Ein injizierter Speicheradapter ermöglicht lokale Watchlisten ohne fest verdrahtete Cloud.
 - Integration der Abrufintervalle bleibt Aufgabe des bestehenden Friday-Orchestrators; kein unkontrolliertes Polling.
+
+
+## Alarmzentrale – UI-Komponente ergänzt
+
+Mit `alarm-center.js` liegt jetzt eine responsive, framework-freie Web Component `<friday-alarm-center>` bei. Sie bietet Ereignis-Timeline, Filter, Gebietsstatus, Quellenstatus, Benachrichtigungs-Opt-in, JSON-Export und Aktionen zum Lesen/Pausieren/Löschen. Die bestehende Karte und der Friday-Orchestrator werden über dokumentierte Schnittstellen eingebunden; die Komponente startet selbst keine Datenabrufe und keine Timer.
+
+Einbindung und Events: siehe `ALARMZENTRALE-UI.md`. Tests: `alarm-center.test.js`.
