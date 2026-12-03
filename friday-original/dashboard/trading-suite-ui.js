@@ -74,8 +74,31 @@
     const result=await post("/api/trading-suite/rules/check",{symbol:$("mx-rule-check-symbol").value,price:Number($("mx-rule-check-price").value),changePct:Number($("mx-rule-check-change").value),stale:false});
     message("mx-rule-message",result.fired.length?`Alarm ausgelöst: ${result.fired.length} Regel(n) passen.`:"Keine Regel ausgelöst.");
   }));
-  let ollamaLoaded=false;\n  async function loadOllamaModels() {\n    try {\n      const data=await request("/api/trading-suite/ki/models");\n      const models=data.models||[];\n      $("mx-ollama-status").textContent=models.length ? "Ollama erreichbar · "+models.length+" Modell(e) gefunden." : "Ollama erreichbar, aber keine Modelle installiert."; \n      $("mx-ollama-models").innerHTML=models.map((model,i)=>'<label class="mx-suite-model"><input type="checkbox" data-ollama-model value="'+esc(model)+'" '+(i===0?"checked":"")+'><span>'+esc(model)+'</span></label>').join("")||"Bitte ein Modell in Ollama installieren."; \n      ollamaLoaded=true;\n    } catch(error) {\n      $("mx-ollama-status").textContent=error.message+" (Serverkonfiguration FRIDAY_OLLAMA_URL prüfen.)";\n      $("mx-ollama-status").classList.add("error");\n      $("mx-ollama-models").textContent="Keine Modellliste verfügbar.";\n    }\n  }\n  $("mx-ai-run").addEventListener("click",e=>action(e.currentTarget,async()=>{\n    const models=[...document.querySelectorAll("[data-ollama-model]:checked")].map(x=>x.value);\n    const closes=$("mx-ai-closes").value.split(/[;,\\s]+/).filter(Boolean).map(Number);\n    const result=await post("/api/trading-suite/ki/analyze",{asset:$("mx-ai-asset").value,models,marketData:closes.map((close,index)=>({index,close}))});\n    $("mx-ai-result").innerHTML='<b>Konsens: '+esc(result.consensus)+' · Übereinstimmung '+num(result.agreement*100)+' %</b>'+\n      (result.results||[]).map(x=>'<div class="mx-suite-ai-result"><b>'+esc(x.provider)+' · '+esc(x.ok?x.stance:"Fehler")+'</b><p>'+esc(x.ok?x.summary:x.error)+'</p><small>'+(x.ok?"Konfidenz "+num(x.confidence*100)+" %":"")+'</small></div>').join("")+\n      '<small>'+esc(result.note||"")+"</small>";\n  }));\n  document.querySelectorAll("[data-markt-tab]").forEach(b=>b.addEventListener("click",()=>{
-    if(["paper","strategie","risiko","wache","ki"].includes(b.dataset.marktTab)) refresh();\n    if(b.dataset.marktTab==="ki" && !ollamaLoaded) loadOllamaModels();
+  let ollamaLoaded=false;
+  async function loadOllamaModels() {
+    try {
+      const data=await request("/api/trading-suite/ki/models");
+      const models=data.models||[];
+      $("mx-ollama-status").textContent=models.length ? "Ollama erreichbar · "+models.length+" Modell(e) gefunden." : "Ollama erreichbar, aber keine Modelle installiert."; 
+      $("mx-ollama-models").innerHTML=models.map((model,i)=>'<label class="mx-suite-model"><input type="checkbox" data-ollama-model value="'+esc(model)+'" '+(i===0?"checked":"")+'><span>'+esc(model)+'</span></label>').join("")||"Bitte ein Modell in Ollama installieren."; 
+      ollamaLoaded=true;
+    } catch(error) {
+      $("mx-ollama-status").textContent=error.message+" (Serverkonfiguration FRIDAY_OLLAMA_URL prüfen.)";
+      $("mx-ollama-status").classList.add("error");
+      $("mx-ollama-models").textContent="Keine Modellliste verfügbar.";
+    }
+  }
+  $("mx-ai-run").addEventListener("click",e=>action(e.currentTarget,async()=>{
+    const models=[...document.querySelectorAll("[data-ollama-model]:checked")].map(x=>x.value);
+    const closes=$("mx-ai-closes").value.split(/[;,\\s]+/).filter(Boolean).map(Number);
+    const result=await post("/api/trading-suite/ki/analyze",{asset:$("mx-ai-asset").value,models,marketData:closes.map((close,index)=>({index,close}))});
+    $("mx-ai-result").innerHTML='<b>Konsens: '+esc(result.consensus)+' · Übereinstimmung '+num(result.agreement*100)+' %</b>'+
+      (result.results||[]).map(x=>'<div class="mx-suite-ai-result"><b>'+esc(x.provider)+' · '+esc(x.ok?x.stance:"Fehler")+'</b><p>'+esc(x.ok?x.summary:x.error)+'</p><small>'+(x.ok?"Konfidenz "+num(x.confidence*100)+" %":"")+'</small></div>').join("")+
+      '<small>'+esc(result.note||"")+"</small>";
+  }));
+  document.querySelectorAll("[data-markt-tab]").forEach(b=>b.addEventListener("click",()=>{
+    if(["paper","strategie","risiko","wache","ki"].includes(b.dataset.marktTab)) refresh();
+    if(b.dataset.marktTab==="ki" && !ollamaLoaded) loadOllamaModels();
   }));
   $("markt-open")?.addEventListener("click",refresh);
 })();
