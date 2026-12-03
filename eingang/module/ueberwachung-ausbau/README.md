@@ -68,3 +68,13 @@ Jeder Adapter muss Timeouts, Cache, Rate-Limit-Behandlung, Quellenhinweis und Fe
 ```
 
 Die Datenstruktur enthält keine Personenprofile oder biometrischen Merkmale.
+
+
+## Gebiets-Wache und Alarmzentrale (Kernlogik ergänzt)
+
+Zusätzlich liegen jetzt `watch-engine.js`, `watch-engine.test.js` und `ALARMZENTRALE-INTEGRATION.md` bei:
+- Nutzerdefinierte Polygon-Gebiete prüfen öffentliche Ereignispunkte.
+- Optionale Kategorienfilter und bekannte Ereignis-IDs verhindern doppelte Treffer.
+- Alarmobjekte entstehen nur bei ausdrücklich aktivierten Benachrichtigungen.
+- Ein injizierter Speicheradapter ermöglicht lokale Watchlisten ohne fest verdrahtete Cloud.
+- Integration der Abrufintervalle bleibt Aufgabe des bestehenden Friday-Orchestrators; kein unkontrolliertes Polling.
