@@ -85,3 +85,8 @@ Zusätzlich liegen jetzt `watch-engine.js`, `watch-engine.test.js` und `ALARMZEN
 Mit `alarm-center.js` liegt jetzt eine responsive, framework-freie Web Component `<friday-alarm-center>` bei. Sie bietet Ereignis-Timeline, Filter, Gebietsstatus, Quellenstatus, Benachrichtigungs-Opt-in, JSON-Export und Aktionen zum Lesen/Pausieren/Löschen. Die bestehende Karte und der Friday-Orchestrator werden über dokumentierte Schnittstellen eingebunden; die Komponente startet selbst keine Datenabrufe und keine Timer.
 
 Einbindung und Events: siehe `ALARMZENTRALE-UI.md`. Tests: `alarm-center.test.js`.
+
+
+## Automatische Flughafen-Analyse ergänzt
+
+Mit `airport-intelligence.js`, `airport-intelligence.test.js` und `FLUGHAFEN-AUTOMATIK.md` ist ein eigener Dossier-Workflow vorbereitet. Natürliche Flughafen-Sprachbefehle und IATA-/ICAO-Codes werden erkannt; ein injizierter Daten-Orchestrator liefert Stammdaten, Bahndaten und lizenzierte Bilder. Das Dossier enthält Runway-Maße, Karte, Bildgalerie/-vergleich, öffentliche Einrichtungen sowie Quellen- und Aktualitätshinweise. Ohne Provider werden keine Daten erfunden. Die echte Provider- und Dashboard-Anbindung bleibt Integrationsschritt im Friday-Host.
