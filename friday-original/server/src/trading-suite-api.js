@@ -2,7 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./config.js";
-import { createPaperPortfolio, evaluateRisk, backtestSma, evaluateAlert } from "./trading-suite.js";
+import { createPaperPortfolio, evaluateRisk, backtestSma, evaluateAlert, compareAnalyses } from "./trading-suite.js";
+import { envWert } from "./config.js";
 
 const FILE = path.join(DATA_DIR, "trading-suite.json");
 const DEFAULTS = { startingCash: 10000, currency: "EUR", limits: { maxPositionPct: 20, maxExposurePct: 80, maxDailyLossPct: 3, maxOpenPositions: 7 } };
@@ -39,6 +40,40 @@ const finite = n => Number.isFinite(Number(n));
 const sendError = (res, error, status=400) => res.status(status).json({ ok:false, error });
 
 export function tradingSuiteRouten(app) {
+
+  app.get("/api/trading-suite/ki/models", async (_req,res) => {
+    const base=String(envWert("FRIDAY_OLLAMA_URL","http://127.0.0.1:11434")).replace(/\/$/,"");
+    try {
+      const response=await fetch(base+"/api/tags",{signal:AbortSignal.timeout(5000)});
+      if(!response.ok) return res.status(502).json({ok:false,error:"Ollama antwortet nicht mit einer Modellliste."});
+      const data=await response.json();
+      res.json({ok:true,provider:"Ollama (konfigurierter Endpunkt)",models:(data.models||[]).map(x=>String(x.name||"")).filter(Boolean)});
+    } catch { res.status(503).json({ok:false,error:"Ollama nicht erreichbar. Prüfe FRIDAY_OLLAMA_URL und ob Ollama läuft."}); }
+  });
+  app.post("/api/trading-suite/ki/analyze", async (req,res) => {
+    const b=req.body||{}, asset=String(b.asset||"").trim().slice(0,40);
+    const models=Array.isArray(b.models)?[...new Set(b.models.map(x=>String(x).trim()).filter(Boolean))].slice(0,4):[];
+    const marketData=Array.isArray(b.marketData)?b.marketData.slice(-100):[];
+    if(!asset||!models.length) return sendError(res,"Bitte Markt und mindestens ein Ollama-Modell auswählen.");
+    if(marketData.some(x=>!x||!finite(x.close)||Number(x.close)<=0)) return sendError(res,"Die Kursreihe enthält ungültige Werte.");
+    const base=String(envWert("FRIDAY_OLLAMA_URL","http://127.0.0.1:11434")).replace(/\/$/,"");
+    const providers=models.map(model=>({name:model,analyze:async({asset,marketData})=>{
+      const response=await fetch(base+"/api/chat",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model,stream:false,format:"json",options:{temperature:0.2},messages:[
+          {role:"system",content:"Du bist ein nüchterner Marktanalyse-Assistent. Keine Anlageberatung und keine Kauf-/Verkaufsempfehlung. Bewerte nur die gelieferten Daten, nenne Unsicherheiten und erfinde keine Fakten. Antworte als JSON mit stance (bullish, bearish oder neutral), confidence (0 bis 1), summary (kurz) und risks (Liste)."},
+          {role:"user",content:JSON.stringify({asset,marketData})}
+        ]}),signal:AbortSignal.timeout(25000)
+      });
+      if(!response.ok) throw new Error("Ollama-Fehler "+response.status);
+      const data=await response.json();
+      let parsed; try { parsed=JSON.parse(data.message?.content||"{}"); } catch { throw new Error("Modell lieferte kein gültiges JSON."); }
+      return parsed;
+    }}));
+    const result=await compareAnalyses({asset,marketData,providers,timeoutMs:27000});
+    res.json(result);
+  });
+
   app.get("/api/trading-suite/status", (_req,res) => {
     load();
     const p = portfolio().snapshot();
