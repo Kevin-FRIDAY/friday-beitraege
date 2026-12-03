@@ -39,8 +39,44 @@ export function berechneHandelsrisiko(input={}) {
   const gebuehrenStop=menge*kostenProEinheit, bruttoVerlust=menge*stopDistanz, gebuehrenZiel=menge*(einstieg+ziel)*gebuehrFaktor, bruttoGewinn=menge*zielDistanz;
   return {richtung,risikoBudget,menge,positionswert:menge*einstieg,stopDistanzProEinheit:stopDistanz,zielDistanzProEinheit:zielDistanz,stopVerlustGesamt:bruttoVerlust+gebuehrenStop,zielGewinnNetto:bruttoGewinn-gebuehrenZiel,gebuehrenBeiStop:gebuehrenStop,gebuehrenBeiZiel:gebuehrenZiel,chanceRisiko:(bruttoGewinn-gebuehrenZiel)/(bruttoVerlust+gebuehrenStop),risikoProzent,gebuehrProzent,hinweis:"Rechenmodell ohne Slippage, Steuern, Finanzierungskosten oder Mindesthandelsgröße. Keine Order wird erstellt oder gesendet."};
 }
+
+const MATERIALFORMEN = Object.freeze(["quader","zylinder"]);
+export function berechneWerkstoff(input={}) {
+  const {form="quader",dichte,preisProKg=0,verschnittProzent=0}=input;
+  if(!MATERIALFORMEN.includes(form)) throw new Error("Form muss quader oder zylinder sein.");
+  positive("Dichte",dichte);
+  if(!zahl(preisProKg)||preisProKg<0) throw new Error("Preis pro kg darf nicht negativ sein.");
+  if(!zahl(verschnittProzent)||verschnittProzent<0||verschnittProzent>80) throw new Error("Verschnitt muss zwischen 0 und 80 % liegen.");
+  let volumenMm3;
+  if(form==="quader") { const {laenge,breite,hoehe}=input; positive("Länge",laenge);positive("Breite",breite);positive("Höhe",hoehe);if([laenge,breite,hoehe].some(v=>v>100000)) throw new Error("Abmessungen sind zu groß.");volumenMm3=laenge*breite*hoehe; }
+  else { const {durchmesser,laenge}=input;positive("Durchmesser",durchmesser);positive("Länge",laenge);if(durchmesser>100000||laenge>100000) throw new Error("Abmessungen sind zu groß.");volumenMm3=Math.PI*(durchmesser/2)**2*laenge; }
+  const volumenM3=volumenMm3/1e9,rohMasseKg=volumenM3*dichte,bruttoMasseKg=rohMasseKg*(1+verschnittProzent/100);
+  return {form,volumenCm3:volumenMm3/1000,volumenM3,rohMasseKg,verschnittProzent,bruttoMasseKg,materialkosten:bruttoMasseKg*preisProKg,preisProKg,dichte,einheit:"mm; kg; EUR",hinweis:"Geometrische Näherung eines Vollkörpers. Bohrungen, Hohlräume, Wandstärken, Bearbeitungszugaben, Legierung und Fertigungstoleranzen sind nicht berücksichtigt."};
+}
+export function bewerteQuelle(input={}) {
+  const {primaer=false,aktualitaetTage=365,unabhaengigeBestaetigungen=0,metadatenVollstaendig=false}=input;
+  if(typeof primaer!=="boolean"||typeof metadatenVollstaendig!=="boolean") throw new Error("Quellenmerkmale müssen boolesch sein.");
+  if(!zahl(aktualitaetTage)||aktualitaetTage<0||aktualitaetTage>36500) throw new Error("Aktualitätstage müssen zwischen 0 und 36500 liegen.");
+  if(!Number.isInteger(unabhaengigeBestaetigungen)||unabhaengigeBestaetigungen<0||unabhaengigeBestaetigungen>20) throw new Error("Unabhängige Bestätigungen müssen zwischen 0 und 20 liegen.");
+  const aktual=aktualitaetTage<=1?1:aktualitaetTage<=7?.9:aktualitaetTage<=30?.75:aktualitaetTage<=90?.55:aktualitaetTage<=365?.3:.1;
+  const unab=Math.min(unabhaengigeBestaetigungen/3,1),score=(primaer?35:0)+aktual*30+unab*20+(metadatenVollstaendig?15:0);
+  return {score:Math.round(score),klasse:score>=80?"stark":score>=60?"mittel":score>=40?"eingeschränkt":"schwach",faktoren:{primaer:primaer?35:0,aktualitaet:Math.round(aktual*30),unabhaengigeBestaetigungen:Math.round(unab*20),metadaten:metadatenVollstaendig?15:0},hinweis:"Qualitätsindikator zur Priorisierung, kein Wahrheitsbeweis. Originalquelle, Kontext und mögliche Interessenkonflikte manuell prüfen."};
+}
+const SENSIBLE_SNAPSHOT_KEYS=/person|name|gesicht|kennzeichen|telefon|email|adresse|account|token|passwort/i;
+export function vergleicheLageSnapshots({alt=[],neu=[]}={}) {
+  if(!Array.isArray(alt)||!Array.isArray(neu)||alt.length>500||neu.length>500) throw new Error("Snapshots müssen Arrays mit höchstens 500 Einträgen sein.");
+  const map=items=>new Map(items.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)&&typeof x.id==="string"&&x.id.length<=120).map(x=>[x.id,x]));
+  const a=map(alt),b=map(neu),hinzu=[],entfernt=[],geaendert=[];
+  for(const [id,item] of b){if(!a.has(id)){hinzu.push(id);continue;}const before=a.get(id),keys=[...new Set([...Object.keys(before),...Object.keys(item)])].filter(k=>!SENSIBLE_SNAPSHOT_KEYS.test(k)).sort();const changes=keys.filter(k=>JSON.stringify(before[k])!==JSON.stringify(item[k]));if(changes.length)geaendert.push({id,felder:changes});}
+  for(const id of a.keys())if(!b.has(id))entfernt.push(id);
+  return {zusammenfassung:{vorher:a.size,nachher:b.size,hinzugefuegt:hinzu.length,entfernt:entfernt.length,geaendert:geaendert.length},hinzu,entfernt,geaendert,hinweis:"Vergleicht ausschließlich stabile Datensatz-IDs und nicht-personenbezogene Felder. Kein Personenabgleich oder Bewegungsprofil."};
+}
+
 export function erweiterungsRouten(app,runtime=()=>({})) {
   app.get("/api/erweiterung/zentrum",(req,res)=>res.json(erweiterungsStatus(typeof runtime==="function"?runtime():runtime)));
   app.post("/api/erweiterung/plan",(req,res)=>{try{return res.json(erstelleArbeitsplan(req.body||{}));}catch(err){return res.status(400).json({error:err.message,code:err.code||"EINGABE_UNGUELTIG"});}});
   app.post("/api/erweiterung/handelsrisiko",(req,res)=>{try{return res.json(berechneHandelsrisiko(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+  app.post("/api/erweiterung/werkstoff",(req,res)=>{try{return res.json(berechneWerkstoff(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+  app.post("/api/erweiterung/quellenbewertung",(req,res)=>{try{return res.json(bewerteQuelle(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+  app.post("/api/erweiterung/lagevergleich",(req,res)=>{try{return res.json(vergleicheLageSnapshots(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
 }
