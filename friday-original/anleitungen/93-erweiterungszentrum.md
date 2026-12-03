@@ -27,3 +27,13 @@ Alle Endpunkte liegen hinter Fridays bestehender Authentifizierung:
 ## Testen
 Im Ordner `friday-original/server`: `node --test src/erweiterungszentrum.test.js` und anschließend `npm test`.
 Die neuen Tests prüfen Bereichskatalog, Arbeitspläne, Eingabevalidierung sowie Long-/Short-Risikoberechnung. Ein vollständiger Integrationstest auf dem Mac mit den individuellen API-Zugängen bleibt zusätzlich erforderlich.
+
+
+## Erweiterungen – Bauabschnitt 2
+- `POST /api/erweiterung/werkstoff`: Materialbedarf für Quader und Zylinder aus Maßen in mm, Dichte in kg/m³, Verschnitt und €/kg. Liefert Volumen, Masse und Materialkosten. Keine CAD-Geometrie und keine Fertigungsfreigabe.
+- `POST /api/erweiterung/quellenbewertung`: transparenter 0–100-Qualitätsindikator aus Primärquellenstatus, Alter, unabhängigen Bestätigungen und Metadaten. Kein Wahrheitsbeweis.
+- `POST /api/erweiterung/lagevergleich`: vergleicht zwei Snapshots mit stabilen IDs, zählt neue/entfernte/geänderte Datensätze und ignoriert personenbezogene Feldnamen. Kein Personenabgleich.
+- Der Handelsrechner weist das Chance-Risiko-Verhältnis jetzt auf Basis des Netto-Zielgewinns und des Stop-Verlusts einschließlich der Gebühren auf beiden Seiten aus.
+
+## Dashboard
+Das Erweiterungszentrum zeigt zusätzlich Formulare für Materialabschätzung, Quellenqualität und Snapshot-Vergleich. Die API-Aufrufe nutzen Fridays bestehende authentifizierte `window.Friday.api`-Schnittstelle. Alle neuen POST-Routen liegen hinter der vorhandenen `requireAuth`-Middleware.
