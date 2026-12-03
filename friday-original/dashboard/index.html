@@ -1399,9 +1399,14 @@
       </section>
       <section class="mx-pane" data-markt-pane="ki">
         <article class="mx-karte mx-suite-card">
-          <h2>KI-ANALYSE · MODELL-VERGLEICH</h2>
-          <p>Die Mehranbieter-Schnittstelle ist vorbereitet. Eine direkte Ollama-/Cloud-Modellverbindung ist in diesem Beitrag noch nicht verdrahtet; es werden daher keine KI-Ergebnisse vorgetäuscht.</p>
-          <div class="mx-suite-result">Status: Adapter-Schnittstelle vorhanden · Provider-Verbindung ausstehend.</div>
+          <h2>KI-ANALYSE · LOKALER MODELL-VERGLEICH</h2>
+          <p>Verbindet sich mit dem in FRIDAY_OLLAMA_URL konfigurierten Ollama-Endpunkt. Modelle werden nur für diese Analyse angesprochen.</p>
+          <div id="mx-ollama-status" class="mx-suite-result">Prüfe Ollama-Verbindung …</div>
+          <div id="mx-ollama-models" class="mx-suite-models">Modellliste wird geladen …</div>
+          <label class="mx-suite-wide">Markt / Asset<input id="mx-ai-asset" value="BTC-USD" maxlength="40"></label>
+          <label class="mx-suite-wide">Historische Schlusskurse, kommagetrennt<input id="mx-ai-closes" placeholder="z. B. 100, 102, 101, 105, 107"></label>
+          <button type="button" class="mx-suite-primary" id="mx-ai-run">Modelle vergleichen</button>
+          <div id="mx-ai-result" class="mx-suite-result">Noch keine Analyse.</div>
         </article>
       </section>
     </div>
