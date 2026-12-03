@@ -1,0 +1,29 @@
+# FRIDAY Erweiterungszentrum
+
+Das Erweiterungszentrum verbindet bestehende FRIDAY-Fachmodule, statt parallele Menüpunkte oder doppelte Implementierungen anzulegen.
+
+## Bereiche
+- **Überwachungsmodus:** Lagezentrum, Lage Plus, Satelliten, Wache und öffentliche Daten.
+- **3D-Werkstatt:** Werkstatt, 3D-Engine, Konstruktion, Bauvorlagen und Teilebank.
+- **Handel:** Markt-Radar Plus, Handelslogik und Revolut-X-Anbindung. Der neue Risikorechner erstellt keine Orders.
+- **Informationsintelligenz:** Forschung, Lernrecherche, Quellenprüfung und öffentliche Daten.
+- **Systemintelligenz:** Cockpit, Systemarzt, Agent-Hub und Automationen.
+
+„Vorhanden“ bedeutet, dass die zugehörigen Quellmodule in dieser Friday-Kopie liegen. Es garantiert nicht, dass optionale APIs, externe Konten, lokale CAD-Programme oder Geräte eingerichtet sind.
+
+## Neue API-Endpunkte
+Alle Endpunkte liegen hinter Fridays bestehender Authentifizierung:
+- `GET /api/erweiterung/zentrum` – Übersicht der fünf Bereiche, Funktionen, Grenzen und Runtime-Status.
+- `POST /api/erweiterung/plan` – strukturierter Fünf-Schritte-Arbeitsplan. Beispiel: `{"bereich":"werkstatt","ziel":"Turbinengehäuse mit Baugruppen planen","details":"Maße in mm, Ausgabe STEP"}`. Bereiche: `ueberwachung`, `werkstatt`, `handel`, `recherche`, `system`.
+- `POST /api/erweiterung/handelsrisiko` – Positionsgröße, Stop-Verlust, Netto-Zielgewinn und Chance-Risiko-Verhältnis. Pflichtfelder: `kapital`, `risikoProzent`, `einstieg`, `stopp`, `ziel`; optional `gebuehrProzent`. Risiko höchstens 5 % des angegebenen Kapitals. Keine Order wird erstellt oder gesendet. Slippage, Steuern, Finanzierungskosten und Mindesthandelsgrößen sind nicht enthalten.
+
+## Datenschutz und Freigaben
+- Überwachung nur eigener Geräte, eigener Kameras, ausdrücklich freigegebener Systeme und rechtmäßig öffentlicher Daten.
+- Keine heimliche Überwachung fremder Personen, kein Zugriff auf fremde Konten/Kameras und keine Personenidentifizierung auf Drittaufnahmen.
+- Recherche bleibt auf rechtmäßig erreichbare Quellen beschränkt.
+- Handelsaufträge benötigen eine separat eingerichtete und autorisierte Broker-Funktion sowie ausdrückliche Freigabe.
+- Destruktive Systemänderungen brauchen Bestätigung und einen Rückweg.
+
+## Testen
+Im Ordner `friday-original/server`: `node --test src/erweiterungszentrum.test.js` und anschließend `npm test`.
+Die neuen Tests prüfen Bereichskatalog, Arbeitspläne, Eingabevalidierung sowie Long-/Short-Risikoberechnung. Ein vollständiger Integrationstest auf dem Mac mit den individuellen API-Zugängen bleibt zusätzlich erforderlich.

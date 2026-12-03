@@ -1,0 +1,46 @@
+// FRIDAY Erweiterungszentrum: gemeinsame, nachvollziehbare Schnittstelle zu bestehenden Modulen.
+// Es legt keine parallelen Fachmodule an und führt keine externen Aktionen eigenmächtig aus.
+export const BEREICHE = Object.freeze([
+  { id:"ueberwachung", titel:"Überwachungsmodus", status:"vorhanden", module:["lagezentrum.js","lageplus.js","satelliten.js","wache.js","oeffentlich.js"], funktionen:["Öffentliche Lage- und Ereignisdaten zusammenführen","Satelliten- und Geodaten vergleichen","Eigene Geräte und freigegebene Kameras überwachen","Quellen, Zeitstempel und Unsicherheit ausweisen"], grenzen:["Keine fremden Konten oder Kameras","Keine verdeckte Personenüberwachung","Keine Identifizierung von Personen auf Drittaufnahmen"] },
+  { id:"werkstatt", titel:"3D-Werkstatt", status:"vorhanden", module:["werkstatt.js","engine3d.js","konstruktion.js","bauvorlagen.js","teilebank.js"], funktionen:["Parametrische Baugruppen planen","Bauteile und Verbindungen strukturieren","3D-Modelle und CAD-Workflows vorbereiten","Kollisionen und technische Plausibilität prüfen","Stücklisten und technische Dokumentation erzeugen"], grenzen:["Simulationsergebnisse hängen von Materialdaten und Randbedingungen ab","Sicherheitskritische Bauteile benötigen fachliche Freigabe"] },
+  { id:"handel", titel:"Handelsmodul", status:"vorhanden", module:["marktplus.js","traden.js","revolut-x.js"], funktionen:["Marktdaten und Indikatoren analysieren","Strategien historisch testen","Positionsrisiko und Chance-Risiko-Verhältnis berechnen","Broker-Verbindungen und Orderstatus getrennt überwachen"], grenzen:["Keine Orderausführung durch diesen Rechner","Broker-Verfügbarkeit und Berechtigungen separat prüfen","Kurse können verzögert oder unvollständig sein"] },
+  { id:"recherche", titel:"Informationsintelligenz", status:"vorhanden", module:["forschung.js","lernrecherche.js","quellen.js","oeffentlich.js"], funktionen:["Öffentliche und freigegebene Quellen recherchieren","Quellenqualität und Aktualität dokumentieren","Dokumente vergleichen und zusammenfassen","Widersprüche und fehlende Belege markieren"], grenzen:["Keine Umgehung von Zugangssperren","Unbestätigte Angaben als solche kennzeichnen"] },
+  { id:"system", titel:"Systemintelligenz", status:"vorhanden", module:["cockpit.js","systemarzt.js","agent-hub.js","automationen.js"], funktionen:["Agenten und Aufgaben koordinieren","Systemzustand und Fehler diagnostizieren","Automationen mit Freigabe ausführen","Ergebnisse protokollieren und prüfen"], grenzen:["Destruktive Änderungen benötigen Bestätigung","Geheimnisse bleiben in lokaler Konfiguration"] }
+]);
+const PLAENE = Object.freeze({
+  ueberwachung:[["Auftrag eingrenzen","Gebiet, Zeitraum, erlaubte Datenquellen und gewünschtes Ergebnis festlegen."],["Quellen prüfen","Öffentliche oder ausdrücklich freigegebene Quellen, Lizenz, Aktualität und Abrufgrenzen dokumentieren."],["Daten erfassen","Nur erforderliche Daten abrufen; Quelle und Abrufzeit für jeden Datensatz speichern."],["Analysieren und vergleichen","Zeitliche Veränderungen, räumliche Zusammenhänge und widersprüchliche Angaben getrennt ausweisen."],["Ergebnis sichern","Karte oder Bericht mit Quellen, Unsicherheiten und manueller Prüfliste erstellen."]],
+  werkstatt:[["Anforderungen erfassen","Zweck, Maßstab, Maße, Werkstoffe, Fertigungsverfahren und Detailtiefe festlegen."],["Baugruppen zerlegen","Hauptbaugruppen, Einzelteile, Verbindungen und Schnittstellen definieren."],["Geometrie erzeugen","Parametrische Teile und Baugruppen mit konsistenten Einheiten erstellen."],["Technisch prüfen","Kollisionen, Toleranzen, Bewegungsräume und Randbedingungen prüfen."],["Dokumentieren und exportieren","Stückliste, technische Zeichnungen, Annahmen und unterstützte Exportformate ausgeben."]],
+  handel:[["Markt und Instrument bestimmen","Symbol, Handelsplatz, Währung und Datenzeitpunkt verifizieren."],["Datenqualität prüfen","Kursquelle, Zeitverzug, fehlende Kerzen und Gebührenannahmen dokumentieren."],["Szenarien berechnen","Einstieg, Stop, Ziel, Positionsgröße und Chance-Risiko-Verhältnis berechnen."],["Strategie testen","Backtest mit Gebühren, Slippage und Out-of-sample-Prüfung durchführen."],["Freigabe und Überwachung","Order nur über separat autorisierte Broker-Schnittstelle und mit Risikolimits freigeben."]],
+  recherche:[["Fragestellung präzisieren","Suchbegriffe, Zeitraum, Sprache und erforderliche Belegqualität festlegen."],["Quellen sammeln","Primärquellen bevorzugen und Abrufdatum sowie Lizenzhinweise speichern."],["Belege extrahieren","Aussagen, Zahlen, Definitionen und Fundstellen strukturiert erfassen."],["Abgleich durchführen","Quellen auf Übereinstimmung, Aktualität und Interessenkonflikte vergleichen."],["Bericht erstellen","Ergebnis, Beleglage, offene Fragen und Unsicherheiten getrennt darstellen."]],
+  system:[["Auftrag und Rechte prüfen","Ziel, betroffene Geräte, Berechtigungen und Auswirkungen festlegen."],["Ist-Zustand erfassen","Versionen, Dienste, Ressourcen und relevante Protokolle lesend erfassen."],["Änderung planen","Kleinste sichere Änderung, Rückweg und Prüfkriterien definieren."],["Freigabe einholen","Änderungen mit Außenwirkung oder Datenverlust erst nach Bestätigung ausführen."],["Test und Protokoll","Ergebnis prüfen, Fehler melden und Änderungen nachvollziehbar protokollieren."]]
+});
+export function erweiterungsStatus({version=null,agentOnline=false}={}) {
+  return {name:"FRIDAY Erweiterungszentrum",stand:new Date().toISOString(),version,agentOnline:Boolean(agentOnline),bereiche:BEREICHE.map(b=>({...b,module:[...b.module],funktionen:[...b.funktionen],grenzen:[...b.grenzen]})),hinweis:"Bereich vorhanden bedeutet: zugehörige Code-Module sind in dieser Projektkopie enthalten; externe Konten, APIs, lokale Programme und Geräte müssen separat eingerichtet und geprüft werden."};
+}
+export function erstelleArbeitsplan({bereich,ziel,details=""}={}) {
+  const id=String(bereich||"").trim().toLowerCase(), auftrag=String(ziel||"").trim().slice(0,1200), kontext=String(details||"").trim().slice(0,2400);
+  if(!Object.hasOwn(PLAENE,id)){const e=new Error("Unbekannter Bereich. Erlaubt: ueberwachung, werkstatt, handel, recherche, system.");e.code="BEREICH_UNGUELTIG";throw e;}
+  if(auftrag.length<4){const e=new Error("Bitte beschreibe das Ziel mit mindestens vier Zeichen.");e.code="ZIEL_FEHLT";throw e;}
+  const info=BEREICHE.find(b=>b.id===id);
+  return {id:`plan-${Date.now().toString(36)}`,bereich:id,titel:info.titel,ziel:auftrag,details:kontext,erstellt:new Date().toISOString(),status:"geplant",schritte:PLAENE[id].map(([titel,beschreibung],i)=>({nummer:i+1,titel,beschreibung,status:"offen"})),freigabeNoetig:id==="handel"||id==="system",pruefpunkte:["Quellen und Datenzeitpunkt dokumentieren","Fehler und Unsicherheiten ausweisen","Ergebnis vor produktiver Nutzung prüfen"]};
+}
+const zahl=v=>typeof v==="number"&&Number.isFinite(v);
+function positive(name,v){if(!zahl(v)||v<=0)throw new Error(`${name} muss eine positive Zahl sein.`);}
+export function berechneHandelsrisiko(input={}) {
+  const {kapital,risikoProzent,einstieg,stopp,ziel,gebuehrProzent=0}=input;
+  positive("Kapital",kapital);positive("Risiko-Prozent",risikoProzent);positive("Einstieg",einstieg);positive("Stop",stopp);positive("Ziel",ziel);
+  if(risikoProzent>5)throw new Error("Das Risiko darf höchstens 5 % des Kapitals betragen.");
+  if(!zahl(gebuehrProzent)||gebuehrProzent<0||gebuehrProzent>5)throw new Error("Gebühr muss zwischen 0 und 5 % liegen.");
+  if(einstieg===stopp)throw new Error("Einstieg und Stop müssen verschieden sein.");
+  const richtung=stopp<einstieg?"long":"short";
+  if((richtung==="long"&&ziel<=einstieg)||(richtung==="short"&&ziel>=einstieg))throw new Error("Das Kursziel muss auf der Gewinnseite des Einstiegs liegen.");
+  const risikoBudget=kapital*risikoProzent/100, stopDistanz=Math.abs(einstieg-stopp), zielDistanz=Math.abs(ziel-einstieg), gebuehrFaktor=gebuehrProzent/100;
+  const kostenProEinheit=(einstieg+stopp)*gebuehrFaktor, verlustProEinheit=stopDistanz+kostenProEinheit, menge=risikoBudget/verlustProEinheit;
+  const gebuehrenStop=menge*kostenProEinheit, bruttoVerlust=menge*stopDistanz, gebuehrenZiel=menge*(einstieg+ziel)*gebuehrFaktor, bruttoGewinn=menge*zielDistanz;
+  return {richtung,risikoBudget,menge,positionswert:menge*einstieg,stopDistanzProEinheit:stopDistanz,zielDistanzProEinheit:zielDistanz,stopVerlustGesamt:bruttoVerlust+gebuehrenStop,zielGewinnNetto:bruttoGewinn-gebuehrenZiel,gebuehrenBeiStop:gebuehrenStop,gebuehrenBeiZiel:gebuehrenZiel,chanceRisiko:zielDistanz/verlustProEinheit,risikoProzent,gebuehrProzent,hinweis:"Rechenmodell ohne Slippage, Steuern, Finanzierungskosten oder Mindesthandelsgröße. Keine Order wird erstellt oder gesendet."};
+}
+export function erweiterungsRouten(app,runtime=()=>({})) {
+  app.get("/api/erweiterung/zentrum",(req,res)=>res.json(erweiterungsStatus(typeof runtime==="function"?runtime():runtime)));
+  app.post("/api/erweiterung/plan",(req,res)=>{try{return res.json(erstelleArbeitsplan(req.body||{}));}catch(err){return res.status(400).json({error:err.message,code:err.code||"EINGABE_UNGUELTIG"});}});
+  app.post("/api/erweiterung/handelsrisiko",(req,res)=>{try{return res.json(berechneHandelsrisiko(req.body||{}));}catch(err){return res.status(400).json({error:err.message});}});
+}
