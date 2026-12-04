@@ -399,6 +399,47 @@ export function prognose(v, tage = 20, pfade = 500) {
 
 
 /**
+ * Prüft die Datenbasis eines Markt-Scans. Warnungen bleiben sichtbar;
+ * veraltete/fehlerhafte Werte werden nicht in Rang oder Scan-Mittel aufgenommen.
+ */
+function pruefeMarktdaten(r, symbol, jetzt = Date.now()) {
+  const flags = [];
+  const punkte = Array.isArray(r.verlauf?.punkte) ? r.verlauf.punkte : [];
+  const zeit = Number(r.verlauf?.zeit);
+  const kurs = Number(r.jetzt);
+  const gruppe = r.gruppe || (KRYPTO(symbol) ? "krypto" : "");
+  const maxAlterStunden = gruppe === "krypto" ? 36 : gruppe === "devisen" ? 120 : 168;
+  let blockiert = false;
+  if (!Number.isFinite(kurs) || kurs <= 0) { flags.push("Kurs fehlt oder ist ungültig"); blockiert = true; }
+  if (punkte.length < 2) { flags.push("Zu wenige historische Kurspunkte"); blockiert = true; }
+  if (punkte.some((p) => !Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[4]) || p[4] <= 0)) {
+    flags.push("Ungültige Zeit- oder Kurswerte im Verlauf"); blockiert = true;
+  }
+  if (punkte.length > 1 && punkte.some((p, i) => i > 0 && p[0] <= punkte[i - 1][0])) {
+    flags.push("Zeitstempel sind nicht streng aufsteigend"); blockiert = true;
+  }
+  if (r.verlauf?.veraltet) { flags.push("Quelle lieferte zwischengespeicherte Ersatzdaten"); blockiert = true; }
+  if (!Number.isFinite(zeit) || zeit <= 0) {
+    flags.push("Zeitpunkt der letzten Kursaktualisierung fehlt");
+    blockiert = true;
+  } else {
+    const alterStunden = (jetzt - zeit) / 36e5;
+    if (alterStunden < -2) { flags.push("Zeitstempel liegt ungewöhnlich in der Zukunft"); blockiert = true; }
+    else if (alterStunden > maxAlterStunden) { flags.push(`Kursdaten älter als ${maxAlterStunden} Stunden`); blockiert = true; }
+  }
+  if (!r.quelle) flags.push("Datenquelle nicht angegeben");
+  if (flags.length === 0) flags.push("Keine Auffälligkeit nach Basisprüfung");
+  return {
+    status: blockiert ? "nicht_vergleichbar" : flags[0] === "Keine Auffälligkeit nach Basisprüfung" ? "ok" : "hinweis",
+    vergleichbar: !blockiert,
+    flags,
+    datenalterStunden: Number.isFinite(zeit) && zeit > 0 ? Math.max(0, Math.round(((jetzt - zeit) / 36e5) * 10) / 10) : null,
+    maxAlterStunden,
+    punkteAnzahl: punkte.length,
+  };
+}
+
+/**
  * Schneller Mehrmarkt-Scan für das Dashboard.
  * Nutzt vorhandenen Kurscache/Anfrage-Deduplizierung und begrenzt Parallelität.
  * Der technische Score ist ein Messwert-Mix, ausdrücklich kein Kauf-/Verkaufssignal.
@@ -422,6 +463,7 @@ export async function schnellscan(symbolListe = []) {
           continue;
         }
         const a = r.analyse;
+        const datenqualitaet = pruefeMarktdaten(r, symbol);
         const trendPunkte = a.trend === "aufwärts" ? 100 : a.trend === "abwärts" ? 0 : 50;
         const rsiPunkte = a.rsi == null ? 50 : Math.max(0, Math.min(100, 100 - Math.abs(a.rsi - 50) * 2));
         const lagePunkte = Number.isFinite(a.lage52) ? Math.max(0, Math.min(100, a.lage52)) : 50;
@@ -435,7 +477,7 @@ export async function schnellscan(symbolListe = []) {
           sma: a.sma, schwankungJahr: a.schwankung, maxRueckgang: a.maxRueckgang,
           hoch52: a.hoch52, tief52: a.tief52, lage52: a.lage52,
           score, scoreTeile: { trend: trendPunkte, rsiNeutralitaet: rsiPunkte, lage52: lagePunkte, monatsmomentum: momentum },
-          spark, beobachtet: r.beobachtet,
+          datenqualitaet, spark, beobachtet: r.beobachtet,
           hinweis: "Technischer Vergleichswert, kein Kaufsignal, keine Renditewahrscheinlichkeit und keine Anlageempfehlung.",
         };
       } catch (e) {
@@ -443,7 +485,7 @@ export async function schnellscan(symbolListe = []) {
       }
     }
   }));
-  const gueltigeErgebnisse = ergebnisse.filter((x) => x?.ok);
+  const gueltigeErgebnisse = ergebnisse.filter((x) => x?.ok && x.datenqualitaet?.vergleichbar);
   const mittelwert = gueltigeErgebnisse.length
     ? gueltigeErgebnisse.reduce((summe, x) => summe + x.score, 0) / gueltigeErgebnisse.length
     : null;
@@ -454,7 +496,9 @@ export async function schnellscan(symbolListe = []) {
   });
   return {
     ok: true, abgerufenAm: new Date().toISOString(), anzahl: ergebnisse.length,
-    erfolgreich: gueltigeErgebnisse.length,
+    erfolgreich: ergebnisse.filter((x) => x?.ok).length,
+    vergleichbar: gueltigeErgebnisse.length,
+    mitHinweisen: ergebnisse.filter((x) => x?.ok && !x.datenqualitaet?.vergleichbar).length,
     scanMittelwert: mittelwert == null ? null : Math.round(mittelwert * 10) / 10,
     maerkte: ergebnisse,
     sortierung: "score-absteigend",
