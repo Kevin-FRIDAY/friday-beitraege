@@ -190,6 +190,27 @@
     else if (aktuellerPlan && Date.now() >= pauseBis) aktualisieren();
   });
 
+  // Länderaufträge direkt in die vorhandene Länder-Detailansicht überführen.
+  // Der Server liefert die erkannte Länder-ID; das Lagezentrum rendert die vorhandenen Panels.
+  async function zeigeLandAusAuftrag(plan) {
+    try {
+      const token = localStorage.getItem("friday_token");
+      if (!token) return;
+      const response = await fetch("/api/visual-intelligence/collect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ prompt: plan.auftrag, limit: 60 }),
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!data.erkannt || !data.land?.id || aktuellerPlan !== plan) return;
+      window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: data }));
+      await window.FridayLage?.showCountry?.(data.land.id, { stumm: true });
+      window.setTimeout(aktualisieren, 1200);
+    } catch (error) {
+      console.warn("FRIDAY Länder-Daten konnten nicht automatisch angezeigt werden:", error?.message || error);
+    }
+  }
   window.addEventListener("friday-visual-plan", (event) => {
     const plan = event.detail;
     if (!plan || !Array.isArray(plan.erkannt) || !plan.erkannt.length) return;
@@ -202,7 +223,8 @@
     pauseGrund = "";
     try {
       if (plan.primaer === "welt") {
-        if (!plan.actions?.some((a) => ["weltgeschehen", "welttour"].includes(a)) && !window.FridayLage?.offen?.()) window.FridayLage?.open?.({ stumm: true });
+        if (!plan.actions?.some((a) => ["weltgeschehen", "welttour"].includes(a))) zeigeLandAusAuftrag(plan);
+        else if (!window.FridayLage?.offen?.()) window.FridayLage?.open?.({ stumm: true });
       } else if (plan.primaer === "finanzen") {
         if (!plan.actions?.some((a) => typeof a === "string" && a.startsWith("markt"))) window.FridayMarkt?.open?.();
       } else if (plan.primaer === "werkstatt") {
