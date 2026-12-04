@@ -277,6 +277,15 @@
         const zeile = document.createElement("div");
         zeile.className = "hf-zeile";
         zeile.dataset.title = String(item.titel || "Ergebnis");
+        const bildUrl = sichereHttpUrl(item.bild);
+        if (bildUrl) {
+          const galerie = document.createElement("div");
+          galerie.className = "lage-fotos";
+          const bild = document.createElement("img");
+          bild.src = bildUrl; bild.alt = item.titel || "Vorschaubild"; bild.loading = "lazy"; bild.referrerPolicy = "no-referrer";
+          galerie.appendChild(bild);
+          zeile.appendChild(galerie);
+        }
         const url = sichereHttpUrl(item.url);
         if (url) {
           const link = document.createElement("a");
