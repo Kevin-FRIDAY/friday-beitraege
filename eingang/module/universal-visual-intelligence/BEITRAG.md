@@ -216,3 +216,12 @@ Die Adapter-Regex für Whitespace und HTTP(S)-URLs wurden zusätzlich korrigiert
 - Erfolgreich geprüft wurden die Beitragsregeln (zulässige Pfade, vorhandene BEITRAG.md, Dateigrößen/Binärdateien und Geheimnissuche).
 - Diese Vorprüfung führt ausdrücklich **keine** Node-Unit-Tests und keinen Browser-/Mac-/iPhone-Lauf aus. Die fünf Tests aus `visual-intelligence.test.js` bleiben daher als vorhanden, aber nicht nachweislich ausgeführt gekennzeichnet.
 - Pull Request #19 ist weiterhin offen und laut GitHub derzeit zusammenführbar; das ist keine Freigabe zur Übernahme in die installierte FRIDAY-Hauptanwendung.
+
+
+## Rotationsschutz ergänzt (04.12.2026)
+
+- Eine bereits aktive Nutzerpause bleibt jetzt auch dann bestehen, wenn der sichtbare Feed neu eingesammelt oder aktualisiert wird.
+- Nur „Fortsetzen“ oder ein ausdrücklich neuer Themenauftrag hebt diese Pause auf.
+- Ein manuelles Stoppen bleibt bis zu einem neuen Themenauftrag bestehen.
+- Diese Korrektur betrifft ausschließlich die Steuerlogik; keine CSS-, Layout- oder Designänderungen.
+- Automatischer Wechsel betrifft weiterhin nur Inhalte, die in vorhandenen, sichtbaren FRIDAY-Ansichten bereits vorhanden sind. Ein eigenständiger Abruf neuer externer Medienquellen ist damit noch nicht implementiert.
