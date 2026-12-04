@@ -420,3 +420,13 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Der Sitzungsschlüssel ist ein SHA-256-Hash des Authentifizierungs-Headers. Das eigentliche Bearer-Token wird nicht als Schlüssel in der Auswahltabelle gehalten.
 - Suchtreffer werden vor Anzeige bereinigt, dedupliziert und auf zehn PDFs begrenzt.
 - Unit-Test ergänzt für Abbruchbefehle und die Abgrenzung zu normalen Korrekturen. Die tatsächliche Testausführung muss separat erfolgen.
+
+
+## Gruppierte technische Dokumentenauswertung (04.12.2026)
+
+- Dokumentkennwerte werden zusätzlich in Kategorien gruppiert (z. B. Leistung, Drehmoment, Drehzahl, Maße, Druck, Temperatur und elektrische Werte). Die bisherige flache Kennwertliste bleibt aus Kompatibilitätsgründen erhalten.
+- Jede Gruppierung führt die Originalwerte, Einheit, Dokument, Seite, Quellenname und Textkontext weiter. Doppelte identische Treffer auf derselben Dokumentseite werden innerhalb der Gruppe zusammengeführt.
+- Seitenlisten werden je Kategorie sortiert ausgegeben. Werte aus unterschiedlichen Seiten oder Dokumenten werden nicht zusammengezogen.
+- Die Gruppierung ist keine automatische Einheitenumrechnung und keine technische Freigabe. Unterschiedliche Einheiten bleiben getrennt; die Belege müssen am Originaldokument geprüft werden.
+- Unit-Test ergänzt für Gruppierung, Duplikatbehandlung, Seitenbelege und ungültige Feldnamen. Ausführung der Tests und Mac-End-to-End-Test bleiben offen.
+- Keine CSS-, Layout-, Farb- oder Menüänderungen.
