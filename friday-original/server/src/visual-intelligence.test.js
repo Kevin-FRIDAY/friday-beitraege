@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, erkennePdfAuftrag, waehlePdfKandidat } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -148,4 +148,14 @@ test("PDF-Auswahl löst Nummern und eindeutige Dateinamen auf", () => {
   assert.equal(waehlePdfKandidat(kandidaten, "3"), null);
   assert.equal(waehlePdfKandidat(kandidaten, "unbekannt.pdf"), null);
   assert.equal(waehlePdfKandidat(["/a/Handbuch.pdf", "/b/Handbuch.pdf"], "Handbuch.pdf"), null);
+});
+
+
+test("PDF-Trefferauswahl kann ausdrücklich abgebrochen werden, ohne Korrekturen abzufangen", () => {
+  for (const text of ["Abbrechen", "Auswahl abbrechen", "PDF abbrechen", "Stopp!", "Stop", "Doch nicht", "Vergiss es."]) {
+    assert.equal(istPdfAuswahlAbbruch(text), true, text);
+  }
+  for (const text of ["Nein, ich meinte das andere", "Nummer 2", "Bitte weiter", "Abbrechen später"]) {
+    assert.equal(istPdfAuswahlAbbruch(text), false, text);
+  }
 });
