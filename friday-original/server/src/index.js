@@ -243,6 +243,62 @@ app.post("/api/visual-intelligence/curate", (req, res) => {
   if (items.length > 200) return res.status(413).json({ error: "Maximal 200 Inhalte pro Anfrage." });
   res.json({ items: kuratiereInhalte(items, { limit: req.body?.limit }) });
 });
+
+// Reale Daten aus dem bestehenden Lagezentrum bündeln; keine neue Datenquelle und kein UI-Eingriff.
+app.post("/api/visual-intelligence/collect", asyncRoute(async (req, res) => {
+  const prompt = String(req.body?.prompt || "").slice(0, 1000);
+  const angefragt = String(req.body?.country || "").slice(0, 100);
+  const text = `${angefragt} ${prompt}`.toLocaleLowerCase("de-DE");
+  const country = (angefragt && findCountry(angefragt)) || COUNTRIES
+    .slice()
+    .sort((a, b) => b.name.length - a.name.length)
+    .find((c) => text.includes(c.name.toLocaleLowerCase("de-DE")) || (c.en && text.includes(c.en.toLocaleLowerCase("de-DE"))));
+  if (!country) return res.status(400).json({
+    error: "Für den automatischen Länder-Abruf bitte ein Land eindeutig nennen.",
+    erkannt: false,
+    unterstuetzt: ["Länderprofil", "Schlagzeilen", "Nachrichtenbilder", "Openverse-Fotos", "YouTube-Videos", "öffentliche Webcam-Links"],
+  });
+
+  const [news, newsImages, media, info] = await Promise.all([
+    getCountryNews(country).catch((error) => ({ items: [], fehler: String(error.message || error), stale: false })),
+    getNewsImages(country).catch(() => []),
+    getMedia(country).catch(() => ({ fotos: [], videos: [], webcam: null })),
+    getCountryInfo(country).catch(() => null),
+  ]);
+  const abgerufenAm = new Date().toISOString();
+  const items = [];
+  for (const n of (news.items || [])) items.push({
+    typ: "nachricht", titel: n.title, quelle: n.source || news.quelle || "Google News RSS",
+    url: n.link, datum: n.date, abgerufenAm, veraltet: Boolean(news.stale),
+  });
+  for (const b of (newsImages || [])) items.push({
+    typ: "nachrichtenbild", titel: b.titel || country.name, quelle: b.quelle || "GDELT",
+    url: b.seite || b.bild, bild: b.bild, datum: b.zeit || null, abgerufenAm,
+  });
+  for (const b of (media.fotos || [])) items.push({
+    typ: "foto", titel: b.titel || country.name, quelle: b.quelle || "Openverse",
+    url: b.seite || b.bild, bild: b.bild, autor: b.autor || "", abgerufenAm,
+  });
+  for (const id of (media.videos || [])) items.push({
+    typ: "video", titel: `Video zu ${country.name}`, quelle: "YouTube",
+    url: `https://www.youtube.com/watch?v=${encodeURIComponent(String(id))}`, abgerufenAm,
+  });
+  if (media.webcam?.seite || media.webcam?.embed) items.push({
+    typ: "oeffentliche-webcam", titel: media.webcam.titel || `Öffentliche Webcam: ${country.name}`,
+    quelle: "Windy", url: media.webcam.seite || media.webcam.embed, bild: media.webcam.bild || "", abgerufenAm,
+  });
+  res.json({
+    erkannt: true, land: { id: country.id, name: country.name, flagge: country.flag || "", hauptstadt: country.cap || "", region: country.region || "" },
+    info, items: kuratiereInhalte(items, { limit: req.body?.limit || 60 }),
+    quellenstatus: {
+      nachrichten: news.fehler ? "nicht verfügbar" : (news.stale ? "Cache – möglicherweise veraltet" : "abgerufen"),
+      nachrichtenbilder: (newsImages || []).length ? "abgerufen" : "keine Treffer",
+      medien: (media.fotos || []).length || (media.videos || []).length ? "abgerufen" : "keine Treffer",
+    },
+    abgerufenAm,
+    hinweis: "Öffentliche Quellen. Videos werden als Links geliefert; keine automatische Wiedergabe. Webcam nur als öffentlicher Link, keine Kameraübernahme.",
+  });
+}));
 // Aktivität merken (für automatische Updates nur in ruhigen Momenten).
 app.use("/api", (req, res, next) => { if (req.method !== "GET") markActive(); next(); });
 
