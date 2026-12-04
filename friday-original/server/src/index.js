@@ -260,11 +260,15 @@ function analysiereDokumentText(eingabe = {}) {
   const kennwertGruppen = gruppiereTechnischeKennwerte(kennwerte);
   const auffaelligkeiten = pruefeTechnischeAuffaelligkeiten(kennwerte);
   const nichtErkannteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"].filter((feld) => !new Set(kennwerte.map((x) => x.feld)).has(feld));
-  const bericht = erstelleTechnischenDokumentbericht({ dokument, kennwerte, auffaelligkeiten, nichtErkannteFelder });
+  const abgerufenAm = new Date().toISOString();
+  const bericht = erstelleTechnischenDokumentbericht({
+    dokument, kennwerte, auffaelligkeiten, nichtErkannteFelder, abgerufenAm,
+    seitenGeprueft: seiten.length, zeichenGeprueft: gesamt,
+    extraktionsMethode: eingabe.extraktionsMethode || (eingabe.seiten ? "seitenweiser Dokumenttext / lokaler PDF-OCR-Pfad" : "übergebener Dokumenttext"),
+  });
   const erwarteteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"];
   const gefunden = new Set(kennwerte.map((x) => x.feld));
   const fehlen = erwarteteFelder.filter((feld) => !gefunden.has(feld));
-  const abgerufenAm = new Date().toISOString();
   const items = kennwerte.map((k) => ({
     typ: "technische-dokumentauswertung", titel: dokument, quelle: k.quelle, url: k.url,
     beschreibung: k.kontext, datum: null, kennwerte: [k], abgerufenAm,
