@@ -154,6 +154,41 @@ export function extrahiereTechnischeKennwerte(text, optionen = {}) {
   return treffer;
 }
 
+// Gruppiert gefundene Kennwerte nach technischen Kategorien und bewahrt jeden Seitenbeleg.
+export function gruppiereTechnischeKennwerte(kennwerte) {
+  if (!Array.isArray(kennwerte)) return [];
+  const labels = {
+    leistung: "Leistung", drehmoment: "Drehmoment", drehzahl: "Drehzahl",
+    gewicht: "Masse und Gewicht", laenge: "Länge", breite: "Breite",
+    hoehe: "Höhe", durchmesser: "Durchmesser", druck: "Druck",
+    temperatur: "Temperatur", wirkungsgrad: "Wirkungsgrad",
+    spannung: "Spannung", strom: "Strom",
+  };
+  const gruppen = new Map();
+  for (const eintrag of kennwerte.slice(0, 2400)) {
+    if (!eintrag || !Object.prototype.hasOwnProperty.call(labels, eintrag.feld)) continue;
+    const feld = eintrag.feld;
+    if (!gruppen.has(feld)) gruppen.set(feld, { feld, titel: labels[feld], werte: [] });
+    const gruppe = gruppen.get(feld);
+    const schluessel = [eintrag.wert, eintrag.einheit, eintrag.dokument, eintrag.seite, eintrag.quelle].join("|");
+    if (!gruppe.werte.some((x) => [x.wert, x.einheit, x.dokument, x.seite, x.quelle].join("|") === schluessel)) {
+      gruppe.werte.push({
+        wert: eintrag.wert, einheit: eintrag.einheit,
+        ...(eintrag.dokument ? { dokument: String(eintrag.dokument).slice(0, 160) } : {}),
+        ...(Number.isInteger(eintrag.seite) && eintrag.seite > 0 ? { seite: eintrag.seite } : {}),
+        quelle: String(eintrag.quelle || "Unbekannte Quelle").slice(0, 100),
+        kontext: String(eintrag.kontext || "").slice(0, 240),
+        abrufStatus: "quellentext-hinweis-nicht-verifiziert",
+      });
+    }
+  }
+  return [...gruppen.values()].map((gruppe) => ({
+    ...gruppe,
+    anzahl: gruppe.werte.length,
+    seiten: [...new Set(gruppe.werte.map((x) => x.seite).filter(Number.isInteger))].sort((a, b) => a - b),
+  }));
+}
+
 // Kleine zustandsfreie Rotationshilfe für Browser- oder App-Adapter.
 // Die UI entscheidet selbst, wie der aktuelle Inhalt in bestehenden Elementen angezeigt wird.
 export function naechsterIndex(index, anzahl) {
