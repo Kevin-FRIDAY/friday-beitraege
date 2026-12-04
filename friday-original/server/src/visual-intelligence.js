@@ -126,7 +126,7 @@ export function extrahiereTechnischeKennwerte(text, optionen = {}) {
     ["durchmesser", /(?:durchmesser|diameter)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
     ["druck", /(?:druck|pressure)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(bar|MPa|kPa|Pa)\b/giu],
     ["temperatur", /(?:temperatur|temperature)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(°C|K)\b/giu],
-    ["wirkungsgrad", /(?:wirkungsgrad|efficiency)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%\b/giu],
+    ["wirkungsgrad", /(?:wirkungsgrad|efficiency)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%/giu],
     ["spannung", /(?:nennspannung|spannung|voltage)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kV|V)\b/giu],
     ["strom", /(?:nennstrom|strom|current)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(A)\b/giu],
   ];
