@@ -321,6 +321,10 @@
         panel.appendChild(zeile);
       }
     } else if (profil === "werkstatt") textKnoten(panel, "p", "hf-status", "Keine passenden Recherchetreffer für diesen Auftrag.");
+    if (Array.isArray(data.fehlen) && data.fehlen.length) {
+      const namen = { leistung: "Leistung", drehmoment: "Drehmoment", drehzahl: "Drehzahl", gewicht: "Gewicht/Masse", laenge: "Länge", breite: "Breite", hoehe: "Höhe", durchmesser: "Durchmesser", druck: "Druck", temperatur: "Temperatur", wirkungsgrad: "Wirkungsgrad", spannung: "Spannung", strom: "Strom" };
+      textKnoten(panel, "small", "", `Im übergebenen Text nicht gefunden (keine Aussage über das Produkt): ${data.fehlen.map((x) => namen[x] || x).join(", ")}`);
+    }
     if (data.abgerufenAm) textKnoten(panel, "small", "", `Datenstand: ${new Date(data.abgerufenAm).toLocaleString("de-DE")}`);
     if (data.hinweis) textKnoten(panel, "small", "", data.hinweis);
     window.setTimeout(aktualisieren, 150);
