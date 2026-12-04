@@ -56,3 +56,10 @@ test("Vergleich ignoriert gefährliche Feldnamen und begrenzt die Ausgabe", () =
   assert.equal(v.zeilen.length, 40);
   assert.equal(v.zusammenfassung.gleich, 1);
 });
+
+
+test("Vergleichsauftrag wird als Länderprofil erkannt", () => {
+  const p = erstellePlan("Vergleiche Deutschland mit Japan");
+  assert.equal(p.primaer, "welt");
+  assert.equal(p.sicherheit.keineEchtgeldaktionen, true);
+});
