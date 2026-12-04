@@ -312,6 +312,8 @@
           for (const k of item.kennwerte.slice(0, 12)) {
             const namen = { leistung: "Leistung", drehmoment: "Drehmoment", drehzahl: "Drehzahl", gewicht: "Gewicht/Masse", laenge: "Länge", breite: "Breite", hoehe: "Höhe", durchmesser: "Durchmesser", druck: "Druck", temperatur: "Temperatur", wirkungsgrad: "Wirkungsgrad", spannung: "Spannung", strom: "Strom" };
             textKnoten(zeile, "small", "", `${namen[k.feld] || k.feld}: ${k.wert} ${k.einheit} · ${k.abrufStatus === "quellentext-hinweis-nicht-verifiziert" ? "Hinweis aus Abstract, nicht verifiziert" : "Quellenstatus prüfen"}`);
+            if (k.seite) textKnoten(zeile, "small", "", `Dokumentseite: ${k.seite}`);
+            if (k.dokument) textKnoten(zeile, "small", "", `Dokument: ${String(k.dokument).slice(0, 160)}`);
             if (k.kontext) textKnoten(zeile, "small", "", `Textbeleg: „${String(k.kontext).slice(0, 200)}“`);
           }
         }
