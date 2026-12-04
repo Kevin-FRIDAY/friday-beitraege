@@ -84,6 +84,54 @@
     return feed;
   }
 
+  // Sichtbarer Renderer: nutzt ausschließlich bereits vorhandene Kacheln/Thumbs.
+  // Keine neuen DOM-Flächen, Klassen-Styles oder Autoplay-Aktionen werden erzeugt.
+  function zeigeElement(item) {
+    if (!item) return;
+    const url = item.url;
+    if (!url) return;
+    const kandidaten = [...document.querySelectorAll("img[src], video[src], a[href]")];
+    const el = kandidaten.find((node) => (node.currentSrc || node.src || node.href || "") === url);
+    if (!el || !el.isConnected) return;
+    const bildKachel = el.closest(".lz-ph");
+    if (bildKachel) {
+      const galerie = bildKachel.parentElement;
+      if (galerie) {
+        galerie.querySelectorAll(".lz-ph").forEach((node) => node.classList.remove("big"));
+        bildKachel.classList.add("big");
+      }
+      return;
+    }
+    const videoThumb = el.closest(".lz-thumb");
+    if (videoThumb) {
+      const gruppe = videoThumb.parentElement;
+      gruppe?.querySelectorAll(".lz-thumb").forEach((node) => node.classList.toggle("on", node === videoThumb));
+      // Nur Vorschau markieren. Videos/Kameras werden niemals ungefragt gestartet.
+      return;
+    }
+    const link = el.closest("a[href]");
+    if (link) link.setAttribute("aria-current", "true");
+  }
+  window.addEventListener("friday-visual-item", (event) => {
+    const item = event.detail?.item;
+    if (!item) return;
+    zeigeElement(item);
+  });
+  window.addEventListener("friday-visual-feed", (event) => {
+    const items = event.detail?.items || [];
+    // Der bestehende Länder-Bilderbereich ist die erste echte Medienfläche.
+    // Nur sichtbare Bildkacheln werden als Rotationsziele akzeptiert.
+    const galerie = document.querySelector("#lage-images");
+    if (galerie && sichtbar(galerie)) {
+      const urls = new Set([...galerie.querySelectorAll("img[src]")].map((img) => img.currentSrc || img.src));
+      const passende = items.filter((item) => item.typ === "bild" && urls.has(item.url));
+      if (passende.length) {
+        feed = passende;
+        feedIndex = -1;
+      }
+    }
+  });
+
   // Jede echte Nutzerinteraktion hält die automatische Weiterwahl an.
   ["pointerdown", "keydown", "focusin", "touchstart"].forEach((name) =>
     document.addEventListener(name, () => { if (timer) pausieren(name); }, true));
