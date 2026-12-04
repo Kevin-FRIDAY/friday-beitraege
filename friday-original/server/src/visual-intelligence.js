@@ -248,6 +248,32 @@ export function erstelleTechnischenDokumentbericht(eingabe = {}) {
     nichtErkannteKategorien: nichtErkannt.map((f) => ({ feld: f, titel: labels[f] })),
     hinweisZuFehlendenAngaben: "Nicht erkannte Kategorien sind keine festgestellten Fehler und nicht automatisch Pflichtangaben. Ob sie benötigt werden, hängt von Bauteil, Einsatz und Herstellerdokumentation ab.",
     rueckfragen: fragen.slice(0, 20),
+    protokoll: {
+      status: "vorlaeufige-dokumentauswertung",
+      erstelltAm: typeof eingabe.abgerufenAm === "string" ? eingabe.abgerufenAm.slice(0, 40) : null,
+      extraktion: {
+        seitenGeprueft: Number.isInteger(eingabe.seitenGeprueft) ? Math.max(0, eingabe.seitenGeprueft) : null,
+        zeichenGeprueft: Number.isInteger(eingabe.zeichenGeprueft) ? Math.max(0, eingabe.zeichenGeprueft) : null,
+        methode: String(eingabe.extraktionsMethode || "nicht angegeben").slice(0, 100),
+      },
+      messwerte: kennwerte.map((x) => ({
+        feld: x.feld, titel: labels[x.feld] || x.feld,
+        wert: x.wert, einheit: String(x.einheit || "").slice(0, 24),
+        ...(Number.isInteger(x.seite) && x.seite > 0 ? { seite: x.seite } : {}),
+        dokument: String(x.dokument || eingabe.dokument || "").slice(0, 160),
+        quelle: String(x.quelle || "").slice(0, 120),
+        kontext: String(x.kontext || "").slice(0, 300),
+      })),
+      pruefhinweise: auffaelligkeiten.map((a) => ({
+        typ: String(a.typ || "pruefen").slice(0, 60),
+        feld: String(a.feld || "").slice(0, 40),
+        meldung: String(a.meldung || "").slice(0, 400),
+        belege: Array.isArray(a.belege) ? a.belege.slice(0, 12) : [],
+      })),
+      offeneRueckfragen: fragen.slice(0, 20),
+      nichtErkannteKategorien: nichtErkannt.map((f) => ({ feld: f, titel: labels[f] })),
+      pruefumfang: "Nur erkannte Textstellen und die übergebenen Dokumentseiten; keine vollständige technische Validierung.",
+    },
     grenzen: [
       "Der Bericht beruht ausschließlich auf eindeutig beschrifteten Texttreffern.",
       "Nicht erkannte Angaben können im Dokument vorhanden sein, aber durch Layout oder OCR übersehen worden sein.",
