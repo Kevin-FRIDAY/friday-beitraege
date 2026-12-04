@@ -108,6 +108,50 @@ function vergleichWert(value) {
   if (value && typeof value === "object") return "[strukturierter Wert – nicht automatisch aufgelöst]";
   return null;
 }
+// Extrahiert nur explizit beschriftete Messwerte aus übergebenem Quellentext.
+// Jeder Treffer behält den Originalausschnitt; das ist ein Recherchehinweis, keine Freigabe.
+export function extrahiereTechnischeKennwerte(text, optionen = {}) {
+  const quelle = String(optionen.quelle || "Unbekannte Quelle").slice(0, 100);
+  const url = /^https?:\/\/\S+$/i.test(String(optionen.url || "")) ? String(optionen.url).slice(0, 500) : "";
+  const roh = String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 5000);
+  if (!roh) return [];
+  const definitionen = [
+    ["leistung", /(?:nennleistung|leistung|rated\s+power|power)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kW|W|PS|hp)\b/giu],
+    ["drehmoment", /(?:drehmoment|torque)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(Nm|N·m)\b/giu],
+    ["drehzahl", /(?:nenndrehzahl|drehzahl|rotational\s+speed|speed)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(rpm|1\/min|min-1)\b/giu],
+    ["gewicht", /(?:gewicht|masse|weight|mass)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kg|g|t)\b/giu],
+    ["laenge", /(?:länge|laenge|length)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["breite", /(?:breite|width)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["hoehe", /(?:höhe|hoehe|height)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["durchmesser", /(?:durchmesser|diameter)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["druck", /(?:druck|pressure)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(bar|MPa|kPa|Pa)\b/giu],
+    ["temperatur", /(?:temperatur|temperature)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(°C|K)\b/giu],
+    ["wirkungsgrad", /(?:wirkungsgrad|efficiency)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%\b/giu],
+    ["spannung", /(?:nennspannung|spannung|voltage)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kV|V)\b/giu],
+    ["strom", /(?:nennstrom|strom|current)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(A)\b/giu],
+  ];
+  const treffer = [];
+  for (const [feld, regex] of definitionen) {
+    for (const match of roh.matchAll(regex)) {
+      const zahl = Number(String(match[1]).replace(",", "."));
+      if (!Number.isFinite(zahl) || Math.abs(zahl) > 1e12) continue;
+      const index = match.index ?? 0;
+      treffer.push({
+        feld,
+        wert: zahl,
+        einheit: match[2],
+        original: match[0].slice(0, 180),
+        quelle,
+        url,
+        abrufStatus: "quellentext-hinweis-nicht-verifiziert",
+        kontext: roh.slice(Math.max(0, index - 90), Math.min(roh.length, index + match[0].length + 90)).slice(0, 240),
+      });
+      if (treffer.length >= 30) return treffer;
+    }
+  }
+  return treffer;
+}
+
 // Kleine zustandsfreie Rotationshilfe für Browser- oder App-Adapter.
 // Die UI entscheidet selbst, wie der aktuelle Inhalt in bestehenden Elementen angezeigt wird.
 export function naechsterIndex(index, anzahl) {
