@@ -200,6 +200,8 @@ Neu ergänzt ist `POST /api/visual-intelligence/collect-domain`. Das Dashboard r
 - **Fahrzeuge:** liest das vorhandene Fahrzeug-Logbuch und gibt nur Fahrzeugname, Wartungstermine, Verbrauch und Reifentipp weiter; Kennzeichen und Tankhistorie werden nicht in den visuellen Feed kopiert. Für ausdrücklich passende Hersteller-/Modellrecherche kann die vorhandene NHTSA-vPIC-Suche genutzt werden (US-Datenbank, daher nicht für alle europäischen Modelle geeignet).
 - **Smart Home/Apps:** liest die vorhandenen Verbindungsstatus der Dienste. Keine Geräte, Lichter, Türen oder Apps werden gesteuert oder gestartet.
 
+**Korrektur am Renderer:** Der Fahrzeugverbrauch wird jetzt aus dem strukturierten Logbuchwert lesbar als l/100 km, Berechnungsstrecke und – falls vorhanden – Kosten je 100 km ausgegeben. Ein automatisch erzeugter leerer Platzhalter „Mein Auto“ wird nicht mehr als tatsächlich eingetragenes Fahrzeug ausgegeben; bei leerem Logbuch erscheint ein eindeutiger Hinweis.
+
 **Begrenzung:** Die Datenpakete werden als Ereignis bereitgestellt; ein eigener universeller Karten-/Diagramm-Renderer, der diese neuen Pakete in jedem Bereich sichtbar darstellt, ist noch nicht fertig. Die bestehenden Bereichsfenster öffnen weiterhin über ihre bisherigen Funktionen. Markt-Radar Plus bleibt durch die bestehende Freigabe geschützt. Laufzeit- und Geräteprüfungen stehen noch aus.
 
 ## Weitere Integrationsschritte
