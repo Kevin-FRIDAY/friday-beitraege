@@ -430,3 +430,12 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Die Gruppierung ist keine automatische Einheitenumrechnung und keine technische Freigabe. Unterschiedliche Einheiten bleiben getrennt; die Belege müssen am Originaldokument geprüft werden.
 - Unit-Test ergänzt für Gruppierung, Duplikatbehandlung, Seitenbelege und ungültige Feldnamen. Ausführung der Tests und Mac-End-to-End-Test bleiben offen.
 - Keine CSS-, Layout-, Farb- oder Menüänderungen.
+
+
+## Technischer Dokumentenvergleich (04.12.2026)
+
+- Neuer authentifizierter Endpunkt `POST /api/visual-intelligence/compare-documents` vergleicht zwei bereits ausgewertete Dokumentanalysen. Er sucht keine Dateien und lädt keine PDFs hoch.
+- Kategorien werden gegenübergestellt; Status: gleich, unterschiedlich oder nicht verfügbar. Werte behalten Dokumentname, Einheit, Seitenzahl, Quelle und Textkontext.
+- Eine numerische Differenz wird nur ausgewiesen, wenn pro Seite genau ein Zahlenwert derselben Kategorie vorliegt und beide dieselbe Einheit haben. Es findet keine automatische Einheitenumrechnung statt.
+- Mehrfachwerte bleiben als Listen sichtbar und werden nicht willkürlich zu einem Einzelwert verdichtet. Je Dokument maximal 2.400 Belege.
+- Unit-Test ergänzt für Seitenbelege, fehlende Werte und Einheiten-Sperre. Testausführung und Mac-End-to-End-Test sind noch offen.
