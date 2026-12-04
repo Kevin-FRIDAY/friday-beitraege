@@ -244,12 +244,36 @@ app.post("/api/visual-intelligence/plan", (req, res) => {
 // Es werden ausschließlich Länder aufgelöst, die der vorhandene Länder-Katalog eindeutig kennt.
 app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res) => {
   const prompt = String(req.body?.prompt || "").trim().slice(0, 500);
-  const match = prompt.match(/(?:vergleiche?|gegenüberstellung)\s+(.+?)\s+(?:mit|und|gegenüber|gegen)\s+(.+?)(?:[.!?]|$)/i);
-  if (!match) return res.status(400).json({ erkannt: false, error: "Bitte zwei eindeutig benannte Länder nennen, zum Beispiel: Vergleiche Deutschland mit Japan." });
+  const paar = parseVergleichsAuftrag(prompt);
+  if (!paar) return res.status(400).json({ erkannt: false, error: "Bitte zwei eindeutig benannte Objekte nennen, zum Beispiel: Vergleiche Deutschland mit Japan oder zwei Fahrzeuge aus deinem FRIDAY-Logbuch." });
+  // Exakter Abgleich mit Fahrzeugen aus dem eigenen FRIDAY-Logbuch.
+  // Kennzeichen und Tankhistorie bleiben außerhalb des visuellen Vergleichs.
+  const garage = fahrzeugStand().filter((a) => a.name && a.name !== "Mein Auto");
+  const sucheFahrzeug = (name) => {
+    const treffer = garage.filter((a) => a.name.trim().toLocaleLowerCase("de-DE") === name.trim().toLocaleLowerCase("de-DE"));
+    return treffer.length === 1 ? treffer[0] : null;
+  };
+  const linksAuto = sucheFahrzeug(paar.links);
+  const rechtsAuto = sucheFahrzeug(paar.rechts);
+  if (linksAuto && rechtsAuto && linksAuto.id !== rechtsAuto.id) {
+    const fahrzeugDaten = (a) => {
+      const daten = { verbrauch_l100km: a.verbrauch?.l100 ?? null, berechnungsstrecke_km: a.verbrauch?.km ?? null, reifenhinweis: a.reifenTipp || null };
+      for (const [key, value] of Object.entries(a.termine || {})) {
+        daten[`termin_${key}_datum`] = value?.datum || null;
+        daten[`termin_${key}_tage`] = Number.isFinite(value?.tage) ? value.tage : null;
+      }
+      return daten;
+    };
+    const links = fahrzeugDaten(linksAuto);
+    const rechts = fahrzeugDaten(rechtsAuto);
+    const felder = [...new Set([...Object.keys(links), ...Object.keys(rechts)])];
+    const vergleich = erstelleVergleich(links, rechts, { felder, titelLinks: linksAuto.name, titelRechts: rechtsAuto.name });
+    return res.json({ erkannt: true, profil: "fahrzeuge", typ: "fahrzeugvergleich", links: { name: linksAuto.name }, rechts: { name: rechtsAuto.name }, vergleich, abgerufenAm: new Date().toISOString(), hinweis: "Verglichen werden ausschließlich Wartungs- und Verbrauchsdaten aus deinem FRIDAY-Fahrzeug-Logbuch. Kennzeichen und Tankhistorie werden nicht angezeigt. Fehlende Daten werden nicht geschätzt." });
+  }
   const linksLand = findeLand(match[1].trim());
   const rechtsLand = findeLand(match[2].trim());
   if (!linksLand || !rechtsLand || linksLand.id === rechtsLand.id) {
-    return res.status(400).json({ erkannt: false, error: "Beide Länder müssen eindeutig und unterschiedlich erkannt werden. Dieser automatische Adapter unterstützt derzeit Länder-Vergleiche." });
+    return res.status(400).json({ erkannt: false, error: "Beide Länder müssen eindeutig und unterschiedlich erkannt werden. Bitte zwei unterschiedliche Länder aus dem Länder-Katalog oder zwei eindeutig benannte Fahrzeuge aus deinem FRIDAY-Logbuch angeben. Unbekannte Objekte werden nicht geraten." });
   }
   const [links, rechts] = await Promise.all([getLandInfo(linksLand), getLandInfo(rechtsLand)]);
   const felder = ["hauptstadt", "region", "waehrung", "einwohner", "luft", "lat", "lon"];
