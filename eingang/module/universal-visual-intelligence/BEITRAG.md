@@ -195,7 +195,16 @@ Der Dashboard-Adapter wurde weiter ausgebaut und verwendet weiterhin ausschließ
 - **Markt:** Bereits sichtbare Kurszeilen mit `data-sym` werden als aktuelles Rotationsziel markiert. Es werden weder Charts manipuliert noch Kauf-/Verkaufsaktionen ausgelöst.
 - **3D-Werkstatt:** Vorhandene Projektkarten `.e3d-pkarte` können als aktuelles Ziel markiert werden. Es werden keine Modelle neu gerechnet, keine Dateien geöffnet und keine CAD-Aktionen ausgelöst.
 - **App-Zentrale:** Vorhandene App-Kacheln `.az-kachel[data-app]` werden markiert; Apps werden nicht automatisch gestartet oder externe Links geöffnet.
-- **Fahrzeuge:** Der vorhandene Kontext-Event `friday-vehicle-context` bleibt bestehen. Ein eigener Fahrzeug-Renderer ist noch nicht fertig, da die konkreten Fahrzeug-DOM-Ziele nicht zuverlässig bestätigt sind.
+- **Fahrzeuge:** Der vorhandene Kontext-Event `friday-vehicle-context` bleibt bestehen. Zusätzlich werden im geöffneten Auto-Studio die sichtbaren Modellkarten der Modellreihe (`#as-reihe-inhalt li[data-i]`) eingesammelt und das aktuelle Modell über `aria-current` markiert. Es wird kein Modell automatisch geöffnet oder umgeschaltet; die Auswahl bleibt beim Nutzer.
 - **Welt:** Die bestehende Länder-Bildergalerie und Video-Thumbs bleiben angebunden; Videos werden nicht automatisch abgespielt.
 
 Die Adapter-Regex für Whitespace und HTTP(S)-URLs wurden zusätzlich korrigiert. Diese Änderungen sind noch nicht durch einen echten Browserlauf oder Mac-/iPhone-Test bestätigt. Die fünf Unit-Tests sind vorhanden, ihre Ausführung ist weiterhin offen.
+
+
+## Fahrzeug-Renderer ergänzt (04.12.2026)
+
+- Die tatsächlichen DOM-Ziele wurden in `autostudio.js` geprüft: `#autostudio`, `#as-reihe-inhalt` und `li[data-i]`.
+- Der Sammler berücksichtigt jetzt nur sichtbare Elemente und kann die Modellkarten der geöffneten Auto-Modellreihe als `fahrzeug-modell` erfassen.
+- Die automatische Rotation markiert die aktuelle Modellkarte mit `aria-current`; sie startet keine Fahrzeugansicht, ändert keine Konfiguration und löst keine Aktionen aus.
+- Markt- und 3D-Ziele wurden ebenfalls anhand der vorhandenen Implementierung gegengeprüft (`.mx-zeile[data-sym]` und `.e3d-pkarte`).
+- Laufzeittests und Mac-/iPhone-Regressionstests sind weiterhin offen.
