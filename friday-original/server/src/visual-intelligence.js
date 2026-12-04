@@ -189,6 +189,74 @@ export function gruppiereTechnischeKennwerte(kennwerte) {
   }));
 }
 
+// Erstellt einen Bericht nur aus extrahierten Kennwerten und belegten Auffälligkeiten.
+export function erstelleTechnischenDokumentbericht(eingabe = {}) {
+  const kennwerte = Array.isArray(eingabe.kennwerte) ? eingabe.kennwerte.slice(0, 2400) : [];
+  const auffaelligkeiten = Array.isArray(eingabe.auffaelligkeiten) ? eingabe.auffaelligkeiten.slice(0, 80) : [];
+  const labels = {
+    leistung: "Leistung", drehmoment: "Drehmoment", drehzahl: "Drehzahl",
+    gewicht: "Masse und Gewicht", laenge: "Länge", breite: "Breite",
+    hoehe: "Höhe", durchmesser: "Durchmesser", druck: "Druck",
+    temperatur: "Temperatur", wirkungsgrad: "Wirkungsgrad",
+    spannung: "Spannung", strom: "Strom",
+  };
+  const gefunden = [...new Set(kennwerte.map((x) => x?.feld).filter((f) =>
+    Object.prototype.hasOwnProperty.call(labels, f)
+  ))];
+  const nichtErkannt = Array.isArray(eingabe.nichtErkannteFelder)
+    ? eingabe.nichtErkannteFelder.filter((f) => Object.prototype.hasOwnProperty.call(labels, f))
+    : [];
+  const fragen = [];
+  for (const a of auffaelligkeiten) {
+    if (a?.typ === "einheiten-gemischt") fragen.push({
+      typ: a.typ, feld: a.feld,
+      frage: "Beziehen sich die Angaben auf dieselbe Variante und denselben Messzustand, und welche Einheit ist maßgeblich?",
+      belege: Array.isArray(a.belege) ? a.belege.slice(0, 12) : [],
+    });
+    else if (a?.typ === "widerspruechliche-angaben") fragen.push({
+      typ: a.typ, feld: a.feld,
+      frage: "Sind die unterschiedlichen Werte Varianten-, Nenn-, Maximal- oder Betriebswerte, oder liegt ein Dokumentwiderspruch vor?",
+      belege: Array.isArray(a.belege) ? a.belege.slice(0, 12) : [],
+    });
+    else if (a?.typ === "prozentbereich-auffaellig") fragen.push({
+      typ: a.typ, feld: a.feld,
+      frage: "Welche Definition und welcher Messbezug gelten für diesen Prozentwert?",
+      belege: Array.isArray(a.belege) ? a.belege.slice(0, 12) : [],
+    });
+    else if (a?.typ === "negativer-wert") fragen.push({
+      typ: a.typ, feld: a.feld,
+      frage: "Ist das Vorzeichen durch Messrichtung, Bezugssystem oder OCR-Erkennung erklärbar?",
+      belege: Array.isArray(a.belege) ? a.belege.slice(0, 12) : [],
+    });
+  }
+  return {
+    dokument: String(eingabe.dokument || "Technisches Dokument").slice(0, 160),
+    kurzueberblick: {
+      erkannteKategorien: gefunden.map((f) => ({ feld: f, titel: labels[f] })),
+      anzahlKennwertBelege: kennwerte.length,
+      anzahlPruefhinweise: auffaelligkeiten.length,
+      anzahlOffenerRueckfragen: fragen.length,
+    },
+    auffaelligkeiten: auffaelligkeiten.map((a) => ({
+      typ: String(a.typ || "pruefen").slice(0, 60),
+      feld: String(a.feld || "").slice(0, 40),
+      titel: String(a.titel || labels[a.feld] || "Prüfhinweis").slice(0, 80),
+      schwere: "manuell-pruefen",
+      meldung: String(a.meldung || "Originalangabe prüfen.").slice(0, 400),
+      belege: Array.isArray(a.belege) ? a.belege.slice(0, 12) : [],
+    })),
+    nichtErkannteKategorien: nichtErkannt.map((f) => ({ feld: f, titel: labels[f] })),
+    hinweisZuFehlendenAngaben: "Nicht erkannte Kategorien sind keine festgestellten Fehler und nicht automatisch Pflichtangaben. Ob sie benötigt werden, hängt von Bauteil, Einsatz und Herstellerdokumentation ab.",
+    rueckfragen: fragen.slice(0, 20),
+    grenzen: [
+      "Der Bericht beruht ausschließlich auf eindeutig beschrifteten Texttreffern.",
+      "Nicht erkannte Angaben können im Dokument vorhanden sein, aber durch Layout oder OCR übersehen worden sein.",
+      "Es werden keine Sicherheitsfreigaben, Defektdiagnosen oder herstellerspezifischen Grenzwerte abgeleitet.",
+      "Originalseiten und aktuelle Herstellerunterlagen müssen geprüft werden.",
+    ],
+  };
+}
+
 // Markiert nachvollziehbare Auffälligkeiten, ohne technische Grenzwerte zu erfinden.
 export function pruefeTechnischeAuffaelligkeiten(kennwerte = []) {
   if (!Array.isArray(kennwerte)) return [];
