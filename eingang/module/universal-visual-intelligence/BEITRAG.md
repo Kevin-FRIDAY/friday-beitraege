@@ -177,6 +177,20 @@ Der Aufruf benötigt ein eindeutig genanntes Land im Feld `country` oder im Feld
 
 **Bewusste Begrenzung:** Dies ist zunächst ein echter Länder-Datenadapter, kein universeller Abruf für alle sechs Profile. Markt-, Werkstatt-, Fahrzeug- und Smart-Home-Daten werden damit noch nicht automatisch abgefragt. Für diese Bereiche müssen die konkreten bestehenden Modul-Schnittstellen separat geprüft und angebunden werden. Tests und Laufzeitprüfung dieses neuen Endpunkts sind noch offen.
 
+## Universeller Ergebnis-Renderer (Funktionsausbau)
+
+Neu: Der Browser hört auf `friday-visual-collected` und stellt die Datenpakete in den bereits vorhandenen Bereichsfenstern dar:
+- Finanzen: Marktname, Kurs, Tagesveränderung, Trend und Quellenlink im vorhandenen Marktfenster.
+- Werkstatt: technische Recherchetreffer mit Beschreibung, Quelle und Lizenz-/Metadaten im bestehenden Werkstattfenster.
+- Fahrzeuge: Wartungstermine, Verbrauch und Reifentipp aus dem vorhandenen Fahrzeug-Logbuch; keine Kennzeichen oder Tankhistorie.
+- Smart Home/Apps: Verbindungsstatus der Dienste in der bestehenden App-Zentrale.
+- Jede Ergebniszeile erhält einen Titel und kann von der bestehenden automatischen Rotation ausgewählt werden. Externe Links öffnen ausdrücklich erst nach Nutzerklick in einem neuen Tab; keine Medien-Autoplay-Aktion.
+- Der Renderer nutzt vorhandene FRIDAY-Klassen und erzeugt keine neuen CSS-Regeln. Die bestehenden Bereichsfenster werden weiterverwendet.
+
+Zusätzliche Korrektur: `marktplus.findeMarkt()` liefert einen Trefferwrapper mit `m`; der Adapter verwendet nun dessen `m.symbol` und `m.name`, damit die Kursabfrage den tatsächlichen Katalogeintrag erhält.
+
+**Grenzen:** Welt-/Länderinhalte werden weiterhin durch das vorhandene Lagezentrum dargestellt. Für Überwachung wird kein allgemeiner Sammel-/Anzeigeadapter angelegt; Kamera- und Wachdaten bleiben ausschließlich im ausdrücklich geöffneten, autorisierten Überwachungsbereich. Neue Datenpakete sind noch nicht auf einem laufenden Mac/iPhone geprüft. Der Renderer erzeugt keine neuen 3D-Modelle, führt keine CAD-Aufträge aus, und steuert weder Smart-Home-Geräte noch Finanztransaktionen.
+
 ## Read-only Datenadapter für die weiteren Profile
 
 Neu ergänzt ist `POST /api/visual-intelligence/collect-domain`. Das Dashboard ruft den Endpunkt bei den Profilen Finanzen, Werkstatt, Fahrzeuge und Smart Home/Apps auf und sendet das Ergebnis als `friday-visual-collected`-Ereignis an vorhandene Module.
