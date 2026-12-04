@@ -505,5 +505,24 @@
       if (!response.ok) throw new Error(result.error || "Vergleich fehlgeschlagen.");
       return result;
     },
+    async dokumentTextAuswerten(eingabe = {}) {
+      const token = localStorage.getItem("friday_token");
+      if (!token) throw new Error("FRIDAY-Anmeldung fehlt.");
+      const response = await fetch("/api/visual-intelligence/extract-document", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({
+          dokument: eingabe.dokument,
+          quelle: eingabe.quelle,
+          url: eingabe.url,
+          text: eingabe.text,
+          seiten: eingabe.seiten,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Dokumentauswertung fehlgeschlagen.");
+      window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: result }));
+      return result;
+    },
   };
 })();
