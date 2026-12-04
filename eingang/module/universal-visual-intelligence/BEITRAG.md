@@ -463,3 +463,12 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Der strukturierte Bericht enthält nun ein zusammenhängendes, vorläufiges Prüfprotokoll: Extraktionsumfang (Seiten/Zeichen/Methode), alle erkannten Kennwerte mit Originalkontext und Seitenbeleg, Auffälligkeiten samt Belegen, Rückfragen und nicht erkannte Kategorien.
 - Das Protokoll kennzeichnet ausdrücklich seinen begrenzten Prüfumfang. Es ist keine vollständige technische Validierung und ersetzt weder Originalunterlagen noch Herstellerfreigaben.
 - Ein zusätzlicher Unit-Test prüft die Protokollstruktur und die Erhaltung der Seiten- und Textbelege. Testausführung sowie Mac-/OCR-Praxistest bleiben offen.
+
+
+## Dokumentübergreifende technische Gesamtübersicht (05.12.2026)
+
+- Neuer authentifizierter Endpunkt `POST /api/visual-intelligence/overview-documents`: verarbeitet ausschließlich zuvor ausgewertete Dokumentobjekte; keine Dateisuche, kein Upload und kein Öffnen von Dateien.
+- Unterstützt 2 bis 20 Dokumentanalysen, maximal 2.400 Kennwertbelege pro Dokument und 4.800 insgesamt. Es werden nur bekannte technische Kategorien und endliche Zahlenwerte übernommen.
+- Führt Messwerte nach Kategorien zusammen und erhält Dokument-, Seiten-, Quellen- und Kontextbelege.
+- Dokumentübergreifende Abweichungen werden als manuelle Prüfhinweise gekennzeichnet. Unterschiedliche Varianten, Baujahre oder Betriebsbedingungen können Unterschiede erklären; kein automatischer Fehlerbefund.
+- Keine Einheitenumrechnung, keine automatische Gleichsetzung von Modellen und keine Sicherheitsfreigabe. Zwei Unit-Tests ergänzt; Ausführung und Mac-End-to-End-Test bleiben offen.
