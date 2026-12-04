@@ -250,6 +250,9 @@
     textKnoten(panel, "h3", "", titel);
     textKnoten(panel, "p", "hf-status", data.status || "Daten abgerufen");
     const d = data.daten || {};
+    if (profil === "werkstatt" && d.quellenstatus) {
+      for (const [quelle, status] of Object.entries(d.quellenstatus)) textKnoten(panel, "small", "", `Quelle ${quelle}: ${status}`);
+    }
     if (profil === "finanzen" && d.symbol) {
       textKnoten(panel, "p", "hf-zeile", `${d.name || d.symbol} · ${d.kurs ?? "–"} ${d.waehrung || ""}`);
       if (d.veraenderung != null) textKnoten(panel, "p", "hf-zeile", `Tagesveränderung: ${Number(d.veraenderung).toLocaleString("de-DE", { maximumFractionDigits: 2 })} %`);
@@ -482,7 +485,7 @@
       const response = await fetch("/api/visual-intelligence/compare", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ links, rechts, felder: optionen.felder, titelLinks: optionen.titelLinks, titelRechts: optionen.titelRechts }),
+        body: JSON.stringify({ links, rechts, felder: optionen.felder, einheiten: optionen.einheiten, titelLinks: optionen.titelLinks, titelRechts: optionen.titelRechts }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Vergleich fehlgeschlagen.");
