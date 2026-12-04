@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, analysiereMoeglicheTechnischeUrsachen, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, analysiereMoeglicheTechnischeUrsachen, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erstelleTechnischePruefcheckliste, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -344,4 +344,23 @@ test("Technische Gesamtübersicht enthält Prüfhinweise und vorsichtige Ursache
   ]);
   assert.equal(result.technischePruefhinweise.some((x) => x.typ === "widerspruechliche-angaben"), true);
   assert.equal(result.ursachenanalyse.faelle.length > 0, true);
+});
+
+
+test("Technische Prüfcheckliste erzeugt belegte, offene Prüfpunkte ohne Freigabeaussage", () => {
+  const result = erstelleTechnischePruefcheckliste([
+    { typ: "widerspruechliche-angaben", titel: "Leistung", belege: [{ wert: 50, einheit: "kW", dokument: "A.pdf", seite: 2, kontext: "Nennleistung" }] },
+    { typ: "unbekannt", feld: "strom", belege: [] },
+  ]);
+  assert.equal(result.status, "manuelle-pruefung-ausstehend");
+  assert.equal(result.zusammenfassung.anzahl, 2);
+  assert.equal(result.punkte[0].status, "offen");
+  assert.equal(result.punkte[0].belege[0].seite, 2);
+  assert.match(result.hinweis, /keine Reparatur- oder Betriebsfreigabe/);
+});
+
+test("Technische Prüfcheckliste behandelt leere und ungültige Eingaben kontrolliert", () => {
+  assert.equal(erstelleTechnischePruefcheckliste([]).status, "keine-pruefpunkte");
+  assert.equal(erstelleTechnischePruefcheckliste(null).erkannt, false);
+  assert.equal(erstelleTechnischePruefcheckliste(Array(100).fill({ typ: "negativer-wert" })).punkte.length, 80);
 });
