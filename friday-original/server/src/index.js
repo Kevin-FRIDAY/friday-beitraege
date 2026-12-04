@@ -240,6 +240,51 @@ app.post("/api/visual-intelligence/plan", (req, res) => {
   if (!prompt.trim()) return res.status(400).json({ error: "Bitte eine Aufgabe oder ein Thema angeben." });
   res.json(erstelleVisuellenPlan(prompt, { rotation: req.body?.rotation, wechselSekunden: req.body?.wechselSekunden }));
 });
+// Analysiert bereits lokal extrahierten PDF-/Dokumenttext. Der Server lädt keine fremden URLs
+// herunter und behauptet nicht, PDF-Dateien selbst zu parsen.
+app.post("/api/visual-intelligence/extract-document", (req, res) => {
+  const dokument = String(req.body?.dokument || "Technisches Dokument").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160);
+  const quelle = String(req.body?.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 100);
+  const rawUrl = String(req.body?.url || "");
+  const url = /^https:\/\/\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
+  const seitenInput = Array.isArray(req.body?.seiten) ? req.body.seiten.slice(0, 80) : null;
+  const seiten = seitenInput
+    ? seitenInput.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "").slice(0, 5000) }))
+    : [{ seite: 1, text: String(req.body?.text || "").slice(0, 80000) }];
+  const gesamt = seiten.reduce((sum, p) => sum + p.text.length, 0);
+  if (!gesamt) return res.status(400).json({ erkannt: false, error: "Kein extrahierter Dokumenttext übergeben." });
+  if (gesamt > 80000) return res.status(413).json({ erkannt: false, error: "Dokumenttext ist zu groß. Bitte in kleinere Abschnitte aufteilen (maximal 80.000 Zeichen)." });
+  const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
+  const erwarteteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"];
+  const gefunden = new Set(kennwerte.map((x) => x.feld));
+  const fehlen = erwarteteFelder.filter((feld) => !gefunden.has(feld));
+  const abgerufenAm = new Date().toISOString();
+  const items = kennwerte.map((k) => ({
+    typ: "technische-dokumentauswertung",
+    titel: dokument,
+    quelle: k.quelle,
+    url: k.url,
+    beschreibung: k.kontext,
+    datum: null,
+    kennwerte: [k],
+    abgerufenAm,
+  }));
+  return res.json({
+    erkannt: true,
+    profil: "werkstatt",
+    dokument,
+    quelle,
+    url,
+    kennwerte,
+    fehlen,
+    seitenGeprueft: seiten.length,
+    zeichenGeprueft: gesamt,
+    abgerufenAm,
+    status: kennwerte.length ? "Beschriftete Kennwerte erkannt; Originaldokument und Herstellerangaben manuell prüfen." : "Keine eindeutig beschrifteten Kennwerte erkannt.",
+    hinweis: "Die PDF-/OCR-Textextraktion muss lokal vor diesem Aufruf erfolgen. Erkannte Werte sind Hinweise aus dem übergebenen Text, keine bestätigten Spezifikationen oder Sicherheitsfreigaben.",
+    items,
+  });
+});
 // Automatischer Länder-Vergleich aus einer natürlichen Sprachaufgabe.
 // Es werden ausschließlich Länder aufgelöst, die der vorhandene Länder-Katalog eindeutig kennt.
 app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res) => {
