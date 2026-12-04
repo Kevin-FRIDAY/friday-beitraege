@@ -313,7 +313,8 @@ app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) 
   let status = "teilweise";
 
   if (profile === "finanzen") {
-    const asset = marktplus.findeMarkt(prompt);
+    const gefunden = marktplus.findeMarkt(prompt);
+    const asset = gefunden?.m || null;
     if (!asset) return res.json({ erkannt: true, profil: profile, items, daten, status: "Kein eindeutiger Markt erkannt.", abgerufenAm });
     if (!marktplus.plusFrei()) return res.json({ erkannt: true, profil: profile, items, daten: { symbol: asset.symbol, name: asset.name }, status: "Markt-Radar Plus ist für Live-Kursdaten derzeit nicht freigegeben.", abgerufenAm });
     const quote = await marktplus.markt(asset.symbol).catch((error) => ({ ok: false, error: String(error.message || error) }));
