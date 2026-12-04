@@ -17,6 +17,8 @@ import { getStudio, starteStudio, listeVideos, zeigeImFinder, posterPfad } from 
 import { leseAnweisung } from "./regieplan.js";
 import { komponiere, STIMMUNG_IDS } from "./musik.js";
 import { getForecast } from "./markt.js";
+import * as marktplus from "./marktplus.js";
+import { stand as fahrzeugStand } from "./fahrzeug.js";
 import { planBuild, getLatestBuild, getBuildJob, startModell as startWerkstattModell } from "./werkstatt.js";
 import { listeWerkstattQuellen, sucheWerkstattQuellen } from "./werkstatt-quellen.js";
 import * as engine3d from "./engine3d.js";
@@ -298,6 +300,64 @@ app.post("/api/visual-intelligence/collect", asyncRoute(async (req, res) => {
     abgerufenAm,
     hinweis: "Öffentliche Quellen. Videos werden als Links geliefert; keine automatische Wiedergabe. Webcam nur als öffentlicher Link, keine Kameraübernahme.",
   });
+}));
+
+// Read-only Datenadapter für die übrigen Themenprofile. Keine Steueraktionen.
+app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) => {
+  const prompt = String(req.body?.prompt || "").slice(0, 1000);
+  const plan = erstellePlan(prompt);
+  const profile = plan.primaer;
+  const abgerufenAm = new Date().toISOString();
+  const items = [];
+  let daten = {};
+  let status = "teilweise";
+
+  if (profile === "finanzen") {
+    const asset = marktplus.findeMarkt(prompt);
+    if (!asset) return res.json({ erkannt: true, profil: profile, items, daten, status: "Kein eindeutiger Markt erkannt.", abgerufenAm });
+    if (!marktplus.plusFrei()) return res.json({ erkannt: true, profil: profile, items, daten: { symbol: asset.symbol, name: asset.name }, status: "Markt-Radar Plus ist für Live-Kursdaten derzeit nicht freigegeben.", abgerufenAm });
+    const quote = await marktplus.markt(asset.symbol).catch((error) => ({ ok: false, error: String(error.message || error) }));
+    if (quote.ok) {
+      daten = { symbol: quote.symbol, name: quote.name, kurs: quote.jetzt, waehrung: quote.waehrung, veraenderung: quote.tag?.veraenderung ?? quote.analyse?.veraenderung ?? null, trend: quote.analyse?.trend ?? null, quelle: quote.quelle || "Markt-Radar" };
+      items.push({ typ: "markt", titel: quote.name || asset.name, quelle: daten.quelle, url: "https://finance.yahoo.com/quote/" + encodeURIComponent(asset.symbol), abgerufenAm, datum: null });
+      status = "Kursdaten abgerufen";
+    } else status = quote.error || "Kursdaten nicht verfügbar";
+  } else if (profile === "werkstatt") {
+    const q = prompt.replace(/^(hey\s+)?friday[, ]*/i, "").trim();
+    if (!q) return res.json({ erkannt: true, profil: profile, items, daten, status: "Bitte ein konkretes Bauteil oder Thema nennen.", abgerufenAm });
+    const material = /material|werkstoff|legierung|chemisch|stoff/i.test(q);
+    const quelle = material ? "pubchem" : "sketchfab";
+    const result = await sucheWerkstattQuellen(quelle, q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) }));
+    for (const x of (result.results || []).slice(0, 12)) items.push({ typ: "technische-recherche", titel: x.title, quelle: x.source || quelle, url: x.link, beschreibung: x.description, lizenz: x.license || x.meta || "", abgerufenAm });
+    const nasa = await sucheWerkstattQuellen("nasa", q).catch(() => ({ results: [] }));
+    for (const x of (nasa.results || []).slice(0, 6)) items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, abgerufenAm });
+    status = items.length ? "Technische Quellen abgerufen; Lizenz und Eignung je Ergebnis prüfen." : (result.error || "Keine passenden Ergebnisse.");
+  } else if (profile === "fahrzeuge") {
+    const garage = fahrzeugStand().map((a) => ({ name: a.name, termine: a.termine, verbrauch: a.verbrauch, reifenTipp: a.reifenTipp }));
+    daten = { eigeneFahrzeuge: garage };
+    for (const a of garage) items.push({ typ: "fahrzeug", titel: a.name || "Eigenes Fahrzeug", quelle: "FRIDAY Fahrzeug-Logbuch", url: "", abgerufenAm });
+    const make = (prompt.match(/\b(Can[- ]?Am|Peugeot|BMW|Mercedes|Volkswagen|Audi|Ford|Toyota|Honda|Yamaha|Kawasaki|Ducati)\b/i) || [])[0];
+    if (make && /daten|modell|modelle|fahrzeug|motorrad|auto/i.test(prompt)) {
+      const result = await sucheWerkstattQuellen("nhtsa", make).catch(() => ({ results: [] }));
+      for (const x of (result.results || []).slice(0, 12)) items.push({ typ: "fahrzeug-daten", titel: x.title, quelle: "NHTSA vPIC (US-Datenbank)", url: x.link, beschreibung: x.description, abgerufenAm });
+    }
+    status = garage.length ? "Eigenes Fahrzeug-Logbuch gelesen; keine Schreibaktionen ausgeführt." : "Keine Fahrzeuge eingetragen.";
+  } else if (profile === "smart-home-apps") {
+    const result = await alleStatus().catch(() => ({ dienste: [], verbunden: 0, gesamt: 0 }));
+    const dienste = (result.dienste || []).map((d) => ({
+      name: String(d.name || d.id || "Dienst"),
+      eingerichtet: Boolean(d.eingerichtet),
+      text: String(d.text || (d.eingerichtet ? "Verbunden" : "Nicht verbunden")).slice(0, 160),
+    }));
+    daten = { dienste, verbunden: result.verbunden || 0, gesamt: result.gesamt || dienste.length };
+    for (const d of dienste) items.push({ typ: "dienststatus", titel: d.name, quelle: "FRIDAY Verbindungsstatus", url: "", beschreibung: d.text, abgerufenAm });
+    status = "Verbindungsstatus gelesen; keine Geräte oder Apps gesteuert.";
+  } else {
+    return res.status(400).json({ erkannt: false, error: "Für dieses Themenprofil gibt es noch keinen Datenadapter." });
+  }
+
+  res.json({ erkannt: true, profil: profile, daten, items: kuratiereInhalte(items, { limit: 40 }), status, abgerufenAm,
+    hinweis: "Nur lesender Abruf. Keine Käufe, Trades, Fahrzeugänderungen, CAD-Ausführungen oder Smart-Home-Steuerungen." });
 }));
 // Aktivität merken (für automatische Updates nur in ruhigen Momenten).
 app.use("/api", (req, res, next) => { if (req.method !== "GET") markActive(); next(); });
