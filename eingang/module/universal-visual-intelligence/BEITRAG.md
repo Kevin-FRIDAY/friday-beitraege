@@ -308,3 +308,10 @@ Die Umsetzung bleibt read-only und ändert weder Design noch Layout. Tests wurde
 Der automatische Länder-Vergleich berücksichtigt zusätzlich die im vorhandenen Länderprofil gelieferten Koordinaten (Breiten- und Längengrad). Die Vergleichsanfrage akzeptiert nun auch eine optionale FRIDAY-Anrede sowie höfliche Zusätze wie „bitte“ oder „miteinander“. Die Länderauflösung bleibt bewusst auf eindeutig bekannte Einträge des vorhandenen Länder-Katalogs begrenzt; unbekannte oder mehrdeutige Namen werden nicht geraten. Neue UI-/CSS-Regeln wurden nicht ergänzt.
 
 Die Unit-Testdatei enthält zusätzliche Parserfälle. Die Ausführung der Tests ist in dieser Beitragsrunde noch nicht durch eine Laufzeitumgebung bestätigt.
+
+
+## Fahrzeugvergleich – erste Datenanbindung
+
+Der automatische Vergleich unterstützt zusätzlich zwei Fahrzeuge, sofern beide mit eindeutigen, unterschiedlichen Namen im eigenen FRIDAY-Fahrzeug-Logbuch eingetragen sind. Verglichen werden vorhandene Verbrauchswerte (l/100 km), Berechnungsstrecke, Reifenhinweis und Wartungstermine einschließlich der hinterlegten Fälligkeitstage. Kennzeichen und Tankhistorie werden nicht ausgegeben. Unbekannte Fahrzeuge werden nicht aus dem Internet erraten; der bestehende Länder-Vergleich bleibt erhalten. Die Anzeige nutzt den vorhandenen Fahrzeugbereich und die vorhandene Panel-Klasse, ohne CSS- oder Layoutänderungen.
+
+Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag wird nicht automatisch in die installierte FRIDAY-Anwendung übernommen.
