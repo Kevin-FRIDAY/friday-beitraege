@@ -110,7 +110,10 @@
       return;
     }
     const link = el.closest("a[href]");
-    if (link) link.setAttribute("aria-current", "true");
+    if (link) {
+      document.querySelectorAll('a[aria-current="true"]').forEach((node) => node.removeAttribute("aria-current"));
+      link.setAttribute("aria-current", "true");
+    }
   }
   window.addEventListener("friday-visual-item", (event) => {
     const item = event.detail?.item;
