@@ -383,7 +383,7 @@
     };
     for (const zeile of (data.vergleich.zeilen || [])) {
       const row = document.createElement("div");
-      row.className = "lage-fakt";
+      row.className = "";
       const label = document.createElement("h3");
       label.textContent = labels[zeile.feld] || zeile.feld;
       row.appendChild(label);
@@ -421,7 +421,7 @@
     if (plan.auftrag && plan.auftrag === letzterAuftrag) return;
     letzterAuftrag = plan.auftrag || "";
     aktuellerPlan = plan;
-    if (!/\\b(?:vergleich|vergleiche|gegenüberstellung)\\b/i.test(String(plan.auftrag || ""))) document.getElementById("friday-visual-country-comparison")?.remove();
+    if (!/\b(?:vergleich|vergleiche|gegenüberstellung)\b/i.test(String(plan.auftrag || ""))) document.getElementById("friday-visual-country-comparison")?.remove();
     vergleicheAuftrag(plan);
     // Ein neuer Auftrag beginnt eine neue Rotationssitzung; Pausen des vorherigen
     // Auftrags werden nicht in den neuen Themenkontext übernommen.
