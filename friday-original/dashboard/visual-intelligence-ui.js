@@ -538,5 +538,19 @@
       window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: result }));
       return result;
     },
+    async dokumentPDFSuchenUndAuswerten(suchtext) {
+      const token = localStorage.getItem("friday_token");
+      if (!token) throw new Error("FRIDAY-Anmeldung fehlt.");
+      if (typeof suchtext !== "string" || !suchtext.trim()) throw new Error("Bitte einen PDF-Dateinamen oder Suchbegriff angeben.");
+      const response = await fetch("/api/visual-intelligence/extract-local-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ suche: suchtext }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok && response.status !== 409) throw new Error(result.error || "PDF-Suche oder Auswertung fehlgeschlagen.");
+      if (response.ok) window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: result }));
+      return result;
+    },
   };
 })();
