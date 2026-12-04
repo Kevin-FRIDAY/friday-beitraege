@@ -43,3 +43,12 @@
 - Zusätzlich zur Trefferquote werden eine Mehrheitsrichtungs-Referenz, deren Abstand, Treffer für Aufwärts-/Abwärtsphasen sowie ein ausgewogenes Treffermaß ausgegeben.
 - Prüfzeiträume können sich überlappen und sind daher keine unabhängigen Stichproben. Gebühren, Spreads, Steuern, Ausführung und Portfolioergebnisse werden nicht simuliert. Historische Treffer sind keine Prognose zukünftiger Treffer und kein Handelssignal.
 - Die Prognoseansicht zeigt diese Kennzahlen beim Laden einer Prognose; sie verändert weder die Handelsfreigabe noch führt sie Orders aus.
+
+
+## Kursdaten-Qualitätsprüfung (05.12.2026)
+
+- Der Schnellscan prüft Kurswert, Mindestanzahl historischer Punkte, gültige und streng aufsteigende Zeit-/Kurswerte sowie den Zeitstempel der letzten Aktualisierung.
+- Zwischengespeicherte Ersatzdaten und deutlich veraltete oder zeitlich auffällige Daten werden als nicht vergleichbar markiert.
+- Altersgrenzen sind bewusst großzügig, damit Wochenenden und handelsfreie Tage nicht vorschnell als Fehler gelten: Krypto 36 Stunden, Devisen 120 Stunden, übrige Märkte 168 Stunden.
+- Märkte mit blockierendem Datenhinweis bleiben sichtbar, erhalten aber keinen Rang und fließen nicht in Scan-Mittelwert oder relative Abstände ein.
+- Die Prüfung ist eine Basis-Plausibilitätsprüfung und garantiert weder Richtigkeit noch Vollständigkeit des Datenanbieters.
