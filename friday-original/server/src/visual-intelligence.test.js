@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -97,4 +97,25 @@ test("Vergleich erfindet keine Differenz bei fehlender Einheit oder nichtnumeris
   assert.equal("differenz" in v.zeilen[1], false);
   const ohneEinheit = erstelleVergleich({ leistung: 100 }, { leistung: 120 });
   assert.equal("differenz" in ohneEinheit.zeilen[0], false);
+});
+
+test("Technische Kennwerte werden nur bei ausdrücklich beschrifteten Zahlen mit Einheit erkannt", () => {
+  const treffer = extrahiereTechnischeKennwerte(
+    "Nennleistung: 125 kW; Drehmoment 320 Nm; Gewicht: 42 kg. Maximalwert 900 bleibt unbeschriftet.",
+    { quelle: "Technischer Bericht", url: "https://example.org/report" }
+  );
+  assert.equal(treffer.length, 3);
+  assert.deepEqual(treffer.map((x) => [x.feld, x.wert, x.einheit]), [
+    ["leistung", 125, "kW"],
+    ["drehmoment", 320, "Nm"],
+    ["gewicht", 42, "kg"],
+  ]);
+  assert.equal(treffer[0].abrufStatus, "quellentext-hinweis-nicht-verifiziert");
+  assert.match(treffer[0].kontext, /Nennleistung/);
+});
+
+test("Technische Extraktion ignoriert unbeschriftete, ungültige und übergroße Angaben", () => {
+  assert.deepEqual(extrahiereTechnischeKennwerte("125 kW; Leistung: NaN kW; Leistung: 99999999999999 kW"), []);
+  assert.deepEqual(extrahiereTechnischeKennwerte(""), []);
+  assert.deepEqual(extrahiereTechnischeKennwerte("Drehzahl: 1200 rpm", { url: "javascript:alert(1)" })[0].url, "");
 });
