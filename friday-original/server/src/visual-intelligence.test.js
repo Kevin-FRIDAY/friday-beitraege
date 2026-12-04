@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -40,4 +40,19 @@ test("Rotation läuft zyklisch und verträgt leere Listen", () => {
   assert.equal(naechsterIndex(0, 3), 1);
   assert.equal(naechsterIndex(2, 3), 0);
   assert.equal(naechsterIndex(0, 0), -1);
+});
+
+test("Vergleich erkennt gleiche, unterschiedliche und fehlende Werte", () => {
+  const v = erstelleVergleich({ leistung: 100, kraftstoff: "Benzin", gewicht: 150 }, { leistung: 120, kraftstoff: "Benzin" }, { titelLinks: "A", titelRechts: "B" });
+  assert.equal(v.zusammenfassung.unterschiedlich, 1);
+  assert.equal(v.zusammenfassung.gleich, 1);
+  assert.equal(v.zusammenfassung.fehlen, 1);
+});
+
+test("Vergleich ignoriert gefährliche Feldnamen und begrenzt die Ausgabe", () => {
+  const felder = ["constructor", "sicher", ...Array.from({ length: 60 }, (_, i) => "feld" + i)];
+  const v = erstelleVergleich({ constructor: "x", sicher: "ja" }, { constructor: "y", sicher: "ja" }, { felder });
+  assert.equal(v.zeilen.some((z) => z.feld === "constructor"), false);
+  assert.equal(v.zeilen.length, 40);
+  assert.equal(v.zusammenfassung.gleich, 1);
 });
