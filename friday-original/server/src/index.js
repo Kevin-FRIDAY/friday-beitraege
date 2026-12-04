@@ -386,7 +386,10 @@ app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) 
       material ? sucheWerkstattQuellen("pubchem", q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) })) : Promise.resolve({ ok: false, results: [], error: "Für diesen Auftrag nicht angefragt." }),
     ]);
     for (const x of (modelle.results || []).slice(0, 12)) items.push({ typ: "technische-recherche", titel: x.title, quelle: x.source || "sketchfab", url: x.link, bild: x.bild || "", beschreibung: x.description, lizenz: x.license || x.meta || "", metadaten: { modellId: x.modellId || null, anzahlFlaechen: x.anzahlFlaechen ?? null, urheber: x.urheber || null }, abgerufenAm });
-    for (const x of (nasa.results || []).slice(0, 8)) items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, datum: x.datum || null, metadaten: { berichtId: x.berichtId || null }, abgerufenAm });
+    for (const x of (nasa.results || []).slice(0, 8)) {
+      const kennwerte = extrahiereTechnischeKennwerte(x.description, { quelle: "NASA NTRS Abstract", url: x.link });
+      items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, datum: x.datum || null, metadaten: { berichtId: x.berichtId || null }, kennwerte, abgerufenAm });
+    }
     for (const x of (stoffe.results || []).slice(0, 8)) items.push({ typ: "stoffdaten", titel: x.title, quelle: "PubChem", url: x.link, beschreibung: x.description, abgerufenAm });
     daten = { quellenstatus: { sketchfab: modelle.ok ? "Treffer abgerufen" : modelle.error || "nicht verfügbar", nasaNtrs: nasa.ok ? "Treffer abgerufen" : nasa.error || "nicht verfügbar", pubchem: material ? (stoffe.ok ? "Treffer abgerufen" : stoffe.error || "nicht verfügbar") : "nicht angefragt" } };
     status = items.length ? "Modelltreffer und/oder Forschungsquellen abgerufen. Modellflächen sind keine Leistungsdaten; Forschungsberichte und Lizenzen einzeln prüfen." : "Keine passenden technischen Treffer aus den abgefragten Quellen.";
