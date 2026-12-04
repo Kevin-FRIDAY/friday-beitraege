@@ -459,10 +459,13 @@
           const preis = Number.isFinite(m.kurs) ? `${fmt(m.kurs)} ${esc(m.waehrung || "")}` : "–";
           const quelle = m.quelle ? esc(m.quelle) : "Quelle nicht angegeben";
           const zeit = m.datenzeit ? datum(m.datenzeit, true) : "Zeit nicht angegeben";
-          return `<div><small>${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b><small>KURS ${preis} · 1 MONAT ${pz(v["1M"])}</small><small>RSI 14 ${rsi} · SCHWANKUNG/J. ${schwankung}</small><small>MAX. RÜCKGANG ${rueckgang}</small><small>52-WOCHEN ${band}</small><small>QUELLE ${quelle} · ${zeit}</small></div>`;
+          const abstand = Number.isFinite(m.abstandZumScanMittel) ? `${m.abstandZumScanMittel > 0 ? "+" : ""}${fmt(m.abstandZumScanMittel)} zum Scan-Mittel` : "kein Vergleichsmittel";
+          const teile = m.scoreTeile || {};
+          const aufschluesselung = `Trend ${teile.trend ?? "–"} · RSI ${teile.rsiNeutralitaet ?? "–"} · 52W ${teile.lage52 ?? "–"} · Momentum ${teile.monatsmomentum ?? "–"}`;
+          return `<div><small>RANG ${m.rang ?? "–"} · ${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b><small>${esc(abstand)} · ${esc(aufschluesselung)}</small><small>KURS ${preis} · 1 MONAT ${pz(v["1M"])}</small><small>RSI 14 ${rsi} · SCHWANKUNG/J. ${schwankung}</small><small>MAX. RÜCKGANG ${rueckgang}</small><small>52-WOCHEN ${band}</small><small>QUELLE ${quelle} · ${zeit}</small></div>`;
         }).join("");
         $("#mp-schnellscan")?.remove();
-        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b></p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Abruf: ${datum(r.abgerufenAm, true)} · Technische Vergleichswerte, keine Handelssignale.</p></section>`);
+        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b> · Scan-Mittel: ${Number.isFinite(r.scanMittelwert) ? `${fmt(r.scanMittelwert)}/100` : "–"}</p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Abruf: ${datum(r.abgerufenAm, true)} · Technische Vergleichswerte, keine Handelssignale.</p></section>`);
         status.textContent = `Schnellscan abgeschlossen: ${r.erfolgreich} von ${r.anzahl} Märkten · ${datum(r.abgerufenAm, true)}`;
         status.className = "mp-status";
       } catch (err) {
