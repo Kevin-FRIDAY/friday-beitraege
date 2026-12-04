@@ -401,3 +401,4 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Das Chat-Ergebnis enthält `pdfResult`; das Dashboard dispatcht es an das vorhandene `friday-visual-collected`-Ereignis. Die vorhandene Werkstattansicht stellt die Daten dar.
 - Die Erkennung ist absichtlich eng: ein bloßes Erwähnen von PDF startet keine Dateisuche. Es muss zusätzlich ein ausdrücklicher Such-, Lese- oder Analysebefehl vorliegen.
 - Noch offen: Auswahl eines konkreten Treffers per Folgeauftrag als eigener strukturierter Auswahlfluss; aktuell werden mehrere Treffer angezeigt und der Nutzer muss den genauen Dateinamen erneut nennen.
+- Die Intent-Erkennung ist als zustandsfreie Funktion `erkennePdfAuftrag()` gekapselt und durch Unit-Tests abgesichert: PDF-Erwähnung allein löst keine Suche aus; Suchtext wird aus typischen deutschen Anreden und Füllwörtern bereinigt.
