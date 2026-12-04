@@ -234,3 +234,20 @@ test("Technischer Dokumentbericht trennt nicht erkannte Angaben von Fehlern und 
   assert.equal(bericht.rueckfragen[0].belege[1].seite, 4);
   assert.equal(bericht.auffaelligkeiten[0].schwere, "manuell-pruefen");
 });
+
+
+test("Prüfprotokoll enthält Messwerte, Seitenbelege, Extraktionsumfang und Rückfragen", () => {
+  const bericht = erstelleTechnischenDokumentbericht({
+    dokument: "Handbuch.pdf",
+    abgerufenAm: "2026-12-05T00:00:00.000Z",
+    seitenGeprueft: 4, zeichenGeprueft: 1200,
+    extraktionsMethode: "PDFKit + Vision OCR",
+    kennwerte: [{ feld: "spannung", wert: 12, einheit: "V", seite: 3, dokument: "Handbuch.pdf", quelle: "Lokaler Mac-Extraktor", kontext: "Betriebsspannung 12 V" }],
+    auffaelligkeiten: [],
+  });
+  assert.equal(bericht.protokoll.status, "vorlaeufige-dokumentauswertung");
+  assert.equal(bericht.protokoll.extraktion.seitenGeprueft, 4);
+  assert.equal(bericht.protokoll.messwerte[0].seite, 3);
+  assert.equal(bericht.protokoll.messwerte[0].kontext, "Betriebsspannung 12 V");
+  assert.equal(bericht.protokoll.pruefhinweise.length, 0);
+});
