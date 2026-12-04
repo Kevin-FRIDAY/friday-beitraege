@@ -157,7 +157,7 @@ Inhalte kuratieren:
 
 ### Ehrliche Abgrenzung
 
-Die fünf Unit-Tests des neuen Kernmoduls wurden lokal erfolgreich ausgeführt. Ein vollständiger Server-/Dashboard-Test auf Mac und iPhone steht noch aus. Der Kern erstellt derzeit den Themen- und Darstellungsplan; er ruft die aufgelisteten Fachmodule noch nicht automatisch selbst ab und bindet die Inhalte noch nicht in vorhandene Dashboard-Komponenten ein. Die automatische Rotation ist als Steuervertrag und Index-Hilfe vorbereitet, aber noch nicht als laufender Dashboard-Timer integriert. Es wurden keine vorhandenen Farben, CSS-Regeln, Menüs oder Layouts geändert.
+Für das neue Kernmodul liegen fünf Unit-Tests als Testdatei vor. Ihre tatsächliche Ausführung wurde in dieser Arbeitsrunde nicht verifiziert. Ein vollständiger Server-/Dashboard-Test auf Mac und iPhone steht ebenfalls noch aus. Der Kern erstellt derzeit den Themen- und Darstellungsplan; er ruft die aufgelisteten Fachmodule noch nicht automatisch selbst ab und bindet die Inhalte noch nicht in vorhandene Dashboard-Komponenten ein. Die automatische Rotation ist als Steuervertrag und Index-Hilfe vorbereitet, aber noch nicht als laufender Dashboard-Timer integriert. Es wurden keine vorhandenen Farben, CSS-Regeln, Menüs oder Layouts geändert.
 
 
 ## Weitere Integrationsschritte
@@ -178,3 +178,11 @@ Neu ergänzt wurde im Dashboard-Adapter ein gemeinsamer, read-only Medien-/Inhal
 Wichtige Grenze: Der Sammler liest nur Inhalte, die in den vorhandenen DOM-Bereichen bereits sichtbar sind. Er ruft noch keine zusätzlichen Bilder-/Video-/Nachrichtenquellen selbstständig ab. Ein erster sichtbarer Renderer konsumiert die Rotationsereignisse in bereits vorhandenen Medienflächen: In der Länder-Bildergalerie wird die jeweils ausgewählte vorhandene Bildkachel über die bestehende `big`-Klasse hervorgehoben; vorhandene Video-Thumbs werden nur als aktiv markiert. Es wird kein Video und keine Kamera automatisch gestartet. Die Bildrotation ist damit an die vorhandene Galerie angeschlossen, aber nur dort, wo mindestens zwei passende, sichtbare Bildkacheln vorhanden sind. Ein vollständiger Renderer für alle sechs Profile (z. B. Markt-Charts, CAD-Modelle, Fahrzeugbilder und App-Status) ist noch nicht umgesetzt. Überwachungs-/Kamera-Bilder, Formulare und private Geräteinhalte werden bewusst nicht in den allgemeinen Feed aufgenommen.
 
 Die fünf Unit-Tests sind als Testdatei angelegt; ihre tatsächliche Ausführung ist weiterhin offen. Auch der neue Browser-Adapter wurde noch nicht in einer laufenden Mac-/iPhone-Instanz getestet. Vor Übernahme sind Syntax-/Unit-Tests, ein vollständiger Start-/Integrationslauf, ein Test der Pause-/Fortsetzen-Logik und ein visueller Regressionstest auf Mac und iPhone erforderlich. GitHub-Beitragsprüfung ist nicht gleichbedeutend mit einem Laufzeittest.
+
+
+## Fehlerkorrektur im Dashboard-Adapter (04.12.2026)
+
+- Textnormalisierung verwendet jetzt korrekt Whitespace-Erkennung statt nach einem wörtlichen Backslash-Zeichen zu suchen.
+- HTTP(S)-URL-Prüfung verwendet jetzt ein korrekt escaped URL-Muster.
+- Beim Hervorheben eines Links wird ein zuvor gesetztes `aria-current` entfernt, damit immer nur das aktuelle Ziel markiert bleibt.
+- Diese Korrekturen wurden in den Beitrags-Branch übernommen. Eine Browser-/Mac-/iPhone-Ausführung und automatisierte Regressionstests sind damit nicht behauptet.
