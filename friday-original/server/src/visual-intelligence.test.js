@@ -70,3 +70,8 @@ test("Vergleichsauftrag bereinigt höfliche Zusätze und optionale Anrede", () =
   assert.deepEqual(parseVergleichsAuftrag("Vergleiche Deutschland und Japan miteinander."), { links: "Deutschland", rechts: "Japan" });
   assert.equal(parseVergleichsAuftrag("Zeig mir Deutschland"), null);
 });
+
+
+test("Vergleichsparser akzeptiert zwei Fahrzeugnamen", () => {
+  assert.deepEqual(parseVergleichsAuftrag("Vergleiche Can-Am Ryker mit Peugeot 206 CC bitte"), { links: "Can-Am Ryker", rechts: "Peugeot 206 CC" });
+});
