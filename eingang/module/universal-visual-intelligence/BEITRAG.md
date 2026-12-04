@@ -480,3 +480,12 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Für jedes Dokument wird pro gefundener Kategorie der Status `gefunden` oder `nicht-erkannt` ausgegeben; vorhandene Werte behalten Einheit, Seite, Quelle und Textkontext.
 - `nicht-erkannt` bedeutet ausschließlich, dass die Kategorie in den übergebenen extrahierten Kennwerten nicht gefunden wurde. Es ist keine Aussage über Vollständigkeit des Originals oder eine erforderliche Pflichtangabe.
 - Zusätzlicher Unit-Test für Matrixstatus und Seitenbelege. Testausführung und Mac-End-to-End-Test bleiben offen.
+
+
+### Technische Versions- und Änderungsanalyse (05.12.2026)
+
+- Die dokumentübergreifende Übersicht weist je Kennwert aus, ob sich ein Wert zwischen Dokumenten unterscheidet oder gleich bleibt.
+- Eine chronologische Reihenfolge wird ausschließlich bei expliziten, gültig formatierten `dokumentDatum`-Angaben und eindeutigen Datumswerten verwendet. Sonst bleibt die Eingabereihenfolge ausdrücklich unbestätigt.
+- Optionale Metadaten `version`, `modell`, `baujahr` und `dokumentDatum` werden nur übernommen, wenn sie im Dokumentanalyseobjekt ausdrücklich vorliegen.
+- Ein numerisches Delta wird nur bei genau einem Wert je Vergleichsseite und identischer Einheit berechnet. Keine automatische Umrechnung oder Gleichsetzung von Modellen.
+- Zwei Unit-Tests ergänzen Datumssortierung, Differenzberechnung und Schutz vor erfundener Chronologie.
