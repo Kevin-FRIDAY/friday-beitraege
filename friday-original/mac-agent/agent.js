@@ -771,6 +771,19 @@ const actions = {
     if (st.size > 10 * 1024 * 1024) throw new Error("Die Datei ist zu groß für die Übertragung (über 10 MB)");
     return { daten: fs.readFileSync(p).toString("base64"), groesse: st.size };
   },
+  // PDF-Auswertung bleibt lokal. Nur zuvor über find_file gefundene PDFs sind zulässig.
+  async dokument_pdf_auswerten({ value }) {
+    const p = gefundenerPfad(value);
+    const st = fs.statSync(p);
+    if (!st.isFile() || path.extname(p).toLowerCase() !== ".pdf") throw new Error("Bitte zuerst eine PDF-Datei suchen und auswählen.");
+    if (st.size > 50 * 1024 * 1024) throw new Error("PDF ist größer als 50 MB.");
+    const script = path.join(here, "document-extractor.swift");
+    const out = await run("/usr/bin/swift", [script, p], 180000);
+    let result;
+    try { result = JSON.parse(out); } catch { throw new Error("PDF-Extraktor lieferte kein gültiges JSON."); }
+    if (!result.ok) throw new Error(result.error || "PDF-Auswertung fehlgeschlagen.");
+    return result;
+  },
   async kalender_termine({ value }) {
     const v = jsonVal(value);
     const out = await osaFile(KALENDER_TERMINE, [zahl(v.von, -400, 400, 0), zahl(v.tage, 1, 62, 1), String(v.kalender || "").slice(0, 80)], 45000);
