@@ -358,7 +358,7 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
     version: typeof d.version === "string" ? d.version.slice(0, 80) : null,
     modell: typeof d.modell === "string" ? d.modell.slice(0, 120) : null,
     baujahr: Number.isInteger(d.baujahr) && d.baujahr >= 1800 && d.baujahr <= 2200 ? d.baujahr : null,
-    dokumentDatum: typeof d.dokumentDatum === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(d.dokumentDatum) ? d.dokumentDatum : null,
+    dokumentDatum: typeof d.dokumentDatum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.dokumentDatum) && !Number.isNaN(Date.parse(d.dokumentDatum)) && new Date(d.dokumentDatum).toISOString().slice(0, 10) === d.dokumentDatum ? d.dokumentDatum : null,
   });
   const alle = [];
   const dokumentListe = [];
