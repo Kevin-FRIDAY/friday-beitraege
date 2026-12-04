@@ -88,7 +88,14 @@ export function erstelleVergleich(a = {}, b = {}, optionen = {}) {
     const rw = rv ? vergleichWert(rechts[feld]) : null;
     let status = "nicht-verfuegbar";
     if (lv && rv) status = typeof links[feld] === "number" && typeof rechts[feld] === "number" ? (links[feld] === rechts[feld] ? "gleich" : "unterschiedlich") : (norm(lw) === norm(rw) ? "gleich" : "unterschiedlich");
-    return { feld, links: lw, rechts: rw, status };
+    // Differenzen nur berechnen, wenn der Aufrufer für beide Zahlen dieselbe bekannte Einheit angibt.
+    const erlaubteEinheiten = new Set(["mm", "cm", "m", "km", "mg", "g", "kg", "t", "ml", "l", "cm3", "m3", "°c", "k", "w", "kw", "ps", "n", "nm", "bar", "pa", "mpa", "rpm", "1/min", "l/100km", "km/h", "m/s", "wh", "kwh", "ah", "v", "a", "hz"]);
+    const einheitRoh = optionen.einheiten && typeof optionen.einheiten[feld] === "string" ? optionen.einheiten[feld].trim() : "";
+    const einheit = erlaubteEinheiten.has(einheitRoh.toLocaleLowerCase("de-DE")) ? einheitRoh : "";
+    const differenz = lv && rv && typeof links[feld] === "number" && Number.isFinite(links[feld]) && typeof rechts[feld] === "number" && Number.isFinite(rechts[feld]) && einheit
+      ? { wert: Number((rechts[feld] - links[feld]).toFixed(6)), einheit, richtung: rechts[feld] > links[feld] ? "rechts-groesser" : rechts[feld] < links[feld] ? "links-groesser" : "gleich" }
+      : null;
+    return { feld, links: lw, rechts: rw, status, ...(differenz ? { differenz } : {}) };
   });
   const vergleichbar = zeilen.filter((z) => z.status !== "nicht-verfuegbar");
   return { titelLinks: String(optionen.titelLinks || "Vergleich A").slice(0, 120), titelRechts: String(optionen.titelRechts || "Vergleich B").slice(0, 120), zeilen, zusammenfassung: { merkmale: zeilen.length, unterschiedlich: zeilen.filter((z) => z.status === "unterschiedlich").length, gleich: zeilen.filter((z) => z.status === "gleich").length, fehlen: zeilen.filter((z) => z.status === "nicht-verfuegbar").length, vergleichbarkeit: zeilen.length ? Math.round(vergleichbar.length / zeilen.length * 100) : 0 }, hinweis: "Verglichen werden ausschließlich übergebene Werte. Fehlende Angaben sind keine Nullwerte und werden nicht geschätzt." };
