@@ -361,3 +361,6 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Fehlende Felder bedeuten nur „im gelieferten Text nicht gefunden“ und nicht, dass die technische Eigenschaft beim Produkt nicht existiert.
 - Parser-Tests prüfen die Zuordnung von Dokumenttitel, Seitenzahl und Quellenlink. Route- und PDF-Integrationstests bleiben offen.
 - Keine CSS-, Layout-, Farb- oder Menüänderungen.
+
+- Die Dokumentauswertung weist mehr als 80 Seiten pro Anfrage zurück, statt Seiten stillschweigend abzuschneiden. Die Ergebnisansicht listet nicht gefundene Kennwertfelder als „im übergebenen Text nicht gefunden“ auf; daraus wird ausdrücklich keine Aussage über das Produkt abgeleitet.
+- Der Browser-Adapter stellt `window.FridayVisualIntelligence.dokumentTextAuswerten(...)` bereit. Ein später angebundener lokaler PDF-/OCR-Extraktor kann damit seitenweise extrahierten Text authentifiziert an FRIDAY übergeben; das Ergebnis wird über das bestehende Visual-Intelligence-Ereignis im Werkstattbereich angezeigt.
