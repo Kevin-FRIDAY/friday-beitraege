@@ -338,3 +338,14 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Die Datenquellenstatus werden getrennt zurückgegeben. Ein Fehler einer Quelle verhindert nicht die Ergebnisse der anderen.
 - Wichtige fachliche Grenze: Eine Polygon-/Flächenzahl ist keine technische Leistungsangabe. NASA-Berichte sind Forschungsquellen, keine automatisch validierten Bauteilspezifikationen. PubChem-Stoffdaten sind keine Werkstofffreigabe. Maße, Belastbarkeit, Drehmoment, Temperaturgrenzen oder Wirkungsgrade werden nicht aus Modellnamen oder Abstracts abgeleitet.
 - Es wurden keine CSS-, Farb-, Layout- oder Menüänderungen vorgenommen. Laufzeit- und Browserprüfung stehen noch aus.
+
+
+## Technische Kennwerte aus Quellentexten (04.12.2026)
+
+- Neue zustandsfreie Funktion `extrahiereTechnischeKennwerte` erkennt ausschließlich explizit beschriftete Zahlenwerte mit passender Einheit: Leistung, Drehmoment, Drehzahl, Masse/Gewicht, Länge, Breite, Höhe, Durchmesser, Druck, Temperatur, Wirkungsgrad, Spannung und Strom.
+- Unbeschriftete Zahlen, nichtnumerische Werte, übergroße Zahlen und nicht erlaubte Quellen-URLs werden verworfen.
+- Jeder Treffer enthält Feld, Zahlenwert, Originaleinheit, den passenden Textkontext, Quellenname und HTTP(S)-Quellenlink.
+- NASA-NTRS-Abstracts werden als Recherchetexte ausgewertet. Erkannte Werte sind ausdrücklich als „Hinweis aus Abstract, nicht verifiziert“ markiert und in der Ergebnisansicht mit Textbeleg angezeigt.
+- Diese erste Stufe liest noch keine PDF-Volltexte und verbindet noch keine Hersteller-Dokumenten-APIs. Ein Abstract-Hinweis ist keine bestätigte Spezifikation und darf nicht als Grundlage für Konstruktion, Dimensionierung oder Sicherheitsentscheidungen verwendet werden.
+- Tests ergänzen beschriftete Werte, Einheiten, Quellenbelege, unbeschriftete Zahlen und URL-Validierung. Ausführung der Tests sowie Laufzeit-/Browserprüfung bleiben offen.
+- Keine CSS-, Layout-, Farb- oder Menüänderungen.
