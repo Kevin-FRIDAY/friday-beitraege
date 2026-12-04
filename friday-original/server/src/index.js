@@ -329,7 +329,7 @@ app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) 
     const material = /material|werkstoff|legierung|chemisch|stoff/i.test(q);
     const quelle = material ? "pubchem" : "sketchfab";
     const result = await sucheWerkstattQuellen(quelle, q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) }));
-    for (const x of (result.results || []).slice(0, 12)) items.push({ typ: "technische-recherche", titel: x.title, quelle: x.source || quelle, url: x.link, beschreibung: x.description, lizenz: x.license || x.meta || "", abgerufenAm });
+    for (const x of (result.results || []).slice(0, 12)) items.push({ typ: "technische-recherche", titel: x.title, quelle: x.source || quelle, url: x.link, bild: x.bild || "", beschreibung: x.description, lizenz: x.license || x.meta || "", abgerufenAm });
     const nasa = await sucheWerkstattQuellen("nasa", q).catch(() => ({ results: [] }));
     for (const x of (nasa.results || []).slice(0, 6)) items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, abgerufenAm });
     status = items.length ? "Technische Quellen abgerufen; Lizenz und Eignung je Ergebnis prüfen." : (result.error || "Keine passenden Ergebnisse.");
