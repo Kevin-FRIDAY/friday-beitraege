@@ -360,15 +360,29 @@ export function prognose(v, tage = 20, pfade = 500) {
   const q = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))]; };
   const band = spalten.map((col) => [q(col, 0.05), q(col, 0.25), q(col, 0.5), q(col, 0.75), q(col, 0.95)]);
   const hoeher = enden.filter((x) => x > v.jetzt).length;
-  // Rückblick: Richtung der letzten 60 Tage fortschreiben, mit dem echten Ergebnis nach h Tagen vergleichen.
-  let treffer = 0, faelle = 0, auf = 0;
+  // Historischer Walk-forward-Rückblick: Jede Regel nutzt nur Daten bis zum jeweiligen Prüfzeitpunkt.
+  // Die Zielbewegung wird erst h Kurspunkte später gemessen; überlappende Fenster sind nicht unabhängig.
+  let treffer = 0, faelle = 0, auf = 0, ab = 0;
+  let richtigAuf = 0, falschAuf = 0, richtigAb = 0, falschAb = 0;
   for (let i = 60; i + h < c.length; i++) {
-    const tipp = c[i] > c[i - 60];
-    const echt = c[i + h] > c[i];
-    faelle++; if (tipp === echt) treffer++; if (echt) auf++;
+    const tippAuf = c[i] > c[i - 60];
+    const echtAuf = c[i + h] > c[i];
+    faelle++;
+    if (echtAuf) auf++; else ab++;
+    if (tippAuf === echtAuf) treffer++;
+    if (tippAuf && echtAuf) richtigAuf++;
+    else if (tippAuf && !echtAuf) falschAuf++;
+    else if (!tippAuf && !echtAuf) richtigAb++;
+    else falschAb++;
   }
   const quote = faelle ? Math.round((treffer / faelle) * 100) : null;
   const immerAuf = faelle ? Math.round((auf / faelle) * 100) : null;
+  const referenzQuote = faelle ? Math.round((Math.max(auf, ab) / faelle) * 100) : null;
+  const sensitivitaetAuf = richtigAuf + falschAb ? Math.round((richtigAuf / (richtigAuf + falschAb)) * 100) : null;
+  const sensitivitaetAb = richtigAb + falschAuf ? Math.round((richtigAb / (richtigAb + falschAuf)) * 100) : null;
+  const balancedAccuracy = sensitivitaetAuf == null || sensitivitaetAb == null
+    ? null : Math.round((sensitivitaetAuf + sensitivitaetAb) / 2);
+  const mehrAlsReferenz = quote == null || referenzQuote == null ? null : quote - referenzQuote;
   const median = q(enden, 0.5);
   const anteil = Math.round((hoeher / pfade) * 100);
   const sicht = anteil >= 65 ? "eher steigend" : anteil <= 35 ? "eher fallend" : "offen (etwa gleich viele Wege nach oben wie nach unten)";
@@ -378,7 +392,7 @@ export function prognose(v, tage = 20, pfade = 500) {
     + "Das ist eine Rechnung aus der Vergangenheit, keine Gewissheit und keine Anlageberatung.";
   return {
     ok: true, tage: h, pfade, hoeher, anteil, median, p5: q(enden, 0.05), p25: q(enden, 0.25), p75: q(enden, 0.75), p95: q(enden, 0.95),
-    band, beispiele, sicht, rueckblick: { quote, faelle, immerAuf }, text,
+    band, beispiele, sicht, rueckblick: { methode: "Walk-forward-Trendregel: letzte 60 Kurspunkte, Ziel nach h Kurspunkten", quote, faelle, auf, ab, immerAuf, referenzQuote, mehrAlsReferenz, sensitivitaetAuf, sensitivitaetAb, balancedAccuracy, richtigAuf, falschAuf, richtigAb, falschAb, hinweis: "Historische Trefferquote; Prüfzeiträume können sich überlappen. Keine unabhängigen Stichproben, keine Gebühren oder Ausführungskosten, keine Aussage über künftige Ergebnisse." }, text,
     warnung: "Prognose, keine Gewissheit. Keine Anlageberatung. Es wird nichts gekauft oder verkauft.",
   };
 }
