@@ -173,6 +173,8 @@ Neu ist ein authentifizierter Endpunkt `POST /api/visual-intelligence/collect`. 
 
 Der Aufruf benötigt ein eindeutig genanntes Land im Feld `country` oder im Feld `prompt`. Die Antwort enthält ein gemeinsames Inhaltsformat, Quellenstatus, Abrufzeit, vorhandene Veröffentlichungszeit und einen Hinweis, wenn Nachrichten nur aus einem veralteten Cache stammen. Einzelne Quellfehler verhindern nicht, dass andere verfügbare Quellen zurückgegeben werden.
 
+**Anzeige-Anbindung ergänzt:** Bei einem erkannten Länderauftrag ruft der Dashboard-Adapter den neuen Endpunkt mit dem bestehenden FRIDAY-Anmeldetoken auf, übernimmt die zurückgegebene Länder-ID und öffnet über `FridayLage.showCountry()` die vorhandene Länder-Detailansicht. Dadurch werden die bereits vorhandenen Karten-, Nachrichten-, Bild- und Video-Komponenten genutzt. Ein `friday-visual-collected`-Ereignis stellt zusätzlich das gebündelte Datenpaket anderen vorhandenen Modulen zur Verfügung. Die Datenquelle wird dadurch derzeit noch ein zweites Mal durch die bestehende Detailansicht geladen; eine deduplizierte gemeinsame Datenübergabe ist ein weiterer Optimierungsschritt.
+
 **Bewusste Begrenzung:** Dies ist zunächst ein echter Länder-Datenadapter, kein universeller Abruf für alle sechs Profile. Markt-, Werkstatt-, Fahrzeug- und Smart-Home-Daten werden damit noch nicht automatisch abgefragt. Für diese Bereiche müssen die konkreten bestehenden Modul-Schnittstellen separat geprüft und angebunden werden. Tests und Laufzeitprüfung dieses neuen Endpunkts sind noch offen.
 
 ## Weitere Integrationsschritte
