@@ -17,7 +17,7 @@
     "smart-home-apps": ["#appzentrale", "#zuhause", "#apps", "#az-raster"],
   };
   const sichtbar = (el) => Boolean(el && !el.closest(".hidden") && el.getClientRects().length);
-  const sauber = (s) => String(s || "").replace(/\\s+/g, " ").trim().slice(0, 300);
+  const sauber = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 300);
 
   // Liest ausschließlich bereits sichtbare, öffentliche bzw. vom Nutzer geöffnete Inhalte.
   // Kamera-/Wache-Bilder, private Gerätedaten und Formulare werden bewusst nie eingesammelt.
@@ -29,7 +29,7 @@
       for (const el of root.querySelectorAll("a[href], img[src], video[src], [data-title], [data-sym], [data-app], .e3d-pkarte")) {
         if (el.closest("form, input, textarea, #wache, #kamera, #camera-video, #vision-video")) continue;
         const url = el.href || el.currentSrc || el.src || "";
-        if (url && !/^https?:\\/\\//i.test(url)) continue;
+        if (url && !/^https?:\/\//i.test(url)) continue;
         const titel = sauber(el.getAttribute("aria-label") || el.getAttribute("alt") || el.dataset?.title || el.dataset?.sym || el.dataset?.app || el.textContent);
         if (!titel && !url) continue;
         items.push({
