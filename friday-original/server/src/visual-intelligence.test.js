@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -198,4 +198,19 @@ test("Dokumentenvergleich bewahrt Seitenbelege und berechnet Differenzen nur bei
   assert.equal("differenz" in gewicht, false);
   assert.equal(drehmoment.status, "nicht-verfuegbar");
   assert.deepEqual(result.zusammenfassung, { gleich: 0, unterschiedlich: 2, fehlen: 1 });
+});
+
+
+test("Auffaelligkeitspruefung markiert Konflikte und Einheitenmix, ohne Grenzwerte zu erfinden", () => {
+  const result = pruefeTechnischeAuffaelligkeiten([
+    { feld: "leistung", wert: 75, einheit: "kW", seite: 2, dokument: "A.pdf", quelle: "A.pdf", kontext: "Nennleistung 75 kW" },
+    { feld: "leistung", wert: 90, einheit: "PS", seite: 4, dokument: "A.pdf", quelle: "A.pdf", kontext: "Maximalleistung 90 PS" },
+    { feld: "wirkungsgrad", wert: 120, einheit: "%", seite: 5, dokument: "A.pdf", quelle: "A.pdf" },
+    { feld: "temperatur", wert: -20, einheit: "°C", seite: 6, dokument: "A.pdf", quelle: "A.pdf" },
+  ]);
+  assert.ok(result.some((x) => x.typ === "einheiten-gemischt" && x.feld === "leistung"));
+  assert.ok(result.some((x) => x.typ === "widerspruechliche-angaben" && x.feld === "leistung"));
+  assert.ok(result.some((x) => x.typ === "prozentbereich-auffaellig" && x.feld === "wirkungsgrad"));
+  assert.equal(result.some((x) => x.feld === "temperatur" && x.typ === "negativer-wert"), false);
+  assert.equal(result[0].belege[0].seite, 2);
 });
