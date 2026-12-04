@@ -240,6 +240,28 @@ app.post("/api/visual-intelligence/plan", (req, res) => {
   if (!prompt.trim()) return res.status(400).json({ error: "Bitte eine Aufgabe oder ein Thema angeben." });
   res.json(erstelleVisuellenPlan(prompt, { rotation: req.body?.rotation, wechselSekunden: req.body?.wechselSekunden }));
 });
+// Automatischer Länder-Vergleich aus einer natürlichen Sprachaufgabe.
+// Es werden ausschließlich Länder aufgelöst, die der vorhandene Länder-Katalog eindeutig kennt.
+app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res) => {
+  const prompt = String(req.body?.prompt || "").trim().slice(0, 500);
+  const match = prompt.match(/(?:vergleiche?|gegenüberstellung)\\s+(.+?)\\s+(?:mit|und|gegenüber|gegen)\\s+(.+?)(?:[.!?]|$)/i);
+  if (!match) return res.status(400).json({ erkannt: false, error: "Bitte zwei eindeutig benannte Länder nennen, zum Beispiel: Vergleiche Deutschland mit Japan." });
+  const linksLand = findeLand(match[1].trim());
+  const rechtsLand = findeLand(match[2].trim());
+  if (!linksLand || !rechtsLand || linksLand.id === rechtsLand.id) {
+    return res.status(400).json({ erkannt: false, error: "Beide Länder müssen eindeutig und unterschiedlich erkannt werden. Dieser automatische Adapter unterstützt derzeit Länder-Vergleiche." });
+  }
+  const [links, rechts] = await Promise.all([getLandInfo(linksLand), getLandInfo(rechtsLand)]);
+  const felder = ["hauptstadt", "region", "waehrung", "einwohner", "luft"];
+  const vergleich = erstelleVergleich(links, rechts, { felder, titelLinks: links.name, titelRechts: rechts.name });
+  res.json({
+    erkannt: true, profil: "welt", typ: "laendervergleich",
+    links: { name: links.name, flagge: links.flagge, daten: links },
+    rechts: { name: rechts.name, flagge: rechts.flagge, daten: rechts },
+    vergleich, abgerufenAm: new Date().toISOString(),
+    hinweis: "Verglichen werden verfügbare Steckbriefdaten aus dem vorhandenen Länder-Modul. Fehlende Werte werden nicht geschätzt."
+  });
+}));
 app.post("/api/visual-intelligence/compare", (req, res) => {
   const links = req.body?.links;
   const rechts = req.body?.rechts;
