@@ -352,12 +352,76 @@
       console.warn("FRIDAY Vergleich konnte nicht geladen werden:", error?.message || error);
     }
   }
+  // Sichtbarer Länder-Vergleich im bestehenden Lagezentrum-Seitenbereich.
+  // Verwendet die vorhandene Panel-Klasse; keine CSS- oder Layoutänderungen.
+  function zeigeVergleich(event) {
+    const data = event.detail || {};
+    const ziel = document.querySelector("#lage .lage-side");
+    if (!ziel || data.typ !== "laendervergleich" || !data.vergleich) return;
+    document.getElementById("friday-visual-country-comparison")?.remove();
+    const panel = document.createElement("section");
+    panel.id = "friday-visual-country-comparison";
+    panel.className = "panel";
+    panel.setAttribute("aria-live", "polite");
+    const titel = document.createElement("h2");
+    titel.textContent = "FRIDAY · LÄNDERVERGLEICH";
+    panel.appendChild(titel);
+    const kopf = document.createElement("p");
+    kopf.className = "muted";
+    kopf.textContent = [data.links?.flagge, data.links?.name, "↔", data.rechts?.flagge, data.rechts?.name].filter(Boolean).join(" ");
+    panel.appendChild(kopf);
+    const legende = document.createElement("p");
+    legende.className = "small-text";
+    legende.textContent = "Merkmale im direkten Vergleich";
+    panel.appendChild(legende);
+    const labels = { hauptstadt: "Hauptstadt", region: "Region", waehrung: "Währung", einwohner: "Einwohner", luft: "Luftqualität" };
+    const format = (value) => {
+      if (value === null || value === undefined || value === "") return "Nicht verfügbar";
+      if (typeof value === "number") return value.toLocaleString("de-DE");
+      if (typeof value === "object") return "Nicht verfügbar";
+      return String(value);
+    };
+    for (const zeile of (data.vergleich.zeilen || [])) {
+      const row = document.createElement("div");
+      row.className = "lage-fakt";
+      const label = document.createElement("h3");
+      label.textContent = labels[zeile.feld] || zeile.feld;
+      row.appendChild(label);
+      const values = document.createElement("p");
+      values.textContent = `${data.links?.name || "A"}: ${format(zeile.links)}  |  ${data.rechts?.name || "B"}: ${format(zeile.rechts)}`;
+      row.appendChild(values);
+      const status = document.createElement("p");
+      status.className = "muted small-text";
+      status.textContent = zeile.status === "gleich" ? "Gleich" : zeile.status === "unterschiedlich" ? "Unterschiedlich" : "Nicht verfügbar";
+      row.appendChild(status);
+      panel.appendChild(row);
+    }
+    const summary = data.vergleich.zusammenfassung || {};
+    const footer = document.createElement("p");
+    footer.className = "muted small-text";
+    footer.textContent = `Vergleichbarkeit: ${summary.vergleichbarkeit ?? 0} % · ${summary.unterschiedlich ?? 0} Unterschiede · ${summary.fehlen ?? 0} fehlende Angaben`;
+    panel.appendChild(footer);
+    if (data.abgerufenAm) {
+      const stamp = document.createElement("small");
+      stamp.textContent = `Datenstand: ${new Date(data.abgerufenAm).toLocaleString("de-DE")}`;
+      panel.appendChild(stamp);
+    }
+    if (data.hinweis) {
+      const note = document.createElement("p");
+      note.className = "muted small-text";
+      note.textContent = data.hinweis;
+      panel.appendChild(note);
+    }
+    ziel.appendChild(panel);
+  }
+  window.addEventListener("friday-visual-compared", zeigeVergleich);
   window.addEventListener("friday-visual-plan", (event) => {
     const plan = event.detail;
     if (!plan || !Array.isArray(plan.erkannt) || !plan.erkannt.length) return;
     if (plan.auftrag && plan.auftrag === letzterAuftrag) return;
     letzterAuftrag = plan.auftrag || "";
     aktuellerPlan = plan;
+    if (!/\\b(?:vergleich|vergleiche|gegenüberstellung)\\b/i.test(String(plan.auftrag || ""))) document.getElementById("friday-visual-country-comparison")?.remove();
     vergleicheAuftrag(plan);
     // Ein neuer Auftrag beginnt eine neue Rotationssitzung; Pausen des vorherigen
     // Auftrags werden nicht in den neuen Themenkontext übernommen.
