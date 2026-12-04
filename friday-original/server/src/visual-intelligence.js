@@ -161,3 +161,18 @@ export function naechsterIndex(index, anzahl) {
   if (!Number.isFinite(n) || n <= 0) return -1;
   return ((Math.floor(Number(index) || 0) + 1) % n + n) % n;
 }
+
+ // Erkennt nur explizite PDF-Such-/Lese-/Analyseaufträge aus Chat oder Sprachtranskription.
+export function erkennePdfAuftrag(prompt) {
+  const text = String(prompt || "").slice(0, 4000).trim();
+  if (!/\\bpdf\\b/i.test(text)) return null;
+  if (!/\\b(?:such(?:e|en)?|find(?:e|en)?|analysier(?:e|en)?|auswert(?:e|en)?|lies(?:t)?|lese|durchsuch(?:e|en)?)\\b/i.test(text)) return null;
+  const suchtext = text
+    .replace(/\\b(?:friday|freitag)\\b[:,]?/ig, " ")
+    .replace(/\\b(?:bitte|suche|such|finde|finden|analysiere|analysieren|auswerte|auswerten|lies|lese|durchsuche|durchsuchen|pdf|datei|dokument|meine|mein|meiner|meinen|meinem|das|der|die|den|dem|ein|eine|einer|eines|einem|einen|dieses|diese|diesen|dieser|diesem|mal|mir)\\b/ig, " ")
+    .replace(/\\.pdf\\b/ig, " ")
+    .replace(/[\\s,;:!?]+/g, " ")
+    .trim()
+    .slice(0, 200);
+  return { suchtext };
+}
