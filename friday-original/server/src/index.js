@@ -114,7 +114,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -239,6 +239,12 @@ app.post("/api/visual-intelligence/plan", (req, res) => {
   const prompt = String(req.body?.prompt || "").slice(0, 2000);
   if (!prompt.trim()) return res.status(400).json({ error: "Bitte eine Aufgabe oder ein Thema angeben." });
   res.json(erstelleVisuellenPlan(prompt, { rotation: req.body?.rotation, wechselSekunden: req.body?.wechselSekunden }));
+});
+app.post("/api/visual-intelligence/compare", (req, res) => {
+  const links = req.body?.links;
+  const rechts = req.body?.rechts;
+  if (!links || typeof links !== "object" || Array.isArray(links) || !rechts || typeof rechts !== "object" || Array.isArray(rechts)) return res.status(400).json({ error: "Für einen Vergleich werden zwei Datenobjekte benötigt: links und rechts." });
+  res.json(erstelleVergleich(links, rechts, { felder: req.body?.felder, titelLinks: req.body?.titelLinks, titelRechts: req.body?.titelRechts }));
 });
 app.post("/api/visual-intelligence/curate", (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
