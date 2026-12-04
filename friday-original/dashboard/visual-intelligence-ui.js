@@ -301,6 +301,9 @@
         if (item.quelle) textKnoten(zeile, "small", "", `Quelle: ${item.quelle}`);
         if (item.beschreibung) textKnoten(zeile, "p", "", item.beschreibung);
         if (item.lizenz) textKnoten(zeile, "small", "", `Lizenz/Metadaten: ${item.lizenz}`);
+        if (item.datum && Number.isFinite(Date.parse(item.datum))) textKnoten(zeile, "small", "", `Veröffentlicht: ${new Date(item.datum).toLocaleDateString("de-DE")}`);
+        if (item.metadaten?.anzahlFlaechen != null) textKnoten(zeile, "small", "", `Modellgeometrie: ${Number(item.metadaten.anzahlFlaechen).toLocaleString("de-DE")} Flächen`);
+        if (item.metadaten?.urheber) textKnoten(zeile, "small", "", `Modell-Urheber: ${String(item.metadaten.urheber).slice(0, 120)}`);
         if (item.abgerufenAm) textKnoten(zeile, "small", "", `Abgerufen: ${new Date(item.abgerufenAm).toLocaleString("de-DE")}`);
         panel.appendChild(zeile);
       }
