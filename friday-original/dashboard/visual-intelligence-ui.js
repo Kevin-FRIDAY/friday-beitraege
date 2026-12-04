@@ -71,8 +71,14 @@
   function starteRotation() {
     clearInterval(timer);
     const sek = Math.max(5, Math.min(120, Number(aktuellerPlan?.rotation?.wechselSekunden) || 15));
-    if (!aktuellerPlan?.rotation?.aktiviert || feed.length < 2) return;
-    pauseBis = 0; pauseGrund = "";
+    if (!aktuellerPlan?.rotation?.aktiviert || feed.length < 2 || pauseBis === Number.POSITIVE_INFINITY) return;
+    // Eine laufende Nutzerpause darf durch Aktualisieren oder erneutes Einsammeln
+    // niemals stillschweigend aufgehoben werden.
+    if (Date.now() < pauseBis) {
+      timer = setInterval(weiter, sek * 1000);
+      return;
+    }
+    pauseGrund = "";
     weiter();
     timer = setInterval(weiter, sek * 1000);
     window.dispatchEvent(new CustomEvent("friday-visual-rotation", { detail: { aktiv: true, intervallSekunden: sek, anzahl: feed.length } }));
@@ -190,6 +196,10 @@
     if (plan.auftrag && plan.auftrag === letzterAuftrag) return;
     letzterAuftrag = plan.auftrag || "";
     aktuellerPlan = plan;
+    // Ein neuer Auftrag beginnt eine neue Rotationssitzung; Pausen des vorherigen
+    // Auftrags werden nicht in den neuen Themenkontext übernommen.
+    pauseBis = 0;
+    pauseGrund = "";
     try {
       if (plan.primaer === "welt") {
         if (!plan.actions?.some((a) => ["weltgeschehen", "welttour"].includes(a)) && !window.FridayLage?.offen?.()) window.FridayLage?.open?.({ stumm: true });
@@ -218,7 +228,7 @@
     status() { return { bereit: true, letzterAuftrag, anzahlInhalte: feed.length, rotationAktiv: Boolean(timer), pauseGrund }; },
     aktualisieren,
     pausieren,
-    fortsetzen() { if (aktuellerPlan) { pauseBis = 0; aktualisieren(); } },
+    fortsetzen() { if (aktuellerPlan) { pauseBis = 0; pauseGrund = ""; aktualisieren(); } },
     stoppen() { stopp(); },
     naechster() { weiter(); },
     vergleiche(items = feed, felder = ["titel", "typ", "quelle"]) {
