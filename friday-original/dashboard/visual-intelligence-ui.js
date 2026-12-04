@@ -262,9 +262,14 @@
           const termin = auto.termine?.[key];
           if (termin?.datum) textKnoten(panel, "p", "hf-zeile", `${label}: ${termin.datum}`);
         }
-        if (auto.verbrauch != null) textKnoten(panel, "p", "hf-zeile", `Verbrauch: ${auto.verbrauch}`);
+        if (auto.verbrauch && typeof auto.verbrauch === "object") {
+          if (auto.verbrauch.l100 != null) textKnoten(panel, "p", "hf-zeile", `Verbrauch: ${Number(auto.verbrauch.l100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} l/100 km`);
+          if (auto.verbrauch.km != null) textKnoten(panel, "small", "", `Berechnungsbasis: ${Number(auto.verbrauch.km).toLocaleString("de-DE")} km`);
+          if (auto.verbrauch.euro100 != null) textKnoten(panel, "small", "", `Kosten: ${Number(auto.verbrauch.euro100).toLocaleString("de-DE", { maximumFractionDigits: 2 })} €/100 km`);
+        } else if (auto.verbrauch != null) textKnoten(panel, "p", "hf-zeile", `Verbrauch: ${auto.verbrauch}`);
         if (auto.reifenTipp) textKnoten(panel, "p", "hf-zeile", auto.reifenTipp);
       }
+      if (!(d.eigeneFahrzeuge || []).length) textKnoten(panel, "p", "hf-status", "Noch keine eigenen Fahrzeugdaten im FRIDAY-Logbuch eingetragen.");
     }
     if (profil === "smart-home-apps") {
       textKnoten(panel, "p", "hf-zeile", `Verbunden: ${d.verbunden ?? 0} von ${d.gesamt ?? 0}`);
