@@ -114,7 +114,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -252,7 +252,7 @@ app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res)
     return res.status(400).json({ erkannt: false, error: "Beide Länder müssen eindeutig und unterschiedlich erkannt werden. Dieser automatische Adapter unterstützt derzeit Länder-Vergleiche." });
   }
   const [links, rechts] = await Promise.all([getLandInfo(linksLand), getLandInfo(rechtsLand)]);
-  const felder = ["hauptstadt", "region", "waehrung", "einwohner", "luft"];
+  const felder = ["hauptstadt", "region", "waehrung", "einwohner", "luft", "lat", "lon"];
   const vergleich = erstelleVergleich(links, rechts, { felder, titelLinks: links.name, titelRechts: rechts.name });
   res.json({
     erkannt: true, profil: "welt", typ: "laendervergleich",
