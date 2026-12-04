@@ -392,3 +392,12 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Bei genau einem PDF-Treffer wird lokal extrahiert und direkt analysiert. Bei mehreren Treffern liefert die API eine Kandidatenliste mit HTTP 409 zur bewussten Auswahl; es wird nicht willkürlich eine Datei gewählt.
 - Dashboard-Methode `window.FridayVisualIntelligence.dokumentPDFSuchenUndAuswerten(suchtext)` startet Suche und Auswertung. Bei mehreren Treffern liefert sie die Auswahlkandidaten zurück; anschließend kann der genaue Pfad mit `dokumentPDFAuswerten(datei)` ausgewertet werden.
 - Es wird kein PDF automatisch geöffnet, hochgeladen oder extern übertragen.
+
+## Chat- und Sprachsteuerung für lokale PDF-Auswertung (04.12.2026)
+
+- Die authentifizierte `POST /api/chat`-Route erkennt ausdrücklich formulierte PDF-Aufträge, wenn PDF und eine Such-/Lese-/Analyseaktion im Auftrag vorkommen.
+- Bei Offline-Mac-Agent, keinem Treffer oder mehreren Treffern antwortet FRIDAY mit einem verständlichen Status. Bei mehreren Treffern fordert sie eine eindeutige Auswahl an und analysiert noch kein Dokument.
+- Bei genau einem PDF-Treffer wird die Datei lokal über die vorhandene Agent-Aktion extrahiert und direkt mit der technischen Kennwertanalyse ausgewertet.
+- Das Chat-Ergebnis enthält `pdfResult`; das Dashboard dispatcht es an das vorhandene `friday-visual-collected`-Ereignis. Die vorhandene Werkstattansicht stellt die Daten dar.
+- Die Erkennung ist absichtlich eng: ein bloßes Erwähnen von PDF startet keine Dateisuche. Es muss zusätzlich ein ausdrücklicher Such-, Lese- oder Analysebefehl vorliegen.
+- Noch offen: Auswahl eines konkreten Treffers per Folgeauftrag als eigener strukturierter Auswahlfluss; aktuell werden mehrere Treffer angezeigt und der Nutzer muss den genauen Dateinamen erneut nennen.
