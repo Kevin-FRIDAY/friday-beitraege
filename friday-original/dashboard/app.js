@@ -653,20 +653,6 @@
     addMessage("user", pendingImage ? `📷 ${text}` : text);
     setState("Denkt nach", "thinking");
     const body = { text, image: pendingImage || undefined };
-    // Universal Visual Intelligence: Themenplan vor dem Chat erstellen; bei Fehler normal weiterarbeiten.
-    let visualPlan = null;
-    if (!pendingImage && text) {
-      try {
-        const vr = await api("/api/visual-intelligence/plan", {
-          method: "POST",
-          body: JSON.stringify({ prompt: text, rotation: true, wechselSekunden: 15 }),
-        });
-        if (vr.ok) visualPlan = await vr.json();
-        if (visualPlan) body.visualPlan = visualPlan;
-      } catch (err) {
-        diag.schritt("Visueller Themenplan nicht erreichbar – normale Anfrage läuft weiter.", "warn");
-      }
-    }
     // Routen: Standort mitschicken, wenn im Routen-Fenster erlaubt ("wie lange brauche ich nach …" ab hier).
     const standort = window.FridayRouten?.standort?.();
     if (standort) body.standort = standort;
@@ -697,7 +683,7 @@
       let answer = data.answer || data.error || (stillLernen || nurAktion ? "" : "Keine Antwort.");
       const hat = (a) => data.actions?.includes(a);
       if (data.visualPlan) {
-        try { window.dispatchEvent(new CustomEvent("friday-visual-plan", { detail: data.visualPlan })); } catch { /* optionales Dashboard-Modul */ }
+        try { window.dispatchEvent(new CustomEvent("friday-visual-plan", { detail: { ...data.visualPlan, actions: data.actions || [] } })); } catch { /* optionales Dashboard-Modul */ }
       }
       window.FridayAuftrag?.ende(res.ok && !data.error);
       const aktion = (p) => data.actions?.find((a) => typeof a === "string" && a.startsWith(p));
