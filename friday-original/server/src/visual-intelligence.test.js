@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -174,4 +174,28 @@ test("Technische Kennwerte werden nach Kategorie gruppiert und Seitenbelege blei
   assert.equal(gruppen[0].anzahl, 2);
   assert.deepEqual(gruppen[0].seiten, [2, 5]);
   assert.equal(gruppen[1].werte[0].seite, 3);
+});
+
+
+test("Dokumentenvergleich bewahrt Seitenbelege und berechnet Differenzen nur bei gleicher Einheit", () => {
+  const result = vergleicheDokumentKennwerte(
+    { dokument: "A.pdf", kennwerte: [
+      { feld: "leistung", wert: 75, einheit: "kW", seite: 2, dokument: "A.pdf", quelle: "A.pdf" },
+      { feld: "gewicht", wert: 100, einheit: "kg", seite: 4, dokument: "A.pdf", quelle: "A.pdf" },
+    ] },
+    { dokument: "B.pdf", kennwerte: [
+      { feld: "leistung", wert: 80, einheit: "kW", seite: 3, dokument: "B.pdf", quelle: "B.pdf" },
+      { feld: "gewicht", wert: 110, einheit: "lb", seite: 5, dokument: "B.pdf", quelle: "B.pdf" },
+      { feld: "drehmoment", wert: 320, einheit: "Nm", seite: 6, dokument: "B.pdf", quelle: "B.pdf" },
+    ] }
+  );
+  const leistung = result.zeilen.find((x) => x.feld === "leistung");
+  const gewicht = result.zeilen.find((x) => x.feld === "gewicht");
+  const drehmoment = result.zeilen.find((x) => x.feld === "drehmoment");
+  assert.deepEqual(leistung.differenz, { wert: 5, einheit: "kW", richtung: "rechts-groesser" });
+  assert.equal(leistung.links.werte[0].seite, 2);
+  assert.equal(leistung.rechts.werte[0].seite, 3);
+  assert.equal("differenz" in gewicht, false);
+  assert.equal(drehmoment.status, "nicht-verfuegbar");
+  assert.deepEqual(result.zusammenfassung, { gleich: 0, unterschiedlich: 2, fehlen: 1 });
 });
