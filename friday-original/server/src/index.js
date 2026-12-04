@@ -587,7 +587,7 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
     if (pdfAuftrag) {
       const funde = await sendToAgent("find_file", { value: pdfAuftrag.suchtext || "pdf" }, 30000);
       if (!funde?.ok) return res.json({ answer: funde?.error || "Die PDF-Suche auf deinem Mac ist fehlgeschlagen.", actions: ["pdf_suche_fehler"], visualPlan });
-      const kandidaten = String(funde.result || "").split("\n").map((p) => p.trim()).filter((p) => p && /\.pdf$/i.test(p)).slice(0, 10);
+      const kandidaten = [...new Set(String(funde.result || "").split("\n").map((p) => p.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 2000)).filter((p) => p && /\.pdf$/i.test(p)))].slice(0, 10);
       if (!kandidaten.length) return res.json({ answer: "Ich habe auf deinem Mac keine passende PDF-Datei gefunden. Nenne mir bitte einen genaueren Dateinamen.", actions: ["pdf_nicht_gefunden"], visualPlan });
       if (kandidaten.length > 1) {
         if (pdfSitzung) {
