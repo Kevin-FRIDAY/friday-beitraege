@@ -242,50 +242,64 @@ app.post("/api/visual-intelligence/plan", (req, res) => {
 });
 // Analysiert bereits lokal extrahierten PDF-/Dokumenttext. Der Server lädt keine fremden URLs
 // herunter und behauptet nicht, PDF-Dateien selbst zu parsen.
-app.post("/api/visual-intelligence/extract-document", (req, res) => {
-  const dokument = String(req.body?.dokument || "Technisches Dokument").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160);
-  const quelle = String(req.body?.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 100);
-  const rawUrl = String(req.body?.url || "");
-  const url = /^https:\/\/\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
-  if (Array.isArray(req.body?.seiten) && req.body.seiten.length > 80) return res.status(413).json({ erkannt: false, error: "Maximal 80 Dokumentseiten pro Anfrage." });
-  const seitenInput = Array.isArray(req.body?.seiten) ? req.body.seiten : null;
+function analysiereDokumentText(eingabe = {}) {
+  const dokument = String(eingabe.dokument || "Technisches Dokument").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, 160);
+  const quelle = String(eingabe.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, 100);
+  const rawUrl = String(eingabe.url || "");
+  const url = /^https:\\/\\/\\/\\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
+  if (Array.isArray(eingabe.seiten) && eingabe.seiten.length > 80) return { status: 413, body: { erkannt: false, error: "Maximal 80 Dokumentseiten pro Anfrage." } };
+  const seitenInput = Array.isArray(eingabe.seiten) ? eingabe.seiten : null;
   const seiten = seitenInput
     ? seitenInput.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "").slice(0, 5000) }))
-    : [{ seite: 1, text: String(req.body?.text || "").slice(0, 80000) }];
+    : [{ seite: 1, text: String(eingabe.text || "").slice(0, 80000) }];
   const gesamt = seiten.reduce((sum, p) => sum + p.text.length, 0);
-  if (!gesamt) return res.status(400).json({ erkannt: false, error: "Kein extrahierter Dokumenttext übergeben." });
-  if (gesamt > 80000) return res.status(413).json({ erkannt: false, error: "Dokumenttext ist zu groß. Bitte in kleinere Abschnitte aufteilen (maximal 80.000 Zeichen)." });
+  if (!gesamt) return { status: 400, body: { erkannt: false, error: "Kein extrahierter Dokumenttext übergeben." } };
+  if (gesamt > 80000) return { status: 413, body: { erkannt: false, error: "Dokumenttext ist zu groß. Bitte in kleinere Abschnitte aufteilen (maximal 80.000 Zeichen)." } };
   const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
   const erwarteteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"];
   const gefunden = new Set(kennwerte.map((x) => x.feld));
   const fehlen = erwarteteFelder.filter((feld) => !gefunden.has(feld));
   const abgerufenAm = new Date().toISOString();
   const items = kennwerte.map((k) => ({
-    typ: "technische-dokumentauswertung",
-    titel: dokument,
-    quelle: k.quelle,
-    url: k.url,
-    beschreibung: k.kontext,
-    datum: null,
-    kennwerte: [k],
-    abgerufenAm,
+    typ: "technische-dokumentauswertung", titel: dokument, quelle: k.quelle, url: k.url,
+    beschreibung: k.kontext, datum: null, kennwerte: [k], abgerufenAm,
   }));
-  return res.json({
-    erkannt: true,
-    profil: "werkstatt",
-    dokument,
-    quelle,
-    url,
-    kennwerte,
-    fehlen,
-    seitenGeprueft: seiten.length,
-    zeichenGeprueft: gesamt,
-    abgerufenAm,
+  return { status: 200, body: {
+    erkannt: true, profil: "werkstatt", dokument, quelle, url, kennwerte, fehlen,
+    seitenGeprueft: seiten.length, zeichenGeprueft: gesamt, abgerufenAm,
     status: kennwerte.length ? "Beschriftete Kennwerte erkannt; Originaldokument und Herstellerangaben manuell prüfen." : "Keine eindeutig beschrifteten Kennwerte erkannt.",
-    hinweis: "Die PDF-/OCR-Textextraktion muss lokal vor diesem Aufruf erfolgen. Erkannte Werte sind Hinweise aus dem übergebenen Text, keine bestätigten Spezifikationen oder Sicherheitsfreigaben.",
+    hinweis: "Die PDF-/OCR-Textextraktion erfolgte lokal auf dem verbundenen Mac. Erkannte Werte sind Hinweise aus dem extrahierten Text, keine bestätigten Spezifikationen oder Sicherheitsfreigaben.",
     items,
-  });
+  }};
+}
+app.post("/api/visual-intelligence/extract-document", (req, res) => {
+  const result = analysiereDokumentText(req.body || {});
+  return res.status(result.status).json(result.body);
 });
+// Extrahiert ein zuvor über FRIDAYs Dateisuche gefundenes PDF lokal auf dem verbundenen Mac
+// und führt die Seiten direkt durch dieselbe technische Dokumentenanalyse.
+app.post("/api/visual-intelligence/extract-local-pdf", asyncRoute(async (req, res) => {
+  const datei = String(req.body?.datei || "").slice(0, 2000);
+  if (!datei.trim()) return res.status(400).json({ erkannt: false, error: "Bitte zuerst ein PDF über FRIDAYs Dateisuche auswählen." });
+  const extraktion = await sendToAgent("dokument_pdf_auswerten", { value: datei }, 190000);
+  if (!extraktion?.ok) return res.status(502).json({ erkannt: false, error: extraktion?.error || "Der Mac-Agent konnte das PDF nicht auswerten." });
+  if (!Array.isArray(extraktion.seiten) || extraktion.seiten.length > 80) return res.status(502).json({ erkannt: false, error: "Der Mac-Agent lieferte ein ungültiges Seitenformat." });
+  const seiten = extraktion.seiten.map((p, i) => ({
+    seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1,
+    text: String(p?.text || ""),
+  }));
+  const result = analysiereDokumentText({
+    dokument: String(extraktion.dokument || "Lokales PDF").slice(0, 160),
+    quelle: "Lokaler Mac-Extraktor (PDFKit/Vision OCR)",
+    seiten,
+  });
+  if (result.status !== 200) return res.status(result.status).json(result.body);
+  return res.json({
+    ...result.body,
+    extraktion: { methode: "PDFKit/Vision lokal", seitenGeprueft: extraktion.seitenGeprueft, zeichenGeprueft: extraktion.zeichenGeprueft },
+    hinweis: result.body.hinweis + " OCR-Texte können Erkennungsfehler enthalten; bitte Werte an den Originalseiten kontrollieren.",
+  });
+}));
 // Automatischer Länder-Vergleich aus einer natürlichen Sprachaufgabe.
 // Es werden ausschließlich Länder aufgelöst, die der vorhandene Länder-Katalog eindeutig kennt.
 app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res) => {
