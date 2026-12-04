@@ -379,12 +379,17 @@ app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) 
     const q = prompt.replace(/^(hey\s+)?friday[, ]*/i, "").trim();
     if (!q) return res.json({ erkannt: true, profil: profile, items, daten, status: "Bitte ein konkretes Bauteil oder Thema nennen.", abgerufenAm });
     const material = /material|werkstoff|legierung|chemisch|stoff/i.test(q);
-    const quelle = material ? "pubchem" : "sketchfab";
-    const result = await sucheWerkstattQuellen(quelle, q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) }));
-    for (const x of (result.results || []).slice(0, 12)) items.push({ typ: "technische-recherche", titel: x.title, quelle: x.source || quelle, url: x.link, bild: x.bild || "", beschreibung: x.description, lizenz: x.license || x.meta || "", abgerufenAm });
-    const nasa = await sucheWerkstattQuellen("nasa", q).catch(() => ({ results: [] }));
-    for (const x of (nasa.results || []).slice(0, 6)) items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, abgerufenAm });
-    status = items.length ? "Technische Quellen abgerufen; Lizenz und Eignung je Ergebnis prüfen." : (result.error || "Keine passenden Ergebnisse.");
+    // Modellkatalog und technische Forschungsberichte parallel abfragen; Stoffdaten nur bei Materialaufträgen.
+    const [modelle, nasa, stoffe] = await Promise.all([
+      sucheWerkstattQuellen("sketchfab", q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) })),
+      sucheWerkstattQuellen("nasa", q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) })),
+      material ? sucheWerkstattQuellen("pubchem", q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) })) : Promise.resolve({ ok: false, results: [], error: "Für diesen Auftrag nicht angefragt." }),
+    ]);
+    for (const x of (modelle.results || []).slice(0, 12)) items.push({ typ: "technische-recherche", titel: x.title, quelle: x.source || "sketchfab", url: x.link, bild: x.bild || "", beschreibung: x.description, lizenz: x.license || x.meta || "", metadaten: { modellId: x.modellId || null, anzahlFlaechen: x.anzahlFlaechen ?? null, urheber: x.urheber || null }, abgerufenAm });
+    for (const x of (nasa.results || []).slice(0, 8)) items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, datum: x.datum || null, metadaten: { berichtId: x.berichtId || null }, abgerufenAm });
+    for (const x of (stoffe.results || []).slice(0, 8)) items.push({ typ: "stoffdaten", titel: x.title, quelle: "PubChem", url: x.link, beschreibung: x.description, abgerufenAm });
+    daten = { quellenstatus: { sketchfab: modelle.ok ? "Treffer abgerufen" : modelle.error || "nicht verfügbar", nasaNtrs: nasa.ok ? "Treffer abgerufen" : nasa.error || "nicht verfügbar", pubchem: material ? (stoffe.ok ? "Treffer abgerufen" : stoffe.error || "nicht verfügbar") : "nicht angefragt" } };
+    status = items.length ? "Modelltreffer und/oder Forschungsquellen abgerufen. Modellflächen sind keine Leistungsdaten; Forschungsberichte und Lizenzen einzeln prüfen." : "Keine passenden technischen Treffer aus den abgefragten Quellen.";
   } else if (profile === "fahrzeuge") {
     const garage = fahrzeugStand()
       .filter((a) => a.name !== "Mein Auto" || Object.values(a.termine || {}).some(Boolean) || a.verbrauch || a.reifenTipp)
