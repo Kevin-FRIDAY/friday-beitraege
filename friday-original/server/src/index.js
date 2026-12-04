@@ -115,7 +115,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -259,6 +259,8 @@ function analysiereDokumentText(eingabe = {}) {
   const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
   const kennwertGruppen = gruppiereTechnischeKennwerte(kennwerte);
   const auffaelligkeiten = pruefeTechnischeAuffaelligkeiten(kennwerte);
+  const nichtErkannteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"].filter((feld) => !new Set(kennwerte.map((x) => x.feld)).has(feld));
+  const bericht = erstelleTechnischenDokumentbericht({ dokument, kennwerte, auffaelligkeiten, nichtErkannteFelder });
   const erwarteteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"];
   const gefunden = new Set(kennwerte.map((x) => x.feld));
   const fehlen = erwarteteFelder.filter((feld) => !gefunden.has(feld));
@@ -268,7 +270,7 @@ function analysiereDokumentText(eingabe = {}) {
     beschreibung: k.kontext, datum: null, kennwerte: [k], abgerufenAm,
   }));
   return { status: 200, body: {
-    erkannt: true, profil: "werkstatt", dokument, quelle, url, kennwerte, kennwertGruppen, auffaelligkeiten, fehlen,
+    erkannt: true, profil: "werkstatt", dokument, quelle, url, kennwerte, kennwertGruppen, auffaelligkeiten, fehlen, nichtErkannteFelder, bericht,
     seitenGeprueft: seiten.length, zeichenGeprueft: gesamt, abgerufenAm,
     status: kennwerte.length ? "Beschriftete Kennwerte erkannt; Originaldokument und Herstellerangaben manuell prüfen." : "Keine eindeutig beschrifteten Kennwerte erkannt.",
     hinweis: "Die PDF-/OCR-Textextraktion erfolgte lokal auf dem verbundenen Mac. Erkannte Werte sind Hinweise aus dem extrahierten Text, keine bestätigten Spezifikationen oder Sicherheitsfreigaben.",
