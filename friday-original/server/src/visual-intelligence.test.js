@@ -75,3 +75,26 @@ test("Vergleichsauftrag bereinigt höfliche Zusätze und optionale Anrede", () =
 test("Vergleichsparser akzeptiert zwei Fahrzeugnamen", () => {
   assert.deepEqual(parseVergleichsAuftrag("Vergleiche Can-Am Ryker mit Peugeot 206 CC bitte"), { links: "Can-Am Ryker", rechts: "Peugeot 206 CC" });
 });
+
+test("Vergleich berechnet Differenzen nur mit explizit gleicher erlaubter Einheit", () => {
+  const v = erstelleVergleich(
+    { leistung: 100, breite: 12, unbekannt: 5 },
+    { leistung: 125, breite: 15, unbekannt: 8 },
+    { einheiten: { leistung: "kW", breite: "cm", unbekannt: "fantasie" } }
+  );
+  assert.deepEqual(v.zeilen[0].differenz, { wert: 25, einheit: "kW", richtung: "rechts-groesser" });
+  assert.deepEqual(v.zeilen[1].differenz, { wert: 3, einheit: "cm", richtung: "rechts-groesser" });
+  assert.equal("differenz" in v.zeilen[2], false);
+});
+
+test("Vergleich erfindet keine Differenz bei fehlender Einheit oder nichtnumerischen Werten", () => {
+  const v = erstelleVergleich(
+    { gewicht: 100, material: "Stahl" },
+    { gewicht: 120, material: "Aluminium" },
+    { einheiten: { gewicht: "kg" } }
+  );
+  assert.equal(v.zeilen[0].differenz.wert, 20);
+  assert.equal("differenz" in v.zeilen[1], false);
+  const ohneEinheit = erstelleVergleich({ leistung: 100 }, { leistung: 120 });
+  assert.equal("differenz" in ohneEinheit.zeilen[0], false);
+});
