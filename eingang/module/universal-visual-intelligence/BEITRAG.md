@@ -158,3 +158,21 @@ Inhalte kuratieren:
 ### Ehrliche Abgrenzung
 
 Die fünf Unit-Tests des neuen Kernmoduls wurden lokal erfolgreich ausgeführt. Ein vollständiger Server-/Dashboard-Test auf Mac und iPhone steht noch aus. Der Kern erstellt derzeit den Themen- und Darstellungsplan; er ruft die aufgelisteten Fachmodule noch nicht automatisch selbst ab und bindet die Inhalte noch nicht in vorhandene Dashboard-Komponenten ein. Die automatische Rotation ist als Steuervertrag und Index-Hilfe vorbereitet, aber noch nicht als laufender Dashboard-Timer integriert. Es wurden keine vorhandenen Farben, CSS-Regeln, Menüs oder Layouts geändert.
+
+
+## Weitere Integrationsschritte
+
+Zusätzlich ist die erste Verbindung zur vorhandenen Chat- und Dashboard-Logik umgesetzt:
+
+- `server/src/index.js` erstellt den Themenplan serverseitig bei normalen Chat-Anfragen und gibt ihn zusammen mit der Antwort zurück.
+- `server/src/brain.js` erhält den erkannten Themenkontext als begrenzten Routing-Hinweis. Das bestehende Gehirn, seine Schnellbefehle und Werkzeugaufrufe bleiben zuständig.
+- `dashboard/app.js` sendet den zurückgegebenen Plan als Ereignis an das Dashboard.
+- `dashboard/visual-intelligence-ui.js` leitet erkannte Profile an vorhandene Fenster weiter: Welt/Lagezentrum, Markt, 3D-Werkstatt und App-Zentrale. Die Überwachung öffnet sich nur bei einer ausdrücklich passenden Aufforderung wie „öffne meine Kamera“ oder „Überwachung öffnen“.
+- `dashboard/index.html` lädt den Adapter nach den bestehenden Modulen.
+- Es wurden keine vorhandenen Farben, CSS-Regeln, Menüs, Layouts oder Abstände geändert.
+
+## Noch ausstehende Arbeiten / Abnahme
+
+Noch nicht umgesetzt sind eine echte Medienrotation innerhalb der vorhandenen Inhaltsbereiche (mit Pause bei Berührung/Tastatur/Fokus), das automatische Abrufen und Zusammenführen der konkreten Fachmodul-Ergebnisse in einem gemeinsamen Medien-Feed, sowie einheitliche Vergleichsansichten. Fahrzeuge werden weiterhin über die vorhandenen Chat-/Fahrzeugfunktionen bedient; das neue Routing öffnet dafür noch kein eigenes Sammelfenster.
+
+Die fünf Unit-Tests sind als Testdatei angelegt. Eine tatsächliche Ausführung der Tests sowie ein vollständiger Start-/Integrations- und visueller Regressionstest auf Mac und iPhone sind vor der Übernahme noch durchzuführen. GitHub-Beitragsprüfung ist nicht gleichbedeutend mit einem Laufzeittest.
