@@ -92,8 +92,9 @@ export function erstelleVergleich(a = {}, b = {}, optionen = {}) {
     const erlaubteEinheiten = new Set(["mm", "cm", "m", "km", "mg", "g", "kg", "t", "ml", "l", "cm3", "m3", "°c", "k", "w", "kw", "ps", "n", "nm", "bar", "pa", "mpa", "rpm", "1/min", "l/100km", "km/h", "m/s", "wh", "kwh", "ah", "v", "a", "hz"]);
     const einheitRoh = optionen.einheiten && typeof optionen.einheiten[feld] === "string" ? optionen.einheiten[feld].trim() : "";
     const einheit = erlaubteEinheiten.has(einheitRoh.toLocaleLowerCase("de-DE")) ? einheitRoh : "";
-    const differenz = lv && rv && typeof links[feld] === "number" && Number.isFinite(links[feld]) && typeof rechts[feld] === "number" && Number.isFinite(rechts[feld]) && einheit
-      ? { wert: Number((rechts[feld] - links[feld]).toFixed(6)), einheit, richtung: rechts[feld] > links[feld] ? "rechts-groesser" : rechts[feld] < links[feld] ? "links-groesser" : "gleich" }
+    const rohDifferenz = lv && rv && typeof links[feld] === "number" && typeof rechts[feld] === "number" ? rechts[feld] - links[feld] : NaN;
+    const differenz = Number.isFinite(rohDifferenz) && Number.isFinite(links[feld]) && Number.isFinite(rechts[feld]) && einheit
+      ? { wert: Number(rohDifferenz.toFixed(6)), einheit, richtung: rohDifferenz > 0 ? "rechts-groesser" : rohDifferenz < 0 ? "links-groesser" : "gleich" }
       : null;
     return { feld, links: lw, rechts: rw, status, ...(differenz ? { differenz } : {}) };
   });
