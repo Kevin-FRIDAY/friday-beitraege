@@ -280,3 +280,12 @@ Die Adapter-Regex für Whitespace und HTTP(S)-URLs wurden zusätzlich korrigiert
 - Der Dashboard-Adapter stellt `datenVergleichen(links, rechts, optionen)` als aufrufbare Funktion bereit.
 - Die automatische Erkennung zweier Vergleichsobjekte aus freier Sprache und die Beschaffung passender Quelldaten pro Profil sind weiterhin separate offene Integrationsschritte.
 - Tests wurden ergänzt, ihre Ausführung ist bis zu einem tatsächlichen Node-Testlauf nicht bestätigt.
+
+
+## Automatischer Länder-Vergleich (erster Profiladapter)
+
+Ergänzt ist ein authentifizierter Endpunkt `POST /api/visual-intelligence/compare-request`. Er erkennt einfache natürlichsprachliche Aufträge wie „Vergleiche Deutschland mit Japan“, löst beide Ländernamen über die vorhandene Länder-Suche auf und lädt parallel die bestehenden Steckbriefdaten. Daraus entsteht ein strukturierter Vergleich für Hauptstadt, Region, Währung, Einwohnerzahl und Luftqualitätsbewertung. Nicht verfügbare Angaben bleiben als fehlend markiert; es werden keine Werte geschätzt.
+
+Der Dashboard-Adapter erkennt Vergleichsaufträge und sendet das Ergebnis als Ereignis `friday-visual-compared` an die vorhandene Oberfläche bzw. weitere vorhandene Module. Das ist die automatische Datenbeschaffung und Vergleichsberechnung für Länder. Eine eigens sichtbare Vergleichstabelle im Dashboard ist noch nicht angeschlossen; dafür wird im nächsten Schritt eine bestehende passende Anzeige-Komponente gesucht und wiederverwendet. Andere Profile (z. B. zwei Motoren oder zwei Aktien) sind noch nicht automatisch vergleichbar, weil deren vorhandene Datenadapter bislang keine zwei unabhängigen vollständigen Datensätze liefern.
+
+Die Umsetzung bleibt read-only und ändert weder Design noch Layout. Tests wurden ergänzt, aber noch nicht ausgeführt; ein Laufzeittest auf Mac/iPhone steht aus.
