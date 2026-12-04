@@ -377,3 +377,11 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Die Agent-Aktion gibt strukturierte Daten an den aufrufenden Agent-Client zurück. Das automatische Weiterreichen an `window.FridayVisualIntelligence.dokumentTextAuswerten(...)` ist noch nicht verdrahtet; es bleibt eine explizite Integrationsstufe.
 - Die Swift-Ausführung konnte in dieser Umgebung nicht auf macOS getestet werden. macOS-Laufzeit-, OCR-Qualitäts- und Ende-zu-Ende-Tests stehen aus.
 - Keine CSS-, Layout-, Farb- oder Menüänderungen.
+
+## Automatische Mac-Agent-Übergabe (04.12.2026)
+
+- Neuer authentifizierter Endpunkt `POST /api/visual-intelligence/extract-local-pdf`: sendet die Aktion `dokument_pdf_auswerten` über den vorhandenen Agent-Hub an den verbundenen Mac.
+- Die Antwortseiten werden serverseitig durch dieselbe Kennwertanalyse wie manuell übergebener Text geleitet; Ergebnis enthält Extraktionsmethode und OCR-Prüfhinweis.
+- Die Dashboard-API `window.FridayVisualIntelligence.dokumentPDFAuswerten(datei)` ruft den Endpunkt auf und dispatcht das bestehende `friday-visual-collected`-Ereignis. Damit wird die vorhandene Werkstatt-Ergebnisansicht verwendet; es wurde keine Oberfläche oder CSS ergänzt.
+- `datei` muss der exakte Pfad einer zuvor durch `find_file` gefundenen PDF sein. Der Mac-Agent prüft die gespeicherte Fundliste erneut. Der Server erhält nur Text und Metadaten, niemals die PDF-Datei selbst.
+- Ende-zu-Ende-Test auf einem echten verbundenen Mac steht weiterhin aus.
