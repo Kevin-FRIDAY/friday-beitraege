@@ -189,6 +189,63 @@ export function gruppiereTechnischeKennwerte(kennwerte) {
   }));
 }
 
+// Markiert nachvollziehbare Auffälligkeiten, ohne technische Grenzwerte zu erfinden.
+export function pruefeTechnischeAuffaelligkeiten(kennwerte = []) {
+  if (!Array.isArray(kennwerte)) return [];
+  const labels = {
+    leistung: "Leistung", drehmoment: "Drehmoment", drehzahl: "Drehzahl",
+    gewicht: "Masse und Gewicht", laenge: "Länge", breite: "Breite",
+    hoehe: "Höhe", durchmesser: "Durchmesser", druck: "Druck",
+    temperatur: "Temperatur", wirkungsgrad: "Wirkungsgrad",
+    spannung: "Spannung", strom: "Strom",
+  };
+  const gruppen = new Map();
+  for (const x of kennwerte.slice(0, 2400)) {
+    if (!x || !Object.prototype.hasOwnProperty.call(labels, x.feld) ||
+        !Number.isFinite(x.wert) || typeof x.einheit !== "string") continue;
+    if (!gruppen.has(x.feld)) gruppen.set(x.feld, []);
+    gruppen.get(x.feld).push(x);
+  }
+  const auffaelligkeiten = [];
+  const belege = (werte) => werte.slice(0, 12).map((x) => ({
+    wert: x.wert, einheit: x.einheit,
+    ...(Number.isInteger(x.seite) && x.seite > 0 ? { seite: x.seite } : {}),
+    dokument: String(x.dokument || "").slice(0, 160),
+    quelle: String(x.quelle || "").slice(0, 100),
+    kontext: String(x.kontext || "").slice(0, 240),
+  }));
+  for (const [feld, werte] of gruppen) {
+    const einheiten = [...new Set(werte.map((x) => x.einheit))];
+    const verschiedene = new Set(werte.map((x) => String(x.wert) + "|" + x.einheit));
+    if (einheiten.length > 1) auffaelligkeiten.push({
+      typ: "einheiten-gemischt", feld, titel: labels[feld],
+      schwere: "pruefen", meldung: "Für diese Kategorie wurden unterschiedliche Einheiten gefunden. Ohne Umrechnung ist kein direkter Zahlenvergleich zulässig.",
+      belege: belege(werte),
+    });
+    if (verschiedene.size > 1 && werte.length > 1) auffaelligkeiten.push({
+      typ: "widerspruechliche-angaben", feld, titel: labels[feld],
+      schwere: "pruefen", meldung: "Mehrere unterschiedliche Angaben für dieselbe technische Kategorie gefunden. Es ist nicht erkennbar, ob Varianten, Betriebszustände oder ein Dokumentfehler vorliegen.",
+      belege: belege(werte),
+    });
+    const unzulaessigNegativ = new Set(["leistung","drehmoment","drehzahl","gewicht","laenge","breite","hoehe","durchmesser","druck","wirkungsgrad","spannung","strom"]);
+    const negative = unzulaessigNegativ.has(feld) ? werte.filter((x) => x.wert < 0) : [];
+    if (negative.length) auffaelligkeiten.push({
+      typ: "negativer-wert", feld, titel: labels[feld],
+      schwere: "pruefen", meldung: "Ein negativer Wert wurde erkannt. Bitte Originalseite und Kontext prüfen; Vorzeichen können je nach Messkonvention dennoch Bedeutung haben.",
+      belege: belege(negative),
+    });
+    if (feld === "wirkungsgrad") {
+      const ausserhalb = werte.filter((x) => x.einheit === "%" && (x.wert < 0 || x.wert > 100));
+      if (ausserhalb.length) auffaelligkeiten.push({
+        typ: "prozentbereich-auffaellig", feld, titel: labels[feld],
+        schwere: "pruefen", meldung: "Ein als Prozent angegebener Wirkungsgrad liegt außerhalb von 0 bis 100. Definition, Messbezug und Originalquelle prüfen.",
+        belege: belege(ausserhalb),
+      });
+    }
+  }
+  return auffaelligkeiten.slice(0, 80);
+}
+
 // Vergleicht zwei bereits extrahierte Dokumente. Werte werden nur bei gleicher Einheit numerisch differenziert.
 export function vergleicheDokumentKennwerte(links = {}, rechts = {}) {
   const gruppenL = Array.isArray(links.kennwertGruppen) ? links.kennwertGruppen : gruppiereTechnischeKennwerte(links.kennwerte);
