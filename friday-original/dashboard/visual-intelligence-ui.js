@@ -190,6 +190,24 @@
     else if (aktuellerPlan && Date.now() >= pauseBis) aktualisieren();
   });
 
+  // Read-only Datenpakete für Markt, Werkstatt, Fahrzeuge und Verbindungen abrufen.
+  async function sammleProfilDaten(plan) {
+    try {
+      const token = localStorage.getItem("friday_token");
+      if (!token) return;
+      const response = await fetch("/api/visual-intelligence/collect-domain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ prompt: plan.auftrag }),
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!data.erkannt || aktuellerPlan !== plan) return;
+      window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: data }));
+    } catch (error) {
+      console.warn("FRIDAY Profil-Daten konnten nicht abgerufen werden:", error?.message || error);
+    }
+  }
   // Länderaufträge direkt in die vorhandene Länder-Detailansicht überführen.
   // Der Server liefert die erkannte Länder-ID; das Lagezentrum rendert die vorhandenen Panels.
   async function zeigeLandAusAuftrag(plan) {
@@ -227,13 +245,17 @@
         if (!plan.actions?.some((a) => ["weltgeschehen", "welttour"].includes(a))) zeigeLandAusAuftrag(plan);
       } else if (plan.primaer === "finanzen") {
         if (!plan.actions?.some((a) => typeof a === "string" && a.startsWith("markt"))) window.FridayMarkt?.open?.();
+        sammleProfilDaten(plan);
       } else if (plan.primaer === "werkstatt") {
         if (!plan.actions?.some((a) => ["werkstatt", "engine3d"].includes(a))) window.FridayWerkstatt?.open?.();
+        sammleProfilDaten(plan);
       } else if (plan.primaer === "fahrzeuge") {
-        // Fahrzeugaufträge bleiben bei den vorhandenen Diagnose-/Fahrzeugaktionen des Gehirns.
+        // Bestehende Diagnose-/Fahrzeugaktionen bleiben unverändert; Daten werden nur gelesen.
         window.dispatchEvent(new CustomEvent("friday-vehicle-context", { detail: { auftrag: plan.auftrag, module: plan.module || [] } }));
+        sammleProfilDaten(plan);
       } else if (plan.primaer === "smart-home-apps") {
         window.FridayApps?.open?.();
+        sammleProfilDaten(plan);
       } else if (plan.primaer === "ueberwachung") {
         const text = String(plan.auftrag || "").toLocaleLowerCase("de-DE");
         const ausdruecklich = /eigene kamera|meine kamera|überwachung öffnen|ueberwachung öffnen|öffne die überwachung|öffne überwachung|öffne meine kamera/.test(text);
