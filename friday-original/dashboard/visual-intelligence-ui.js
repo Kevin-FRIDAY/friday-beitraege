@@ -11,9 +11,9 @@
   const INTERVALL = 15000;
   const ROOTS = {
     welt: ["#lage", "#land", "#lage-news", "#lage-events", "#lage-vids"],
-    finanzen: ["#markt", "#markt-live-quotes", "#markt-live-analysis"],
-    werkstatt: ["#werkstatt", "#werkstatt-info", "#werkstatt-modelle", "#engine3d", "#e3d-projekt"],
-    fahrzeuge: ["#fahrzeug", "#fahrzeuge", "#teilebank", "#diagnose", "#autostudio", "#as-reihe-inhalt"],
+    finanzen: ["#markt", "#markt-live-quotes", "#markt-live-analysis", "#friday-visual-results-finanzen"],
+    werkstatt: ["#werkstatt", "#werkstatt-info", "#werkstatt-modelle", "#engine3d", "#e3d-projekt", "#friday-visual-results-werkstatt"],
+    fahrzeuge: ["#fahrzeug", "#fahrzeuge", "#teilebank", "#diagnose", "#autostudio", "#as-reihe-inhalt", "#friday-visual-results-fahrzeuge"],
     "smart-home-apps": ["#appzentrale", "#zuhause", "#apps", "#az-raster"],
   };
   const sichtbar = (el) => Boolean(el && !el.closest(".hidden") && el.getClientRects().length);
@@ -97,10 +97,11 @@
   function zeigeElement(item) {
     if (!item) return;
     const url = item.url;
-    if (!url && !item.schluessel && item.typ !== "3d-projekt") return;
-    const kandidaten = [...document.querySelectorAll("img[src], video[src], a[href], [data-sym], [data-app], .e3d-pkarte, li[data-i]")];
+    if (!url && !item.schluessel && item.typ !== "3d-projekt" && !item.titel) return;
+    const kandidaten = [...document.querySelectorAll("img[src], video[src], a[href], [data-title], [data-sym], [data-app], .e3d-pkarte, li[data-i]")];
     const el = kandidaten.find((node) => (url && (node.currentSrc || node.src || node.href || "") === url)
       || (item.schluessel && (node.dataset?.sym === item.schluessel || node.dataset?.app === item.schluessel || (item.typ === "fahrzeug-modell" && node.dataset?.i === item.schluessel)))
+      || node.dataset?.title === item.titel
       || (item.typ === "3d-projekt" && sauber(node.textContent) === item.titel));
     if (!el || !el.isConnected) return;
     const marktZeile = el.closest(".mx-zeile[data-sym]");
@@ -139,6 +140,10 @@
       const gruppe = videoThumb.parentElement;
       gruppe?.querySelectorAll(".lz-thumb").forEach((node) => node.classList.toggle("on", node === videoThumb));
       // Nur Vorschau markieren. Videos/Kameras werden niemals ungefragt gestartet.
+      return;
+    }
+    if (el.matches("[data-title]")) {
+      el.parentElement?.querySelectorAll("[data-title]").forEach((node) => node.setAttribute("aria-current", node === el ? "true" : "false"));
       return;
     }
     const link = el.closest("a[href]");
@@ -271,6 +276,7 @@
       for (const item of items.slice(0, 30)) {
         const zeile = document.createElement("div");
         zeile.className = "hf-zeile";
+        zeile.dataset.title = String(item.titel || "Ergebnis");
         const url = sichereHttpUrl(item.url);
         if (url) {
           const link = document.createElement("a");
