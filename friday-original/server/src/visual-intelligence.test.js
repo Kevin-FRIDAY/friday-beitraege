@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, erkennePdfAuftrag } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, erkennePdfAuftrag, waehlePdfKandidat } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -138,4 +138,14 @@ test("PDF-Auftrag wird nur bei ausdrücklichem Such- oder Analysebefehl erkannt"
   assert.deepEqual(erkennePdfAuftrag("Bitte lies das Werkstatthandbuch.pdf"), { suchtext: "Werkstatthandbuch" });
   assert.equal(erkennePdfAuftrag("In diesem PDF steht eine Tabelle"), null);
   assert.equal(erkennePdfAuftrag("Suche mein Werkstatthandbuch"), null);
+});
+
+test("PDF-Auswahl löst Nummern und eindeutige Dateinamen auf", () => {
+  const kandidaten = ["/Users/test/Ryker-Handbuch.pdf", "/Users/test/Motor-Datenblatt.pdf"];
+  assert.equal(waehlePdfKandidat(kandidaten, "Nummer 2"), kandidaten[1]);
+  assert.equal(waehlePdfKandidat(kandidaten, "1"), kandidaten[0]);
+  assert.equal(waehlePdfKandidat(kandidaten, "Motor-Datenblatt.pdf"), kandidaten[1]);
+  assert.equal(waehlePdfKandidat(kandidaten, "3"), null);
+  assert.equal(waehlePdfKandidat(kandidaten, "unbekannt.pdf"), null);
+  assert.equal(waehlePdfKandidat(["/a/Handbuch.pdf", "/b/Handbuch.pdf"], "Handbuch.pdf"), null);
 });
