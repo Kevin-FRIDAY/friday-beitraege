@@ -112,6 +112,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -231,6 +232,17 @@ kontenRueckrufRoute(app, asyncRoute);
 
 app.use("/api", requireAuth);
 faceIntelligenceRouten(app);
+// Universal Visual Intelligence: Funktionslogik hinter der bestehenden Oberfläche (kein UI-/CSS-Eingriff).
+app.post("/api/visual-intelligence/plan", (req, res) => {
+  const prompt = String(req.body?.prompt || "").slice(0, 2000);
+  if (!prompt.trim()) return res.status(400).json({ error: "Bitte eine Aufgabe oder ein Thema angeben." });
+  res.json(erstelleVisuellenPlan(prompt, { rotation: req.body?.rotation, wechselSekunden: req.body?.wechselSekunden }));
+});
+app.post("/api/visual-intelligence/curate", (req, res) => {
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (items.length > 200) return res.status(413).json({ error: "Maximal 200 Inhalte pro Anfrage." });
+  res.json({ items: kuratiereInhalte(items, { limit: req.body?.limit }) });
+});
 // Aktivität merken (für automatische Updates nur in ruhigen Momenten).
 app.use("/api", (req, res, next) => { if (req.method !== "GET") markActive(); next(); });
 
