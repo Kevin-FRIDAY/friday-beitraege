@@ -557,6 +557,29 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
   if (st) standortMerken({ ...st, quelle: "app" });
   const saubererText = String(text).slice(0, 4000);
   const visualPlan = mode === "translate" || image ? null : erstelleVisuellenPlan(saubererText);
+  // Expliziter PDF-Auftrag aus Chat oder Sprache: nur dann wird die lokale Dateisuche gestartet.
+  const pdfAuftrag = mode !== "translate" && !image && /\bpdf\b/i.test(saubererText)
+    && /\b(?:such(?:e|en)?|find(?:e|en)?|analysier(?:e|en)?|auswert(?:e|en)?|lies(?:t)?|lese|durchsuch(?:e|en)?)\b/i.test(saubererText);
+  if (pdfAuftrag) {
+    if (!isAgentOnline()) return res.json({ answer: "Ich kann das PDF gerade nicht lokal prüfen, weil dein Mac-Agent nicht verbunden ist. Bitte verbinde FRIDAY mit deinem Mac und versuche es erneut.", actions: ["pdf_agent_offline"], visualPlan });
+    const suchtext = saubererText.replace(/\b(?:friday|freitag)\b[:,]?/ig, "").replace(/\b(?:bitte|suche|such|finde|finden|analysiere|analysieren|auswerte|auswerten|lies|lese|durchsuche|durchsuchen|pdf|datei|dokument)\b/ig, " ").replace(/\s+/g, " ").trim();
+    const funde = await sendToAgent("find_file", { value: suchtext || ".pdf" }, 30000);
+    if (!funde?.ok) return res.json({ answer: funde?.error || "Die PDF-Suche auf deinem Mac ist fehlgeschlagen.", actions: ["pdf_suche_fehler"], visualPlan });
+    const kandidaten = String(funde.result || "").split("\n").map((p) => p.trim()).filter((p) => p && /\.pdf$/i.test(p));
+    if (!kandidaten.length) return res.json({ answer: "Ich habe auf deinem Mac keine passende PDF-Datei gefunden. Nenne mir bitte einen genaueren Dateinamen.", actions: ["pdf_nicht_gefunden"], visualPlan });
+    if (kandidaten.length > 1) {
+      const liste = kandidaten.slice(0, 10).map((p, i) => (i + 1) + ". " + p.split("/").pop()).join("\n");
+      return res.json({ answer: "Ich habe mehrere passende PDFs gefunden. Bitte nenne mir die Nummer oder den genauen Dateinamen:\n" + liste, actions: ["pdf_auswahl_erforderlich"], pdfResult: { erkannt: false, auswahlErforderlich: true, kandidaten: kandidaten.slice(0, 10) }, visualPlan });
+    }
+    const extraktion = await sendToAgent("dokument_pdf_auswerten", { value: kandidaten[0] }, 190000);
+    if (!extraktion?.ok) return res.json({ answer: extraktion?.error || "Das PDF konnte auf deinem Mac nicht ausgewertet werden.", actions: ["pdf_auswertung_fehler"], visualPlan });
+    if (!Array.isArray(extraktion.seiten) || extraktion.seiten.length > 80) return res.json({ answer: "Der Mac-Extraktor hat ein ungültiges Seitenformat zurückgegeben.", actions: ["pdf_auswertung_fehler"], visualPlan });
+    const seiten = extraktion.seiten.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "") }));
+    const analyse = analysiereDokumentText({ dokument: String(extraktion.dokument || "Lokales PDF"), quelle: "Lokaler Mac-Extraktor (PDFKit/Vision OCR)", seiten });
+    if (analyse.status !== 200) return res.json({ answer: analyse.body.error || "Die Dokumentenanalyse konnte nicht abgeschlossen werden.", actions: ["pdf_auswertung_fehler"], visualPlan });
+    const pdfResult = { ...analyse.body, datei: extraktion.dokument, extraktion: { methode: "PDFKit/Vision lokal", seitenGeprueft: extraktion.seitenGeprueft, zeichenGeprueft: extraktion.zeichenGeprueft }, hinweis: analyse.body.hinweis + " OCR-Texte können Erkennungsfehler enthalten; bitte Werte an den Originalseiten kontrollieren." };
+    return res.json({ answer: "Ich habe " + extraktion.dokument + " lokal auf deinem Mac ausgewertet. " + pdfResult.kennwerte.length + " beschriftete technische Kennwerte gefunden. Das Ergebnis wird im Werkstattbereich angezeigt; bitte gleiche OCR-Werte mit dem Original ab.", actions: ["pdf_lokal_ausgewertet"], pdfResult, visualPlan });
+  }
   const result = await ask({
     text: saubererText,
     image: validImage(image),
