@@ -331,12 +331,34 @@
       console.warn("FRIDAY Länder-Daten konnten nicht automatisch angezeigt werden:", error?.message || error);
     }
   }
+  async function vergleicheAuftrag(plan) {
+    const text = String(plan?.auftrag || "");
+    if (!/\\b(?:vergleich|vergleiche|gegenüberstellung)\\b/i.test(text)) return;
+    try {
+      const token = localStorage.getItem("friday_token");
+      if (!token) return;
+      const response = await fetch("/api/visual-intelligence/compare-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ prompt: text }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.erkannt || aktuellerPlan !== plan) {
+        if (response.status >= 400) console.info("FRIDAY Vergleich:", result.error || "Vergleich nicht verfügbar.");
+        return;
+      }
+      window.dispatchEvent(new CustomEvent("friday-visual-compared", { detail: result }));
+    } catch (error) {
+      console.warn("FRIDAY Vergleich konnte nicht geladen werden:", error?.message || error);
+    }
+  }
   window.addEventListener("friday-visual-plan", (event) => {
     const plan = event.detail;
     if (!plan || !Array.isArray(plan.erkannt) || !plan.erkannt.length) return;
     if (plan.auftrag && plan.auftrag === letzterAuftrag) return;
     letzterAuftrag = plan.auftrag || "";
     aktuellerPlan = plan;
+    vergleicheAuftrag(plan);
     // Ein neuer Auftrag beginnt eine neue Rotationssitzung; Pausen des vorherigen
     // Auftrags werden nicht in den neuen Themenkontext übernommen.
     pauseBis = 0;
