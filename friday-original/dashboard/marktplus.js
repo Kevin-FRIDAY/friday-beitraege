@@ -123,6 +123,7 @@
       <div class="mp-strahl"><span>⏪ ZEITSTRAHL</span><input id="mp-strahl" type="range" min="0" max="365" value="0" aria-label="Zeitstrahl bis ein Jahr zurück"><div id="mp-strahl-info" class="mp-strahl-info">Zieh den Regler nach links, um bis zu 1 Jahr zurückzuschauen.</div></div>
       <div class="mp-aktionen">
         <button class="chip primary" data-mp="analyse">📊 Analysieren</button>
+        <button class="chip" data-mp="schnellscan">⚡ Schnellscan</button>
         <select id="mp-tage" aria-label="Prognose-Zeitraum"><option value="5">1 Woche</option><option value="20" selected>1 Monat</option><option value="60">3 Monate</option><option value="120">6 Monate</option></select>
         <button class="chip" data-mp="prognose">🔮 Prognose</button>
         <button class="chip" data-mp="fragen">🧠 Friday fragen</button>
@@ -439,6 +440,25 @@
     if (!b) return;
     const was = b.dataset.mp;
     if (was === "analyse") { const r = daten?.symbol === symbol ? daten : await lade(symbol); if (r?.analyse) sag(`${r.analyse.text} Keine Anlageberatung.`); }
+    else if (was === "schnellscan") {
+      if (b.disabled) return;
+      b.disabled = true;
+      const status = $("#mp-status");
+      status.textContent = "Schnellscan läuft: bis zu 7 Märkte werden ausgewertet …";
+      status.className = "mp-status busy";
+      try {
+        const r = await json("/api/marktplus/schnellscan", { symbole: ["^GDAXI", "^GSPC", "AAPL", "NVDA", "GC=F", "BTC-USD", "EURUSD=X"] });
+        if (!r.ok) throw new Error(r.error || "Schnellscan fehlgeschlagen.");
+        const gute = r.maerkte.filter((m) => m.ok).sort((x, y) => y.score - x.score);
+        const karten = gute.map((m) => `<div><small>${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b>${spark(m.spark, m.veraenderung?.["1M"])}</div>`).join("");
+        $("#mp-analyse").insertAdjacentHTML("beforeend", `<p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b></p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Abruf: ${datum(r.abgerufenAm, true)} · Quelle und Kurszeit werden je Markt mitgeliefert.</p>`);
+        status.textContent = `Schnellscan abgeschlossen: ${r.erfolgreich} von ${r.anzahl} Märkten · ${datum(r.abgerufenAm, true)}`;
+        status.className = "mp-status";
+      } catch (err) {
+        status.textContent = `Schnellscan: ${err.message}`;
+        status.className = "mp-status error";
+      } finally { b.disabled = false; }
+    }
     else if (was === "prognose") {
       if (["1T", "1W", "1M"].includes(zeitraum)) { zeitraum = "6M"; zeichneGruppen(); }
       const r = await lade(symbol, { prognose: Number($("#mp-tage").value) || 20 });
