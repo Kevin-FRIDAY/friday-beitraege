@@ -160,6 +160,21 @@ Inhalte kuratieren:
 Für das neue Kernmodul liegen fünf Unit-Tests als Testdatei vor. Ihre tatsächliche Ausführung wurde in dieser Arbeitsrunde nicht verifiziert. Ein vollständiger Server-/Dashboard-Test auf Mac und iPhone steht ebenfalls noch aus. Der Kern erstellt derzeit den Themen- und Darstellungsplan; er ruft die aufgelisteten Fachmodule noch nicht automatisch selbst ab und bindet die Inhalte noch nicht in vorhandene Dashboard-Komponenten ein. Die automatische Rotation ist als Steuervertrag und Index-Hilfe vorbereitet, aber noch nicht als laufender Dashboard-Timer integriert. Es wurden keine vorhandenen Farben, CSS-Regeln, Menüs oder Layouts geändert.
 
 
+## Länder-Datenabruf über vorhandene Quellen
+
+Neu ist ein authentifizierter Endpunkt `POST /api/visual-intelligence/collect`. Er verwendet ausschließlich bereits vorhandene Lagezentrum-Funktionen und deren bestehende Cache-/Timeout-Logik:
+
+- Länder-Schlagzeilen aus dem vorhandenen Google-News-RSS-Abruf.
+- Nachrichtenbilder aus dem vorhandenen GDELT-Abruf.
+- Fotos aus dem bestehenden Openverse-Abruf.
+- Video-IDs aus der vorhandenen YouTube-Suche, als normale Links (kein Autoplay).
+- Falls vom bestehenden Modul geliefert: Link/Bild einer öffentlich erreichbaren Webcam; es wird keine Kamera übernommen oder gesteuert.
+- Länder-Steckbriefdaten aus `getCountryInfo`.
+
+Der Aufruf benötigt ein eindeutig genanntes Land im Feld `country` oder im Feld `prompt`. Die Antwort enthält ein gemeinsames Inhaltsformat, Quellenstatus, Abrufzeit, vorhandene Veröffentlichungszeit und einen Hinweis, wenn Nachrichten nur aus einem veralteten Cache stammen. Einzelne Quellfehler verhindern nicht, dass andere verfügbare Quellen zurückgegeben werden.
+
+**Bewusste Begrenzung:** Dies ist zunächst ein echter Länder-Datenadapter, kein universeller Abruf für alle sechs Profile. Markt-, Werkstatt-, Fahrzeug- und Smart-Home-Daten werden damit noch nicht automatisch abgefragt. Für diese Bereiche müssen die konkreten bestehenden Modul-Schnittstellen separat geprüft und angebunden werden. Tests und Laufzeitprüfung dieses neuen Endpunkts sind noch offen.
+
 ## Weitere Integrationsschritte
 
 Zusätzlich ist die erste Verbindung zur vorhandenen Chat- und Dashboard-Logik umgesetzt:
