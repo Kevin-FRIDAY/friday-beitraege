@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // F.R.Ai.D.A.Y Server - startet alles.
 import * as dateisuche from "./dateisuche.js";
 import http from "node:http";
@@ -114,7 +115,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -559,12 +560,21 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
   const saubererText = String(text).slice(0, 4000);
   const visualPlan = mode === "translate" || image ? null : erstelleVisuellenPlan(saubererText);
   // Kurzlebige, pro angemeldetem Token getrennte Auswahl bereits gefundener PDFs.
-  const pdfSitzung = String(req.headers.authorization || "");
+  const authHeader = String(req.headers.authorization || "");
+  // Niemals das Bearer-Token selbst als Map-Schlüssel halten; nur einen kurzlebigen Hash verwenden.
+  const pdfSitzung = authHeader ? createHash("sha256").update(authHeader).digest("hex") : "";
+  for (const [key, sitzung] of pdfAuswahlSitzungen) {
+    if (!sitzung || sitzung.ablauf <= Date.now()) pdfAuswahlSitzungen.delete(key);
+  }
   const pdfAuftrag = mode === "translate" || image ? null : erkennePdfAuftrag(saubererText);
   let ausgewaehlterPdfPfad = null;
   if (!pdfAuftrag && mode !== "translate" && !image && pdfSitzung) {
     const pending = pdfAuswahlSitzungen.get(pdfSitzung);
     if (pending && pending.ablauf > Date.now()) {
+      if (istPdfAuswahlAbbruch(saubererText)) {
+        pdfAuswahlSitzungen.delete(pdfSitzung);
+        return res.json({ answer: "Die PDF-Auswahl wurde abgebrochen. Es wurde keine Datei geöffnet oder ausgewertet.", actions: ["pdf_auswahl_abgebrochen"], visualPlan });
+      }
       ausgewaehlterPdfPfad = waehlePdfKandidat(pending.kandidaten, saubererText);
       if (ausgewaehlterPdfPfad) pdfAuswahlSitzungen.delete(pdfSitzung);
       else if (/^(?:nummer|nr\.?|pdf)?\s*\d{1,2}\s*[.!]?$/i.test(saubererText.trim()) || /\.pdf$/i.test(saubererText.trim()))
