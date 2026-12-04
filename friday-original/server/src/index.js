@@ -562,7 +562,7 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
     && /\b(?:such(?:e|en)?|find(?:e|en)?|analysier(?:e|en)?|auswert(?:e|en)?|lies(?:t)?|lese|durchsuch(?:e|en)?)\b/i.test(saubererText);
   if (pdfAuftrag) {
     if (!isAgentOnline()) return res.json({ answer: "Ich kann das PDF gerade nicht lokal prüfen, weil dein Mac-Agent nicht verbunden ist. Bitte verbinde FRIDAY mit deinem Mac und versuche es erneut.", actions: ["pdf_agent_offline"], visualPlan });
-    const suchtext = saubererText.replace(/\b(?:friday|freitag)\b[:,]?/ig, "").replace(/\b(?:bitte|suche|such|finde|finden|analysiere|analysieren|auswerte|auswerten|lies|lese|durchsuche|durchsuchen|pdf|datei|dokument)\b/ig, " ").replace(/\s+/g, " ").trim();
+    const suchtext = saubererText.replace(/\b(?:friday|freitag)\b[:,]?/ig, "").replace(/\b(?:bitte|suche|such|finde|finden|analysiere|analysieren|auswerte|auswerten|lies|lese|durchsuche|durchsuchen|pdf|datei|dokument|meine|mein|meiner|meinen|meinem|das|der|die|den|dem|ein|eine|einer|eines|einem|einen|dieses|diese|diesen|dieser|diesem|mal|mir|bitte)\b/ig, " ").replace(/\s+/g, " ").trim();
     const funde = await sendToAgent("find_file", { value: suchtext || ".pdf" }, 30000);
     if (!funde?.ok) return res.json({ answer: funde?.error || "Die PDF-Suche auf deinem Mac ist fehlgeschlagen.", actions: ["pdf_suche_fehler"], visualPlan });
     const kandidaten = String(funde.result || "").split("\n").map((p) => p.trim()).filter((p) => p && /\.pdf$/i.test(p));
