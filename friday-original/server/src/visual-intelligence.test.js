@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -62,4 +62,11 @@ test("Vergleichsauftrag wird als Länderprofil erkannt", () => {
   const p = erstellePlan("Vergleiche Deutschland mit Japan");
   assert.equal(p.primaer, "welt");
   assert.equal(p.sicherheit.keineEchtgeldaktionen, true);
+});
+
+
+test("Vergleichsauftrag bereinigt höfliche Zusätze und optionale Anrede", () => {
+  assert.deepEqual(parseVergleichsAuftrag("FRIDAY, vergleiche bitte Deutschland mit Japan bitte"), { links: "Deutschland", rechts: "Japan" });
+  assert.deepEqual(parseVergleichsAuftrag("Vergleiche Deutschland und Japan miteinander."), { links: "Deutschland", rechts: "Japan" });
+  assert.equal(parseVergleichsAuftrag("Zeig mir Deutschland"), null);
 });
