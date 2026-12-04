@@ -429,12 +429,22 @@ export async function schnellscan(symbolListe = []) {
       }
     }
   }));
+  const gueltigeErgebnisse = ergebnisse.filter((x) => x?.ok);
+  const mittelwert = gueltigeErgebnisse.length
+    ? gueltigeErgebnisse.reduce((summe, x) => summe + x.score, 0) / gueltigeErgebnisse.length
+    : null;
+  const rangfolge = [...gueltigeErgebnisse].sort((a, b) => b.score - a.score);
+  rangfolge.forEach((eintrag, index) => {
+    eintrag.rang = index + 1;
+    eintrag.abstandZumScanMittel = mittelwert == null ? null : Math.round((eintrag.score - mittelwert) * 10) / 10;
+  });
   return {
     ok: true, abgerufenAm: new Date().toISOString(), anzahl: ergebnisse.length,
-    erfolgreich: ergebnisse.filter((x) => x?.ok).length,
+    erfolgreich: gueltigeErgebnisse.length,
+    scanMittelwert: mittelwert == null ? null : Math.round(mittelwert * 10) / 10,
     maerkte: ergebnisse,
     sortierung: "score-absteigend",
-    hinweis: "Der Score gewichtet Trend, RSI-Neutralität, 52-Wochen-Lage und Monatsmomentum. Er ist nur ein technischer Vergleichswert und kein Handelssignal.",
+    hinweis: "Der Score gewichtet Trend, RSI-Neutralität, 52-Wochen-Lage und Monatsmomentum. Rang und Abstand beziehen sich nur auf die erfolgreich geladenen Märkte dieses Scans. Keine Prognose und kein Handelssignal.",
   };
 }
 
