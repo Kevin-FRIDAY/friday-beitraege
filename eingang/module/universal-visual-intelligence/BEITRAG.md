@@ -385,3 +385,10 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Die Dashboard-API `window.FridayVisualIntelligence.dokumentPDFAuswerten(datei)` ruft den Endpunkt auf und dispatcht das bestehende `friday-visual-collected`-Ereignis. Damit wird die vorhandene Werkstatt-Ergebnisansicht verwendet; es wurde keine Oberfläche oder CSS ergänzt.
 - `datei` muss der exakte Pfad einer zuvor durch `find_file` gefundenen PDF sein. Der Mac-Agent prüft die gespeicherte Fundliste erneut. Der Server erhält nur Text und Metadaten, niemals die PDF-Datei selbst.
 - Ende-zu-Ende-Test auf einem echten verbundenen Mac steht weiterhin aus.
+
+## PDF-Suche direkt über den Mac-Agenten (04.12.2026)
+
+- Der Endpunkt `POST /api/visual-intelligence/extract-local-pdf` akzeptiert zusätzlich `suche`: Der Mac-Agent nutzt seine vorhandene Spotlight-Dateisuche (`find_file`) und filtert auf PDF-Dateien.
+- Bei genau einem PDF-Treffer wird lokal extrahiert und direkt analysiert. Bei mehreren Treffern liefert die API eine Kandidatenliste mit HTTP 409 zur bewussten Auswahl; es wird nicht willkürlich eine Datei gewählt.
+- Dashboard-Methode `window.FridayVisualIntelligence.dokumentPDFSuchenUndAuswerten(suchtext)` startet Suche und Auswertung. Bei mehreren Treffern liefert sie die Auswahlkandidaten zurück; anschließend kann der genaue Pfad mit `dokumentPDFAuswerten(datei)` ausgewertet werden.
+- Es wird kein PDF automatisch geöffnet, hochgeladen oder extern übertragen.
