@@ -439,3 +439,11 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Eine numerische Differenz wird nur ausgewiesen, wenn pro Seite genau ein Zahlenwert derselben Kategorie vorliegt und beide dieselbe Einheit haben. Es findet keine automatische Einheitenumrechnung statt.
 - Mehrfachwerte bleiben als Listen sichtbar und werden nicht willkürlich zu einem Einzelwert verdichtet. Je Dokument maximal 2.400 Belege.
 - Unit-Test ergänzt für Seitenbelege, fehlende Werte und Einheiten-Sperre. Testausführung und Mac-End-to-End-Test sind noch offen.
+
+
+## Technische Auffälligkeitsprüfung (05.12.2026)
+
+- Dokumentauswertung markiert jetzt widersprüchliche Angaben derselben Kategorie, gemischte Einheiten, negative Werte bei nicht-negativen technischen Größen sowie Wirkungsgrad-Prozentwerte außerhalb 0–100.
+- Jede Meldung enthält die Originalwerte, Dokument-/Seitenbelege und Textkontext. Die Prüfung erfindet keine herstellerspezifischen Grenzwerte und nennt Auffälligkeiten ausdrücklich nur als Prüfhinweise, nicht als Diagnose oder Sicherheitsfreigabe.
+- Negative Temperaturen werden nicht pauschal als Fehler gewertet. Gemischte Einheiten werden nicht umgerechnet.
+- Unit-Test ergänzt. Testausführung sowie Mac-/OCR-End-to-End-Prüfung stehen noch aus.
