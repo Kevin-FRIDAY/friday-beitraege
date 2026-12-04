@@ -291,3 +291,27 @@ test("Gesamtübersicht erstellt eine Dokument-Kategorien-Matrix mit Fundstatus u
   assert.equal(spannung.proDokument[0].status, "nicht-erkannt");
   assert.equal(spannung.proDokument[1].status, "gefunden");
 });
+
+
+test("Änderungsanalyse nutzt nur explizite Datumsangaben und vergleicht gleiche Einheiten", () => {
+  const result = erstelleTechnischeGesamtuebersicht([
+    { dokument: "Alt.pdf", dokumentDatum: "2022-01-01", version: "1.0", kennwerte: [{ feld: "leistung", wert: 50, einheit: "kW", seite: 2 }] },
+    { dokument: "Neu.pdf", dokumentDatum: "2025-01-01", version: "2.0", kennwerte: [{ feld: "leistung", wert: 60, einheit: "kW", seite: 4 }] },
+  ]);
+  const leistung = result.aenderungsanalyse.find((x) => x.feld === "leistung");
+  assert.equal(leistung.status, "wert-geaendert");
+  assert.equal(leistung.reihenfolge, "nach-dokumentDatum");
+  assert.equal(leistung.vergleich.differenz, 10);
+  assert.equal(leistung.vergleich.von.version, "1.0");
+});
+
+test("Änderungsanalyse erfindet keine Chronologie und rechnet Einheiten nicht um", () => {
+  const result = erstelleTechnischeGesamtuebersicht([
+    { dokument: "B.pdf", kennwerte: [{ feld: "leistung", wert: 60, einheit: "PS" }] },
+    { dokument: "A.pdf", kennwerte: [{ feld: "leistung", wert: 50, einheit: "kW" }] },
+  ]);
+  const leistung = result.aenderungsanalyse.find((x) => x.feld === "leistung");
+  assert.equal(leistung.status, "einheiten-unterschiedlich-kein-delta");
+  assert.equal(leistung.reihenfolge, "eingabereihenfolge-nicht-chronologisch-bestaetigt");
+  assert.equal(leistung.vergleich.differenz, undefined);
+});
