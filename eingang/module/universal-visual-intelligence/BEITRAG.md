@@ -472,3 +472,11 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Führt Messwerte nach Kategorien zusammen und erhält Dokument-, Seiten-, Quellen- und Kontextbelege.
 - Dokumentübergreifende Abweichungen werden als manuelle Prüfhinweise gekennzeichnet. Unterschiedliche Varianten, Baujahre oder Betriebsbedingungen können Unterschiede erklären; kein automatischer Fehlerbefund.
 - Keine Einheitenumrechnung, keine automatische Gleichsetzung von Modellen und keine Sicherheitsfreigabe. Zwei Unit-Tests ergänzt; Ausführung und Mac-End-to-End-Test bleiben offen.
+
+
+### Dokument-Kategorien-Matrix (05.12.2026)
+
+- Die Gesamtübersicht enthält zusätzlich eine Matrix je technischer Kategorie und Quelldokument.
+- Für jedes Dokument wird pro gefundener Kategorie der Status `gefunden` oder `nicht-erkannt` ausgegeben; vorhandene Werte behalten Einheit, Seite, Quelle und Textkontext.
+- `nicht-erkannt` bedeutet ausschließlich, dass die Kategorie in den übergebenen extrahierten Kennwerten nicht gefunden wurde. Es ist keine Aussage über Vollständigkeit des Originals oder eine erforderliche Pflichtangabe.
+- Zusätzlicher Unit-Test für Matrixstatus und Seitenbelege. Testausführung und Mac-End-to-End-Test bleiben offen.
