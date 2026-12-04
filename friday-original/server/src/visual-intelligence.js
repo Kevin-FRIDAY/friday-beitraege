@@ -340,6 +340,87 @@ export function pruefeTechnischeAuffaelligkeiten(kennwerte = []) {
   return auffaelligkeiten.slice(0, 80);
 }
 
+// Erstellt eine gemeinsame, beleggestützte Übersicht aus bereits ausgewerteten Dokumenten.
+export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
+  if (!Array.isArray(dokumente)) return { erkannt: false, error: "Bitte eine Dokumentliste übergeben." };
+  if (dokumente.length < 2) return { erkannt: false, error: "Für eine Gesamtübersicht werden mindestens zwei Dokumentanalysen benötigt." };
+  if (dokumente.length > 20) return { erkannt: false, error: "Maximal 20 Dokumentanalysen pro Gesamtübersicht." };
+  const labels = {
+    leistung: "Leistung", drehmoment: "Drehmoment", drehzahl: "Drehzahl",
+    gewicht: "Masse und Gewicht", laenge: "Länge", breite: "Breite",
+    hoehe: "Höhe", durchmesser: "Durchmesser", druck: "Druck",
+    temperatur: "Temperatur", wirkungsgrad: "Wirkungsgrad",
+    spannung: "Spannung", strom: "Strom",
+  };
+  const erlaubt = new Set(Object.keys(labels));
+  const titel = (d, n) => String(d?.dokument || d?.bericht?.dokument || `Dokument ${n + 1}`).slice(0, 160);
+  const alle = [];
+  const dokumentListe = [];
+  for (let n = 0; n < dokumente.length; n++) {
+    const d = dokumente[n];
+    if (!d || typeof d !== "object" || Array.isArray(d)) continue;
+    const werte = Array.isArray(d.kennwerte) ? d.kennwerte : [];
+    if (werte.length > 2400 || alle.length + werte.length > 4800) {
+      return { erkannt: false, error: "Maximal 2.400 Kennwerte je Dokument und 4.800 Kennwerte insgesamt." };
+    }
+    const name = titel(d, n);
+    dokumentListe.push({
+      dokument: name,
+      erkannteKennwerte: werte.filter((x) => x && erlaubt.has(x.feld)).length,
+      seitenGeprueft: Number.isInteger(d.seitenGeprueft) ? d.seitenGeprueft : null,
+      abgerufenAm: typeof d.abgerufenAm === "string" ? d.abgerufenAm.slice(0, 40) : null,
+    });
+    for (const x of werte) {
+      if (!x || !erlaubt.has(x.feld) || !Number.isFinite(x.wert) || typeof x.einheit !== "string") continue;
+      alle.push({
+        feld: x.feld, wert: x.wert, einheit: x.einheit.slice(0, 24),
+        dokument: String(x.dokument || name).slice(0, 160),
+        ...(Number.isInteger(x.seite) && x.seite > 0 ? { seite: x.seite } : {}),
+        quelle: String(x.quelle || "").slice(0, 120),
+        kontext: String(x.kontext || "").slice(0, 300),
+      });
+    }
+  }
+  if (dokumentListe.length < 2) return { erkannt: false, error: "Mindestens zwei gültige Dokumentanalysen werden benötigt." };
+  const gruppen = gruppiereTechnischeKennwerte(alle);
+  const kategorien = gruppen.map((g) => ({
+    feld: g.feld, titel: labels[g.feld], anzahlBelege: g.anzahl,
+    dokumente: [...new Set(g.werte.map((x) => x.dokument))],
+    werte: g.werte.slice(0, 160),
+    seiten: g.seiten,
+    einheiten: [...new Set(g.werte.map((x) => x.einheit))],
+  }));
+  const abweichungen = [];
+  for (const g of gruppen) {
+    const signaturen = new Set(g.werte.map((x) => String(x.wert) + "|" + x.einheit));
+    const quellenDokumente = [...new Set(g.werte.map((x) => x.dokument))];
+    if (signaturen.size > 1 && quellenDokumente.length > 1) {
+      abweichungen.push({
+        typ: "dokumentuebergreifende-abweichung",
+        feld: g.feld, titel: labels[g.feld],
+        hinweis: "Dokumente enthalten unterschiedliche Werte oder Einheiten. Das kann durch Modellvarianten, Baujahre, Messbedingungen oder Dokumentfehler entstehen und ist kein automatisch festgestellter Widerspruch.",
+        belege: g.werte.slice(0, 24),
+      });
+    }
+  }
+  return {
+    erkannt: true,
+    profil: "werkstatt",
+    status: "vorlaeufige-dokumentuebergreifende-uebersicht",
+    dokumente: dokumentListe,
+    zusammenfassung: {
+      anzahlDokumente: dokumentListe.length,
+      anzahlKennwertBelege: alle.length,
+      anzahlTechnischeKategorien: kategorien.length,
+      anzahlDokumentuebergreifenderAbweichungen: abweichungen.length,
+    },
+    kategorien,
+    dokumentuebergreifendeAbweichungen: abweichungen.slice(0, 80),
+    pruefumfang: "Nur bereits extrahierte, eindeutig beschriftete Kennwerte aus den übergebenen Dokumentanalysen. Keine automatische Einheitenumrechnung und keine Gleichsetzung unterschiedlicher Modellvarianten.",
+    hinweis: "Abweichungen sind Prüfhinweise, keine Diagnose. Vor einer technischen Entscheidung Modell, Baujahr, Variante, Betriebszustand und Originalseiten abgleichen.",
+  };
+}
+
 // Vergleicht zwei bereits extrahierte Dokumente. Werte werden nur bei gleicher Einheit numerisch differenziert.
 export function vergleicheDokumentKennwerte(links = {}, rechts = {}) {
   const gruppenL = Array.isArray(links.kennwertGruppen) ? links.kennwertGruppen : gruppiereTechnischeKennwerte(links.kennwerte);
