@@ -13,7 +13,7 @@
     welt: ["#lage", "#land", "#lage-news", "#lage-events", "#lage-vids"],
     finanzen: ["#markt", "#markt-live-quotes", "#markt-live-analysis"],
     werkstatt: ["#werkstatt", "#werkstatt-info", "#werkstatt-modelle", "#engine3d", "#e3d-projekt"],
-    fahrzeuge: ["#fahrzeug", "#fahrzeuge", "#teilebank", "#diagnose"],
+    fahrzeuge: ["#fahrzeug", "#fahrzeuge", "#teilebank", "#diagnose", "#autostudio", "#as-reihe-inhalt"],
     "smart-home-apps": ["#appzentrale", "#zuhause", "#apps", "#az-raster"],
   };
   const sichtbar = (el) => Boolean(el && !el.closest(".hidden") && el.getClientRects().length);
@@ -26,7 +26,8 @@
     const items = [];
     for (const root of roots) {
       if (!sichtbar(root)) continue;
-      for (const el of root.querySelectorAll("a[href], img[src], video[src], [data-title], [data-sym], [data-app], .e3d-pkarte")) {
+      for (const el of root.querySelectorAll("a[href], img[src], video[src], [data-title], [data-sym], [data-app], .e3d-pkarte, li[data-i]")) {
+        if (!sichtbar(el)) continue;
         if (el.closest("form, input, textarea, #wache, #kamera, #camera-video, #vision-video")) continue;
         const url = el.href || el.currentSrc || el.src || "";
         if (url && !/^https?:\/\//i.test(url)) continue;
@@ -36,8 +37,8 @@
           id: url || titel,
           titel: titel || "Inhalt ohne Titel",
           url: url || "",
-          typ: el.tagName === "IMG" ? "bild" : el.tagName === "VIDEO" ? "video" : el.matches("[data-sym]") ? "markt" : el.matches("[data-app]") ? "app" : el.matches(".e3d-pkarte") ? "3d-projekt" : "link",
-          schluessel: el.dataset?.sym || el.dataset?.app || "",
+          typ: el.tagName === "IMG" ? "bild" : el.tagName === "VIDEO" ? "video" : el.matches("[data-sym]") ? "markt" : el.matches("[data-app]") ? "app" : el.matches(".e3d-pkarte") ? "3d-projekt" : el.matches("li[data-i]") ? "fahrzeug-modell" : "link",
+          schluessel: el.dataset?.sym || el.dataset?.app || el.dataset?.i || "",
           quelle: "Vorhandenes FRIDAY-Modul",
           abgerufenAm: new Date().toISOString(),
         });
@@ -91,9 +92,9 @@
     if (!item) return;
     const url = item.url;
     if (!url && !item.schluessel && item.typ !== "3d-projekt") return;
-    const kandidaten = [...document.querySelectorAll("img[src], video[src], a[href], [data-sym], [data-app], .e3d-pkarte")];
+    const kandidaten = [...document.querySelectorAll("img[src], video[src], a[href], [data-sym], [data-app], .e3d-pkarte, li[data-i]")];
     const el = kandidaten.find((node) => (url && (node.currentSrc || node.src || node.href || "") === url)
-      || (item.schluessel && (node.dataset?.sym === item.schluessel || node.dataset?.app === item.schluessel))
+      || (item.schluessel && (node.dataset?.sym === item.schluessel || node.dataset?.app === item.schluessel || (item.typ === "fahrzeug-modell" && node.dataset?.i === item.schluessel)))
       || (item.typ === "3d-projekt" && sauber(node.textContent) === item.titel));
     if (!el || !el.isConnected) return;
     const marktZeile = el.closest(".mx-zeile[data-sym]");
@@ -106,6 +107,11 @@
     const appKachel = el.closest(".az-kachel[data-app]");
     if (appKachel) {
       appKachel.parentElement?.querySelectorAll(".az-kachel").forEach((node) => node.setAttribute("aria-current", node === appKachel ? "true" : "false"));
+      return;
+    }
+    const fahrzeugModell = el.closest("#as-reihe-inhalt li[data-i]");
+    if (fahrzeugModell) {
+      fahrzeugModell.parentElement?.querySelectorAll("li[data-i]").forEach((node) => node.setAttribute("aria-current", node === fahrzeugModell ? "true" : "false"));
       return;
     }
     const projektKarte = el.closest(".e3d-pkarte");
@@ -148,13 +154,13 @@
       finanzen: "#markt-live-quotes",
       werkstatt: "#e3d-projekt",
       "smart-home-apps": "#az-raster",
-      fahrzeuge: "#fahrzeug, #fahrzeuge, #teilebank, #diagnose",
+      fahrzeuge: "#fahrzeug, #fahrzeuge, #teilebank, #diagnose, #autostudio, #as-reihe-inhalt",
     }[event.detail?.plan?.primaer];
     if (fachSelector) {
       const fach = document.querySelector(fachSelector);
       if (fach && sichtbar(fach)) {
-        const nodes = [...fach.querySelectorAll("[data-sym], [data-app], .e3d-pkarte, a[href], img[src]")];
-        const keys = new Set(nodes.map((node) => node.dataset?.sym || node.dataset?.app || node.href || node.src || sauber(node.textContent)));
+        const nodes = [...fach.querySelectorAll("[data-sym], [data-app], .e3d-pkarte, li[data-i], a[href], img[src]")];
+        const keys = new Set(nodes.map((node) => node.dataset?.sym || node.dataset?.app || node.dataset?.i || node.href || node.src || sauber(node.textContent)));
         const passende = items.filter((item) => keys.has(item.schluessel || item.url || item.titel));
         if (passende.length) { feed = passende; feedIndex = -1; }
       }
