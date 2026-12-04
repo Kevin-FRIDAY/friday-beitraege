@@ -67,9 +67,9 @@ function sichereUrl(value) {
 // Die eigentliche Objektauflösung bleibt beim jeweiligen Fachmodul.
 export function parseVergleichsAuftrag(prompt = "") {
   const text = String(prompt ?? "").trim().slice(0, 500);
-  const match = text.match(/^(?:friday[, ]*)?(?:bitte\\s+)?(?:vergleiche?|gegenüberstellung)\\s+(?:bitte\\s+)?(.+?)\\s+(?:mit|und|gegenüber|gegen)\\s+(.+?)(?:[.!?]|$)/i);
+  const match = text.match(/^(?:friday[, ]*)?(?:bitte\s+)?(?:vergleiche?|gegenüberstellung)\s+(?:bitte\s+)?(.+?)\s+(?:mit|und|gegenüber|gegen)\s+(.+?)(?:[.!?]|$)/i);
   if (!match) return null;
-  const bereinige = (value) => value.trim().replace(/\\s+(?:bitte|miteinander|direkt|für mich|fuer mich)$/i, "").trim();
+  const bereinige = (value) => value.trim().replace(/\s+(?:bitte|miteinander|direkt|für mich|fuer mich)$/i, "").trim();
   const links = bereinige(match[1]);
   const rechts = bereinige(match[2]);
   return links && rechts ? { links, rechts } : null;
