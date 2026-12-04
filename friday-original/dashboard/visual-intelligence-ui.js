@@ -302,6 +302,7 @@
     } else if (profil === "werkstatt") textKnoten(panel, "p", "hf-status", "Keine passenden Recherchetreffer für diesen Auftrag.");
     if (data.abgerufenAm) textKnoten(panel, "small", "", `Datenstand: ${new Date(data.abgerufenAm).toLocaleString("de-DE")}`);
     if (data.hinweis) textKnoten(panel, "small", "", data.hinweis);
+    window.setTimeout(aktualisieren, 150);
   }
   window.addEventListener("friday-visual-collected", zeigeProfilErgebnis);
   // Länderaufträge direkt in die vorhandene Länder-Detailansicht überführen.
