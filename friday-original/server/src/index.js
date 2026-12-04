@@ -244,7 +244,7 @@ app.post("/api/visual-intelligence/plan", (req, res) => {
 // Es werden ausschließlich Länder aufgelöst, die der vorhandene Länder-Katalog eindeutig kennt.
 app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res) => {
   const prompt = String(req.body?.prompt || "").trim().slice(0, 500);
-  const match = prompt.match(/(?:vergleiche?|gegenüberstellung)\\s+(.+?)\\s+(?:mit|und|gegenüber|gegen)\\s+(.+?)(?:[.!?]|$)/i);
+  const match = prompt.match(/(?:vergleiche?|gegenüberstellung)\s+(.+?)\s+(?:mit|und|gegenüber|gegen)\s+(.+?)(?:[.!?]|$)/i);
   if (!match) return res.status(400).json({ erkannt: false, error: "Bitte zwei eindeutig benannte Länder nennen, zum Beispiel: Vergleiche Deutschland mit Japan." });
   const linksLand = findeLand(match[1].trim());
   const rechtsLand = findeLand(match[2].trim());
