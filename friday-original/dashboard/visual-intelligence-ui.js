@@ -385,5 +385,17 @@
         return out;
       });
     },
+    async datenVergleichen(links, rechts, optionen = {}) {
+      const token = localStorage.getItem("friday_token");
+      if (!token) throw new Error("FRIDAY-Anmeldung fehlt.");
+      const response = await fetch("/api/visual-intelligence/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ links, rechts, felder: optionen.felder, titelLinks: optionen.titelLinks, titelRechts: optionen.titelRechts }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Vergleich fehlgeschlagen.");
+      return result;
+    },
   };
 })();
