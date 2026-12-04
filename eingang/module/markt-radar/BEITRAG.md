@@ -10,3 +10,11 @@
 - Die Antwort enthält sortierbare Kennzahlen und Sparkline-Werte für eine visuelle Werteansicht. Es wurden keine CSS-/Layout-/Farbänderungen vorgenommen.
 - Papierhandel wird nicht als Voraussetzung für den Ausbau verwendet. Bereits vorhandene Papierdepot-Funktionen werden in diesem Schritt nicht gelöscht, bevor ihre Verbindungen und Datenabhängigkeiten geprüft sind.
 - Revolut-X-Echtgeldorders bleiben derzeit technisch gesperrt. Ein Schnellscan ist keine Orderfreigabe. Vor einer Freigabe müssen unter anderem Live-Kursprüfung, Handelslimits, verfügbare Guthaben, Gebühren/Spread, Mindestmengen, Rundung, Idempotenz, Abbruchpfad und Ende-zu-Ende-Tests geprüft werden.
+
+
+## Darstellung im bestehenden Traden-Fenster (05.12.2026)
+
+- Die vorhandene Markt-Radar-Plus-Ansicht erhält eine Schaltfläche „Schnellscan“.
+- Der Scan wertet DAX, S&P 500, Apple, NVIDIA, Gold, Bitcoin und EUR/USD aus und zeigt die erfolgreichen Ergebnisse nach technischem Vergleichswert sortiert in den vorhandenen Kennzahlen-Kacheln mit Mini-Verlauf.
+- Es wird kein neues Dashboard-Layout eingeführt und keine bestehende CSS-Datei verändert. Die Anzeige verwendet die bereits vorhandenen Kachel- und Sparkline-Stile.
+- Die bestehende Traden-Übersicht arbeitet mit Revolut-X-Kontostand und echten Positionen. Deshalb werden diese Bereiche nicht als Spielgeld behandelt oder entfernt. Eine gesonderte Papierdepot-Funktion muss vor einer Entfernung eindeutig lokalisiert werden, damit keine echten Handelsfunktionen oder historischen Daten beschädigt werden.
