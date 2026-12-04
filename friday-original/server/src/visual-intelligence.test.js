@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -250,4 +250,29 @@ test("Prüfprotokoll enthält Messwerte, Seitenbelege, Extraktionsumfang und Rü
   assert.equal(bericht.protokoll.messwerte[0].seite, 3);
   assert.equal(bericht.protokoll.messwerte[0].kontext, "Betriebsspannung 12 V");
   assert.equal(bericht.protokoll.pruefhinweise.length, 0);
+});
+
+
+test("Gesamtübersicht fasst mehrere Dokumente zusammen und kennzeichnet Abweichungen als Prüfhinweise", () => {
+  const result = erstelleTechnischeGesamtuebersicht([
+    { dokument: "Motor A.pdf", seitenGeprueft: 5, kennwerte: [{ feld: "leistung", wert: 75, einheit: "kW", seite: 2, kontext: "Nennleistung" }] },
+    { dokument: "Motor B.pdf", seitenGeprueft: 8, kennwerte: [{ feld: "leistung", wert: 80, einheit: "kW", seite: 4, kontext: "Maximalleistung" }, { feld: "spannung", wert: 12, einheit: "V", seite: 1 }] },
+  ]);
+  assert.equal(result.erkannt, true);
+  assert.equal(result.zusammenfassung.anzahlDokumente, 2);
+  assert.equal(result.zusammenfassung.anzahlKennwertBelege, 3);
+  assert.equal(result.dokumentuebergreifendeAbweichungen.length, 1);
+  assert.equal(result.dokumentuebergreifendeAbweichungen[0].belege[1].seite, 4);
+  assert.match(result.dokumentuebergreifendeAbweichungen[0].hinweis, /kein automatisch festgestellter Widerspruch/);
+});
+
+test("Gesamtübersicht begrenzt Dokumentanzahl und erfindet keine fehlenden Pflichtwerte", () => {
+  assert.equal(erstelleTechnischeGesamtuebersicht([{}]).erkannt, false);
+  assert.equal(erstelleTechnischeGesamtuebersicht(Array(21).fill({})).erkannt, false);
+  const result = erstelleTechnischeGesamtuebersicht([
+    { dokument: "A", kennwerte: [] }, { dokument: "B", kennwerte: [] },
+  ]);
+  assert.equal(result.erkannt, true);
+  assert.equal(result.kategorien.length, 0);
+  assert.equal(result.dokumentuebergreifendeAbweichungen.length, 0);
 });
