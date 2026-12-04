@@ -18,3 +18,11 @@
 - Der Scan wertet DAX, S&P 500, Apple, NVIDIA, Gold, Bitcoin und EUR/USD aus und zeigt die erfolgreichen Ergebnisse nach technischem Vergleichswert sortiert in den vorhandenen Kennzahlen-Kacheln mit Mini-Verlauf.
 - Es wird kein neues Dashboard-Layout eingeführt und keine bestehende CSS-Datei verändert. Die Anzeige verwendet die bereits vorhandenen Kachel- und Sparkline-Stile.
 - Die bestehende Traden-Übersicht arbeitet mit Revolut-X-Kontostand und echten Positionen. Deshalb werden diese Bereiche nicht als Spielgeld behandelt oder entfernt. Eine gesonderte Papierdepot-Funktion muss vor einer Entfernung eindeutig lokalisiert werden, damit keine echten Handelsfunktionen oder historischen Daten beschädigt werden.
+
+
+## Erweiterte Schnellscan-Werte (05.12.2026)
+
+- Jede Markt-Kachel zeigt zusätzlich aktuellen Kurs mit Währung, Monatsveränderung, RSI 14, annualisierte Schwankung, maximalen Rückgang sowie 52-Wochen-Tief/-Hoch.
+- Kursquelle und Datenzeit werden pro Markt angezeigt, sofern der Datenanbieter diese Felder liefert.
+- Kennzahlen ohne gültigen Messwert werden als nicht verfügbar dargestellt; es werden keine Werte geschätzt.
+- Die bestehende Kachelgestaltung wird wiederverwendet; keine CSS- oder Layoutänderung.
