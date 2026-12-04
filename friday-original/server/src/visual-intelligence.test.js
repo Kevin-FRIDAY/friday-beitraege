@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -158,4 +158,20 @@ test("PDF-Trefferauswahl kann ausdrücklich abgebrochen werden, ohne Korrekturen
   for (const text of ["Nein, ich meinte das andere", "Nummer 2", "Bitte weiter", "Abbrechen später"]) {
     assert.equal(istPdfAuswahlAbbruch(text), false, text);
   }
+});
+
+
+test("Technische Kennwerte werden nach Kategorie gruppiert und Seitenbelege bleiben erhalten", () => {
+  const gruppen = gruppiereTechnischeKennwerte([
+    { feld: "leistung", wert: 75, einheit: "kW", dokument: "Motor.pdf", seite: 2, quelle: "Motor.pdf", kontext: "Nennleistung: 75 kW" },
+    { feld: "leistung", wert: 75, einheit: "kW", dokument: "Motor.pdf", seite: 2, quelle: "Motor.pdf", kontext: "Nennleistung: 75 kW" },
+    { feld: "leistung", wert: 80, einheit: "kW", dokument: "Motor.pdf", seite: 5, quelle: "Motor.pdf", kontext: "Leistung: 80 kW" },
+    { feld: "drehmoment", wert: 320, einheit: "Nm", dokument: "Motor.pdf", seite: 3, quelle: "Motor.pdf", kontext: "Drehmoment: 320 Nm" },
+    { feld: "__proto__", wert: 1, einheit: "x" },
+  ]);
+  assert.equal(gruppen.length, 2);
+  assert.equal(gruppen[0].titel, "Leistung");
+  assert.equal(gruppen[0].anzahl, 2);
+  assert.deepEqual(gruppen[0].seiten, [2, 5]);
+  assert.equal(gruppen[1].werte[0].seite, 3);
 });
