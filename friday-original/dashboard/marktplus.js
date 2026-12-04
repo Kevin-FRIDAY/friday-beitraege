@@ -450,8 +450,19 @@
         const r = await json("/api/marktplus/schnellscan", { symbole: ["^GDAXI", "^GSPC", "AAPL", "NVDA", "GC=F", "BTC-USD", "EURUSD=X"] });
         if (!r.ok) throw new Error(r.error || "Schnellscan fehlgeschlagen.");
         const gute = r.maerkte.filter((m) => m.ok).sort((x, y) => y.score - x.score);
-        const karten = gute.map((m) => `<div><small>${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b>${spark(m.spark, m.veraenderung?.["1M"])}</div>`).join("");
-        $("#mp-analyse").insertAdjacentHTML("beforeend", `<p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b></p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Abruf: ${datum(r.abgerufenAm, true)} · Quelle und Kurszeit werden je Markt mitgeliefert.</p>`);
+        const karten = gute.map((m) => {
+          const v = m.veraenderung || {};
+          const rsi = Number.isFinite(m.rsi) ? fmt(m.rsi) : "–";
+          const schwankung = Number.isFinite(m.schwankungJahr) ? `${fmt(m.schwankungJahr)} %` : "–";
+          const rueckgang = Number.isFinite(m.maxRueckgang) ? pz(m.maxRueckgang) : "–";
+          const band = Number.isFinite(m.tief52) && Number.isFinite(m.hoch52) ? `${fmt(m.tief52)} – ${fmt(m.hoch52)} ${esc(m.waehrung || "")}` : "–";
+          const preis = Number.isFinite(m.kurs) ? `${fmt(m.kurs)} ${esc(m.waehrung || "")}` : "–";
+          const quelle = m.quelle ? esc(m.quelle) : "Quelle nicht angegeben";
+          const zeit = m.datenzeit ? datum(m.datenzeit, true) : "Zeit nicht angegeben";
+          return `<div><small>${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b><small>KURS ${preis} · 1 MONAT ${pz(v["1M"])}</small><small>RSI 14 ${rsi} · SCHWANKUNG/J. ${schwankung}</small><small>MAX. RÜCKGANG ${rueckgang}</small><small>52-WOCHEN ${band}</small><small>QUELLE ${quelle} · ${zeit}</small></div>`;
+        }).join("");
+        $("#mp-schnellscan")?.remove();
+        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b></p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Abruf: ${datum(r.abgerufenAm, true)} · Technische Vergleichswerte, keine Handelssignale.</p></section>`);
         status.textContent = `Schnellscan abgeschlossen: ${r.erfolgreich} von ${r.anzahl} Märkten · ${datum(r.abgerufenAm, true)}`;
         status.className = "mp-status";
       } catch (err) {
