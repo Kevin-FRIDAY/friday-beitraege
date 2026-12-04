@@ -26,3 +26,11 @@
 - Kursquelle und Datenzeit werden pro Markt angezeigt, sofern der Datenanbieter diese Felder liefert.
 - Kennzahlen ohne gültigen Messwert werden als nicht verfügbar dargestellt; es werden keine Werte geschätzt.
 - Die bestehende Kachelgestaltung wird wiederverwendet; keine CSS- oder Layoutänderung.
+
+
+## Relativer Marktvergleich (05.12.2026)
+
+- Erfolgreich geladene Märkte erhalten einen Rang innerhalb genau dieses Scans.
+- Zusätzlich wird der Durchschnitt der technischen Vergleichswerte des aktuellen Scans berechnet; jede Kachel zeigt ihren Abstand zu diesem Durchschnitt.
+- Die Score-Aufschlüsselung zeigt die vier gewichteten Bestandteile: Trend, RSI-Neutralität, 52-Wochen-Lage und Monatsmomentum.
+- Der Rang ist kein marktübergreifendes Qualitätsurteil und der Durchschnitt keine Prognose. Ergebnisse gelten nur für die in diesem Scan erfolgreich geladenen Symbole.
