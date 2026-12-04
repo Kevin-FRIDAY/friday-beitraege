@@ -256,7 +256,7 @@
         <div><small>BILD</small><b>${esc(p.sicht.split(" (")[0])}</b></div>
       </div>
       <p class="mp-text">${esc(p.text)}</p>
-      ${rb.quote == null ? "" : `<div class="mp-ehrlich"><span>EHRLICHKEITS-CHECK: lag ${rb.quote} % richtig (${rb.faelle} Fälle)</span><span class="balken"><span style="width:${rb.quote}%"></span><em title="Münzwurf 50 %"></em></span><span>Münzwurf 50 %</span></div>`}
+      ${rb.quote == null ? "" : `<div class="mp-ehrlich"><span>HISTORISCHER TREFFER: ${rb.quote} % (${rb.faelle} Prüfzeitpunkte)</span><span class="balken"><span style="width:${rb.quote}%"></span><em title="50-%-Marke"></em></span><span>Referenzregel (Mehrheitsrichtung): ${rb.referenzQuote ?? "–"} % · Differenz: ${rb.mehrAlsReferenz == null ? "–" : (rb.mehrAlsReferenz > 0 ? "+" : "") + rb.mehrAlsReferenz + " Prozentpunkte"}</span><span>Ausgewogenes Treffermaß: ${rb.balancedAccuracy == null ? "–" : rb.balancedAccuracy + " %"} · Aufwärts erkannt: ${rb.sensitivitaetAuf == null ? "–" : rb.sensitivitaetAuf + " %"} · Abwärts erkannt: ${rb.sensitivitaetAb == null ? "–" : rb.sensitivitaetAb + " %"}</span><small>${esc(rb.methode || "")}. ${esc(rb.hinweis || "")}</small></div>`}
     </div>`;
   }
 
