@@ -499,3 +499,13 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Unbekannte Prüfhinweistypen führen nur zu allgemeinen Beleg- und Quellenprüfungen, nicht zu erfundenen Ursachen.
 - Die Gesamtübersicht liefert technischePruefhinweise und ursachenanalyse; der Einzelbericht enthält ebenfalls ursachenanalyse.
 - Drei Unit-Tests ergänzen Hypothesen, Belegübernahme, unbekannte Typen und Begrenzungen. Ausführung und Mac-End-to-End-Test bleiben offen.
+
+
+### Technische Prüfliste für die manuelle Nachprüfung (05.12.2026)
+
+- Die technische Gesamtübersicht enthält zusätzlich `pruefcheckliste`; alternativ stellt `POST /api/visual-intelligence/inspection-checklist` eine Liste aus zuvor ermittelten Prüfhinweisen bereit.
+- Jeder Punkt enthält einen offenen Status, konkrete Quellen-/Originalseiten-Prüfschritte und die verfügbaren Dokument-, Seiten-, Einheiten- und Kontextbelege.
+- Unbekannte Prüfhinweistypen erhalten nur allgemeine Quellenprüfschritte. Es werden keine Ursachen, Gefährdungsstufen oder Prioritäten erfunden.
+- Die Liste ist eine Arbeitshilfe zur Dokumentenprüfung, keine Reparaturanweisung, Defektdiagnose, Gefährdungsbeurteilung oder Betriebsfreigabe.
+- Zwei Unit-Tests ergänzen leere/ungültige Eingaben, Begrenzung auf 80 Punkte und Belegerhalt. Ausführung der Tests und Mac-/OCR-Praxistest bleiben offen.
+- Keine CSS-, Layout-, Farb- oder Menüänderungen.
