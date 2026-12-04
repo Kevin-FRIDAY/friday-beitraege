@@ -524,5 +524,19 @@
       window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: result }));
       return result;
     },
+    async dokumentPDFAuswerten(datei) {
+      const token = localStorage.getItem("friday_token");
+      if (!token) throw new Error("FRIDAY-Anmeldung fehlt.");
+      if (typeof datei !== "string" || !datei.trim()) throw new Error("Bitte zuerst ein PDF über FRIDAYs Dateisuche auswählen.");
+      const response = await fetch("/api/visual-intelligence/extract-local-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ datei }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Lokale PDF-Auswertung fehlgeschlagen.");
+      window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: result }));
+      return result;
+    },
   };
 })();
