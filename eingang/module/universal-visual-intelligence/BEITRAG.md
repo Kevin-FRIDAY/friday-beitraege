@@ -447,3 +447,12 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Jede Meldung enthält die Originalwerte, Dokument-/Seitenbelege und Textkontext. Die Prüfung erfindet keine herstellerspezifischen Grenzwerte und nennt Auffälligkeiten ausdrücklich nur als Prüfhinweise, nicht als Diagnose oder Sicherheitsfreigabe.
 - Negative Temperaturen werden nicht pauschal als Fehler gewertet. Gemischte Einheiten werden nicht umgerechnet.
 - Unit-Test ergänzt. Testausführung sowie Mac-/OCR-End-to-End-Prüfung stehen noch aus.
+
+
+## Technischer Dokumentbericht (05.12.2026)
+
+- Die PDF-/Textauswertung liefert zusätzlich einen strukturierten Kurzbericht mit erkannten Kategorien, Beleganzahl, Prüfhinweisen und konkreten Rückfragen.
+- Rückfragen werden ausschließlich aus vorhandenen Auffälligkeitstypen abgeleitet (Einheitenmix, widersprüchliche Angaben, Prozentbereich, negatives Vorzeichen) und enthalten die dazugehörigen Belege.
+- Nicht erkannte Kategorien werden ausdrücklich als „nicht erkannt“ gekennzeichnet. Das bedeutet weder, dass Angaben fehlen müssen, noch dass ein Fehler vorliegt; Pflichtangaben hängen vom konkreten Bauteil und Einsatzzweck ab.
+- Keine Sicherheitsfreigabe, Defektdiagnose oder erfundene Herstellergrenzwerte. Originaldokument und Herstellerunterlagen bleiben maßgeblich.
+- Unit-Test ergänzt. Ausführung der Tests und Mac-/OCR-Praxistest sind noch offen.
