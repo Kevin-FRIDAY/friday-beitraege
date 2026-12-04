@@ -456,3 +456,10 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Nicht erkannte Kategorien werden ausdrücklich als „nicht erkannt“ gekennzeichnet. Das bedeutet weder, dass Angaben fehlen müssen, noch dass ein Fehler vorliegt; Pflichtangaben hängen vom konkreten Bauteil und Einsatzzweck ab.
 - Keine Sicherheitsfreigabe, Defektdiagnose oder erfundene Herstellergrenzwerte. Originaldokument und Herstellerunterlagen bleiben maßgeblich.
 - Unit-Test ergänzt. Ausführung der Tests und Mac-/OCR-Praxistest sind noch offen.
+
+
+## Technisches Prüfprotokoll (05.12.2026)
+
+- Der strukturierte Bericht enthält nun ein zusammenhängendes, vorläufiges Prüfprotokoll: Extraktionsumfang (Seiten/Zeichen/Methode), alle erkannten Kennwerte mit Originalkontext und Seitenbeleg, Auffälligkeiten samt Belegen, Rückfragen und nicht erkannte Kategorien.
+- Das Protokoll kennzeichnet ausdrücklich seinen begrenzten Prüfumfang. Es ist keine vollständige technische Validierung und ersetzt weder Originalunterlagen noch Herstellerfreigaben.
+- Ein zusätzlicher Unit-Test prüft die Protokollstruktur und die Erhaltung der Seiten- und Textbelege. Testausführung sowie Mac-/OCR-Praxistest bleiben offen.
