@@ -402,3 +402,11 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Die Erkennung ist absichtlich eng: ein bloßes Erwähnen von PDF startet keine Dateisuche. Es muss zusätzlich ein ausdrücklicher Such-, Lese- oder Analysebefehl vorliegen.
 - Noch offen: Auswahl eines konkreten Treffers per Folgeauftrag als eigener strukturierter Auswahlfluss; aktuell werden mehrere Treffer angezeigt und der Nutzer muss den genauen Dateinamen erneut nennen.
 - Die Intent-Erkennung ist als zustandsfreie Funktion `erkennePdfAuftrag()` gekapselt und durch Unit-Tests abgesichert: PDF-Erwähnung allein löst keine Suche aus; Suchtext wird aus typischen deutschen Anreden und Füllwörtern bereinigt.
+
+## Folgeauswahl für mehrere PDFs (04.12.2026)
+
+- Mehrere Treffer werden pro angemeldetem Authorization-Token in einer begrenzten In-Memory-Sitzung (maximal 50 Sitzungen) für 10 Minuten gehalten.
+- Die Folgeantwort kann eine Nummer (zum Beispiel „Nummer 2“) oder einen eindeutigen Dateinamen enthalten. Doppelte Dateinamen werden nicht automatisch ausgewählt.
+- Nach erfolgreicher Auswahl wird der genaue zuvor gefundene Pfad an den lokalen Mac-Extraktor übergeben. Ungültige Nummern lösen eine erneute Auswahlaufforderung aus.
+- Der Sitzungszustand ist flüchtig und geht bei einem Serverneustart verloren; es werden keine Pfade dauerhaft gespeichert.
+- Die Auswahlfunktion besitzt Unit-Tests für Nummer, Dateiname, ungültige Auswahl und mehrdeutige Dateinamen.
