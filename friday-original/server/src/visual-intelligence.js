@@ -248,6 +248,7 @@ export function erstelleTechnischenDokumentbericht(eingabe = {}) {
     nichtErkannteKategorien: nichtErkannt.map((f) => ({ feld: f, titel: labels[f] })),
     hinweisZuFehlendenAngaben: "Nicht erkannte Kategorien sind keine festgestellten Fehler und nicht automatisch Pflichtangaben. Ob sie benötigt werden, hängt von Bauteil, Einsatz und Herstellerdokumentation ab.",
     rueckfragen: fragen.slice(0, 20),
+    ursachenanalyse: analysiereMoeglicheTechnischeUrsachen(auffaelligkeiten),
     protokoll: {
       status: "vorlaeufige-dokumentauswertung",
       erstelltAm: typeof eingabe.abgerufenAm === "string" ? eingabe.abgerufenAm.slice(0, 40) : null,
@@ -341,6 +342,55 @@ export function pruefeTechnischeAuffaelligkeiten(kennwerte = []) {
 }
 
 // Erstellt eine gemeinsame, beleggestützte Übersicht aus bereits ausgewerteten Dokumenten.
+
+// Leitet mögliche Erklärungen aus bekannten Prüfhinweisen ab; keine Defektdiagnose.
+export function analysiereMoeglicheTechnischeUrsachen(auffaelligkeiten = []) {
+  if (!Array.isArray(auffaelligkeiten)) return { status: "keine-pruefhinweise", faelle: [] };
+  const katalog = {
+    "einheiten-gemischt": {
+      erklaerungen: ["Unterschiedliche Einheitensysteme oder Schreibweisen", "Unterschiedliche Varianten oder Messbezüge", "OCR hat eine Einheit falsch erkannt"],
+      pruefschritte: ["Einheit auf der Originalseite kontrollieren", "Modell, Variante und Messbezug abgleichen", "Vor Zahlenvergleich eine bestätigte Umrechnung festlegen"],
+    },
+    "widerspruechliche-angaben": {
+      erklaerungen: ["Nennwert und Maximal- oder Betriebswert wurden gemeinsam erfasst", "Unterschiedliche Modellstände oder Baujahre", "Abweichende Messbedingungen oder Bezugsgrößen", "Übertragungs-, Druck- oder OCR-Fehler"],
+      pruefschritte: ["Überschriften, Tabellenfußnoten und Textumfeld lesen", "Modellkennung, Baujahr und Versionsstand vergleichen", "Werte anhand aktueller Herstellerunterlagen prüfen"],
+    },
+    "negativer-wert": {
+      erklaerungen: ["Das Vorzeichen beschreibt eine Messrichtung oder ein Bezugssystem", "Der Wert ist relativ zu einem Nullpunkt angegeben", "Ein Minuszeichen wurde durch OCR oder Layout falsch zugeordnet"],
+      pruefschritte: ["Vorzeichen und Einheit im Original prüfen", "Messrichtung und Nullpunkt im Dokument nachlesen", "Extrahierten Text mit der Seitenansicht vergleichen"],
+    },
+    "prozentbereich-auffaellig": {
+      erklaerungen: ["Der Wert verwendet eine andere Definition oder Bezugsgröße", "Dezimal- oder Prozentformat wurde falsch interpretiert", "OCR hat Zahl und Einheit falsch zugeordnet"],
+      pruefschritte: ["Definition und Bezugsgröße im Original prüfen", "Dezimaltrennzeichen und Prozentzeichen kontrollieren", "Messmethode mit der Quelle abgleichen"],
+    },
+  };
+  const faelle = auffaelligkeiten.slice(0, 80).map((a) => {
+    const regel = katalog[a?.typ];
+    return {
+      typ: String(a?.typ || "unbekannt").slice(0, 60),
+      feld: String(a?.feld || "").slice(0, 40),
+      titel: String(a?.titel || "Technischer Prüfhinweis").slice(0, 80),
+      status: "hypothesen-manuell-pruefen",
+      erklaerungen: regel ? regel.erklaerungen : ["Die vorhandenen Angaben reichen nicht aus, um mögliche Ursachen einzugrenzen."],
+      pruefschritte: regel ? regel.pruefschritte : ["Originalseite und vollständigen Kontext prüfen", "Aktuelle Herstellerunterlagen heranziehen"],
+      belege: Array.isArray(a?.belege) ? a.belege.slice(0, 12).map((x) => ({
+        wert: Number.isFinite(x?.wert) ? x.wert : null,
+        einheit: String(x?.einheit || "").slice(0, 24),
+        dokument: String(x?.dokument || "").slice(0, 160),
+        ...(Number.isInteger(x?.seite) && x.seite > 0 ? { seite: x.seite } : {}),
+        quelle: String(x?.quelle || "").slice(0, 100),
+        kontext: String(x?.kontext || "").slice(0, 240),
+      })) : [],
+    };
+  });
+  return {
+    status: faelle.length ? "hypothesen-zur-manuellen-pruefung" : "keine-pruefhinweise",
+    anzahlFaelle: faelle.length,
+    faelle,
+    hinweis: "Die Erklärungen sind ungeprüfte Möglichkeiten, keine festgestellten Ursachen. Keine Defektdiagnose, Sicherheitsfreigabe oder automatische Reparaturempfehlung.",
+  };
+}
+
 export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
   if (!Array.isArray(dokumente)) return { erkannt: false, error: "Bitte eine Dokumentliste übergeben." };
   if (dokumente.length < 2) return { erkannt: false, error: "Für eine Gesamtübersicht werden mindestens zwei Dokumentanalysen benötigt." };
@@ -397,6 +447,8 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
   }
   if (dokumentListe.length < 2) return { erkannt: false, error: "Mindestens zwei gültige Dokumentanalysen werden benötigt." };
   const gruppen = gruppiereTechnischeKennwerte(alle);
+  const technischePruefhinweise = pruefeTechnischeAuffaelligkeiten(alle);
+  const ursachenanalyse = analysiereMoeglicheTechnischeUrsachen(technischePruefhinweise);
   const dokumentMatrix = gruppen.map((g) => ({
     feld: g.feld,
     titel: labels[g.feld],
@@ -484,6 +536,8 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
     dokumentMatrix,
     aenderungsanalyse: aenderungen,
     dokumentuebergreifendeAbweichungen: abweichungen.slice(0, 80),
+    technischePruefhinweise,
+    ursachenanalyse,
     pruefumfang: "Nur bereits extrahierte, eindeutig beschriftete Kennwerte aus den übergebenen Dokumentanalysen. Keine automatische Einheitenumrechnung und keine Gleichsetzung unterschiedlicher Modellvarianten.",
     hinweis: "Abweichungen sind Prüfhinweise, keine Diagnose. Vor einer technischen Entscheidung Modell, Baujahr, Variante, Betriebszustand und Originalseiten abgleichen.",
   };
