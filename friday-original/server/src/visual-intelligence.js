@@ -145,6 +145,8 @@ export function extrahiereTechnischeKennwerte(text, optionen = {}) {
         url,
         abrufStatus: "quellentext-hinweis-nicht-verifiziert",
         kontext: roh.slice(Math.max(0, index - 90), Math.min(roh.length, index + match[0].length + 90)).slice(0, 240),
+        ...(Number.isInteger(optionen.seite) && optionen.seite > 0 ? { seite: optionen.seite } : {}),
+        ...(optionen.dokument ? { dokument: String(optionen.dokument).slice(0, 160) } : {}),
       });
       if (treffer.length >= 30) return treffer;
     }
