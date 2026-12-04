@@ -133,3 +133,28 @@ Die Sprachsteuerung muss dieselben Berechtigungen und Sicherheitsprüfungen verw
 ## Sonstiges
 
 Dies ist ein Funktions- und Integrationsvorschlag im Beitrags-Eingang. Er verändert oder installiert die Hauptanwendung nicht automatisch. Die konkrete Umsetzung erfolgt nach Prüfung durch den Maintainer in einem separaten, getesteten Pull Request.
+
+
+## Umsetzungsstand im Beitrags-Branch
+
+Der erste technische Kern ist inzwischen im Verzeichnis `friday-original/server/src/` ergänzt:
+
+- `visual-intelligence.js`: Themenklassifizierung für sechs Profile, strukturierter Aufgabenplan, sichere URL-Normalisierung, Dublettenfilter, Datenalter-Markierung und zyklischer Rotationsindex.
+- `visual-intelligence.test.js`: fünf automatisierte Unit-Tests.
+- `index.js`: authentifizierte API-Endpunkte `POST /api/visual-intelligence/plan` und `POST /api/visual-intelligence/curate`.
+
+### API-Vertrag
+
+Plan anfordern:
+```json
+{ "prompt": "Zeig mir Japan mit Karte und Nachrichten", "rotation": true, "wechselSekunden": 15 }
+```
+
+Inhalte kuratieren:
+```json
+{ "limit": 30, "items": [{ "title": "Beispielmeldung", "source": "Quelle", "link": "https://example.org", "date": "2026-12-04T10:00:00Z" }] }
+```
+
+### Ehrliche Abgrenzung
+
+Die fünf Unit-Tests des neuen Kernmoduls wurden lokal erfolgreich ausgeführt. Ein vollständiger Server-/Dashboard-Test auf Mac und iPhone steht noch aus. Der Kern erstellt derzeit den Themen- und Darstellungsplan; er ruft die aufgelisteten Fachmodule noch nicht automatisch selbst ab und bindet die Inhalte noch nicht in vorhandene Dashboard-Komponenten ein. Die automatische Rotation ist als Steuervertrag und Index-Hilfe vorbereitet, aber noch nicht als laufender Dashboard-Timer integriert. Es wurden keine vorhandenen Farben, CSS-Regeln, Menüs oder Layouts geändert.
