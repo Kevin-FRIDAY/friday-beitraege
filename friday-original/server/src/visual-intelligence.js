@@ -391,6 +391,61 @@ export function analysiereMoeglicheTechnischeUrsachen(auffaelligkeiten = []) {
   };
 }
 
+
+/**
+ * Wandelt technische Prüfhinweise in eine nachvollziehbare Prüfliste um.
+ * Keine Risikoeinstufung, Reparaturanweisung oder Freigabe.
+ */
+export function erstelleTechnischePruefcheckliste(auffaelligkeiten = []) {
+  if (!Array.isArray(auffaelligkeiten)) {
+    return { erkannt: false, error: "Bitte eine Liste technischer Prüfhinweise übergeben.", punkte: [] };
+  }
+  const katalog = {
+    "einheiten-gemischt": {
+      titel: "Einheiten am Original prüfen",
+      aufgaben: ["Einheiten und Schreibweisen auf den Originalseiten ablesen", "Messbezug und Modellvariante dokumentieren", "Eine Umrechnung nur mit bestätigter Bezugsdefinition durchführen"],
+    },
+    "widerspruechliche-angaben": {
+      titel: "Abweichende technische Angaben abgleichen",
+      aufgaben: ["Nennwert, Maximalwert und Betriebswert anhand der Überschrift unterscheiden", "Modell, Baujahr und Versionsstand der Quellen abgleichen", "Abweichung mit aktuellen Herstellerunterlagen verifizieren"],
+    },
+    "negativer-wert": {
+      titel: "Vorzeichen und Messbezug kontrollieren",
+      aufgaben: ["Vorzeichen direkt auf der Originalseite kontrollieren", "Messrichtung und Bezugspunkt im Dokument nachlesen", "OCR-Text mit der Seitenansicht vergleichen"],
+    },
+    "prozentbereich-auffaellig": {
+      titel: "Prozentangabe und Bezugsgröße kontrollieren",
+      aufgaben: ["Definition der Prozentangabe in der Quelle prüfen", "Dezimaltrennzeichen und Prozentzeichen kontrollieren", "Bezugsgröße und Messmethode dokumentieren"],
+    },
+  };
+  const punkte = auffaelligkeiten.slice(0, 80).map((a, index) => {
+    const regel = katalog[a?.typ];
+    return {
+      id: index + 1,
+      typ: String(a?.typ || "unbekannt").slice(0, 60),
+      kategorie: String(a?.titel || a?.feld || "Technischer Prüfhinweis").slice(0, 100),
+      titel: regel?.titel || "Originalangaben manuell prüfen",
+      status: "offen",
+      pruefschritte: regel?.aufgaben || ["Originalseite und vollständigen Kontext prüfen", "Quelle und Dokumentversion verifizieren"],
+      belege: Array.isArray(a?.belege) ? a.belege.slice(0, 12).map((x) => ({
+        wert: Number.isFinite(x?.wert) ? x.wert : null,
+        einheit: String(x?.einheit || "").slice(0, 24),
+        dokument: String(x?.dokument || "").slice(0, 160),
+        ...(Number.isInteger(x?.seite) && x.seite > 0 ? { seite: x.seite } : {}),
+        quelle: String(x?.quelle || "").slice(0, 100),
+        kontext: String(x?.kontext || "").slice(0, 240),
+      })) : [],
+    };
+  });
+  return {
+    erkannt: true,
+    status: punkte.length ? "manuelle-pruefung-ausstehend" : "keine-pruefpunkte",
+    zusammenfassung: { anzahl: punkte.length, offen: punkte.length, erledigt: 0 },
+    punkte,
+    hinweis: "Die Liste strukturiert Quellenprüfungen. Sie bewertet weder Gefährdung noch Bauteilsicherheit und gibt keine Reparatur- oder Betriebsfreigabe.",
+  };
+}
+
 export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
   if (!Array.isArray(dokumente)) return { erkannt: false, error: "Bitte eine Dokumentliste übergeben." };
   if (dokumente.length < 2) return { erkannt: false, error: "Für eine Gesamtübersicht werden mindestens zwei Dokumentanalysen benötigt." };
@@ -538,6 +593,7 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
     dokumentuebergreifendeAbweichungen: abweichungen.slice(0, 80),
     technischePruefhinweise,
     ursachenanalyse,
+    pruefcheckliste: erstelleTechnischePruefcheckliste(technischePruefhinweise),
     pruefumfang: "Nur bereits extrahierte, eindeutig beschriftete Kennwerte aus den übergebenen Dokumentanalysen. Keine automatische Einheitenumrechnung und keine Gleichsetzung unterschiedlicher Modellvarianten.",
     hinweis: "Abweichungen sind Prüfhinweise, keine Diagnose. Vor einer technischen Entscheidung Modell, Baujahr, Variante, Betriebszustand und Originalseiten abgleichen.",
   };
