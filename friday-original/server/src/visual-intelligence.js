@@ -354,6 +354,12 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
   };
   const erlaubt = new Set(Object.keys(labels));
   const titel = (d, n) => String(d?.dokument || d?.bericht?.dokument || `Dokument ${n + 1}`).slice(0, 160);
+  const metadaten = (d) => ({
+    version: typeof d.version === "string" ? d.version.slice(0, 80) : null,
+    modell: typeof d.modell === "string" ? d.modell.slice(0, 120) : null,
+    baujahr: Number.isInteger(d.baujahr) && d.baujahr >= 1800 && d.baujahr <= 2200 ? d.baujahr : null,
+    dokumentDatum: typeof d.dokumentDatum === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(d.dokumentDatum) ? d.dokumentDatum : null,
+  });
   const alle = [];
   const dokumentListe = [];
   const matrix = new Map();
@@ -369,6 +375,7 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
     const dokumentWerte = new Map();
     dokumentListe.push({
       dokument: name,
+      ...metadaten(d),
       erkannteKennwerte: werte.filter((x) => x && erlaubt.has(x.feld)).length,
       seitenGeprueft: Number.isInteger(d.seitenGeprueft) ? d.seitenGeprueft : null,
       abgerufenAm: typeof d.abgerufenAm === "string" ? d.abgerufenAm.slice(0, 40) : null,
@@ -402,6 +409,46 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
       };
     }),
   }));
+  const aenderungen = gruppen.map((g) => {
+    const proDokument = dokumentListe.map((d, index) => ({
+      dokument: d.dokument,
+      datum: d.dokumentDatum,
+      version: d.version,
+      werte: (matrix.get(index)?.get(g.feld) || []).slice(0, 100),
+    }));
+    const mitWerten = proDokument.filter((x) => x.werte.length);
+    const sortierbar = mitWerten.length >= 2 && mitWerten.every((x) => x.datum) &&
+      new Set(mitWerten.map((x) => x.datum)).size === mitWerten.length;
+    const geordnet = sortierbar
+      ? [...mitWerten].sort((a, b) => a.datum.localeCompare(b.datum))
+      : mitWerten;
+    const erster = geordnet[0], letzter = geordnet[geordnet.length - 1];
+    let status = "nicht-ausreichend-belegt";
+    let vergleich;
+    if (mitWerten.length >= 2) {
+      if (erster.werte.length !== 1 || letzter.werte.length !== 1) {
+        status = "mehrere-werte-manuell-pruefen";
+      } else {
+        const a = erster.werte[0], b = letzter.werte[0];
+        if (a.einheit !== b.einheit) status = "einheiten-unterschiedlich-kein-delta";
+        else if (a.wert === b.wert) status = "unveraendert";
+        else status = "wert-geaendert";
+        vergleich = {
+          von: { dokument: erster.dokument, datum: erster.datum, version: erster.version, wert: a.wert, einheit: a.einheit, seite: a.seite ?? null },
+          zu: { dokument: letzter.dokument, datum: letzter.datum, version: letzter.version, wert: b.wert, einheit: b.einheit, seite: b.seite ?? null },
+          ...(a.einheit === b.einheit ? { differenz: b.wert - a.wert } : {}),
+        };
+      }
+    }
+    return {
+      feld: g.feld,
+      titel: labels[g.feld],
+      status,
+      reihenfolge: sortierbar ? "nach-dokumentDatum" : "eingabereihenfolge-nicht-chronologisch-bestaetigt",
+      anzahlDokumenteMitWerten: mitWerten.length,
+      ...(vergleich ? { vergleich } : {}),
+    };
+  });
   const kategorien = gruppen.map((g) => ({
     feld: g.feld, titel: labels[g.feld], anzahlBelege: g.anzahl,
     dokumente: [...new Set(g.werte.map((x) => x.dokument))],
@@ -435,6 +482,7 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
     },
     kategorien,
     dokumentMatrix,
+    aenderungsanalyse: aenderungen,
     dokumentuebergreifendeAbweichungen: abweichungen.slice(0, 80),
     pruefumfang: "Nur bereits extrahierte, eindeutig beschriftete Kennwerte aus den übergebenen Dokumentanalysen. Keine automatische Einheitenumrechnung und keine Gleichsetzung unterschiedlicher Modellvarianten.",
     hinweis: "Abweichungen sind Prüfhinweise, keine Diagnose. Vor einer technischen Entscheidung Modell, Baujahr, Variante, Betriebszustand und Originalseiten abgleichen.",
