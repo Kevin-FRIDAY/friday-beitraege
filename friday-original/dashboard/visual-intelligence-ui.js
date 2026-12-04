@@ -14,7 +14,7 @@
     finanzen: ["#markt", "#markt-live-quotes", "#markt-live-analysis", "#friday-visual-results-finanzen"],
     werkstatt: ["#werkstatt", "#werkstatt-info", "#werkstatt-modelle", "#engine3d", "#e3d-projekt", "#friday-visual-results-werkstatt"],
     fahrzeuge: ["#fahrzeug", "#fahrzeuge", "#teilebank", "#diagnose", "#autostudio", "#as-reihe-inhalt", "#friday-visual-results-fahrzeuge"],
-    "smart-home-apps": ["#appzentrale", "#zuhause", "#apps", "#az-raster"],
+    "smart-home-apps": ["#appzentrale", "#zuhause", "#apps", "#az-raster", "#friday-visual-results-smart-home-apps"],
   };
   const sichtbar = (el) => Boolean(el && !el.closest(".hidden") && el.getClientRects().length);
   const sauber = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 300);
@@ -337,7 +337,8 @@
         if (!plan.actions?.some((a) => ["werkstatt", "engine3d"].includes(a))) window.FridayWerkstatt?.open?.();
         sammleProfilDaten(plan);
       } else if (plan.primaer === "fahrzeuge") {
-        // Bestehende Diagnose-/Fahrzeugaktionen bleiben unverändert; Daten werden nur gelesen.
+        // Das bestehende Werkstattfenster stellt die zusätzlichen Fahrzeugdaten bereit; keine Fahrzeugaktion wird ausgeführt.
+        window.FridayWerkstatt?.open?.();
         window.dispatchEvent(new CustomEvent("friday-vehicle-context", { detail: { auftrag: plan.auftrag, module: plan.module || [] } }));
         sammleProfilDaten(plan);
       } else if (plan.primaer === "smart-home-apps") {
