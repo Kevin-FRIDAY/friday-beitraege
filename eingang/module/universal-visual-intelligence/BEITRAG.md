@@ -489,3 +489,13 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Optionale Metadaten `version`, `modell`, `baujahr` und `dokumentDatum` werden nur übernommen, wenn sie im Dokumentanalyseobjekt ausdrücklich vorliegen.
 - Ein numerisches Delta wird nur bei genau einem Wert je Vergleichsseite und identischer Einheit berechnet. Keine automatische Umrechnung oder Gleichsetzung von Modellen.
 - Zwei Unit-Tests ergänzen Datumssortierung, Differenzberechnung und Schutz vor erfundener Chronologie.
+
+
+### Technische Ursachen-Hypothesen und Prüfschritte (05.12.2026)
+
+- Einzel-Dokumentberichte und dokumentübergreifende Gesamtübersichten ergänzen bekannte Prüfhinweise um mögliche Erklärungen und konkrete Prüfschritte.
+- Für Einheitenmix, unterschiedliche Angaben, negative Werte und auffällige Prozentwerte werden mögliche Ursachen zur manuellen Prüfung ausgegeben.
+- Hypothesen erhalten keine Wahrscheinlichkeitswerte und werden ausdrücklich nicht als festgestellte Ursache oder Defekt-Diagnose ausgegeben.
+- Unbekannte Prüfhinweistypen führen nur zu allgemeinen Beleg- und Quellenprüfungen, nicht zu erfundenen Ursachen.
+- Die Gesamtübersicht liefert technischePruefhinweise und ursachenanalyse; der Einzelbericht enthält ebenfalls ursachenanalyse.
+- Drei Unit-Tests ergänzen Hypothesen, Belegübernahme, unbekannte Typen und Begrenzungen. Ausführung und Mac-End-to-End-Test bleiben offen.
