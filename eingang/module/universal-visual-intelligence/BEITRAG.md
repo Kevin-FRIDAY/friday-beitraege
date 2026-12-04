@@ -364,3 +364,16 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 
 - Die Dokumentauswertung weist mehr als 80 Seiten pro Anfrage zurück, statt Seiten stillschweigend abzuschneiden. Die Ergebnisansicht listet nicht gefundene Kennwertfelder als „im übergebenen Text nicht gefunden“ auf; daraus wird ausdrücklich keine Aussage über das Produkt abgeleitet.
 - Der Browser-Adapter stellt `window.FridayVisualIntelligence.dokumentTextAuswerten(...)` bereit. Ein später angebundener lokaler PDF-/OCR-Extraktor kann damit seitenweise extrahierten Text authentifiziert an FRIDAY übergeben; das Ergebnis wird über das bestehende Visual-Intelligence-Ereignis im Werkstattbereich angezeigt.
+
+ 
+## Lokaler PDF- und OCR-Extraktor für den Mac (04.12.2026)
+
+- Neuer Swift-Extraktor unter `friday-original/mac-agent/document-extractor.swift`: nutzt Apples PDFKit für eingebetteten PDF-Text und Vision für OCR bei bildbasierten Seiten.
+- Der Mac-Agent erhält die Aktion `dokument_pdf_auswerten`. Sie akzeptiert ausschließlich PDFs, die zuvor über Fridays Dateisuche gefunden wurden; beliebige Pfade aus Chat-Eingaben werden nicht direkt geöffnet.
+- Die Verarbeitung läuft lokal auf dem Mac. Der Extraktor führt keine Netzwerkaufrufe aus und lädt weder PDF noch OCR-Text hoch.
+- Grenzen: maximal 50 MB, 80 Seiten, 5.000 Zeichen pro Seite und 80.000 Zeichen insgesamt. Ergebnisse enthalten Dokumentname, Seitenzahl, Text, Extraktionsmethode und geprüfte Zeichenanzahl.
+- Seiten mit ausreichend eingebettetem Text werden mit PDFKit gelesen; Seiten ohne ausreichenden Text werden mit Vision OCR (Deutsch/Englisch, Qualitätsmodus „accurate“) erkannt.
+- OCR kann Zahlen, Dezimaltrennzeichen, Einheiten oder Tabellen falsch lesen. Ergebnisse müssen anhand der Originalseite geprüft werden und sind kein bestätigter technischer Nachweis.
+- Die Agent-Aktion gibt strukturierte Daten an den aufrufenden Agent-Client zurück. Das automatische Weiterreichen an `window.FridayVisualIntelligence.dokumentTextAuswerten(...)` ist noch nicht verdrahtet; es bleibt eine explizite Integrationsstufe.
+- Die Swift-Ausführung konnte in dieser Umgebung nicht auf macOS getestet werden. macOS-Laufzeit-, OCR-Qualitäts- und Ende-zu-Ende-Tests stehen aus.
+- Keine CSS-, Layout-, Farb- oder Menüänderungen.
