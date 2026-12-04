@@ -208,6 +208,87 @@
       console.warn("FRIDAY Profil-Daten konnten nicht abgerufen werden:", error?.message || error);
     }
   }
+  // Datenpakete in vorhandenen Bereichsfenstern anzeigen. Keine neuen CSS-Regeln oder Designänderungen.
+  function textKnoten(parent, tag, klasse, text) {
+    const el = document.createElement(tag);
+    if (klasse) el.className = klasse;
+    el.textContent = String(text ?? "");
+    parent.appendChild(el);
+    return el;
+  }
+  function sichereHttpUrl(value) {
+    try { const u = new URL(String(value || ""), window.location.href); return ["https:", "http:"].includes(u.protocol) ? u.href : ""; } catch { return ""; }
+  }
+  function ergebnisZiel(profil) {
+    if (profil === "finanzen") return document.querySelector("#markt");
+    if (profil === "werkstatt" || profil === "fahrzeuge") return document.querySelector("#werkstatt");
+    if (profil === "smart-home-apps") return document.querySelector("#az-status")?.parentElement;
+    return null;
+  }
+  function zeigeProfilErgebnis(event) {
+    const data = event.detail || {};
+    const profil = data.profil;
+    if (!["finanzen", "werkstatt", "fahrzeuge", "smart-home-apps"].includes(profil)) return;
+    const ziel = ergebnisZiel(profil);
+    if (!ziel) return;
+    const id = `friday-visual-results-${profil}`;
+    let panel = document.getElementById(id);
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = id;
+      panel.className = "hf-karte";
+      panel.setAttribute("aria-live", "polite");
+      ziel.appendChild(panel);
+    }
+    panel.replaceChildren();
+    const titel = { finanzen: "FRIDAY · MARKTANALYSE", werkstatt: "FRIDAY · TECHNISCHE RECHERCHE", fahrzeuge: "FRIDAY · FAHRZEUGDATEN", "smart-home-apps": "FRIDAY · VERBINDUNGSSTATUS" }[profil];
+    textKnoten(panel, "h3", "", titel);
+    textKnoten(panel, "p", "hf-status", data.status || "Daten abgerufen");
+    const d = data.daten || {};
+    if (profil === "finanzen" && d.symbol) {
+      textKnoten(panel, "p", "hf-zeile", `${d.name || d.symbol} · ${d.kurs ?? "–"} ${d.waehrung || ""}`);
+      if (d.veraenderung != null) textKnoten(panel, "p", "hf-zeile", `Tagesveränderung: ${Number(d.veraenderung).toLocaleString("de-DE", { maximumFractionDigits: 2 })} %`);
+      if (d.trend) textKnoten(panel, "p", "hf-zeile", `Trend: ${typeof d.trend === "string" ? d.trend : JSON.stringify(d.trend)}`);
+    }
+    if (profil === "fahrzeuge") {
+      for (const auto of (d.eigeneFahrzeuge || [])) {
+        textKnoten(panel, "h4", "", auto.name || "Fahrzeug");
+        for (const [key, label] of [["tuev", "TÜV"], ["oel", "Ölwechsel"], ["inspektion", "Inspektion"], ["reifen", "Reifen"], ["versicherung", "Versicherung"]]) {
+          const termin = auto.termine?.[key];
+          if (termin?.datum) textKnoten(panel, "p", "hf-zeile", `${label}: ${termin.datum}`);
+        }
+        if (auto.verbrauch != null) textKnoten(panel, "p", "hf-zeile", `Verbrauch: ${auto.verbrauch}`);
+        if (auto.reifenTipp) textKnoten(panel, "p", "hf-zeile", auto.reifenTipp);
+      }
+    }
+    if (profil === "smart-home-apps") {
+      textKnoten(panel, "p", "hf-zeile", `Verbunden: ${d.verbunden ?? 0} von ${d.gesamt ?? 0}`);
+      for (const dienst of (d.dienste || [])) textKnoten(panel, "p", "hf-zeile", `${dienst.eingerichtet ? "●" : "○"} ${dienst.name}: ${dienst.text}`);
+    }
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (items.length) {
+      textKnoten(panel, "h4", "", `Quellen und Ergebnisse (${items.length})`);
+      for (const item of items.slice(0, 30)) {
+        const zeile = document.createElement("div");
+        zeile.className = "hf-zeile";
+        const url = sichereHttpUrl(item.url);
+        if (url) {
+          const link = document.createElement("a");
+          link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.textContent = item.titel || "Quelle öffnen";
+          zeile.appendChild(link);
+        } else textKnoten(zeile, "b", "", item.titel || "Ergebnis");
+        if (item.quelle) textKnoten(zeile, "small", "", `Quelle: ${item.quelle}`);
+        if (item.beschreibung) textKnoten(zeile, "p", "", item.beschreibung);
+        if (item.lizenz) textKnoten(zeile, "small", "", `Lizenz/Metadaten: ${item.lizenz}`);
+        if (item.abgerufenAm) textKnoten(zeile, "small", "", `Abgerufen: ${new Date(item.abgerufenAm).toLocaleString("de-DE")}`);
+        panel.appendChild(zeile);
+      }
+    } else if (profil === "werkstatt") textKnoten(panel, "p", "hf-status", "Keine passenden Recherchetreffer für diesen Auftrag.");
+    if (data.abgerufenAm) textKnoten(panel, "small", "", `Datenstand: ${new Date(data.abgerufenAm).toLocaleString("de-DE")}`);
+    if (data.hinweis) textKnoten(panel, "small", "", data.hinweis);
+  }
+  window.addEventListener("friday-visual-collected", zeigeProfilErgebnis);
   // Länderaufträge direkt in die vorhandene Länder-Detailansicht überführen.
   // Der Server liefert die erkannte Länder-ID; das Lagezentrum rendert die vorhandenen Panels.
   async function zeigeLandAusAuftrag(plan) {
