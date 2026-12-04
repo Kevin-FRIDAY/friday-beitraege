@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, erkennePdfAuftrag } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -130,4 +130,12 @@ test("Technische Kennwerte behalten Dokument- und Seitenbeleg", () => {
   assert.equal(treffer[0].seite, 7);
   assert.equal(treffer[0].dokument, "Motor Datenblatt");
   assert.equal(treffer[0].url, "https://example.org/datenblatt.pdf");
+});
+
+
+test("PDF-Auftrag wird nur bei ausdrücklichem Such- oder Analysebefehl erkannt", () => {
+  assert.deepEqual(erkennePdfAuftrag("Friday, suche meine Ryker PDF und analysiere sie"), { suchtext: "Ryker" });
+  assert.deepEqual(erkennePdfAuftrag("Bitte lies das Werkstatthandbuch.pdf"), { suchtext: "Werkstatthandbuch" });
+  assert.equal(erkennePdfAuftrag("In diesem PDF steht eine Tabelle"), null);
+  assert.equal(erkennePdfAuftrag("Suche mein Werkstatthandbuch"), null);
 });
