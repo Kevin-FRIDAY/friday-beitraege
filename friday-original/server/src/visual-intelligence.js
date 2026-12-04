@@ -356,6 +356,7 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
   const titel = (d, n) => String(d?.dokument || d?.bericht?.dokument || `Dokument ${n + 1}`).slice(0, 160);
   const alle = [];
   const dokumentListe = [];
+  const matrix = new Map();
   for (let n = 0; n < dokumente.length; n++) {
     const d = dokumente[n];
     if (!d || typeof d !== "object" || Array.isArray(d)) continue;
@@ -364,6 +365,8 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
       return { erkannt: false, error: "Maximal 2.400 Kennwerte je Dokument und 4.800 Kennwerte insgesamt." };
     }
     const name = titel(d, n);
+    const dokumentIndex = dokumentListe.length;
+    const dokumentWerte = new Map();
     dokumentListe.push({
       dokument: name,
       erkannteKennwerte: werte.filter((x) => x && erlaubt.has(x.feld)).length,
@@ -372,17 +375,33 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
     });
     for (const x of werte) {
       if (!x || !erlaubt.has(x.feld) || !Number.isFinite(x.wert) || typeof x.einheit !== "string") continue;
-      alle.push({
+      const beleg = {
         feld: x.feld, wert: x.wert, einheit: x.einheit.slice(0, 24),
         dokument: String(x.dokument || name).slice(0, 160),
         ...(Number.isInteger(x.seite) && x.seite > 0 ? { seite: x.seite } : {}),
         quelle: String(x.quelle || "").slice(0, 120),
         kontext: String(x.kontext || "").slice(0, 300),
-      });
+      };
+      alle.push(beleg);
+      if (!dokumentWerte.has(x.feld)) dokumentWerte.set(x.feld, []);
+      dokumentWerte.get(x.feld).push(beleg);
     }
+    matrix.set(dokumentIndex, dokumentWerte);
   }
   if (dokumentListe.length < 2) return { erkannt: false, error: "Mindestens zwei gültige Dokumentanalysen werden benötigt." };
   const gruppen = gruppiereTechnischeKennwerte(alle);
+  const dokumentMatrix = gruppen.map((g) => ({
+    feld: g.feld,
+    titel: labels[g.feld],
+    proDokument: dokumentListe.map((d, index) => {
+      const werte = matrix.get(index)?.get(g.feld) || [];
+      return {
+        dokument: d.dokument,
+        status: werte.length ? "gefunden" : "nicht-erkannt",
+        werte: werte.slice(0, 100),
+      };
+    }),
+  }));
   const kategorien = gruppen.map((g) => ({
     feld: g.feld, titel: labels[g.feld], anzahlBelege: g.anzahl,
     dokumente: [...new Set(g.werte.map((x) => x.dokument))],
@@ -415,6 +434,7 @@ export function erstelleTechnischeGesamtuebersicht(dokumente = []) {
       anzahlDokumentuebergreifenderAbweichungen: abweichungen.length,
     },
     kategorien,
+    dokumentMatrix,
     dokumentuebergreifendeAbweichungen: abweichungen.slice(0, 80),
     pruefumfang: "Nur bereits extrahierte, eindeutig beschriftete Kennwerte aus den übergebenen Dokumentanalysen. Keine automatische Einheitenumrechnung und keine Gleichsetzung unterschiedlicher Modellvarianten.",
     hinweis: "Abweichungen sind Prüfhinweise, keine Diagnose. Vor einer technischen Entscheidung Modell, Baujahr, Variante, Betriebszustand und Originalseiten abgleichen.",
