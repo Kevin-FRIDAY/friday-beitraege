@@ -276,3 +276,18 @@ test("Gesamtübersicht begrenzt Dokumentanzahl und erfindet keine fehlenden Pfli
   assert.equal(result.kategorien.length, 0);
   assert.equal(result.dokumentuebergreifendeAbweichungen.length, 0);
 });
+
+
+test("Gesamtübersicht erstellt eine Dokument-Kategorien-Matrix mit Fundstatus und Seitenbelegen", () => {
+  const result = erstelleTechnischeGesamtuebersicht([
+    { dokument: "Datenblatt.pdf", kennwerte: [{ feld: "leistung", wert: 5, einheit: "kW", seite: 2 }] },
+    { dokument: "Handbuch.pdf", kennwerte: [{ feld: "spannung", wert: 24, einheit: "V", seite: 7 }] },
+  ]);
+  const leistung = result.dokumentMatrix.find((x) => x.feld === "leistung");
+  assert.equal(leistung.proDokument[0].status, "gefunden");
+  assert.equal(leistung.proDokument[0].werte[0].seite, 2);
+  assert.equal(leistung.proDokument[1].status, "nicht-erkannt");
+  const spannung = result.dokumentMatrix.find((x) => x.feld === "spannung");
+  assert.equal(spannung.proDokument[0].status, "nicht-erkannt");
+  assert.equal(spannung.proDokument[1].status, "gefunden");
+});
