@@ -449,7 +449,7 @@
       try {
         const r = await json("/api/marktplus/schnellscan", { symbole: ["^GDAXI", "^GSPC", "AAPL", "NVDA", "GC=F", "BTC-USD", "EURUSD=X"] });
         if (!r.ok) throw new Error(r.error || "Schnellscan fehlgeschlagen.");
-        const gute = r.maerkte.filter((m) => m.ok).sort((x, y) => y.score - x.score);
+        const gute = r.maerkte.filter((m) => m.ok).sort((x, y) => Number(Boolean(y.datenqualitaet?.vergleichbar)) - Number(Boolean(x.datenqualitaet?.vergleichbar)) || (x.rang || 999) - (y.rang || 999));
         const karten = gute.map((m) => {
           const v = m.veraenderung || {};
           const rsi = Number.isFinite(m.rsi) ? fmt(m.rsi) : "–";
@@ -462,11 +462,15 @@
           const abstand = Number.isFinite(m.abstandZumScanMittel) ? `${m.abstandZumScanMittel > 0 ? "+" : ""}${fmt(m.abstandZumScanMittel)} zum Scan-Mittel` : "kein Vergleichsmittel";
           const teile = m.scoreTeile || {};
           const aufschluesselung = `Trend ${teile.trend ?? "–"} · RSI ${teile.rsiNeutralitaet ?? "–"} · 52W ${teile.lage52 ?? "–"} · Momentum ${teile.monatsmomentum ?? "–"}`;
-          return `<div><small>RANG ${m.rang ?? "–"} · ${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b><small>${esc(abstand)} · ${esc(aufschluesselung)}</small><small>KURS ${preis} · 1 MONAT ${pz(v["1M"])}</small><small>RSI 14 ${rsi} · SCHWANKUNG/J. ${schwankung}</small><small>MAX. RÜCKGANG ${rueckgang}</small><small>52-WOCHEN ${band}</small><small>QUELLE ${quelle} · ${zeit}</small></div>`;
+          const dq = m.datenqualitaet || {};
+          const qualitaet = dq.status === "ok" ? "DATENPRÜFUNG: unauffällig" : `DATENHINWEIS: ${(dq.flags || ["Prüfung nicht verfügbar"]).join("; ")}`;
+          const alter = Number.isFinite(dq.datenalterStunden) ? ` · Alter ${fmt(dq.datenalterStunden)} Std.` : "";
+          const rang = dq.vergleichbar ? `RANG ${m.rang ?? "–"}` : "NICHT IM RANG / MITTEL";
+          return `<div><small>${rang} · ${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b><small>${esc(qualitaet)}${esc(alter)}</small><small>${esc(abstand)} · ${esc(aufschluesselung)}</small><small>KURS ${preis} · 1 MONAT ${pz(v["1M"])}</small><small>RSI 14 ${rsi} · SCHWANKUNG/J. ${schwankung}</small><small>MAX. RÜCKGANG ${rueckgang}</small><small>52-WOCHEN ${band}</small><small>QUELLE ${quelle} · ${zeit}</small></div>`;
         }).join("");
         $("#mp-schnellscan")?.remove();
-        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b> · Scan-Mittel: ${Number.isFinite(r.scanMittelwert) ? `${fmt(r.scanMittelwert)}/100` : "–"}</p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Abruf: ${datum(r.abgerufenAm, true)} · Technische Vergleichswerte, keine Handelssignale.</p></section>`);
-        status.textContent = `Schnellscan abgeschlossen: ${r.erfolgreich} von ${r.anzahl} Märkten · ${datum(r.abgerufenAm, true)}`;
+        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b> · Vergleichbar: ${r.vergleichbar ?? 0} · Mit Datenhinweis: ${r.mitHinweisen ?? 0} · Scan-Mittel: ${Number.isFinite(r.scanMittelwert) ? `${fmt(r.scanMittelwert)}/100` : "–"}</p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Abruf: ${datum(r.abgerufenAm, true)} · Technische Vergleichswerte, keine Handelssignale.</p></section>`);
+        status.textContent = `Schnellscan: ${r.erfolgreich} geladen, ${r.vergleichbar ?? 0} vergleichbar, ${r.mitHinweisen ?? 0} mit Datenhinweis · ${datum(r.abgerufenAm, true)}`;
         status.className = "mp-status";
       } catch (err) {
         status.textContent = `Schnellscan: ${err.message}`;
