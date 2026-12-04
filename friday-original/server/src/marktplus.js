@@ -383,6 +383,61 @@ export function prognose(v, tage = 20, pfade = 500) {
   };
 }
 
+
+/**
+ * Schneller Mehrmarkt-Scan für das Dashboard.
+ * Nutzt vorhandenen Kurscache/Anfrage-Deduplizierung und begrenzt Parallelität.
+ * Der technische Score ist ein Messwert-Mix, ausdrücklich kein Kauf-/Verkaufssignal.
+ */
+export async function schnellscan(symbolListe = []) {
+  if (!Array.isArray(symbolListe) || symbolListe.length < 1) {
+    return { ok: false, error: "Bitte mindestens ein gültiges Marktkürzel übergeben." };
+  }
+  const symbole = [...new Set(symbolListe.map((s) => String(s || "").trim().toUpperCase()).filter(gueltig))].slice(0, 12);
+  if (!symbole.length) return { ok: false, error: "Keine gültigen Marktkürzel gefunden." };
+  const ergebnisse = new Array(symbole.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(4, symbole.length) }, async () => {
+    while (cursor < symbole.length) {
+      const i = cursor++;
+      const symbol = symbole[i];
+      try {
+        const r = await markt(symbol);
+        if (!r.ok || !r.analyse) {
+          ergebnisse[i] = { symbol, ok: false, error: r.error || "Nicht genügend Kursdaten für eine Analyse." };
+          continue;
+        }
+        const a = r.analyse;
+        const trendPunkte = a.trend === "aufwärts" ? 100 : a.trend === "abwärts" ? 0 : 50;
+        const rsiPunkte = a.rsi == null ? 50 : Math.max(0, Math.min(100, 100 - Math.abs(a.rsi - 50) * 2));
+        const lagePunkte = Number.isFinite(a.lage52) ? Math.max(0, Math.min(100, a.lage52)) : 50;
+        const momentum = Number.isFinite(a.veraenderung?.["1M"]) ? Math.max(0, Math.min(100, 50 + a.veraenderung["1M"] * 2)) : 50;
+        const score = Math.round(trendPunkte * 0.35 + rsiPunkte * 0.25 + lagePunkte * 0.15 + momentum * 0.25);
+        const spark = Array.isArray(r.verlauf?.punkte) ? r.verlauf.punkte.slice(-40).map((p) => p[4]).filter(Number.isFinite) : [];
+        ergebnisse[i] = {
+          ok: true, symbol, name: r.name, gruppe: r.gruppe, kurs: r.jetzt, waehrung: r.waehrung,
+          quelle: r.quelle, datenzeit: r.verlauf?.zeit || null,
+          veraenderung: a.veraenderung, trend: a.trend, rsi: a.rsi,
+          sma: a.sma, schwankungJahr: a.schwankung, maxRueckgang: a.maxRueckgang,
+          hoch52: a.hoch52, tief52: a.tief52, lage52: a.lage52,
+          score, scoreTeile: { trend: trendPunkte, rsiNeutralitaet: rsiPunkte, lage52: lagePunkte, monatsmomentum: momentum },
+          spark, beobachtet: r.beobachtet,
+          hinweis: "Technischer Vergleichswert, kein Kaufsignal, keine Renditewahrscheinlichkeit und keine Anlageempfehlung.",
+        };
+      } catch (e) {
+        ergebnisse[i] = { symbol, ok: false, error: String(e?.message || e).slice(0, 180) };
+      }
+    }
+  }));
+  return {
+    ok: true, abgerufenAm: new Date().toISOString(), anzahl: ergebnisse.length,
+    erfolgreich: ergebnisse.filter((x) => x?.ok).length,
+    maerkte: ergebnisse,
+    sortierung: "score-absteigend",
+    hinweis: "Der Score gewichtet Trend, RSI-Neutralität, 52-Wochen-Lage und Monatsmomentum. Er ist nur ein technischer Vergleichswert und kein Handelssignal.",
+  };
+}
+
 /** Alles für einen Markt: Verlauf des gewünschten Zeitraums + Analyse (+ Prognose auf Wunsch). */
 export async function markt(symbol, { zeitraum = "1J", prognoseTage = 0 } = {}) {
   const [jahr, tag] = await Promise.all([verlauf(symbol, "1J"), verlauf(symbol, "1T").catch(() => null)]);
@@ -661,6 +716,11 @@ export async function werkzeug(input = {}) {
 // ---------- Routen ----------
 export function marktplusRouten(app, asyncRoute) {
   const gesperrt = (res) => res.status(403).json({ ok: false, error: "Markt-Radar Plus ist noch im Test – in Eve ausprobieren und dort freigeben." });
+  app.post("/api/marktplus/schnellscan", asyncRoute(async (req, res) => {
+    if (!plusFrei()) return gesperrt(res);
+    const result = await schnellscan(req.body?.symbole);
+    res.status(result.ok ? 200 : 400).json(result);
+  }));
   app.get("/api/marktplus/katalog", (req, res) => res.json({
     ok: true, frei: plusFrei(), gruppen: GRUPPEN, zeitraeume: Object.fromEntries(Object.entries(ZEITRAEUME).map(([k, v]) => [k, v.titel])),
     maerkte: KATALOG.map(({ gruppe, symbol, name }) => ({ gruppe, symbol, name })),
