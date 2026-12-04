@@ -208,3 +208,11 @@ Die Adapter-Regex für Whitespace und HTTP(S)-URLs wurden zusätzlich korrigiert
 - Die automatische Rotation markiert die aktuelle Modellkarte mit `aria-current`; sie startet keine Fahrzeugansicht, ändert keine Konfiguration und löst keine Aktionen aus.
 - Markt- und 3D-Ziele wurden ebenfalls anhand der vorhandenen Implementierung gegengeprüft (`.mx-zeile[data-sym]` und `.e3d-pkarte`).
 - Laufzeittests und Mac-/iPhone-Regressionstests sind weiterhin offen.
+
+
+## GitHub-Vorprüfung (04.12.2026)
+
+- GitHub Actions „Vorprüfung“, Lauf 120: erfolgreich abgeschlossen.
+- Erfolgreich geprüft wurden die Beitragsregeln (zulässige Pfade, vorhandene BEITRAG.md, Dateigrößen/Binärdateien und Geheimnissuche).
+- Diese Vorprüfung führt ausdrücklich **keine** Node-Unit-Tests und keinen Browser-/Mac-/iPhone-Lauf aus. Die fünf Tests aus `visual-intelligence.test.js` bleiben daher als vorhanden, aber nicht nachweislich ausgeführt gekennzeichnet.
+- Pull Request #19 ist weiterhin offen und laut GitHub derzeit zusammenführbar; das ist keine Freigabe zur Übernahme in die installierte FRIDAY-Hauptanwendung.
