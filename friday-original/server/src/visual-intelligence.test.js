@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -213,4 +213,24 @@ test("Auffaelligkeitspruefung markiert Konflikte und Einheitenmix, ohne Grenzwer
   assert.ok(result.some((x) => x.typ === "prozentbereich-auffaellig" && x.feld === "wirkungsgrad"));
   assert.equal(result.some((x) => x.feld === "temperatur" && x.typ === "negativer-wert"), false);
   assert.equal(result[0].belege[0].seite, 2);
+});
+
+
+test("Technischer Dokumentbericht trennt nicht erkannte Angaben von Fehlern und erzeugt belegte Rückfragen", () => {
+  const bericht = erstelleTechnischenDokumentbericht({
+    dokument: "Datenblatt.pdf",
+    kennwerte: [{ feld: "leistung", wert: 75, einheit: "kW", seite: 2 }],
+    nichtErkannteFelder: ["drehmoment", "__proto__"],
+    auffaelligkeiten: [{
+      typ: "widerspruechliche-angaben", feld: "leistung", titel: "Leistung",
+      meldung: "Mehrere Werte gefunden.",
+      belege: [{ wert: 75, einheit: "kW", seite: 2 }, { wert: 80, einheit: "kW", seite: 4 }],
+    }],
+  });
+  assert.equal(bericht.kurzueberblick.anzahlKennwertBelege, 1);
+  assert.equal(bericht.nichtErkannteKategorien.length, 1);
+  assert.match(bericht.hinweisZuFehlendenAngaben, /keine festgestellten Fehler/);
+  assert.equal(bericht.rueckfragen.length, 1);
+  assert.equal(bericht.rueckfragen[0].belege[1].seite, 4);
+  assert.equal(bericht.auffaelligkeiten[0].schwere, "manuell-pruefen");
 });
