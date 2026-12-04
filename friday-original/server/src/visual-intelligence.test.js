@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, analysiereMoeglicheTechnischeUrsachen, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -314,4 +314,34 @@ test("Änderungsanalyse erfindet keine Chronologie und rechnet Einheiten nicht u
   assert.equal(leistung.status, "einheiten-unterschiedlich-kein-delta");
   assert.equal(leistung.reihenfolge, "eingabereihenfolge-nicht-chronologisch-bestaetigt");
   assert.equal(leistung.vergleich.differenz, undefined);
+});
+
+
+test("Ursachenanalyse liefert Hypothesen mit belegten Prüfschritten", () => {
+  const result = analysiereMoeglicheTechnischeUrsachen([
+    { typ: "widerspruechliche-angaben", feld: "leistung", titel: "Leistung", belege: [{ wert: 50, einheit: "kW", dokument: "A.pdf", seite: 2, kontext: "Nennleistung" }] },
+    { typ: "negativer-wert", feld: "temperatur", belege: [{ wert: -10, einheit: "°C", dokument: "B.pdf", seite: 4 }] },
+  ]);
+  assert.equal(result.status, "hypothesen-zur-manuellen-pruefung");
+  assert.match(result.faelle[0].erklaerungen.join(" "), /Nennwert/);
+  assert.equal(result.faelle[0].belege[0].seite, 2);
+  assert.match(result.faelle[1].pruefschritte.join(" "), /Vorzeichen/);
+  assert.match(result.hinweis, /keine festgestellten Ursachen/);
+});
+
+test("Ursachenanalyse erfindet bei unbekannten Typen keine Ursache und begrenzt die Fallzahl", () => {
+  const result = analysiereMoeglicheTechnischeUrsachen([{ typ: "unbekannter-defekt", belege: [] }]);
+  assert.equal(result.faelle.length, 1);
+  assert.equal(result.faelle[0].status, "hypothesen-manuell-pruefen");
+  assert.match(result.faelle[0].erklaerungen[0], /reichen nicht aus/);
+  assert.equal(analysiereMoeglicheTechnischeUrsachen(Array(90).fill({ typ: "negativer-wert" })).faelle.length, 80);
+});
+
+test("Technische Gesamtübersicht enthält Prüfhinweise und vorsichtige Ursachenhypothesen", () => {
+  const result = erstelleTechnischeGesamtuebersicht([
+    { dokument: "A.pdf", kennwerte: [{ feld: "leistung", wert: 50, einheit: "kW", seite: 1 }] },
+    { dokument: "B.pdf", kennwerte: [{ feld: "leistung", wert: 60, einheit: "kW", seite: 3 }] },
+  ]);
+  assert.equal(result.technischePruefhinweise.some((x) => x.typ === "widerspruechliche-angaben"), true);
+  assert.equal(result.ursachenanalyse.faelle.length > 0, true);
 });
