@@ -301,3 +301,10 @@ Die Umsetzung bleibt read-only und ändert weder Design noch Layout. Tests wurde
 - Neue Nicht-Vergleichsaufträge entfernen eine zuvor angezeigte Länder-Vergleichskarte, damit keine alten Ergebnisse stehen bleiben.
 - Die Anzeige ist auf Länder-Vergleiche beschränkt. Vergleichsansichten für Fahrzeuge, Motoren und Aktien folgen erst, wenn deren Adapter zwei getrennte Datensätze liefern.
 - Automatisierte Browser-/Mac-/iPhone-Tests sind noch nicht ausgeführt.
+
+
+## Vergleichsqualität – Erweiterung
+
+Der automatische Länder-Vergleich berücksichtigt zusätzlich die im vorhandenen Länderprofil gelieferten Koordinaten (Breiten- und Längengrad). Die Vergleichsanfrage akzeptiert nun auch eine optionale FRIDAY-Anrede sowie höfliche Zusätze wie „bitte“ oder „miteinander“. Die Länderauflösung bleibt bewusst auf eindeutig bekannte Einträge des vorhandenen Länder-Katalogs begrenzt; unbekannte oder mehrdeutige Namen werden nicht geraten. Neue UI-/CSS-Regeln wurden nicht ergänzt.
+
+Die Unit-Testdatei enthält zusätzliche Parserfälle. Die Ausführung der Tests ist in dieser Beitragsrunde noch nicht durch eine Laufzeitumgebung bestätigt.
