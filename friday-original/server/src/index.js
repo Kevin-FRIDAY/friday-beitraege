@@ -279,8 +279,17 @@ app.post("/api/visual-intelligence/extract-document", (req, res) => {
 // Extrahiert ein zuvor über FRIDAYs Dateisuche gefundenes PDF lokal auf dem verbundenen Mac
 // und führt die Seiten direkt durch dieselbe technische Dokumentenanalyse.
 app.post("/api/visual-intelligence/extract-local-pdf", asyncRoute(async (req, res) => {
-  const datei = String(req.body?.datei || "").slice(0, 2000);
-  if (!datei.trim()) return res.status(400).json({ erkannt: false, error: "Bitte zuerst ein PDF über FRIDAYs Dateisuche auswählen." });
+  let datei = String(req.body?.datei || "").slice(0, 2000).trim();
+  const suche = String(req.body?.suche || "").trim().slice(0, 200);
+  if (!datei && suche) {
+    const funde = await sendToAgent("find_file", { value: suche }, 30000);
+    if (!funde?.ok) return res.status(502).json({ erkannt: false, error: funde?.error || "Die Mac-Dateisuche ist fehlgeschlagen." });
+    const kandidaten = String(funde.result || "").split("\n").map((p) => p.trim()).filter((p) => p && /\.pdf$/i.test(p));
+    if (!kandidaten.length) return res.status(404).json({ erkannt: false, error: "Keine passende PDF-Datei gefunden. Bitte den Dateinamen genauer angeben." });
+    if (kandidaten.length > 1) return res.status(409).json({ erkannt: false, auswahlErforderlich: true, kandidaten, hinweis: "Mehrere PDFs gefunden. Bitte einen genauen Treffer auswählen; noch wurde keine Datei geöffnet oder übertragen." });
+    datei = kandidaten[0];
+  }
+  if (!datei) return res.status(400).json({ erkannt: false, error: "Bitte einen Suchbegriff oder eine zuvor gefundene PDF-Datei angeben." });
   const extraktion = await sendToAgent("dokument_pdf_auswerten", { value: datei }, 190000);
   if (!extraktion?.ok) return res.status(502).json({ erkannt: false, error: extraktion?.error || "Der Mac-Agent konnte das PDF nicht auswerten." });
   if (!Array.isArray(extraktion.seiten) || extraktion.seiten.length > 80) return res.status(502).json({ erkannt: false, error: "Der Mac-Agent lieferte ein ungültiges Seitenformat." });
@@ -296,6 +305,7 @@ app.post("/api/visual-intelligence/extract-local-pdf", asyncRoute(async (req, re
   if (result.status !== 200) return res.status(result.status).json(result.body);
   return res.json({
     ...result.body,
+    datei: extraktion.dokument,
     extraktion: { methode: "PDFKit/Vision lokal", seitenGeprueft: extraktion.seitenGeprueft, zeichenGeprueft: extraktion.zeichenGeprueft },
     hinweis: result.body.hinweis + " OCR-Texte können Erkennungsfehler enthalten; bitte Werte an den Originalseiten kontrollieren.",
   });
