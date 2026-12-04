@@ -357,7 +357,7 @@
   function zeigeVergleich(event) {
     const data = event.detail || {};
     const fahrzeug = data.typ === "fahrzeugvergleich";
-    const ziel = fahrzeug ? document.querySelector("#autostudio") : document.querySelector("#lage .lage-side");
+    const ziel = fahrzeug ? document.querySelector("#autostudio, #fahrzeuge, #fahrzeug") : document.querySelector("#lage .lage-side");
     if (!ziel || !["laendervergleich", "fahrzeugvergleich"].includes(data.typ) || !data.vergleich) return;
     document.getElementById("friday-visual-country-comparison")?.remove();
     document.getElementById("friday-visual-vehicle-comparison")?.remove();
