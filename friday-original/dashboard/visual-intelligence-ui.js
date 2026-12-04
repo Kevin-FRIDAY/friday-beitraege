@@ -223,8 +223,8 @@
     pauseGrund = "";
     try {
       if (plan.primaer === "welt") {
+        if (!window.FridayLage?.offen?.()) window.FridayLage?.open?.({ stumm: true });
         if (!plan.actions?.some((a) => ["weltgeschehen", "welttour"].includes(a))) zeigeLandAusAuftrag(plan);
-        else if (!window.FridayLage?.offen?.()) window.FridayLage?.open?.({ stumm: true });
       } else if (plan.primaer === "finanzen") {
         if (!plan.actions?.some((a) => typeof a === "string" && a.startsWith("markt"))) window.FridayMarkt?.open?.();
       } else if (plan.primaer === "werkstatt") {
