@@ -62,6 +62,19 @@ function sichereUrl(value) {
   try { const u = new URL(String(value || "")); return ["https:", "http:"].includes(u.protocol) ? u.href : ""; } catch { return ""; }
 }
 
+
+// Zerlegt einen einfachen Vergleichsauftrag und entfernt höfliche Nachsätze.
+// Die eigentliche Objektauflösung bleibt beim jeweiligen Fachmodul.
+export function parseVergleichsAuftrag(prompt = "") {
+  const text = String(prompt ?? "").trim().slice(0, 500);
+  const match = text.match(/^(?:friday[, ]*)?(?:bitte\\s+)?(?:vergleiche?|gegenüberstellung)\\s+(?:bitte\\s+)?(.+?)\\s+(?:mit|und|gegenüber|gegen)\\s+(.+?)(?:[.!?]|$)/i);
+  if (!match) return null;
+  const bereinige = (value) => value.trim().replace(/\\s+(?:bitte|miteinander|direkt|für mich|fuer mich)$/i, "").trim();
+  const links = bereinige(match[1]);
+  const rechts = bereinige(match[2]);
+  return links && rechts ? { links, rechts } : null;
+}
+
 // Vergleicht zwei strukturierte Datensätze, ohne fehlende Werte zu erraten.
 export function erstelleVergleich(a = {}, b = {}, optionen = {}) {
   const links = a && typeof a === "object" && !Array.isArray(a) ? a : {};
