@@ -1,0 +1,135 @@
+# Beitrag: FRIDAY Universal Visual Intelligence – Funktionsausbau ohne UI-Änderung
+
+**Art:** Modul  
+**Von:** FRIDAY-Projektbeitrag  
+**Lizenz:** MIT (eigener Konzept- und Integrationsbeitrag)
+
+## Was macht der Beitrag?
+
+Dieser Beitrag erweitert FRIDAY um eine gemeinsame, aufgabenabhängige Informations- und Medienlogik. **Das bestehende FRIDAY-Design bleibt unverändert**: keine neue Farbgebung, keine neuen Menüs, keine geänderten Abstände, Karten, Typografie, Animationen oder Layouts. Die vorhandenen Oberflächen und Bedienelemente werden weiterverwendet. Neu sind ausschließlich Datenbeschaffung, Auswahl, Aktualisierung, Verknüpfung und Bedienlogik hinter der bestehenden Oberfläche.
+
+Wenn der Nutzer ein Land, einen Ort, ein Fahrzeug, ein technisches Objekt, einen Markt, ein Smart-Home-Gerät oder ein anderes Thema nennt, erkennt FRIDAY den Themenbereich und befüllt die bereits vorhandenen Ansichten mit passenden Informationen. Eine zentrale Themen-Orchestrierung kann mehrere vorhandene Module koordinieren, ohne sie durch parallele Systeme zu ersetzen.
+
+## Funktionsumfang
+
+### 1. Universelle Themen-Erkennung und Aufgaben-Routing
+- Ermittelt aus Spracheingabe oder Texteingabe das Hauptthema, Unterthema und gewünschte Aktion.
+- Ordnet die Anfrage vorhandenen FRIDAY-Modulen zu (z. B. Welt-/Lagezentrum, Recherche, Medien, Markt, Werkstatt, Fahrzeuge, Smart Home, Kamera-Wache).
+- Nutzt vorhandene Module und APIs statt neue parallele Datenpipelines aufzubauen.
+- Erkennt Mehrfachaufträge und führt sie als nachvollziehbare Teilaufgaben aus.
+- Fragt nur dann nach, wenn eine wesentliche Angabe fehlt oder eine Aktion riskant/mehrdeutig ist.
+
+### 2. Automatische Informations-Zusammenstellung
+- Sammelt zum Thema passende Fakten, Schlagzeilen, Bilder, Videos, Karten, Diagramme, technische Daten und Statusinformationen.
+- Priorisiert Relevanz, Aktualität, Quellenqualität und Nutzerauftrag.
+- Verknüpft Inhalte mit Quelle, Herausgeber, Abrufzeit, Lizenz-/Nutzungsinformation soweit verfügbar und Vertrauens-/Unsicherheitshinweis.
+- Dedupliziert gleiche Meldungen und ähnliche Medien.
+- Trennt bestätigte Fakten, Schätzungen, Prognosen und ungeprüfte Hinweise sichtbar über vorhandene Statusdarstellungen.
+- Zeigt bei fehlenden oder veralteten Daten einen klaren Zustand statt Inhalte als aktuell auszugeben.
+
+### 3. Automatischer Medien- und Informationswechsel
+- Kann ausgewählte Inhalte in einer vom Nutzer festgelegten Reihenfolge automatisch weiterblättern.
+- Einstellbare Verweildauer, Pause, Fortsetzen, Zurück, Weiter und manuelle Auswahl.
+- Aktualisiert Inhalte nur nach konfigurierbaren Intervallen und bei relevanten Ereignissen.
+- Pausiert den Wechsel, sobald der Nutzer ein Element öffnet, bearbeitet, vergleicht oder mit Sprache damit interagiert.
+- Setzt nach Ende der Interaktion auf Wunsch fort.
+- Keine endlosen Hintergrundabfragen: zentrale Aktualisierungsintervalle, Cache, Timeouts, Backoff und Kosten-/Datenlimits.
+
+### 4. Kontextabhängige Datenprofile
+
+**Länder und Orte**
+- Länderprofil mit Hauptstadt, Regionen, Bevölkerung, Fläche, Zeitzonen, Währung und weiteren verfügbaren Basisdaten.
+- Orte, Kartenebenen, Satelliten-/Luftbilder aus rechtmäßig verfügbaren Quellen, Sehenswürdigkeiten, Infrastruktur und öffentliche Meldungen.
+- Nachrichten, Wetter, Verkehr und öffentliche Ereignisdaten mit Zeitstempel und Quellenangabe.
+- Vergleich von Ländern, Städten oder Regionen anhand ausgewählter Kriterien.
+
+**Finanzen und Märkte**
+- Marktübersichten, Kursverläufe, Unternehmensmeldungen, Kennzahlen und Watchlists.
+- Datenalter und Anbieter deutlich anzeigen; keine erfundenen Live-Kurse.
+- Prognosen stets als Schätzungen kennzeichnen.
+- Bestehende Echtgeld-Sperren und Freigabegrenzen bleiben vollständig bestehen; keine neuen Order- oder Transferrechte.
+
+**3D-Werkstatt und Technik**
+- Verknüpft vorhandene CAD-/3D-Generierung, Bauteilbibliothek, technische Recherche und Simulation.
+- Stellt technische Daten, Zeichnungen, Explosionsansichten, Stücklisten und Quellen zusammen, soweit verfügbar.
+- Kennzeichnet generierte Modelle als Entwurf und unterscheidet sie von geprüften Originaldaten.
+- Vor Fertigungs- oder sicherheitskritischen Aussagen sind Maße, Werkstoffe, Toleranzen und Berechnungen zu prüfen.
+
+**Fahrzeuge**
+- Verknüpft Fahrzeugprofil, Diagnose, Wartungsinformationen, Ersatzteilsuche, technische Daten und Anleitungen.
+- Fahrzeug- und Teilekompatibilität muss anhand belastbarer Kennungen/Herstellerquellen geprüft werden.
+- Keine erfundenen Teilenummern oder behaupteten Diagnosen.
+
+**Smart Home und Apps**
+- Zeigt vorhandene, tatsächlich verbundene Geräte und Dienste mit Verbindungsstatus.
+- Automationen werden nur innerhalb bereits eingerichteter Berechtigungen ausgeführt.
+- Änderungen an Schlössern, Alarmanlagen, Heizung, Strom, Käufen oder Konten benötigen die bestehende ausdrückliche Freigabe.
+
+**Überwachung und öffentliche Lageinformationen**
+- Eigene, ausdrücklich autorisierte Kameras und Geräte sowie öffentliche Datenquellen.
+- Ereignisübersicht, Kartenbezug, Zeitlinie, Quellenstatus und nachvollziehbare Alarmregeln.
+- Keine heimliche Überwachung fremder Personen, kein Zugriff auf fremde Kameras/Konten, keine Identifizierung von Personen auf Drittaufnahmen und keine biometrische Wiedererkennung.
+- Bestehende Kamera-Freigaben, lokaler Datenschutz und globaler Kamera-Stopp bleiben zwingend.
+
+### 5. Vergleichen und Vertiefen
+- Nutzer kann zwei oder mehr Länder, Orte, Fahrzeuge, Bauteile, Produkte oder Datenstände vergleichen.
+- Vergleichskriterien werden aus der Aufgabe abgeleitet und vor umfangreichen Vergleichen sichtbar gemacht.
+- Einzelne Inhalte lassen sich in der vorhandenen Oberfläche zur Detailansicht öffnen.
+- Rücksprung zum ursprünglichen Thema erhält den bisherigen Kontext.
+- Export/Teilen nur über vorhandene Funktionen und nach Nutzeraktion.
+
+### 6. Sprachsteuerung
+Beispielbefehle:
+- „FRIDAY, zeig mir Japan.“
+- „Vergleiche Japan und Deutschland.“
+- „Zeig mir nur die neuesten Nachrichten zu diesem Thema.“
+- „Wechsle automatisch alle 20 Sekunden.“
+- „Stopp, bleib bei diesem Bild.“
+- „Vergleiche diese beiden Motoren.“
+- „Zeig mir die Quellen und das Datum.“
+- „Aktualisiere die Daten.“
+
+Die Sprachsteuerung muss dieselben Berechtigungen und Sicherheitsprüfungen verwenden wie die normale Bedienung.
+
+## Technische Integrationsregeln
+
+- Bestehende FRIDAY-Module zuerst inventarisieren und wiederverwenden.
+- Kein neues Dashboard und keine Änderung am bestehenden Design.
+- Keine zweite unabhängige Scheduler-, Cache-, Kamera-, Missions- oder Agentenverwaltung.
+- Gemeinsamer, versionierter Datenvertrag für Themen, Inhalte und Quellen.
+- Adapter pro Datenquelle mit Timeout, begrenzten Wiederholungen, Cache-TTL und sauberem Fehlerstatus.
+- Abrufzeit, Datenalter, Quelle und Lizenz-/Nutzungsstatus mit jedem externen Inhalt transportieren.
+- Medien nur aus erlaubten Quellen einbinden; Urheberrecht und Nutzungsbedingungen beachten.
+- Lokale Daten bleiben lokal, sofern keine ausdrücklich konfigurierte externe Verarbeitung erforderlich und freigegeben ist.
+- Keine Zugangsdaten, API-Schlüssel oder personenbezogenen Daten in diesem Beitrag.
+
+## Wie wird er benutzt / getestet?
+
+1. Beitrag prüfen und vorhandene Module/Endpunkte zuordnen.
+2. Zunächst Routing und Datenvertrag mit Mock-Daten testen.
+3. Je Themenprofil mindestens einen Integrationstest durchführen.
+4. Medienrotation testen: Start, Pause bei Interaktion, manuelle Auswahl, Fortsetzen, Fehler und veraltete Daten.
+5. Quellenkennzeichnung, Duplikaterkennung, Cache, Timeout und Offline-Fallback testen.
+6. Regressionstest bestätigen: vorhandenes Dashboard sieht unverändert aus und alle bisherigen Bedienelemente funktionieren weiter.
+7. Sicherheitsregressionen durchführen: Kamera ohne Freigabe blockiert; fremde Kamera-/Personenidentifikation bleibt ausgeschlossen; Echtgeld- und kritische Aktionen bleiben gesperrt.
+8. Erst nach bestandenen Tests schrittweise in die Hauptanwendung übernehmen.
+
+## Braucht er etwas?
+- **Externe Dienste / APIs:** Nur bereits vorhandene und vom Nutzer aktivierte FRIDAY-Datenquellen; zusätzliche Quellen optional und einzeln konfigurierbar.
+- **Neue Pakete:** Keine zwingend vorgesehen.
+- **Netzwerkzugriffe:** Nur über bestehende, dokumentierte Datenquellen-Adapter.
+- **Kosten:** Cache und Abfragegrenzen; kostenlose/offline verfügbare Quellen bevorzugen.
+
+## Abnahmekriterien
+- [ ] Bestehendes Design unverändert (visueller Regressionstest).
+- [ ] Alle sechs Themenprofile nutzen vorhandene Module.
+- [ ] Automatischer Medienwechsel ist pausierbar und respektiert Nutzerinteraktionen.
+- [ ] Quellen, Abrufzeit und Datenqualität sind nachvollziehbar.
+- [ ] Veraltete/fehlende Daten werden ehrlich gekennzeichnet.
+- [ ] Keine doppelten Scheduler oder parallelen Kernsysteme.
+- [ ] Kamera-, Datenschutz-, Freigabe- und Echtgeld-Sperren bleiben aktiv.
+- [ ] Tests laufen erfolgreich; offene Punkte werden dokumentiert.
+
+## Sonstiges
+
+Dies ist ein Funktions- und Integrationsvorschlag im Beitrags-Eingang. Er verändert oder installiert die Hauptanwendung nicht automatisch. Die konkrete Umsetzung erfolgt nach Prüfung durch den Maintainer in einem separaten, getesteten Pull Request.
