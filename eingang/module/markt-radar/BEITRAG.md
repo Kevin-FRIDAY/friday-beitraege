@@ -34,3 +34,12 @@
 - Zusätzlich wird der Durchschnitt der technischen Vergleichswerte des aktuellen Scans berechnet; jede Kachel zeigt ihren Abstand zu diesem Durchschnitt.
 - Die Score-Aufschlüsselung zeigt die vier gewichteten Bestandteile: Trend, RSI-Neutralität, 52-Wochen-Lage und Monatsmomentum.
 - Der Rang ist kein marktübergreifendes Qualitätsurteil und der Durchschnitt keine Prognose. Ergebnisse gelten nur für die in diesem Scan erfolgreich geladenen Symbole.
+
+
+## Historischer Prognose-Rückblick (05.12.2026)
+
+- Der Walk-forward-Rückblick prüft an historischen Zeitpunkten eine einfache Regel: Kursentwicklung der vorherigen 60 Kurspunkte als Richtungshinweis für den gewählten Prognosehorizont.
+- Für jeden Prüfzeitpunkt werden ausschließlich bis dahin bekannte Kurse für die Regel verwendet; das Ergebnis wird erst nach dem Horizont gemessen.
+- Zusätzlich zur Trefferquote werden eine Mehrheitsrichtungs-Referenz, deren Abstand, Treffer für Aufwärts-/Abwärtsphasen sowie ein ausgewogenes Treffermaß ausgegeben.
+- Prüfzeiträume können sich überlappen und sind daher keine unabhängigen Stichproben. Gebühren, Spreads, Steuern, Ausführung und Portfolioergebnisse werden nicht simuliert. Historische Treffer sind keine Prognose zukünftiger Treffer und kein Handelssignal.
+- Die Prognoseansicht zeigt diese Kennzahlen beim Laden einer Prognose; sie verändert weder die Handelsfreigabe noch führt sie Orders aus.
