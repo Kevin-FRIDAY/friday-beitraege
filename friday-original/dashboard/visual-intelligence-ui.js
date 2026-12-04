@@ -12,9 +12,9 @@
   const ROOTS = {
     welt: ["#lage", "#land", "#lage-news", "#lage-events", "#lage-vids"],
     finanzen: ["#markt", "#markt-live-quotes", "#markt-live-analysis"],
-    werkstatt: ["#werkstatt", "#werkstatt-info", "#werkstatt-modelle"],
+    werkstatt: ["#werkstatt", "#werkstatt-info", "#werkstatt-modelle", "#engine3d", "#e3d-projekt"],
     fahrzeuge: ["#fahrzeug", "#fahrzeuge", "#teilebank", "#diagnose"],
-    "smart-home-apps": ["#appzentrale", "#zuhause", "#apps"],
+    "smart-home-apps": ["#appzentrale", "#zuhause", "#apps", "#az-raster"],
   };
   const sichtbar = (el) => Boolean(el && !el.closest(".hidden") && el.getClientRects().length);
   const sauber = (s) => String(s || "").replace(/\\s+/g, " ").trim().slice(0, 300);
@@ -26,17 +26,18 @@
     const items = [];
     for (const root of roots) {
       if (!sichtbar(root)) continue;
-      for (const el of root.querySelectorAll("a[href], img[src], video[src], [data-title]")) {
+      for (const el of root.querySelectorAll("a[href], img[src], video[src], [data-title], [data-sym], [data-app], .e3d-pkarte")) {
         if (el.closest("form, input, textarea, #wache, #kamera, #camera-video, #vision-video")) continue;
         const url = el.href || el.currentSrc || el.src || "";
         if (url && !/^https?:\\/\\//i.test(url)) continue;
-        const titel = sauber(el.getAttribute("aria-label") || el.getAttribute("alt") || el.dataset?.title || el.textContent);
+        const titel = sauber(el.getAttribute("aria-label") || el.getAttribute("alt") || el.dataset?.title || el.dataset?.sym || el.dataset?.app || el.textContent);
         if (!titel && !url) continue;
         items.push({
           id: url || titel,
           titel: titel || "Inhalt ohne Titel",
           url: url || "",
-          typ: el.tagName === "IMG" ? "bild" : el.tagName === "VIDEO" ? "video" : "link",
+          typ: el.tagName === "IMG" ? "bild" : el.tagName === "VIDEO" ? "video" : el.matches("[data-sym]") ? "markt" : el.matches("[data-app]") ? "app" : el.matches(".e3d-pkarte") ? "3d-projekt" : "link",
+          schluessel: el.dataset?.sym || el.dataset?.app || "",
           quelle: "Vorhandenes FRIDAY-Modul",
           abgerufenAm: new Date().toISOString(),
         });
@@ -89,10 +90,29 @@
   function zeigeElement(item) {
     if (!item) return;
     const url = item.url;
-    if (!url) return;
-    const kandidaten = [...document.querySelectorAll("img[src], video[src], a[href]")];
-    const el = kandidaten.find((node) => (node.currentSrc || node.src || node.href || "") === url);
+    if (!url && !item.schluessel && item.typ !== "3d-projekt") return;
+    const kandidaten = [...document.querySelectorAll("img[src], video[src], a[href], [data-sym], [data-app], .e3d-pkarte")];
+    const el = kandidaten.find((node) => (url && (node.currentSrc || node.src || node.href || "") === url)
+      || (item.schluessel && (node.dataset?.sym === item.schluessel || node.dataset?.app === item.schluessel))
+      || (item.typ === "3d-projekt" && sauber(node.textContent) === item.titel));
     if (!el || !el.isConnected) return;
+    const marktZeile = el.closest(".mx-zeile[data-sym]");
+    if (marktZeile) {
+      const liste = marktZeile.parentElement;
+      liste?.querySelectorAll(".mx-zeile").forEach((node) => node.setAttribute("aria-current", node === marktZeile ? "true" : "false"));
+      // Markt-Chart und Handelsaktionen bleiben vollständig unter Kontrolle des bestehenden Moduls.
+      return;
+    }
+    const appKachel = el.closest(".az-kachel[data-app]");
+    if (appKachel) {
+      appKachel.parentElement?.querySelectorAll(".az-kachel").forEach((node) => node.setAttribute("aria-current", node === appKachel ? "true" : "false"));
+      return;
+    }
+    const projektKarte = el.closest(".e3d-pkarte");
+    if (projektKarte) {
+      projektKarte.parentElement?.querySelectorAll(".e3d-pkarte").forEach((node) => node.setAttribute("aria-current", node === projektKarte ? "true" : "false"));
+      return;
+    }
     const bildKachel = el.closest(".lz-ph");
     if (bildKachel) {
       const galerie = bildKachel.parentElement;
@@ -124,6 +144,21 @@
     const items = event.detail?.items || [];
     // Der bestehende Länder-Bilderbereich ist die erste echte Medienfläche.
     // Nur sichtbare Bildkacheln werden als Rotationsziele akzeptiert.
+    const fachSelector = {
+      finanzen: "#markt-live-quotes",
+      werkstatt: "#e3d-projekt",
+      "smart-home-apps": "#az-raster",
+      fahrzeuge: "#fahrzeug, #fahrzeuge, #teilebank, #diagnose",
+    }[event.detail?.plan?.primaer];
+    if (fachSelector) {
+      const fach = document.querySelector(fachSelector);
+      if (fach && sichtbar(fach)) {
+        const nodes = [...fach.querySelectorAll("[data-sym], [data-app], .e3d-pkarte, a[href], img[src]")];
+        const keys = new Set(nodes.map((node) => node.dataset?.sym || node.dataset?.app || node.href || node.src || sauber(node.textContent)));
+        const passende = items.filter((item) => keys.has(item.schluessel || item.url || item.titel));
+        if (passende.length) { feed = passende; feedIndex = -1; }
+      }
+    }
     const galerie = document.querySelector("#lage-images");
     if (galerie && sichtbar(galerie)) {
       const urls = new Set([...galerie.querySelectorAll("img[src]")].map((img) => img.currentSrc || img.src));
