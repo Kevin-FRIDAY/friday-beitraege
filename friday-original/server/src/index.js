@@ -290,7 +290,7 @@ app.post("/api/visual-intelligence/compare", (req, res) => {
   const links = req.body?.links;
   const rechts = req.body?.rechts;
   if (!links || typeof links !== "object" || Array.isArray(links) || !rechts || typeof rechts !== "object" || Array.isArray(rechts)) return res.status(400).json({ error: "Für einen Vergleich werden zwei Datenobjekte benötigt: links und rechts." });
-  res.json(erstelleVergleich(links, rechts, { felder: req.body?.felder, titelLinks: req.body?.titelLinks, titelRechts: req.body?.titelRechts }));
+  res.json(erstelleVergleich(links, rechts, { felder: req.body?.felder, einheiten: req.body?.einheiten, titelLinks: req.body?.titelLinks, titelRechts: req.body?.titelRechts }));
 });
 app.post("/api/visual-intelligence/curate", (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
