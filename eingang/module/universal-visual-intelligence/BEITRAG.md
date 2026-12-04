@@ -177,6 +177,17 @@ Der Aufruf benötigt ein eindeutig genanntes Land im Feld `country` oder im Feld
 
 **Bewusste Begrenzung:** Dies ist zunächst ein echter Länder-Datenadapter, kein universeller Abruf für alle sechs Profile. Markt-, Werkstatt-, Fahrzeug- und Smart-Home-Daten werden damit noch nicht automatisch abgefragt. Für diese Bereiche müssen die konkreten bestehenden Modul-Schnittstellen separat geprüft und angebunden werden. Tests und Laufzeitprüfung dieses neuen Endpunkts sind noch offen.
 
+## Read-only Datenadapter für die weiteren Profile
+
+Neu ergänzt ist `POST /api/visual-intelligence/collect-domain`. Das Dashboard ruft den Endpunkt bei den Profilen Finanzen, Werkstatt, Fahrzeuge und Smart Home/Apps auf und sendet das Ergebnis als `friday-visual-collected`-Ereignis an vorhandene Module.
+
+- **Finanzen:** erkennt einen bekannten Markt aus dem bestehenden Markt-Katalog und liest Kurs-/Analysewerte nur, wenn Markt-Radar Plus laut vorhandener Freigabe verfügbar ist. Keine Order- oder Echtgeldfunktion.
+- **Werkstatt:** sucht passend zum Auftrag in vorhandenen Sketchfab-/PubChem- und NASA-NTRS-Quellen. Ergebnisse sind Recherchehinweise; Lizenzen und technische Eignung müssen geprüft werden. Es wird nichts automatisch heruntergeladen, konstruiert oder ausgeführt.
+- **Fahrzeuge:** liest das vorhandene Fahrzeug-Logbuch und gibt nur Fahrzeugname, Wartungstermine, Verbrauch und Reifentipp weiter; Kennzeichen und Tankhistorie werden nicht in den visuellen Feed kopiert. Für ausdrücklich passende Hersteller-/Modellrecherche kann die vorhandene NHTSA-vPIC-Suche genutzt werden (US-Datenbank, daher nicht für alle europäischen Modelle geeignet).
+- **Smart Home/Apps:** liest die vorhandenen Verbindungsstatus der Dienste. Keine Geräte, Lichter, Türen oder Apps werden gesteuert oder gestartet.
+
+**Begrenzung:** Die Datenpakete werden als Ereignis bereitgestellt; ein eigener universeller Karten-/Diagramm-Renderer, der diese neuen Pakete in jedem Bereich sichtbar darstellt, ist noch nicht fertig. Die bestehenden Bereichsfenster öffnen weiterhin über ihre bisherigen Funktionen. Markt-Radar Plus bleibt durch die bestehende Freigabe geschützt. Laufzeit- und Geräteprüfungen stehen noch aus.
+
 ## Weitere Integrationsschritte
 
 Zusätzlich ist die erste Verbindung zur vorhandenen Chat- und Dashboard-Logik umgesetzt:
