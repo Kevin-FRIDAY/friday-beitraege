@@ -62,6 +62,31 @@ function sichereUrl(value) {
   try { const u = new URL(String(value || "")); return ["https:", "http:"].includes(u.protocol) ? u.href : ""; } catch { return ""; }
 }
 
+// Vergleicht zwei strukturierte Datensätze, ohne fehlende Werte zu erraten.
+export function erstelleVergleich(a = {}, b = {}, optionen = {}) {
+  const links = a && typeof a === "object" && !Array.isArray(a) ? a : {};
+  const rechts = b && typeof b === "object" && !Array.isArray(b) ? b : {};
+  const angefragt = Array.isArray(optionen.felder) ? optionen.felder : [...new Set([...Object.keys(links), ...Object.keys(rechts)])];
+  const felder = angefragt.filter((feld) => typeof feld === "string" && feld.length > 0 && !["__proto__", "prototype", "constructor"].includes(feld)).slice(0, 40);
+  const zeilen = felder.map((feld) => {
+    const lv = Object.prototype.hasOwnProperty.call(links, feld) && links[feld] != null && links[feld] !== "";
+    const rv = Object.prototype.hasOwnProperty.call(rechts, feld) && rechts[feld] != null && rechts[feld] !== "";
+    const lw = lv ? vergleichWert(links[feld]) : null;
+    const rw = rv ? vergleichWert(rechts[feld]) : null;
+    let status = "nicht-verfuegbar";
+    if (lv && rv) status = typeof links[feld] === "number" && typeof rechts[feld] === "number" ? (links[feld] === rechts[feld] ? "gleich" : "unterschiedlich") : (norm(lw) === norm(rw) ? "gleich" : "unterschiedlich");
+    return { feld, links: lw, rechts: rw, status };
+  });
+  const vergleichbar = zeilen.filter((z) => z.status !== "nicht-verfuegbar");
+  return { titelLinks: String(optionen.titelLinks || "Vergleich A").slice(0, 120), titelRechts: String(optionen.titelRechts || "Vergleich B").slice(0, 120), zeilen, zusammenfassung: { merkmale: zeilen.length, unterschiedlich: zeilen.filter((z) => z.status === "unterschiedlich").length, gleich: zeilen.filter((z) => z.status === "gleich").length, fehlen: zeilen.filter((z) => z.status === "nicht-verfuegbar").length, vergleichbarkeit: zeilen.length ? Math.round(vergleichbar.length / zeilen.length * 100) : 0 }, hinweis: "Verglichen werden ausschließlich übergebene Werte. Fehlende Angaben sind keine Nullwerte und werden nicht geschätzt." };
+}
+function vergleichWert(value) {
+  if (typeof value === "string") return value.slice(0, 500);
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  if (Array.isArray(value)) return value.slice(0, 20).map((x) => String(x).slice(0, 120)).join(", ");
+  if (value && typeof value === "object") return "[strukturierter Wert – nicht automatisch aufgelöst]";
+  return null;
+}
 // Kleine zustandsfreie Rotationshilfe für Browser- oder App-Adapter.
 // Die UI entscheidet selbst, wie der aktuelle Inhalt in bestehenden Elementen angezeigt wird.
 export function naechsterIndex(index, anzahl) {
