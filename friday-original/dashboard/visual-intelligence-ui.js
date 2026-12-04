@@ -356,15 +356,17 @@
   // Verwendet die vorhandene Panel-Klasse; keine CSS- oder Layoutänderungen.
   function zeigeVergleich(event) {
     const data = event.detail || {};
-    const ziel = document.querySelector("#lage .lage-side");
-    if (!ziel || data.typ !== "laendervergleich" || !data.vergleich) return;
+    const fahrzeug = data.typ === "fahrzeugvergleich";
+    const ziel = fahrzeug ? document.querySelector("#fahrzeug") : document.querySelector("#lage .lage-side");
+    if (!ziel || !["laendervergleich", "fahrzeugvergleich"].includes(data.typ) || !data.vergleich) return;
     document.getElementById("friday-visual-country-comparison")?.remove();
+    document.getElementById("friday-visual-vehicle-comparison")?.remove();
     const panel = document.createElement("section");
-    panel.id = "friday-visual-country-comparison";
+    panel.id = fahrzeug ? "friday-visual-vehicle-comparison" : "friday-visual-country-comparison";
     panel.className = "panel";
     panel.setAttribute("aria-live", "polite");
     const titel = document.createElement("h2");
-    titel.textContent = "FRIDAY · LÄNDERVERGLEICH";
+    titel.textContent = fahrzeug ? "FRIDAY · FAHRZEUGVERGLEICH" : "FRIDAY · LÄNDERVERGLEICH";
     panel.appendChild(titel);
     const kopf = document.createElement("p");
     kopf.className = "muted";
@@ -372,9 +374,9 @@
     panel.appendChild(kopf);
     const legende = document.createElement("p");
     legende.className = "small-text";
-    legende.textContent = "Merkmale im direkten Vergleich";
+    legende.textContent = fahrzeug ? "Wartungs- und Verbrauchsdaten aus dem eigenen FRIDAY-Logbuch" : "Merkmale im direkten Vergleich";
     panel.appendChild(legende);
-    const labels = { hauptstadt: "Hauptstadt", region: "Region", waehrung: "Währung", einwohner: "Einwohner", luft: "Luftqualität", lat: "Breitengrad", lon: "Längengrad" };
+    const labels = { hauptstadt: "Hauptstadt", region: "Region", waehrung: "Währung", einwohner: "Einwohner", luft: "Luftqualität", lat: "Breitengrad", lon: "Längengrad", verbrauch_l100km: "Verbrauch (l/100 km)", berechnungsstrecke_km: "Berechnungsstrecke (km)", reifenhinweis: "Reifenhinweis" };
     const format = (value) => {
       if (value === null || value === undefined || value === "") return "Nicht verfügbar";
       if (typeof value === "number") return value.toLocaleString("de-DE");
@@ -421,7 +423,7 @@
     if (plan.auftrag && plan.auftrag === letzterAuftrag) return;
     letzterAuftrag = plan.auftrag || "";
     aktuellerPlan = plan;
-    if (!/\b(?:vergleich|vergleiche|gegenüberstellung)\b/i.test(String(plan.auftrag || ""))) document.getElementById("friday-visual-country-comparison")?.remove();
+    if (!/\b(?:vergleich|vergleiche|gegenüberstellung)\b/i.test(String(plan.auftrag || ""))) { document.getElementById("friday-visual-country-comparison")?.remove(); document.getElementById("friday-visual-vehicle-comparison")?.remove(); }
     vergleicheAuftrag(plan);
     // Ein neuer Auftrag beginnt eine neue Rotationssitzung; Pausen des vorherigen
     // Auftrags werden nicht in den neuen Themenkontext übernommen.
