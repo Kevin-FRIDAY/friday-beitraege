@@ -315,3 +315,14 @@ Die Unit-Testdatei enthält zusätzliche Parserfälle. Die Ausführung der Tests
 Der automatische Vergleich unterstützt zusätzlich zwei Fahrzeuge, sofern beide mit eindeutigen, unterschiedlichen Namen im eigenen FRIDAY-Fahrzeug-Logbuch eingetragen sind. Verglichen werden vorhandene Verbrauchswerte (l/100 km), Berechnungsstrecke, Reifenhinweis und Wartungstermine einschließlich der hinterlegten Fälligkeitstage. Kennzeichen und Tankhistorie werden nicht ausgegeben. Unbekannte Fahrzeuge werden nicht aus dem Internet erraten; der bestehende Länder-Vergleich bleibt erhalten. Die Anzeige nutzt den vorhandenen Fahrzeugbereich und die vorhandene Panel-Klasse, ohne CSS- oder Layoutänderungen.
 
 Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag wird nicht automatisch in die installierte FRIDAY-Anwendung übernommen.
+
+
+## Technischer Vergleich – einheitengesicherte Differenzen (04.12.2026)
+
+- Die strukturierte Vergleichsfunktion kann für numerische Merkmale zusätzlich die Differenz rechts minus links ausgeben.
+- Eine Differenz wird nur berechnet, wenn der Aufrufer die Einheit für das Merkmal ausdrücklich angibt und diese auf der begrenzten Liste unterstützter Einheiten steht.
+- Die Ausgabe enthält Differenzwert, Einheit und Richtung. Es findet keine automatische Umrechnung zwischen Einheiten statt.
+- Bei fehlender Einheit, nichtnumerischen Werten oder nicht unterstützter Einheit bleibt es bei der normalen Statusbewertung; es wird keine Differenz erfunden.
+- Der authentifizierte Endpunkt `POST /api/visual-intelligence/compare` nimmt dafür optional `einheiten` entgegen.
+- Die Funktion verifiziert nicht selbst die Herkunft der Messwerte. Aufrufer müssen daher weiterhin Quelle, Abrufzeit und Messbedingungen der übergebenen Werte mitliefern bzw. kenntlich machen.
+- Zusätzliche Unit-Tests decken gültige Einheiten, fehlende Einheiten und nichtnumerische Werte ab. Die Ausführung der Tests sowie Browser-/Mac-/iPhone-Tests sind noch nicht bestätigt.
