@@ -50,7 +50,7 @@ export function kuratiereInhalte(items = [], { limit = 30, jetzt = Date.now() } 
       const quelle = String(item.quelle || item.source || "").trim().slice(0, 160);
       const url = sichereUrl(item.url || item.link);
       const abgerufenAm = item.abgerufenAm && Number.isFinite(Date.parse(item.abgerufenAm)) ? new Date(item.abgerufenAm).toISOString() : new Date(jetzt).toISOString();
-      const datum = item.datum && Number.isFinite(Date.parse(item.datum)) ? new Date(item.datum).toISOString() : null;
+      const datum = (item.datum || item.date) && Number.isFinite(Date.parse(item.datum || item.date)) ? new Date(item.datum || item.date).toISOString() : null;
       const key = (url || titel.toLocaleLowerCase("de-DE")).toLocaleLowerCase("de-DE");
       if (!titel || gesehen.has(key)) return null;
       gesehen.add(key);
