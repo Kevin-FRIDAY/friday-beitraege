@@ -176,3 +176,18 @@ export function erkennePdfAuftrag(prompt) {
     .slice(0, 200);
   return { suchtext };
 }
+
+// Wählt nur einen Treffer aus der unmittelbar zuvor angebotenen PDF-Liste.
+export function waehlePdfKandidat(kandidaten, eingabe) {
+  if (!Array.isArray(kandidaten) || !kandidaten.length) return null;
+  const text = String(eingabe || "").trim();
+  if (!text || text.length > 240) return null;
+  const nummer = text.match(/^(?:nummer|nr\\.?|pdf)?\\s*(\\d{1,2})\\s*[.!]?$/i);
+  if (nummer) {
+    const index = Number(nummer[1]) - 1;
+    return Number.isInteger(index) && index >= 0 && index < kandidaten.length ? kandidaten[index] : null;
+  }
+  const name = text.toLocaleLowerCase("de-DE");
+  const matches = kandidaten.filter((pfad) => String(pfad).split(/[\\\\/]/).pop().toLocaleLowerCase("de-DE") === name);
+  return matches.length === 1 ? matches[0] : null;
+}
