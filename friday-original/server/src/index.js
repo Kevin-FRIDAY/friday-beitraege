@@ -114,7 +114,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -547,6 +547,7 @@ app.use("/api", (req, res, next) => {
 
 app.get("/api/shortcut-token", (req, res) => res.json({ token: config.shortcutToken }));
 
+const pdfAuswahlSitzungen = new Map();
 const validImage = (img) =>
   img && typeof img.data === "string" && /^image\/(jpeg|png|webp|gif)$/.test(img.mediaType) ? img : undefined;
 
@@ -557,19 +558,38 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
   if (st) standortMerken({ ...st, quelle: "app" });
   const saubererText = String(text).slice(0, 4000);
   const visualPlan = mode === "translate" || image ? null : erstelleVisuellenPlan(saubererText);
-  // Expliziter PDF-Auftrag aus Chat oder Sprache: nur dann wird die lokale Dateisuche gestartet.
+  // Kurzlebige, pro angemeldetem Token getrennte Auswahl bereits gefundener PDFs.
+  const pdfSitzung = String(req.headers.authorization || "");
   const pdfAuftrag = mode === "translate" || image ? null : erkennePdfAuftrag(saubererText);
-  if (pdfAuftrag) {
+  let ausgewaehlterPdfPfad = null;
+  if (!pdfAuftrag && mode !== "translate" && !image && pdfSitzung) {
+    const pending = pdfAuswahlSitzungen.get(pdfSitzung);
+    if (pending && pending.ablauf > Date.now()) {
+      ausgewaehlterPdfPfad = waehlePdfKandidat(pending.kandidaten, saubererText);
+      if (ausgewaehlterPdfPfad) pdfAuswahlSitzungen.delete(pdfSitzung);
+      else if (/^(?:nummer|nr\.?|pdf)?\s*\d{1,2}\s*[.!]?$/i.test(saubererText.trim()) || /\.pdf$/i.test(saubererText.trim()))
+        return res.json({ answer: "Diese Auswahl passt nicht zur letzten PDF-Trefferliste. Bitte nenne eine angezeigte Nummer oder den eindeutigen Dateinamen.", actions: ["pdf_auswahl_ungueltig"], pdfResult: { erkannt: false, auswahlErforderlich: true, kandidaten: pending.kandidaten.map((p) => p.split(/[\\/]/).pop()) }, visualPlan });
+    } else if (pending) pdfAuswahlSitzungen.delete(pdfSitzung);
+  }
+  if (pdfAuftrag || ausgewaehlterPdfPfad) {
     if (!isAgentOnline()) return res.json({ answer: "Ich kann das PDF gerade nicht lokal prüfen, weil dein Mac-Agent nicht verbunden ist. Bitte verbinde FRIDAY mit deinem Mac und versuche es erneut.", actions: ["pdf_agent_offline"], visualPlan });
-    const funde = await sendToAgent("find_file", { value: pdfAuftrag.suchtext || "pdf" }, 30000);
-    if (!funde?.ok) return res.json({ answer: funde?.error || "Die PDF-Suche auf deinem Mac ist fehlgeschlagen.", actions: ["pdf_suche_fehler"], visualPlan });
-    const kandidaten = String(funde.result || "").split("\n").map((p) => p.trim()).filter((p) => p && /\.pdf$/i.test(p));
-    if (!kandidaten.length) return res.json({ answer: "Ich habe auf deinem Mac keine passende PDF-Datei gefunden. Nenne mir bitte einen genaueren Dateinamen.", actions: ["pdf_nicht_gefunden"], visualPlan });
-    if (kandidaten.length > 1) {
-      const liste = kandidaten.slice(0, 10).map((p, i) => (i + 1) + ". " + p.split("/").pop()).join("\n");
-      return res.json({ answer: "Ich habe mehrere passende PDFs gefunden. Bitte nenne mir die Nummer oder den genauen Dateinamen:\n" + liste, actions: ["pdf_auswahl_erforderlich"], pdfResult: { erkannt: false, auswahlErforderlich: true, kandidaten: kandidaten.slice(0, 10) }, visualPlan });
+    let pdfPfad = ausgewaehlterPdfPfad;
+    if (pdfAuftrag) {
+      const funde = await sendToAgent("find_file", { value: pdfAuftrag.suchtext || "pdf" }, 30000);
+      if (!funde?.ok) return res.json({ answer: funde?.error || "Die PDF-Suche auf deinem Mac ist fehlgeschlagen.", actions: ["pdf_suche_fehler"], visualPlan });
+      const kandidaten = String(funde.result || "").split("\n").map((p) => p.trim()).filter((p) => p && /\.pdf$/i.test(p)).slice(0, 10);
+      if (!kandidaten.length) return res.json({ answer: "Ich habe auf deinem Mac keine passende PDF-Datei gefunden. Nenne mir bitte einen genaueren Dateinamen.", actions: ["pdf_nicht_gefunden"], visualPlan });
+      if (kandidaten.length > 1) {
+        if (pdfSitzung) {
+          if (pdfAuswahlSitzungen.size >= 50) pdfAuswahlSitzungen.delete(pdfAuswahlSitzungen.keys().next().value);
+          pdfAuswahlSitzungen.set(pdfSitzung, { kandidaten, ablauf: Date.now() + 10 * 60 * 1000 });
+        }
+        const liste = kandidaten.map((p, i) => (i + 1) + ". " + p.split(/[\\/]/).pop()).join("\n");
+        return res.json({ answer: "Ich habe mehrere passende PDFs gefunden. Bitte nenne die Nummer oder den eindeutigen Dateinamen:\n" + liste + "\nDie Auswahl bleibt 10 Minuten für diese Anmeldung verfügbar.", actions: ["pdf_auswahl_erforderlich"], pdfResult: { erkannt: false, auswahlErforderlich: true, kandidaten: kandidaten.map((p) => p.split(/[\\/]/).pop()) }, visualPlan });
+      }
+      pdfPfad = kandidaten[0];
     }
-    const extraktion = await sendToAgent("dokument_pdf_auswerten", { value: kandidaten[0] }, 190000);
+    const extraktion = await sendToAgent("dokument_pdf_auswerten", { value: pdfPfad }, 190000);
     if (!extraktion?.ok) return res.json({ answer: extraktion?.error || "Das PDF konnte auf deinem Mac nicht ausgewertet werden.", actions: ["pdf_auswertung_fehler"], visualPlan });
     if (!Array.isArray(extraktion.seiten) || extraktion.seiten.length > 80) return res.json({ answer: "Der Mac-Extraktor hat ein ungültiges Seitenformat zurückgegeben.", actions: ["pdf_auswertung_fehler"], visualPlan });
     const seiten = extraktion.seiten.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "") }));
