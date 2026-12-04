@@ -189,6 +189,55 @@ export function gruppiereTechnischeKennwerte(kennwerte) {
   }));
 }
 
+// Vergleicht zwei bereits extrahierte Dokumente. Werte werden nur bei gleicher Einheit numerisch differenziert.
+export function vergleicheDokumentKennwerte(links = {}, rechts = {}) {
+  const gruppenL = Array.isArray(links.kennwertGruppen) ? links.kennwertGruppen : gruppiereTechnischeKennwerte(links.kennwerte);
+  const gruppenR = Array.isArray(rechts.kennwertGruppen) ? rechts.kennwertGruppen : gruppiereTechnischeKennwerte(rechts.kennwerte);
+  const mapL = new Map(gruppenL.map((g) => [g.feld, g]));
+  const mapR = new Map(gruppenR.map((g) => [g.feld, g]));
+  const felder = [...new Set([...mapL.keys(), ...mapR.keys()])].filter((f) =>
+    Object.prototype.hasOwnProperty.call({ leistung:1,drehmoment:1,drehzahl:1,gewicht:1,laenge:1,breite:1,hoehe:1,durchmesser:1,druck:1,temperatur:1,wirkungsgrad:1,spannung:1,strom:1 }, f)
+  );
+  const zeilen = felder.map((feld) => {
+    const l = mapL.get(feld), r = mapR.get(feld);
+    const lv = Array.isArray(l?.werte) ? l.werte.slice(0, 100) : [];
+    const rv = Array.isArray(r?.werte) ? r.werte.slice(0, 100) : [];
+    const kompakt = (werte) => werte.map((x) => ({
+      wert: Number.isFinite(x?.wert) ? x.wert : null,
+      einheit: String(x?.einheit || "").slice(0, 16),
+      ...(Number.isInteger(x?.seite) && x.seite > 0 ? { seite: x.seite } : {}),
+      dokument: String(x?.dokument || "").slice(0, 160),
+      quelle: String(x?.quelle || "").slice(0, 100),
+      kontext: String(x?.kontext || "").slice(0, 240),
+    }));
+    const linksWerte = kompakt(lv), rechtsWerte = kompakt(rv);
+    const exaktGleich = linksWerte.length === rechtsWerte.length && linksWerte.every((x, n) =>
+      x.wert === rechtsWerte[n]?.wert && x.einheit === rechtsWerte[n]?.einheit
+    );
+    let differenz;
+    if (linksWerte.length === 1 && rechtsWerte.length === 1 &&
+        Number.isFinite(linksWerte[0].wert) && Number.isFinite(rechtsWerte[0].wert) &&
+        linksWerte[0].einheit && linksWerte[0].einheit === rechtsWerte[0].einheit) {
+      const delta = rechtsWerte[0].wert - linksWerte[0].wert;
+      differenz = { wert: delta, einheit: linksWerte[0].einheit, richtung: delta === 0 ? "gleich" : delta > 0 ? "rechts-groesser" : "links-groesser" };
+    }
+    return {
+      feld, titel: String(l?.titel || r?.titel || feld).slice(0, 80),
+      status: !linksWerte.length || !rechtsWerte.length ? "nicht-verfuegbar" : exaktGleich ? "gleich" : "unterschiedlich",
+      links: { dokument: String(links.dokument || "Dokument A").slice(0,160), werte: linksWerte },
+      rechts: { dokument: String(rechts.dokument || "Dokument B").slice(0,160), werte: rechtsWerte },
+      ...(differenz ? { differenz } : {}),
+      hinweis: "Quellentext-Hinweise; Werte und Seitenbelege am Originaldokument prüfen.",
+    };
+  });
+  const zusammenfassung = {
+    gleich: zeilen.filter((x) => x.status === "gleich").length,
+    unterschiedlich: zeilen.filter((x) => x.status === "unterschiedlich").length,
+    fehlen: zeilen.filter((x) => x.status === "nicht-verfuegbar").length,
+  };
+  return { dokumente: [String(links.dokument || "Dokument A").slice(0,160), String(rechts.dokument || "Dokument B").slice(0,160)], zeilen, zusammenfassung, hinweis: "Kein automatischer Einheitenwechsel. OCR- und Extraktionsfehler sind möglich; Originalseiten prüfen." };
+}
+
 // Kleine zustandsfreie Rotationshilfe für Browser- oder App-Adapter.
 // Die UI entscheidet selbst, wie der aktuelle Inhalt in bestehenden Elementen angezeigt wird.
 export function naechsterIndex(index, anzahl) {
