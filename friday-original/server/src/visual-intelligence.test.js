@@ -119,3 +119,15 @@ test("Technische Extraktion ignoriert unbeschriftete, ungültige und übergroße
   assert.deepEqual(extrahiereTechnischeKennwerte(""), []);
   assert.deepEqual(extrahiereTechnischeKennwerte("Drehzahl: 1200 rpm", { url: "javascript:alert(1)" })[0].url, "");
 });
+
+test("Technische Kennwerte behalten Dokument- und Seitenbeleg", () => {
+  const treffer = extrahiereTechnischeKennwerte("Drehmoment: 80 Nm", {
+    quelle: "Hersteller-Datenblatt",
+    url: "https://example.org/datenblatt.pdf",
+    seite: 7,
+    dokument: "Motor Datenblatt",
+  });
+  assert.equal(treffer[0].seite, 7);
+  assert.equal(treffer[0].dokument, "Motor Datenblatt");
+  assert.equal(treffer[0].url, "https://example.org/datenblatt.pdf");
+});
