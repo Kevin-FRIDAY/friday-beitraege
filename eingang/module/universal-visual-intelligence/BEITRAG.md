@@ -410,3 +410,13 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Nach erfolgreicher Auswahl wird der genaue zuvor gefundene Pfad an den lokalen Mac-Extraktor übergeben. Ungültige Nummern lösen eine erneute Auswahlaufforderung aus.
 - Der Sitzungszustand ist flüchtig und geht bei einem Serverneustart verloren; es werden keine Pfade dauerhaft gespeichert.
 - Die Auswahlfunktion besitzt Unit-Tests für Nummer, Dateiname, ungültige Auswahl und mehrdeutige Dateinamen.
+
+
+## PDF-Folgeauswahl: Abbrechen und Sitzungsschutz
+
+- Eine offene Mehrfachtreffer-Auswahl kann ausdrücklich mit „Abbrechen“, „Auswahl abbrechen“, „Stopp“ oder „Doch nicht“ beendet werden. FRIDAY bestätigt, dass keine Datei geöffnet oder ausgewertet wurde.
+- Normale Korrekturen wie „Nein, ich meinte …“ werden nicht als Abbruch missverstanden.
+- Auswahl-Sitzungen bleiben auf zehn Minuten begrenzt; abgelaufene Einträge werden bei Chat-Anfragen bereinigt.
+- Der Sitzungsschlüssel ist ein SHA-256-Hash des Authentifizierungs-Headers. Das eigentliche Bearer-Token wird nicht als Schlüssel in der Auswahltabelle gehalten.
+- Suchtreffer werden vor Anzeige bereinigt, dedupliziert und auf zehn PDFs begrenzt.
+- Unit-Test ergänzt für Abbruchbefehle und die Abgrenzung zu normalen Korrekturen. Die tatsächliche Testausführung muss separat erfolgen.
