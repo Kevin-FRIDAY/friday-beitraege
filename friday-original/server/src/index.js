@@ -115,7 +115,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -274,6 +274,18 @@ function analysiereDokumentText(eingabe = {}) {
     items,
   }};
 }
+
+// Vergleicht zwei zuvor extrahierte Dokumentanalysen. Keine Dateisuche und kein Datei-Upload hier.
+app.post("/api/visual-intelligence/compare-documents", (req, res) => {
+  const links = req.body?.links, rechts = req.body?.rechts;
+  if (!links || !rechts || typeof links !== "object" || typeof rechts !== "object") {
+    return res.status(400).json({ erkannt: false, error: "Bitte zwei zuvor ausgewertete Dokumente übergeben." });
+  }
+  const anzahl = (x) => Array.isArray(x.kennwerte) ? x.kennwerte.length : Array.isArray(x.kennwertGruppen) ? x.kennwertGruppen.reduce((sum,g) => sum + (Array.isArray(g.werte) ? g.werte.length : 0), 0) : 0;
+  if (anzahl(links) > 2400 || anzahl(rechts) > 2400) return res.status(413).json({ erkannt: false, error: "Pro Dokument sind maximal 2.400 Kennwertbelege erlaubt." });
+  const vergleich = vergleicheDokumentKennwerte(links, rechts);
+  return res.json({ erkannt: true, profil: "werkstatt", vergleich });
+});
 app.post("/api/visual-intelligence/extract-document", (req, res) => {
   const result = analysiereDokumentText(req.body || {});
   return res.status(result.status).json(result.body);
