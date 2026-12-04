@@ -339,7 +339,7 @@ async function askVerstanden(opts) {
   return fertig(await askIntern({ ...opts, satzstueck: verstehen.istSatzstueck(text) }));
 }
 
-async function askIntern({ text, channel = "web", image, mode = "normal", targetLang, keepHistory = true, standort, nurSchnell = false, verlaufLesen = false, satzstueck = false }) {
+async function askIntern({ text, channel = "web", image, mode = "normal", targetLang, keepHistory = true, standort, nurSchnell = false, verlaufLesen = false, satzstueck = false, visualPlan = null }) {
   // Gäste-Modus (v1.169.0): Besuch bekommt keinen privaten Gesprächsverlauf zu sehen, und nichts davon wird gespeichert.
   const gastModus = mode !== "translate" && gaeste.aktiv();
   if (gastModus) { keepHistory = false; verlaufLesen = false; }
@@ -837,6 +837,10 @@ async function askIntern({ text, channel = "web", image, mode = "normal", target
   // (neue Minute, neue Notiz im Gedächtnis), lehnt Claude die Denk-Blöcke der vorigen Runde ab (Fehler 400).
   const system = [
     { type: "text", text: PERSONA, cache_control: { type: "ephemeral" } },
+    ...(visualPlan?.erkannt?.length ? [{
+      type: "text",
+      text: `Universal Visual Intelligence – erkannter Themenkontext: ${visualPlan.erkannt.map((x) => x.label).join(", ")}. Geeignete vorhandene FRIDAY-Module: ${(visualPlan.module || []).join(", ")}. Mögliche Inhalte: ${(visualPlan.inhalte || []).join(", ")}. Nutze dies nur als Routing-Hinweis, wenn es zur konkreten Anfrage passt. Behaupte keine Daten oder Medien, die nicht tatsächlich abgerufen wurden. Kamera-/Datenschutz- und Freigabegrenzen bleiben unverändert.`,
+    }] : []),
     // Im Gäste-Modus ohne Seele/Gedächtnis/Profil-Kontext: nur Uhrzeit, Stadt und die Gäste-Regel.
     ...(gastModus ? [
       { type: "text", text: `Aktuelle Zeit: ${new Date().toLocaleString("de-DE", { timeZone: config.timezone, dateStyle: "full", timeStyle: "short" })}. Stadt: ${config.city}.` },
