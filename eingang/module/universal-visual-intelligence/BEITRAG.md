@@ -349,3 +349,15 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Diese erste Stufe liest noch keine PDF-Volltexte und verbindet noch keine Hersteller-Dokumenten-APIs. Ein Abstract-Hinweis ist keine bestätigte Spezifikation und darf nicht als Grundlage für Konstruktion, Dimensionierung oder Sicherheitsentscheidungen verwendet werden.
 - Tests ergänzen beschriftete Werte, Einheiten, Quellenbelege, unbeschriftete Zahlen und URL-Validierung. Ausführung der Tests sowie Laufzeit-/Browserprüfung bleiben offen.
 - Keine CSS-, Layout-, Farb- oder Menüänderungen.
+
+
+## Dokumentauswertung mit Seitenbelegen (04.12.2026)
+
+- Neuer authentifizierter Endpunkt `POST /api/visual-intelligence/extract-document` verarbeitet Text, den ein lokaler PDF-/OCR-Schritt bereits extrahiert hat.
+- Unterstützt einen einzelnen Textabschnitt oder bis zu 80 Seitenabschnitte; maximal 80.000 Zeichen insgesamt. Jeder Kennwert erhält die konkrete Seitenzahl und den Dokumenttitel.
+- Ergebnis enthält erkannte Werte, Quellenangaben, Textkontext, geprüfte Seiten-/Zeichenanzahl und eine Liste der erwarteten, aber im übergebenen Text nicht gefundenen Kennwertfelder.
+- Der Endpunkt lädt keine fremden URLs herunter und akzeptiert keine PDF-URL als Ersatz für den Dokumentinhalt. Das vermeidet einen offenen URL-Proxy und verhindert vorgetäuschte PDF-Auswertung.
+- Der lokale PDF-/OCR-Extraktor ist noch nicht angebunden. Aktuell muss der Client den extrahierten Text seitenweise übergeben. Die vorhandene Dashboard-Ausgabe kann diese Ergebnisse über das Ereignis `friday-visual-collected` im Werkstattbereich darstellen.
+- Fehlende Felder bedeuten nur „im gelieferten Text nicht gefunden“ und nicht, dass die technische Eigenschaft beim Produkt nicht existiert.
+- Parser-Tests prüfen die Zuordnung von Dokumenttitel, Seitenzahl und Quellenlink. Route- und PDF-Integrationstests bleiben offen.
+- Keine CSS-, Layout-, Farb- oder Menüänderungen.
