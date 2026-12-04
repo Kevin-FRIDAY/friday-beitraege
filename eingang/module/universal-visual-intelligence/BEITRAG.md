@@ -485,7 +485,7 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 ### Technische Versions- und Änderungsanalyse (05.12.2026)
 
 - Die dokumentübergreifende Übersicht weist je Kennwert aus, ob sich ein Wert zwischen Dokumenten unterscheidet oder gleich bleibt.
-- Eine chronologische Reihenfolge wird ausschließlich bei expliziten, gültig formatierten `dokumentDatum`-Angaben und eindeutigen Datumswerten verwendet. Sonst bleibt die Eingabereihenfolge ausdrücklich unbestätigt.
+- Eine chronologische Reihenfolge wird ausschließlich bei expliziten, kalendergültigen ISO-Datumsangaben (`YYYY-MM-DD`) in `dokumentDatum` und eindeutigen Datumswerten verwendet. Sonst bleibt die Eingabereihenfolge ausdrücklich unbestätigt.
 - Optionale Metadaten `version`, `modell`, `baujahr` und `dokumentDatum` werden nur übernommen, wenn sie im Dokumentanalyseobjekt ausdrücklich vorliegen.
 - Ein numerisches Delta wird nur bei genau einem Wert je Vergleichsseite und identischer Einheit berechnet. Keine automatische Umrechnung oder Gleichsetzung von Modellen.
 - Zwei Unit-Tests ergänzen Datumssortierung, Differenzberechnung und Schutz vor erfundener Chronologie.
