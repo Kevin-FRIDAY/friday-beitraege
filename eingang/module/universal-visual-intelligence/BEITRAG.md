@@ -326,3 +326,15 @@ Die Laufzeit- und Browserprüfung dieser Erweiterung steht noch aus. Der Beitrag
 - Der authentifizierte Endpunkt `POST /api/visual-intelligence/compare` nimmt dafür optional `einheiten` entgegen.
 - Die Funktion verifiziert nicht selbst die Herkunft der Messwerte. Aufrufer müssen daher weiterhin Quelle, Abrufzeit und Messbedingungen der übergebenen Werte mitliefern bzw. kenntlich machen.
 - Zusätzliche Unit-Tests decken gültige Einheiten, fehlende Einheiten und nichtnumerische Werte ab. Die Ausführung der Tests sowie Browser-/Mac-/iPhone-Tests sind noch nicht bestätigt.
+
+
+## Technische Quellen – parallele Recherche und Herkunftsmetadaten (04.12.2026)
+
+- Werkstatt-Aufträge fragen Sketchfab-Modelltreffer und NASA Technical Reports jetzt parallel ab, statt die Modell- und Forschungsabfrage nacheinander auszuführen.
+- Bei ausdrücklich material-/werkstoffbezogenen Anfragen kommt PubChem als zusätzliche Stoffdatenquelle hinzu.
+- Sketchfab-Ergebnisse übernehmen, soweit vom Anbieter geliefert, Modell-ID, Flächenzahl, Urheber, Lizenz und Veröffentlichungsdatum.
+- NASA-Treffer übernehmen, soweit verfügbar, Bericht-ID und Veröffentlichungsdatum.
+- Die vorhandene Ergebnisansicht zeigt Veröffentlichungsdatum, Modellflächenzahl und Urheber zusätzlich zu Quelle, Beschreibung, Lizenz/Metadaten und Abrufzeit.
+- Die Datenquellenstatus werden getrennt zurückgegeben. Ein Fehler einer Quelle verhindert nicht die Ergebnisse der anderen.
+- Wichtige fachliche Grenze: Eine Polygon-/Flächenzahl ist keine technische Leistungsangabe. NASA-Berichte sind Forschungsquellen, keine automatisch validierten Bauteilspezifikationen. PubChem-Stoffdaten sind keine Werkstofffreigabe. Maße, Belastbarkeit, Drehmoment, Temperaturgrenzen oder Wirkungsgrade werden nicht aus Modellnamen oder Abstracts abgeleitet.
+- Es wurden keine CSS-, Farb-, Layout- oder Menüänderungen vorgenommen. Laufzeit- und Browserprüfung stehen noch aus.
