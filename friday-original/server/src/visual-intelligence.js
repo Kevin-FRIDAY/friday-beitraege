@@ -180,7 +180,7 @@ export function erkennePdfAuftrag(prompt) {
 // Bricht nur eine laufende PDF-Trefferauswahl ab; normale Korrekturen bleiben normale Chat-Nachrichten.
 export function istPdfAuswahlAbbruch(eingabe) {
   const text = String(eingabe || "").toLocaleLowerCase("de-DE")
-    .replace(/[.!?]+$/g, "").replace(/\\s+/g, " ").trim();
+    .replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
   return /^(?:abbrechen|abbruch|auswahl abbrechen|pdf abbrechen|stopp|stop|pdf stopp|doch nicht|vergiss es)$/.test(text);
 }
 
