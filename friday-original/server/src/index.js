@@ -334,7 +334,9 @@ app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) 
     for (const x of (nasa.results || []).slice(0, 6)) items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, abgerufenAm });
     status = items.length ? "Technische Quellen abgerufen; Lizenz und Eignung je Ergebnis prüfen." : (result.error || "Keine passenden Ergebnisse.");
   } else if (profile === "fahrzeuge") {
-    const garage = fahrzeugStand().map((a) => ({ name: a.name, termine: a.termine, verbrauch: a.verbrauch, reifenTipp: a.reifenTipp }));
+    const garage = fahrzeugStand()
+      .filter((a) => a.name !== "Mein Auto" || Object.values(a.termine || {}).some(Boolean) || a.verbrauch || a.reifenTipp)
+      .map((a) => ({ name: a.name, termine: a.termine, verbrauch: a.verbrauch, reifenTipp: a.reifenTipp }));
     daten = { eigeneFahrzeuge: garage };
     for (const a of garage) items.push({ typ: "fahrzeug", titel: a.name || "Eigenes Fahrzeug", quelle: "FRIDAY Fahrzeug-Logbuch", url: "", abgerufenAm });
     const make = (prompt.match(/\b(Can[- ]?Am|Peugeot|BMW|Mercedes|Volkswagen|Audi|Ford|Toyota|Honda|Yamaha|Kawasaki|Ducati)\b/i) || [])[0];
