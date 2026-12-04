@@ -307,6 +307,14 @@
         if (item.datum && Number.isFinite(Date.parse(item.datum))) textKnoten(zeile, "small", "", `Veröffentlicht: ${new Date(item.datum).toLocaleDateString("de-DE")}`);
         if (item.metadaten?.anzahlFlaechen != null) textKnoten(zeile, "small", "", `Modellgeometrie: ${Number(item.metadaten.anzahlFlaechen).toLocaleString("de-DE")} Flächen`);
         if (item.metadaten?.urheber) textKnoten(zeile, "small", "", `Modell-Urheber: ${String(item.metadaten.urheber).slice(0, 120)}`);
+        if (Array.isArray(item.kennwerte) && item.kennwerte.length) {
+          textKnoten(zeile, "b", "", "Erkannte Kennwerte – bitte im Originaldokument prüfen:");
+          for (const k of item.kennwerte.slice(0, 12)) {
+            const namen = { leistung: "Leistung", drehmoment: "Drehmoment", drehzahl: "Drehzahl", gewicht: "Gewicht/Masse", laenge: "Länge", breite: "Breite", hoehe: "Höhe", durchmesser: "Durchmesser", druck: "Druck", temperatur: "Temperatur", wirkungsgrad: "Wirkungsgrad", spannung: "Spannung", strom: "Strom" };
+            textKnoten(zeile, "small", "", `${namen[k.feld] || k.feld}: ${k.wert} ${k.einheit} · ${k.abrufStatus === "quellentext-hinweis-nicht-verifiziert" ? "Hinweis aus Abstract, nicht verifiziert" : "Quellenstatus prüfen"}`);
+            if (k.kontext) textKnoten(zeile, "small", "", `Textbeleg: „${String(k.kontext).slice(0, 200)}“`);
+          }
+        }
         if (item.abgerufenAm) textKnoten(zeile, "small", "", `Abgerufen: ${new Date(item.abgerufenAm).toLocaleString("de-DE")}`);
         panel.appendChild(zeile);
       }
