@@ -289,3 +289,15 @@ Ergänzt ist ein authentifizierter Endpunkt `POST /api/visual-intelligence/compa
 Der Dashboard-Adapter erkennt Vergleichsaufträge und sendet das Ergebnis als Ereignis `friday-visual-compared` an die vorhandene Oberfläche bzw. weitere vorhandene Module. Das ist die automatische Datenbeschaffung und Vergleichsberechnung für Länder. Eine eigens sichtbare Vergleichstabelle im Dashboard ist noch nicht angeschlossen; dafür wird im nächsten Schritt eine bestehende passende Anzeige-Komponente gesucht und wiederverwendet. Andere Profile (z. B. zwei Motoren oder zwei Aktien) sind noch nicht automatisch vergleichbar, weil deren vorhandene Datenadapter bislang keine zwei unabhängigen vollständigen Datensätze liefern.
 
 Die Umsetzung bleibt read-only und ändert weder Design noch Layout. Tests wurden ergänzt, aber noch nicht ausgeführt; ein Laufzeittest auf Mac/iPhone steht aus.
+
+
+## Sichtbare Vergleichsansicht (04.12.2026)
+
+- Das Ereignis `friday-visual-compared` wird jetzt im Dashboard gerendert.
+- Der Länder-Vergleich erscheint als zusätzliche Karte im vorhandenen Seitenbereich des Lagezentrums.
+- Angezeigt werden beide Ländernamen und Flaggen, Hauptstadt, Region, Währung, Einwohnerzahl und Luftqualitätsbewertung.
+- Jede Zeile kennzeichnet gleiche, unterschiedliche oder nicht verfügbare Angaben. Die Zusammenfassung zeigt Vergleichbarkeit, Anzahl Unterschiede und fehlende Werte.
+- Die Anzeige verwendet die bereits vorhandene Panel-Klasse und DOM-Elemente. Es wurden keine CSS-Regeln, Farben, Menüs oder Layout-Strukturen geändert.
+- Neue Nicht-Vergleichsaufträge entfernen eine zuvor angezeigte Länder-Vergleichskarte, damit keine alten Ergebnisse stehen bleiben.
+- Die Anzeige ist auf Länder-Vergleiche beschränkt. Vergleichsansichten für Fahrzeuge, Motoren und Aktien folgen erst, wenn deren Adapter zwei getrennte Datensätze liefern.
+- Automatisierte Browser-/Mac-/iPhone-Tests sind noch nicht ausgeführt.
