@@ -115,7 +115,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erstelleTechnischePruefcheckliste } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -284,6 +284,13 @@ function analysiereDokumentText(eingabe = {}) {
 
 // Vergleicht zwei zuvor extrahierte Dokumentanalysen. Keine Dateisuche und kein Datei-Upload hier.
 // Fasst mehrere bereits ausgewertete Dokumente zusammen; es werden keine Dateien gesucht oder geöffnet.
+app.post("/api/visual-intelligence/inspection-checklist", (req, res) => {
+  const pruefhinweise = req.body?.pruefhinweise;
+  if (!Array.isArray(pruefhinweise)) return res.status(400).json({ erkannt: false, error: "Bitte eine Liste zuvor ermittelter Prüfhinweise übergeben." });
+  const result = erstelleTechnischePruefcheckliste(pruefhinweise);
+  return res.status(result.erkannt ? 200 : 400).json(result);
+});
+
 app.post("/api/visual-intelligence/overview-documents", (req, res) => {
   const dokumente = req.body?.dokumente;
   if (!Array.isArray(dokumente)) return res.status(400).json({ erkannt: false, error: "Bitte zuvor ausgewertete Dokumentanalysen als dokumente übergeben." });
