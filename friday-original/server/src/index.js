@@ -247,7 +247,8 @@ app.post("/api/visual-intelligence/extract-document", (req, res) => {
   const quelle = String(req.body?.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 100);
   const rawUrl = String(req.body?.url || "");
   const url = /^https:\/\/\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
-  const seitenInput = Array.isArray(req.body?.seiten) ? req.body.seiten.slice(0, 80) : null;
+  if (Array.isArray(req.body?.seiten) && req.body.seiten.length > 80) return res.status(413).json({ erkannt: false, error: "Maximal 80 Dokumentseiten pro Anfrage." });
+  const seitenInput = Array.isArray(req.body?.seiten) ? req.body.seiten : null;
   const seiten = seitenInput
     ? seitenInput.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "").slice(0, 5000) }))
     : [{ seite: 1, text: String(req.body?.text || "").slice(0, 80000) }];
