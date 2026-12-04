@@ -269,3 +269,14 @@ Die Adapter-Regex für Whitespace und HTTP(S)-URLs wurden zusätzlich korrigiert
 - Ein manuelles Stoppen bleibt bis zu einem neuen Themenauftrag bestehen.
 - Diese Korrektur betrifft ausschließlich die Steuerlogik; keine CSS-, Layout- oder Designänderungen.
 - Automatischer Wechsel betrifft weiterhin nur Inhalte, die in vorhandenen, sichtbaren FRIDAY-Ansichten bereits vorhanden sind. Ein eigenständiger Abruf neuer externer Medienquellen ist damit noch nicht implementiert.
+
+
+## Strukturierte Vergleichsfunktion ergänzt (04.12.2026)
+
+- Neuer authentifizierter Endpunkt `POST /api/visual-intelligence/compare` vergleicht zwei übergebene Datenobjekte anhand gemeinsamer Merkmale.
+- Ergebnis enthält je Merkmal beide Werte sowie den Status „gleich“, „unterschiedlich“ oder „nicht verfügbar“ und eine Zusammenfassung der Vergleichbarkeit.
+- Fehlende Werte werden nicht als Null interpretiert; keine Werte werden erfunden oder geschätzt.
+- Feldnamen und Ausgabeumfang sind begrenzt; gefährliche Prototyp-Schlüssel werden ausgeschlossen.
+- Der Dashboard-Adapter stellt `datenVergleichen(links, rechts, optionen)` als aufrufbare Funktion bereit.
+- Die automatische Erkennung zweier Vergleichsobjekte aus freier Sprache und die Beschaffung passender Quelldaten pro Profil sind weiterhin separate offene Integrationsschritte.
+- Tests wurden ergänzt, ihre Ausführung ist bis zu einem tatsächlichen Node-Testlauf nicht bestätigt.
