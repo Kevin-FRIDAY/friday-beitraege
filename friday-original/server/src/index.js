@@ -243,10 +243,10 @@ app.post("/api/visual-intelligence/plan", (req, res) => {
 // Analysiert bereits lokal extrahierten PDF-/Dokumenttext. Der Server lädt keine fremden URLs
 // herunter und behauptet nicht, PDF-Dateien selbst zu parsen.
 function analysiereDokumentText(eingabe = {}) {
-  const dokument = String(eingabe.dokument || "Technisches Dokument").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, 160);
-  const quelle = String(eingabe.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, 100);
+  const dokument = String(eingabe.dokument || "Technisches Dokument").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160);
+  const quelle = String(eingabe.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 100);
   const rawUrl = String(eingabe.url || "");
-  const url = /^https:\\/\\/\\/\\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
+  const url = /^https:\/\/\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
   if (Array.isArray(eingabe.seiten) && eingabe.seiten.length > 80) return { status: 413, body: { erkannt: false, error: "Maximal 80 Dokumentseiten pro Anfrage." } };
   const seitenInput = Array.isArray(eingabe.seiten) ? eingabe.seiten : null;
   const seiten = seitenInput
