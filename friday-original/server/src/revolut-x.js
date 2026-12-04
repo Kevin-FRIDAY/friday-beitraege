@@ -9,7 +9,7 @@ const F_CONFIG = path.join(DIR, "zugang.json");
 const F_KEY = path.join(DIR, "private.pem");
 const API = "https://revx.revolut.com";
 // MARK XIII: Live-Orders bleiben bis zur separaten Risiko- und Sicherheitsabnahme gesperrt.
-const LIVE_TRADING_ENABLED = false;
+const LIVE_TRADING_ENABLED = false; // bleibt bis zu vollständiger Risiko-, Limit-, Preis- und Ende-zu-Ende-Prüfung gesperrt.
 const SUBACCOUNTS_PATH = "/api/1.0/sub-accounts";
 const SUBACCOUNTS_QUERY = "convert_to=EUR";
 const orderEntwuerfe = new Map();
@@ -130,7 +130,7 @@ function signierteAnfrage(auth, method, pathname, body) {
 }
 
 export function revxAuftragVorbereiten(input = {}) {
-  if (!LIVE_TRADING_ENABLED) return { ok: false, status: 423, error: "Echtgeldhandel ist in MARK XIII derzeit gesperrt. Nutze Marktanalyse oder Papierhandel." };
+  if (!LIVE_TRADING_ENABLED) return { ok: false, status: 423, error: "Echtgeldhandel ist in MARK XIII derzeit gesperrt. Marktanalyse und Ordervorbereitung bleiben getrennt." };
   const symbol = String(input.symbol || "").trim().toUpperCase();
   const seite = String(input.seite || "").trim().toLowerCase();
   const menge = String(input.menge || "").trim();
