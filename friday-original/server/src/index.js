@@ -270,8 +270,8 @@ app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res)
     const vergleich = erstelleVergleich(links, rechts, { felder, titelLinks: linksAuto.name, titelRechts: rechtsAuto.name });
     return res.json({ erkannt: true, profil: "fahrzeuge", typ: "fahrzeugvergleich", links: { name: linksAuto.name }, rechts: { name: rechtsAuto.name }, vergleich, abgerufenAm: new Date().toISOString(), hinweis: "Verglichen werden ausschließlich Wartungs- und Verbrauchsdaten aus deinem FRIDAY-Fahrzeug-Logbuch. Kennzeichen und Tankhistorie werden nicht angezeigt. Fehlende Daten werden nicht geschätzt." });
   }
-  const linksLand = findeLand(match[1].trim());
-  const rechtsLand = findeLand(match[2].trim());
+  const linksLand = findeLand(paar.links);
+  const rechtsLand = findeLand(paar.rechts);
   if (!linksLand || !rechtsLand || linksLand.id === rechtsLand.id) {
     return res.status(400).json({ erkannt: false, error: "Beide Länder müssen eindeutig und unterschiedlich erkannt werden. Bitte zwei unterschiedliche Länder aus dem Länder-Katalog oder zwei eindeutig benannte Fahrzeuge aus deinem FRIDAY-Logbuch angeben. Unbekannte Objekte werden nicht geraten." });
   }
