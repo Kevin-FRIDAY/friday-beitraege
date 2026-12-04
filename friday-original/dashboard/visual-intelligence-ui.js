@@ -333,7 +333,7 @@
   }
   async function vergleicheAuftrag(plan) {
     const text = String(plan?.auftrag || "");
-    if (!/\\b(?:vergleich|vergleiche|gegenüberstellung)\\b/i.test(text)) return;
+    if (!/\b(?:vergleich|vergleiche|gegenüberstellung)\b/i.test(text)) return;
     try {
       const token = localStorage.getItem("friday_token");
       if (!token) return;
