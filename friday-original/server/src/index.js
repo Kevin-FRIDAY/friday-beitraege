@@ -306,15 +306,18 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
   if (!text.trim() && !validImage(image)) return res.status(400).json({ error: "Keine Nachricht" });
   const st = gueltigerStandort(standort);
   if (st) standortMerken({ ...st, quelle: "app" });
+  const saubererText = String(text).slice(0, 4000);
+  const visualPlan = mode === "translate" || image ? null : erstelleVisuellenPlan(saubererText);
   const result = await ask({
-    text: String(text).slice(0, 4000),
+    text: saubererText,
     image: validImage(image),
     mode: mode === "translate" ? "translate" : "normal",
     targetLang: typeof targetLang === "string" ? targetLang.slice(0, 40) : undefined,
     channel: "web",
     standort: st,
+    visualPlan,
   });
-  res.json(result);
+  res.json({ ...result, ...(visualPlan ? { visualPlan } : {}) });
 }));
 
 // v1.123.0: ElevenLabs ist entfernt. Friday spricht nur noch mit der Apple-Stimme des Geräts.
