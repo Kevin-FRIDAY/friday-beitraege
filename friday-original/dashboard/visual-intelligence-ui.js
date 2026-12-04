@@ -374,7 +374,7 @@
     legende.className = "small-text";
     legende.textContent = "Merkmale im direkten Vergleich";
     panel.appendChild(legende);
-    const labels = { hauptstadt: "Hauptstadt", region: "Region", waehrung: "Währung", einwohner: "Einwohner", luft: "Luftqualität" };
+    const labels = { hauptstadt: "Hauptstadt", region: "Region", waehrung: "Währung", einwohner: "Einwohner", luft: "Luftqualität", lat: "Breitengrad", lon: "Längengrad" };
     const format = (value) => {
       if (value === null || value === undefined || value === "") return "Nicht verfügbar";
       if (typeof value === "number") return value.toLocaleString("de-DE");
