@@ -515,6 +515,37 @@ app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) 
     daten = { dienste, verbunden: result.verbunden || 0, gesamt: result.gesamt || dienste.length };
     for (const d of dienste) items.push({ typ: "dienststatus", titel: d.name, quelle: "FRIDAY Verbindungsstatus", url: "", beschreibung: d.text, abgerufenAm });
     status = "Verbindungsstatus gelesen; keine Geräte oder Apps gesteuert.";
+  } else if (profile === "ueberwachung") {
+    // Öffentliche Lagequellen, kein Zugriff auf private Kameras, Streams oder Personen.
+    const [ereignisse, beben, satelliten, infrastruktur] = await Promise.all([
+      getEonet().catch(() => null),
+      getQuakes().catch(() => null),
+      getSatellites().catch(() => null),
+      Promise.resolve().then(() => getInfra()).catch(() => null),
+    ]);
+    const listen = (value) => {
+      if (Array.isArray(value)) return value;
+      if (!value || typeof value !== "object") return [];
+      for (const key of ["events", "features", "results", "items", "satellites", "regionen", "routen", "hotspots"]) {
+        if (Array.isArray(value[key])) return value[key];
+      }
+      return [];
+    };
+    const eintrag = (item, quelle, typ) => {
+      const titel = String(item?.title || item?.name || item?.titleText || item?.properties?.title || item?.properties?.name || item?.id || quelle).slice(0, 240);
+      const rawUrl = item?.url || item?.link || item?.properties?.url || "";
+      let url = "";
+      try { const parsed = new URL(String(rawUrl)); if (["https:", "http:"].includes(parsed.protocol)) url = parsed.href; } catch { /* keine unsicheren Quelllinks übernehmen */ }
+      return { typ, titel, quelle, url, beschreibung: String(item?.description || item?.summary || item?.properties?.description || "Öffentlicher Datensatz; Details in der Originalquelle prüfen.").slice(0, 500), datum: item?.date || item?.updated || item?.properties?.date || null, abgerufenAm };
+    };
+    const eventListe = listen(ereignisse).slice(0, 15).map((x) => eintrag(x, "NASA EONET / öffentliches Ereignis", "lage-ereignis"));
+    const bebenListe = listen(beben).slice(0, 15).map((x) => eintrag(x, "Öffentliche Erdbebendaten", "lage-beben"));
+    const satListe = listen(satelliten).slice(0, 15).map((x) => eintrag(x, "FRIDAY Satelliten-Lagequelle", "lage-satellit"));
+    const infraListe = listen(infrastruktur).slice(0, 15).map((x) => eintrag(x, "Öffentliche Infrastrukturdaten", "lage-infrastruktur"));
+    items.push(...eventListe, ...bebenListe, ...satListe, ...infraListe);
+    daten = { anzahlen: { ereignisse: eventListe.length, beben: bebenListe.length, satelliten: satListe.length, infrastruktur: infraListe.length } };
+    const verfuegbar = [ereignisse, beben, satelliten, infrastruktur].filter((x) => x !== null).length;
+    status = verfuegbar ? `Öffentliche Lagequellen abgefragt (${verfuegbar}/4 verfügbar).` : "Öffentliche Lagequellen derzeit nicht erreichbar.";
   } else {
     return res.status(400).json({ erkannt: false, error: "Für dieses Themenprofil gibt es noch keinen Datenadapter." });
   }
