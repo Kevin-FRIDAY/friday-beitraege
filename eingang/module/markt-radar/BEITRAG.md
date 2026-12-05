@@ -93,3 +93,13 @@
 - Die Erkennung ist ein heuristischer Recherchefilter, kein validiertes Handelssignal und keine Kausalitätsanalyse. Unterschiedliche Handelszeiten, Datenintervalle, illiquide Märkte und Datenlücken können Treffer beeinflussen.
 - Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders oder automatischen Handelsaktionen.
 - Browser-/Laufzeittests der neuen Ausreißeranzeige stehen noch aus.
+
+## Ungewöhnliches Handelsvolumen mit Kurs- und Nachrichtenkontext (05.12.2026)
+
+- Die Marktansicht prüft Volumenmesspunkte gegen den Median der bis zu 20 vorherigen positiven Volumenwerte.
+- Ein Hinweis wird ab mindestens dem Dreifachen des Referenzmedians erzeugt; maximal fünf Spitzen werden nach Stärke sortiert angezeigt.
+- Die Anzeige ergänzt den Kurs im selben Intervall und datierte Schlagzeilen im bereits ausgewählten Nachrichten-Zeitfenster.
+- Nur positive, tatsächlich gelieferte Volumenwerte werden berücksichtigt. Quellen ohne Volumenangaben (insbesondere EZB-/Frankfurter-FX-Referenzkurse mit Volumen=0) werden ausdrücklich nicht als Volumensignal interpretiert.
+- Volumenspitzen sind ein Recherchehinweis, kein Kaufsignal. Volumenwerte können je nach Quelle/Instrument unterschiedliche Einheiten haben; kompakte Zahlen dienen nur der Lesbarkeit.
+- Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders und keine automatische Handelsaktion.
+- Laufzeit-/Browserprüfung der neuen Volumenansicht steht noch aus.
