@@ -115,7 +115,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
-import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erstelleTechnischePruefcheckliste } from "./visual-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erstelleTechnischePruefcheckliste, validiereDokumentText } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -248,15 +248,7 @@ function analysiereDokumentText(eingabe = {}) {
   const quelle = String(eingabe.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 100);
   const rawUrl = String(eingabe.url || "");
   const url = /^https:\/\/\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
-  if (Array.isArray(eingabe.seiten) && eingabe.seiten.length > 80) return { status: 413, body: { erkannt: false, error: "Maximal 80 Dokumentseiten pro Anfrage." } };
-  const seitenInput = Array.isArray(eingabe.seiten) ? eingabe.seiten : null;
-  const seiten = seitenInput
-    ? seitenInput.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "").slice(0, 5000) }))
-    : [{ seite: 1, text: String(eingabe.text || "").slice(0, 80000) }];
-  const gesamt = seiten.reduce((sum, p) => sum + p.text.length, 0);
-  if (!gesamt) return { status: 400, body: { erkannt: false, error: "Kein extrahierter Dokumenttext übergeben." } };
-  if (gesamt > 80000) return { status: 413, body: { erkannt: false, error: "Dokumenttext ist zu groß. Bitte in kleinere Abschnitte aufteilen (maximal 80.000 Zeichen)." } };
-  const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
+  const validierung = validiereDokumentText(eingabe);\n  if (validierung.status !== 200) return { status: validierung.status, body: { erkannt: false, error: validierung.error } };\n  const { seiten, gesamt } = validierung;\n  const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
   const kennwertGruppen = gruppiereTechnischeKennwerte(kennwerte);
   const auffaelligkeiten = pruefeTechnischeAuffaelligkeiten(kennwerte);
   const nichtErkannteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"].filter((feld) => !new Set(kennwerte.map((x) => x.feld)).has(feld));
