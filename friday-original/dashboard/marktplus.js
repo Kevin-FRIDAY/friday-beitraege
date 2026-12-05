@@ -299,6 +299,32 @@
       const ausreisserSchwelle = Math.max(mindestSchwelle, mitte + 3 * 1.4826 * mad);
       const auffaellig = renditen.filter((p) => Math.abs(p.prozent) >= ausreisserSchwelle)
         .sort((a, b) => Math.abs(b.prozent) - Math.abs(a.prozent)).slice(0, 5);
+      // Ungewöhnliches Handelsvolumen nur dort prüfen, wo die Quelle echte Volumenwerte liefert.
+      // Währungsreferenzkurse (z. B. Frankfurter/EZB) liefern Volumen=0 und werden ausgeschlossen.
+      const volumenPunkte = kurspunkte.filter((p) => Number.isFinite(p?.[5]) && p[5] > 0);
+      const volumenEreignisse = volumenPunkte.map((p) => {
+        const index = volumenPunkte.indexOf(p);
+        const historie = volumenPunkte.slice(Math.max(0, index - 20), index).map((x) => x[5]).filter((v) => v > 0);
+        if (historie.length < 8) return null;
+        const referenz = median(historie);
+        if (!(referenz > 0)) return null;
+        const faktor = p[5] / referenz;
+        if (faktor < 3) return null;
+        const vorher = kurspunkte.filter((x) => x[0] < p[0]).at(-1);
+        const kursAenderung = vorher && vorher[4] > 0 ? (p[4] / vorher[4] - 1) * 100 : null;
+        return { zeitpunkt: p[0], volumen: p[5], referenz, faktor, kursAenderung };
+      }).filter(Boolean).sort((a, b) => b.faktor - a.faktor).slice(0, 5);
+      const volumenFormat = (wert) => new Intl.NumberFormat("de-DE", { notation: "compact", maximumFractionDigits: 2 }).format(wert);
+      const volumenHtml = volumenEreignisse.map((ereignis) => {
+        const passende = newsEvents.filter((n) => Math.abs(n.zeitpunkt - ereignis.zeitpunkt) <= newsFensterMs);
+        const kursText = ereignis.kursAenderung == null ? "Kursänderung nicht verfügbar" : `Kurs im selben Intervall: ${ereignis.kursAenderung > 0 ? "+" : ""}${ereignis.kursAenderung.toFixed(2)} %`;
+        const nachrichtenHtml = passende.length ? passende.map((n) => {
+          const href = String(n.url || "").startsWith("https://") ? n.url : "";
+          const titel = esc(n.titel || "Ohne Überschrift");
+          return `<div class="mp-h"><small>${esc(datum(n.zeitpunkt, true))} · ${esc(n.quelle || "Quelle unbekannt")}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+        }).join("") : '<p class="mp-text">Keine datierte Nachricht im gewählten Zeitfenster gefunden.</p>';
+        return `<div class="mp-h"><small>${esc(datum(ereignis.zeitpunkt, true))} · UNGEWÖHNLICHES HANDELSVOLUMEN</small><b>${ereignis.faktor.toFixed(1)}× des vorherigen 20-Punkte-Medians</b><p class="mp-text">Volumen: ${volumenFormat(ereignis.volumen)} · Referenzmedian: ${volumenFormat(ereignis.referenz)} · ${kursText}</p><small>Nachrichten im Zeitfenster (±${newsFensterMs / 3600000} Stunden)</small>${nachrichtenHtml}</div>`;
+      }).join("");
       const newsFensterMs = ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum]
         ? ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum] * 60 * 60 * 1000
         : 24 * 60 * 60 * 1000;
@@ -326,6 +352,9 @@
         <h3>⚠️ AUFFÄLLIGE KURSMOVES & NACHRICHTENKONTEXT</h3>
         <p class="mp-text">Erkennung statistischer Ausreißer gegenüber den Bewegungen im geladenen Verlauf (robuste Median-/MAD-Schwelle, mit Mindestschwelle je Zeitraum). Zu jedem Treffer werden datierte Schlagzeilen im Zeitfenster angezeigt. Das ist ein Recherchehinweis, keine Erklärung oder Kausalitätsaussage.</p>
         ${auffaelligHtml || '<div class="mp-leer">Im geladenen Kursverlauf wurde keine Bewegung oberhalb der statistischen Schwelle erkannt.</div>'}
+        <h3>📊 UNGEWÖHNLICHES HANDELSVOLUMEN</h3>
+        <p class="mp-text">Vergleich mit dem Median der bis zu 20 vorherigen Volumen-Messpunkte. Angezeigt werden Messpunkte mit mindestens dem Dreifachen des Referenzmedians. Es werden nur Quellen mit tatsächlichen positiven Volumenwerten ausgewertet; FX-Referenzkurse ohne Volumendaten bleiben außen vor. Volumenspitzen sind allein kein Kaufsignal.</p>
+        ${volumenHtml || '<div class="mp-leer">Keine belastbare Volumenspitze erkannt oder die Kursquelle liefert keine Volumendaten.</div>'}
         <h3>⏱ KURS- & NACHRICHTEN-CHRONOLOGIE</h3>
         <p class="mp-text">Kursmesspunkte sind gleichmäßig aus dem aktuell geladenen Verlauf ausgewählt. Nachrichten erscheinen nur mit gültigem Veröffentlichungsdatum. Alle Einträge sind zeitlich sortiert; die Reihenfolge belegt keine Ursache-Wirkung-Beziehung.</p>
         ${chronikHtml || `<div class="mp-leer">Für diesen Zeitraum liegen keine datierten Kurs- oder Nachrichtenpunkte vor.</div>`}
