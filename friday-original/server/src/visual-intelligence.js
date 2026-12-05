@@ -116,19 +116,19 @@ export function extrahiereTechnischeKennwerte(text, optionen = {}) {
   const roh = String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 5000);
   if (!roh) return [];
   const definitionen = [
-    ["leistung", /(?:nennleistung|leistung|rated\s+power|power)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kW|W|PS|hp)\b/giu],
-    ["drehmoment", /(?:drehmoment|torque)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(Nm|N·m)\b/giu],
-    ["drehzahl", /(?:nenndrehzahl|drehzahl|rotational\s+speed|speed)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(rpm|1\/min|min-1)\b/giu],
-    ["gewicht", /(?:gewicht|masse|weight|mass)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kg|g|t)\b/giu],
-    ["laenge", /(?:länge|laenge|length)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
-    ["breite", /(?:breite|width)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
-    ["hoehe", /(?:höhe|hoehe|height)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
-    ["durchmesser", /(?:durchmesser|diameter)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
-    ["druck", /(?:druck|pressure)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(bar|MPa|kPa|Pa)\b/giu],
+    ["leistung", /(?:nennleistung|leistung|rated\s+power|power)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(kW|W|PS|hp)\b/giu],
+    ["drehmoment", /(?:drehmoment|torque)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(Nm|N·m)\b/giu],
+    ["drehzahl", /(?:nenndrehzahl|drehzahl|rotational\s+speed|speed)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(rpm|1\/min|min-1)\b/giu],
+    ["gewicht", /(?:gewicht|masse|weight|mass)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(kg|g|t)\b/giu],
+    ["laenge", /(?:länge|laenge|length)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["breite", /(?:breite|width)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["hoehe", /(?:höhe|hoehe|height)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["durchmesser", /(?:durchmesser|diameter)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/giu],
+    ["druck", /(?:druck|pressure)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(bar|MPa|kPa|Pa)\b/giu],
     ["temperatur", /(?:temperatur|temperature)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(°C|K)\b/giu],
-    ["wirkungsgrad", /(?:wirkungsgrad|efficiency)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%/giu],
-    ["spannung", /(?:nennspannung|spannung|voltage)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kV|V)\b/giu],
-    ["strom", /(?:nennstrom|strom|current)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(A)\b/giu],
+    ["wirkungsgrad", /(?:wirkungsgrad|efficiency)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(%)/giu],
+    ["spannung", /(?:nennspannung|spannung|voltage)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(kV|V)\b/giu],
+    ["strom", /(?:nennstrom|strom|current)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*(A)\b/giu],
   ];
   const treffer = [];
   for (const [feld, regex] of definitionen) {
