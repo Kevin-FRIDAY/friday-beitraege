@@ -587,6 +587,17 @@ export async function schnellscan(symbolListe = []) {
           begruendung: `Trend ${a.trend}; Monatsbewegung ${Number.isFinite(monatsbewegung) ? `${monatsbewegung > 0 ? "+" : ""}${monatsbewegung.toFixed(2)} %` : "nicht verfügbar"}; Schwankung ${volatilitaet}; Volumen ${volumenText}.`,
           hinweis: "Einordnung historischer Messwerte, kein Kauf-/Verkaufssignal und keine Prognose.",
         };
+        // Frühwarnstufe zählt nur bereits vorhandene, explizite Indikatorhinweise.
+        // Sie ist kein Risikoscore und verwendet keine zusätzliche, unvalidierte Schwelle.
+        const fruehwarnung = {
+          status: !datenqualitaet.vergleichbar ? "DATEN PRÜFEN"
+            : warnungen.length >= 2 ? "MEHRERE SIGNALE"
+              : warnungen.length === 1 ? "EINZELHINWEIS" : "KEINE AUFFÄLLIGKEIT ERKANNT",
+          signalAnzahl: warnungen.length,
+          indikatoren: [...warnungen],
+          abgerufenAm: new Date().toISOString(),
+          hinweis: "Zusammenfassung vorhandener Hinweise zu Volatilität, RSI, historischem Rückgang und Volumen. Keine Vorhersage, kein Handelssignal und keine Order.",
+        };
         const spark = verlaufsPunkte.slice(-40).map((p) => p[4]).filter(Number.isFinite);
         ergebnisse[i] = {
           ok: true, symbol, name: r.name, gruppe: r.gruppe, kurs: r.jetzt, waehrung: r.waehrung,
@@ -595,7 +606,7 @@ export async function schnellscan(symbolListe = []) {
           sma: a.sma, schwankungJahr: a.schwankung, maxRueckgang: a.maxRueckgang,
           hoch52: a.hoch52, tief52: a.tief52, lage52: a.lage52,
           score, scoreTeile: { trend: trendPunkte, rsiNeutralitaet: rsiPunkte, lage52: lagePunkte, monatsmomentum: momentum },
-          marktlage, datenqualitaet, spark, beobachtet: r.beobachtet,
+          marktlage, fruehwarnung, datenqualitaet, spark, beobachtet: r.beobachtet,
           hinweis: "Technischer Vergleichswert, kein Kaufsignal, keine Renditewahrscheinlichkeit und keine Anlageempfehlung.",
         };
       } catch (e) {
@@ -661,6 +672,12 @@ export async function schnellscan(symbolListe = []) {
     erfolgreich: ergebnisse.filter((x) => x?.ok).length,
     vergleichbar: gueltigeErgebnisse.length,
     mitHinweisen: ergebnisse.filter((x) => x?.ok && !x.datenqualitaet?.vergleichbar).length,
+    fruehwarnUebersicht: {
+      mehrereSignale: ergebnisse.filter((x) => x?.ok && x.datenqualitaet?.vergleichbar && x.fruehwarnung?.signalAnzahl >= 2).length,
+      einzelHinweis: ergebnisse.filter((x) => x?.ok && x.datenqualitaet?.vergleichbar && x.fruehwarnung?.signalAnzahl === 1).length,
+      datenPruefen: ergebnisse.filter((x) => x?.ok && !x.datenqualitaet?.vergleichbar).length,
+      hinweis: "Zählt vorhandene Indikatorhinweise je Markt; keine Risikowahrscheinlichkeit und kein Handelssignal.",
+    },
     scanMittelwert: mittelwert == null ? null : Math.round(mittelwert * 10) / 10,
     maerkte: ergebnisse,
     marktCluster,
