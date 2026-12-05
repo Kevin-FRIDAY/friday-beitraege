@@ -633,7 +633,7 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
     if (!Array.isArray(extraktion.seiten) || extraktion.seiten.length > 80) return res.json({ answer: "Der Mac-Extraktor hat ein ungültiges Seitenformat zurückgegeben.", actions: ["pdf_auswertung_fehler"], visualPlan });
     const seiten = extraktion.seiten.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "") }));
     const analyse = analysiereDokumentText({ dokument: String(extraktion.dokument || "Lokales PDF"), quelle: "Lokaler Mac-Extraktor (PDFKit/Vision OCR)", seiten });
-    if (analyse.status !== 200) return res.json({ answer: analyse.body.error || "Die Dokumentenanalyse konnte nicht abgeschlossen werden.", actions: ["pdf_auswertung_fehler"], visualPlan });
+    if (analyse.status !== 200) { const message = analyse.body.error || "Die Dokumentenanalyse konnte nicht abgeschlossen werden."; return res.status(analyse.status).json({ answer: message, error: message, actions: ["pdf_auswertung_fehler"], visualPlan }); }
     const pdfResult = { ...analyse.body, datei: extraktion.dokument, extraktion: { methode: "PDFKit/Vision lokal", seitenGeprueft: extraktion.seitenGeprueft, zeichenGeprueft: extraktion.zeichenGeprueft }, hinweis: analyse.body.hinweis + " OCR-Texte können Erkennungsfehler enthalten; bitte Werte an den Originalseiten kontrollieren." };
     return res.json({ answer: "Ich habe " + extraktion.dokument + " lokal auf deinem Mac ausgewertet. " + pdfResult.kennwerte.length + " beschriftete technische Kennwerte gefunden. Das Ergebnis wird im Werkstattbereich angezeigt; bitte gleiche OCR-Werte mit dem Original ab.", actions: ["pdf_lokal_ausgewertet"], pdfResult, visualPlan });
   }
