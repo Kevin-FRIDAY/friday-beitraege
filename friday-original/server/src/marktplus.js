@@ -23,6 +23,7 @@ export const plusFrei = () => IST_EVE || istFrei(FUNKTION_ID);
 const YAHOO = () => String(process.env.FRIDAY_MARKT_YAHOO || "https://query1.finance.yahoo.com").replace(/\/$/, "");
 const BINANCE = () => String(process.env.FRIDAY_MARKT_BINANCE || "https://api.binance.com").replace(/\/$/, "");
 const FRANKFURTER = () => String(process.env.FRIDAY_MARKT_FRANKFURTER || "https://api.frankfurter.dev").replace(/\/$/, "");
+const COINGECKO = () => "https://api.coingecko.com/api/v3";
 const UA = { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) F.R.Ai.D.A.Y", Accept: "application/json" };
 const WACHE_DATEI = path.join(DATA_DIR, "markt-wache.json");
 
@@ -88,17 +89,17 @@ export const KATALOG = [
   M("rohstoffe", "CC=F", "Kakao", ["kakao"]),
   M("rohstoffe", "SB=F", "Zucker", ["zucker"]),
   // Krypto
-  M("krypto", "BTC-USD", "Bitcoin", ["bitcoin", "btc"], { binance: "BTCUSDT" }),
-  M("krypto", "ETH-USD", "Ethereum", ["ethereum", "eth", "ether"], { binance: "ETHUSDT" }),
-  M("krypto", "SOL-USD", "Solana", ["solana", "sol"], { binance: "SOLUSDT" }),
-  M("krypto", "XRP-USD", "XRP", ["xrp", "ripple"], { binance: "XRPUSDT" }),
-  M("krypto", "BNB-USD", "BNB", ["bnb", "binance coin"], { binance: "BNBUSDT" }),
-  M("krypto", "ADA-USD", "Cardano", ["cardano", "ada"], { binance: "ADAUSDT" }),
-  M("krypto", "DOGE-USD", "Dogecoin", ["dogecoin", "doge"], { binance: "DOGEUSDT" }),
-  M("krypto", "DOT-USD", "Polkadot", ["polkadot"], { binance: "DOTUSDT" }),
-  M("krypto", "LTC-USD", "Litecoin", ["litecoin"], { binance: "LTCUSDT" }),
-  M("krypto", "LINK-USD", "Chainlink", ["chainlink"], { binance: "LINKUSDT" }),
-  M("krypto", "AVAX-USD", "Avalanche", ["avalanche"], { binance: "AVAXUSDT" }),
+  M("krypto", "BTC-USD", "Bitcoin", ["bitcoin", "btc"], { binance: "BTCUSDT", coingecko: "bitcoin" }),
+  M("krypto", "ETH-USD", "Ethereum", ["ethereum", "eth", "ether"], { binance: "ETHUSDT", coingecko: "ethereum" }),
+  M("krypto", "SOL-USD", "Solana", ["solana", "sol"], { binance: "SOLUSDT", coingecko: "solana" }),
+  M("krypto", "XRP-USD", "XRP", ["xrp", "ripple"], { binance: "XRPUSDT", coingecko: "ripple" }),
+  M("krypto", "BNB-USD", "BNB", ["bnb", "binance coin"], { binance: "BNBUSDT", coingecko: "binancecoin" }),
+  M("krypto", "ADA-USD", "Cardano", ["cardano", "ada"], { binance: "ADAUSDT", coingecko: "cardano" }),
+  M("krypto", "DOGE-USD", "Dogecoin", ["dogecoin", "doge"], { binance: "DOGEUSDT", coingecko: "dogecoin" }),
+  M("krypto", "DOT-USD", "Polkadot", ["polkadot"], { binance: "DOTUSDT", coingecko: "polkadot" }),
+  M("krypto", "LTC-USD", "Litecoin", ["litecoin"], { binance: "LTCUSDT", coingecko: "litecoin" }),
+  M("krypto", "LINK-USD", "Chainlink", ["chainlink"], { binance: "LINKUSDT", coingecko: "chainlink" }),
+  M("krypto", "AVAX-USD", "Avalanche", ["avalanche"], { binance: "AVAXUSDT", coingecko: "avalanche-2" }),
   // Devisen
   M("devisen", "EURUSD=X", "Euro → US-Dollar", ["euro dollar", "eur usd", "euro", "dollar"], { fx: ["EUR", "USD"] }),
   M("devisen", "EURGBP=X", "Euro → Pfund", ["pfund", "eur gbp"], { fx: ["EUR", "GBP"] }),
@@ -222,8 +223,8 @@ export const ZEITRAEUME = {
 const cache = new Map(); // `${symbol}|${zeitraum}` -> { at, data }
 const laeuft = new Map(); // gleiche Anfrage nicht doppelt schicken
 
-async function holeJson(url, ms = 15000) {
-  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) });
+async function holeJson(url, ms = 15000, extraHeaders = {}) {
+  const r = await fetch(url, { headers: { ...UA, ...extraHeaders }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -280,18 +281,70 @@ async function vonFrankfurter(eintrag, z) {
   return { quelle: "EZB (Frankfurter)", jetzt: punkte.at(-1)[4], vortag: z === "1T" ? punkte.at(-2)[4] : null, waehrung: nach, boerse: "EZB-Referenzkurs", name: null, zeit: punkte.at(-1)[0], punkte, nurTage: true };
 }
 
+// CoinGecko liefert einen USD-Aggregatkurs; nur bei explizit hinterlegter Coin-ID
+// und Yahoo-USD-Primärkurs vergleichen. Der kostenlose Demo-Zugang benötigt einen
+// persönlichen Schlüssel; ohne Schlüssel bleibt der Abgleich deaktiviert.
+async function vonCoinGecko(eintrag) {
+  const key = String(process.env.COINGECKO_API_KEY || "").trim();
+  if (!key || !eintrag?.coingecko) throw new Error("CoinGecko-Demo-Schlüssel nicht konfiguriert");
+  const url = new URL(COINGECKO() + "/simple/price");
+  url.searchParams.set("ids", eintrag.coingecko);
+  url.searchParams.set("vs_currencies", "usd");
+  url.searchParams.set("include_last_updated_at", "true");
+  const j = await holeJson(url.toString(), 12000, { "x-cg-demo-api-key": key });
+  const row = j?.[eintrag.coingecko];
+  const kurs = Number(row?.usd);
+  const zeit = Number(row?.last_updated_at) * 1000;
+  if (!Number.isFinite(kurs) || kurs <= 0 || !Number.isFinite(zeit) || zeit <= 0) {
+    throw new Error("CoinGecko lieferte keinen gültigen USD-Kurs mit Zeitstempel");
+  }
+  return { quelle: "CoinGecko", jetzt: kurs, waehrung: "USD", zeit };
+}
+
 // Nur echte, unabhängige und semantisch identische FX-Referenzen vergleichen.
 // Yahoo und EZB müssen dasselbe Basis-/Kurswährungspaar in derselben Richtung liefern.
 // Krypto wird bewusst ausgelassen: Binance-Katalogpaare lauten auf USDT, Yahoo hier auf USD.
 const crossCheckCache = new Map();
 async function pruefeUnabhaengigeQuelle(symbol, primaer) {
   const eintrag = eintragVon(symbol);
-  if (!eintrag?.fx || primaer?.quelle !== "Yahoo Finance" || primaer?.waehrung !== eintrag.fx[1]) {
-    return { verfuegbar: false, grund: "Kein freigegebenes, exakt vergleichbares Quellenpaar." };
-  }
   const key = symbol;
   const cached = crossCheckCache.get(key);
   if (cached && Date.now() - cached.at < 10 * 60e3) return cached.data;
+
+  if (eintrag?.coingecko && primaer?.quelle === "Yahoo Finance" && primaer?.waehrung === "USD") {
+    try {
+      const referenz = await vonCoinGecko(eintrag);
+      const yahooZeit = Number(primaer.zeit);
+      const cgZeit = Number(referenz.zeit);
+      const maxZeitAbstand = 10 * 60e3;
+      if (!Number.isFinite(primaer.jetzt) || primaer.jetzt <= 0 ||
+          !Number.isFinite(yahooZeit) || Math.abs(yahooZeit - cgZeit) > maxZeitAbstand ||
+          Date.now() - yahooZeit > maxZeitAbstand || Date.now() - cgZeit > maxZeitAbstand) {
+        return { verfuegbar: false, grund: "Yahoo- und CoinGecko-Kurse sind zeitlich nicht ausreichend synchron." };
+      }
+      const differenzProzent = Math.abs(primaer.jetzt - referenz.jetzt) /
+        ((primaer.jetzt + referenz.jetzt) / 2) * 100;
+      const data = {
+        verfuegbar: true, konsistent: differenzProzent <= 1.5,
+        differenzProzent, schwelleProzent: 1.5,
+        primaer: { quelle: primaer.quelle, kurs: primaer.jetzt, waehrung: "USD", zeit: new Date(yahooZeit).toISOString() },
+        referenz: { quelle: referenz.quelle, kurs: referenz.jetzt, waehrung: "USD", zeit: new Date(cgZeit).toISOString() },
+        attribution: "CoinGecko",
+      };
+      crossCheckCache.set(key, { at: Date.now(), data });
+      if (crossCheckCache.size > 100) crossCheckCache.delete(crossCheckCache.keys().next().value);
+      return data;
+    } catch (error) {
+      const data = { verfuegbar: false, grund: "CoinGecko-Abgleich nicht verfügbar: " + String(error?.message || error).slice(0, 120) };
+      crossCheckCache.set(key, { at: Date.now(), data });
+      if (crossCheckCache.size > 100) crossCheckCache.delete(crossCheckCache.keys().next().value);
+      return data;
+    }
+  }
+
+  if (!eintrag?.fx || primaer?.quelle !== "Yahoo Finance" || primaer?.waehrung !== eintrag.fx[1]) {
+    return { verfuegbar: false, grund: "Kein freigegebenes, exakt vergleichbares Quellenpaar." };
+  }
   try {
     const referenz = await vonFrankfurter(eintrag, "1M");
     const yahooZeit = Number(primaer.zeit);
