@@ -529,7 +529,37 @@ export async function schnellscan(symbolListe = []) {
         const lagePunkte = Number.isFinite(a.lage52) ? Math.max(0, Math.min(100, a.lage52)) : 50;
         const momentum = Number.isFinite(a.veraenderung?.["1M"]) ? Math.max(0, Math.min(100, 50 + a.veraenderung["1M"] * 2)) : 50;
         const score = Math.round(trendPunkte * 0.35 + rsiPunkte * 0.25 + lagePunkte * 0.15 + momentum * 0.25);
-        const spark = Array.isArray(r.verlauf?.punkte) ? r.verlauf.punkte.slice(-40).map((p) => p[4]).filter(Number.isFinite) : [];
+        const verlaufsPunkte = Array.isArray(r.verlauf?.punkte) ? r.verlauf.punkte : [];
+        const volumenHistorie = verlaufsPunkte.slice(0, -1).map((p) => p?.[5]).filter((v) => Number.isFinite(v) && v > 0).slice(-20);
+        const letzterVolumenPunkt = verlaufsPunkte.at(-1);
+        const sortVolumen = [...volumenHistorie].sort((x, y) => x - y);
+        const volumenMedian = sortVolumen.length
+          ? sortVolumen.length % 2 ? sortVolumen[Math.floor(sortVolumen.length / 2)] : (sortVolumen[sortVolumen.length / 2 - 1] + sortVolumen[sortVolumen.length / 2]) / 2
+          : null;
+        const volumenFaktor = volumenMedian > 0 && volumenHistorie.length >= 8 && Number.isFinite(letzterVolumenPunkt?.[5]) && letzterVolumenPunkt[5] > 0
+          ? letzterVolumenPunkt[5] / volumenMedian : null;
+        const monatsbewegung = a.veraenderung?.["1M"];
+        const richtung = a.trend === "aufwärts" && Number.isFinite(monatsbewegung) && monatsbewegung > 0.5 && score >= 60
+          ? "POSITIV"
+          : a.trend === "abwärts" && Number.isFinite(monatsbewegung) && monatsbewegung < -0.5 && score <= 40
+            ? "NEGATIV" : "GEMISCHT";
+        const volatilitaet = !Number.isFinite(a.schwankung) ? "nicht verfügbar"
+          : a.schwankung >= 50 ? "sehr hoch" : a.schwankung >= 25 ? "erhöht" : "normal";
+        const volumenText = volumenFaktor == null ? "keine belastbaren Volumendaten"
+          : volumenFaktor >= 3 ? `ungewöhnlich hoch (${volumenFaktor.toFixed(1)}× Median)` : "im üblichen Bereich";
+        const warnungen = [];
+        if (volatilitaet === "sehr hoch" || volatilitaet === "erhöht") warnungen.push("erhöhte Kursschwankung");
+        if (Number.isFinite(a.rsi) && (a.rsi >= 70 || a.rsi <= 30)) warnungen.push(a.rsi >= 70 ? "RSI im überkauften Bereich" : "RSI im überverkauften Bereich");
+        if (Number.isFinite(a.maxRueckgang) && a.maxRueckgang <= -20) warnungen.push("starker historischer Rückgang");
+        if (volumenFaktor != null && volumenFaktor >= 3) warnungen.push("ungewöhnliche Volumenspitze");
+        const marktlage = {
+          status: !datenqualitaet.vergleichbar ? "DATEN PRÜFEN" : richtung,
+          volatilitaet, volumenFaktor: volumenFaktor == null ? null : Math.round(volumenFaktor * 100) / 100,
+          volumenText, warnungen,
+          begruendung: `Trend ${a.trend}; Monatsbewegung ${Number.isFinite(monatsbewegung) ? `${monatsbewegung > 0 ? "+" : ""}${monatsbewegung.toFixed(2)} %` : "nicht verfügbar"}; Schwankung ${volatilitaet}; Volumen ${volumenText}.`,
+          hinweis: "Einordnung historischer Messwerte, kein Kauf-/Verkaufssignal und keine Prognose.",
+        };
+        const spark = verlaufsPunkte.slice(-40).map((p) => p[4]).filter(Number.isFinite);
         ergebnisse[i] = {
           ok: true, symbol, name: r.name, gruppe: r.gruppe, kurs: r.jetzt, waehrung: r.waehrung,
           quelle: r.quelle, datenzeit: r.verlauf?.zeit || null,
@@ -537,7 +567,7 @@ export async function schnellscan(symbolListe = []) {
           sma: a.sma, schwankungJahr: a.schwankung, maxRueckgang: a.maxRueckgang,
           hoch52: a.hoch52, tief52: a.tief52, lage52: a.lage52,
           score, scoreTeile: { trend: trendPunkte, rsiNeutralitaet: rsiPunkte, lage52: lagePunkte, monatsmomentum: momentum },
-          datenqualitaet, spark, beobachtet: r.beobachtet,
+          marktlage, datenqualitaet, spark, beobachtet: r.beobachtet,
           hinweis: "Technischer Vergleichswert, kein Kaufsignal, keine Renditewahrscheinlichkeit und keine Anlageempfehlung.",
         };
       } catch (e) {
