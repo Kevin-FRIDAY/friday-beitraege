@@ -124,3 +124,13 @@
 - Bestehende Preis-Marken, Tagesbewegungsschwellen, 52-Wochen-Hoch/-Tief, Intervallsteuerung und Benachrichtigungseinstellungen bleiben erhalten.
 - Die Frühwarnungen sind keine Vorhersage, keine Kauf-/Verkaufsempfehlung und lösen keine Order aus. Kurslücken, Datenintervalle und verzögerte Quellen können Warnungen beeinflussen.
 - Keine Änderung am Dashboard-Design. Laufzeit-, Benachrichtigungs- und Marktdatenprüfungen stehen noch aus.
+
+## Marktübergreifende Bewegungsbündel im Schnellscan (05.12.2026)
+
+- Der Schnellscan wertet die Tagesbewegung der erfolgreich geladenen und als vergleichbar eingestuften Märkte aus.
+- Märkte mit einer Tagesbewegung von mindestens +0,75 % bzw. höchstens −0,75 % werden als Aufwärts- bzw. Abwärtsbewegung gruppiert.
+- Eine Bündelung wird nur ausgewiesen, wenn mindestens zwei Märkte in dieselbe Richtung laufen und diese Gruppe größer ist als die Gegengruppe.
+- Die Oberfläche zeigt beide Gruppen samt Symbol und Tagesänderung. Die bisherige Einzelmarktanalyse bleibt bestehen.
+- Dies ist eine zeitgleiche Bewegungsübersicht, keine statistische Korrelationsanalyse: unterschiedliche Handelszeiten, Währungen, Quellen und Datenstände werden nicht normalisiert. Daraus werden keine Ursache, Abhängigkeit oder Prognose abgeleitet.
+- Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders oder automatische Handelsaktionen.
+- Laufzeit-/Browser- und Datenvalidierung stehen noch aus.
