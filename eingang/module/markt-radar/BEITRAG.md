@@ -208,3 +208,13 @@
 - Wenn die zweite Quelle ausfällt, die Daten zu alt sind oder kein exakt vergleichbares Paar existiert, wird kein Quellenfehler behauptet und die bestehende Einzelquellen-Datenprüfung bleibt maßgeblich.
 - Krypto wird derzeit bewusst nicht quellenübergreifend verglichen: Die vorhandenen Binance-Paare lauten auf USDT, während Yahoo-Kurse auf USD lauten. Ohne explizite Umrechnung und belastbare Zeitangleichung wäre ein direkter Vergleich irreführend.
 - Keine Orders, keine Kauf-/Verkaufsempfehlung und keine Änderung am Dashboard-Design. Provider-, Laufzeit- und Marktdatenprüfungen stehen noch aus.
+
+
+### Erweiterung: Krypto-Quellenabgleich (05.12.2026)
+
+- Für die elf explizit katalogisierten Krypto-Assets kann FRIDAY zusätzlich Yahoo-USD-Kurse mit dem USD-Aggregatkurs von CoinGecko vergleichen. CoinGecko-IDs sind je Asset fest hinterlegt; freie Texteingaben oder Tickersymbole werden nicht automatisch zu Coin-IDs umgedeutet.
+- Voraussetzung ist ein lokal gesetztes `COINGECKO_API_KEY` (CoinGecko Demo API). Ohne Schlüssel bleibt dieser Abgleich deaktiviert; die bestehende Datenqualitätsprüfung läuft weiter. Der Schlüssel darf nicht in GitHub oder in die Beitragsdateien gelangen.
+- Verglichen wird nur bei gleicher USD-Kurswährung und Zeitstempeln, die höchstens zehn Minuten auseinanderliegen und beide höchstens zehn Minuten alt sind. Abweichungen über 2,0 % erzeugen einen deduplizierten P1-Hinweis mit beiden Kursen und Zeitstempeln. Die Kurs-/Preisalarme dieses Prüfzyklus werden dann ausgesetzt.
+- CoinGecko-Quelle wird in der Meldung mit „Powered by CoinGecko“ kenntlich gemacht. Der Demo-Plan ist kostenlos, aber laut Anbieter nicht für kommerzielle Nutzung lizenziert; er ist daher nur für private Tests/Entwicklung geeignet. Vor einer öffentlichen oder kommerziellen Bereitstellung ist eine passende Lizenz erforderlich.
+- Binance-USDT wird weiterhin nicht direkt mit USD-Kursen verglichen. Aktien, Indizes und Rohstoffe bleiben ohne unabhängige, verlässlich zugängliche und semantisch identische Zweitquelle ausdrücklich ungeprüft. Stooq wird vorerst nicht angebunden, weil die aktuelle Abrufbarkeit/automatisierte Nutzung nicht ausreichend verlässlich belegt ist.
+- Keine Orders, keine Kauf-/Verkaufsempfehlung und keine Designänderung. Provider-, Lizenz-, Laufzeit- und Marktdatenprüfungen stehen noch aus.
