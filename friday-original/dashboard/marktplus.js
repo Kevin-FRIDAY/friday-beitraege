@@ -624,12 +624,35 @@
          try {
            const nr = await json("/api/marktplus/ereignis-nachrichten", { symbole: gute.map((m) => m.symbol).slice(0, 7) });
            const meldungen = (nr.meldungen || []).slice(0, 12);
+           // Gemeinsame Ereigniskette: Kursdatenzeitpunkte und Veröffentlichungszeiten
+           // werden chronologisch sortiert; die Kurszeit ist kein sicherer Ereignisbeginn.
+           const kursEreignisse = gute.filter((m) => Number.isFinite(Number(m.datenzeit)) && Number.isFinite(m.veraenderung?.["1T"]))
+             .map((m) => ({
+               zeitpunkt: Number(m.datenzeit), typ: "kurs",
+               markt: m.name || m.symbol, symbol: m.symbol, quelle: m.quelle || "Kursquelle",
+               text: `Letzter erfasster Kurs ${fmt(m.kurs)} ${m.waehrung || ""} · Tagesveränderung ${pz(m.veraenderung["1T"])}`,
+             }));
+           const newsEreignisse = meldungen.filter((m) => Number.isFinite(Date.parse(m.datum || "")))
+             .map((m) => ({
+               zeitpunkt: Date.parse(m.datum), typ: "nachricht",
+               markt: m.markt || m.symbol || "Marktbezug", quelle: m.quelle || "Nachrichtenquelle",
+               text: m.titel || "Ohne Überschrift", url: m.url, stale: Boolean(m.stale),
+             }));
+           const ereigniskette = [...kursEreignisse, ...newsEreignisse]
+             .sort((a, b) => a.zeitpunkt - b.zeitpunkt).slice(-24);
+           const ereignisketteHtml = ereigniskette.map((e) => {
+             const zeit = datum(e.zeitpunkt, true);
+             const inhalt = e.url && /^https:\/\//i.test(e.url)
+               ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.text)}</a>`
+               : esc(e.text);
+             return `<div class="mp-h"><small>${e.typ === "kurs" ? "📈 KURSDATEN" : "📰 NACHRICHT"} · ${esc(e.markt)} · ${esc(e.quelle)} · ${esc(zeit)}${e.stale ? " · Cache" : ""}</small>${inhalt}</div>`;
+           }).join("");
            const newsHtml = meldungen.map((m) => {
              const zeit = m.datum ? datum(m.datum, true) : "Datum nicht angegeben";
              return `<small><b>${esc(m.markt || m.symbol)} · ${esc(m.quelle || "Quelle")}</b> · ${esc(zeit)} · ${m.stale ? "Cache" : "abgerufen"}</small><a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.titel)}</a>`;
            }).join("");
            newsPanel.className = "mp-status";
-           newsPanel.innerHTML = `<b>📰 EREIGNIS- UND NACHRICHTENABGLEICH</b><small>${meldungen.length} eindeutige Schlagzeilen · ${esc(nr.zeitraum || "Zeitraum nicht angegeben")} · Quelle: ${esc(nr.quelle || "nicht angegeben")}</small>${newsHtml || "<small>Keine passenden Schlagzeilen gefunden. Das ist kein Beleg dafür, dass es keine Ereignisse gab.</small>"}<small>${esc(nr.hinweis || "Suchbezug ist kein Kausalitätsnachweis.")}</small><small>Abruf: ${datum(nr.abgerufenAm, true)}</small>`;
+           newsPanel.innerHTML = `<b>📰 EREIGNIS- UND NACHRICHTENABGLEICH</b><small>${meldungen.length} eindeutige Schlagzeilen · ${esc(nr.zeitraum || "Zeitraum nicht angegeben")} · Quelle: ${esc(nr.quelle || "nicht angegeben")}</small><b>⏱ CHRONOLOGISCHE EREIGNISKETTE · ${ereigniskette.length} EINTRÄGE</b><small>Kurszeit = Zeitstempel des letzten erfassten Kursdatensatzes; Nachrichtenzeit = Veröffentlichungsdatum. Unterschiedliche Märkte/Zeitzonen und Aktualisierungsintervalle sind nicht vereinheitlicht.</small>${ereignisketteHtml || "<small>Keine ausreichend datierten Kurs- oder Nachrichtenereignisse verfügbar.</small>"}<b>🗞 GEFUNDENE SCHLAGZEILEN</b>${newsHtml || "<small>Keine passenden Schlagzeilen gefunden. Das ist kein Beleg dafür, dass es keine Ereignisse gab.</small>"}<small>${esc(nr.hinweis || "Suchbezug ist kein Kausalitätsnachweis.")}</small><small>Abruf: ${datum(nr.abgerufenAm, true)}</small>`;
          } catch (newsError) {
            newsPanel.className = "mp-status";
            newsPanel.textContent = `Nachrichtenabgleich nicht verfügbar: ${newsError.message}`;
