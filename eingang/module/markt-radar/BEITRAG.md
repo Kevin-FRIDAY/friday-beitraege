@@ -143,3 +143,12 @@
 - Die Einordnung ist ein Ereignis- bzw. Gleichzeitigkeitshinweis, keine Korrelationsanalyse und keine Erklärung. Handelszeiten, Währungen, Quellen und Datenstände werden nicht normalisiert.
 - Es werden keine makroökonomischen Ursachen geraten. Nachrichten müssen separat geprüft werden; zeitliche Nähe belegt keine Ursache.
 - Keine Orders, keine Prognose, keine Design-/CSS-Änderung. Laufzeit- und Browserprüfung stehen aus.
+
+## Nachrichtenabgleich über mehrere Märkte (05.12.2026)
+
+- Neuer geschützter Endpunkt `POST /api/marktplus/ereignis-nachrichten` nimmt bis zu sieben gültige Marktsymbole an und fragt pro Markt öffentliche Schlagzeilen der letzten sieben Tage ab.
+- Die Antwort enthält die Marktzuordnung, Titel, Quelle, Veröffentlichungsdatum, HTTPS-URL, Abrufzeit und einen Hinweis, wenn Daten aus einem Cache stammen.
+- Doppelte URLs werden entfernt; die Gesamtliste wird nach Veröffentlichungsdatum sortiert und auf 20 Meldungen begrenzt.
+- Der Schnellscan lädt nach der Kursauswertung passende Schlagzeilen für die erfolgreich geladenen Märkte nach und zeigt bis zu zwölf davon direkt im Scan-Ergebnis.
+- Suchbezug dient nur der Zuordnung zu einem Markt/Unternehmen. Zeitliche Nähe oder thematische Ähnlichkeit beweist keine Ursache der Kursbewegung. Es gibt keine automatische Makro-Ursachenbehauptung.
+- Keine Orders, keine Prognose aus Schlagzeilen, keine Design-/CSS-Änderung. Netz-, Laufzeit- und Browserprüfung stehen aus.
