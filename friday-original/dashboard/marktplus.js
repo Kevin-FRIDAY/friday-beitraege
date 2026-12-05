@@ -196,6 +196,7 @@
   // ---------- Markt laden ----------
   async function lade(sym = symbol, { prognose = prognoseTage } = {}) {
     symbol = sym;
+    newsEvents = [];
     prognoseTage = prognose;
     wurzel.querySelectorAll(".mp-zeile").forEach((z) => z.classList.toggle("on", z.dataset.symbol === sym));
     const st = $("#mp-status");
@@ -258,9 +259,11 @@
       newsEvents = meldungen.map((n) => ({ ...n, zeitpunkt: n.datum ? Date.parse(n.datum) : NaN })).filter((n) => Number.isFinite(n.zeitpunkt)).slice(0, 8);
       zeichneChart();
       const links = meldungen.map((n) => {
+        const nummer = newsEvents.findIndex((e) => e.url === n.url);
+        const marker = nummer >= 0 ? `${nummer + 1} · ` : "";
         const href = /^https:\\/\\//i.test(n.url || "") ? n.url : "";
         const titel = esc(n.titel || "Ohne Überschrift");
-        const meta = [n.quelle || r.quelle || "Quelle unbekannt", n.datum ? datum(n.datum, true) : "Datum nicht angegeben"].map(esc).join(" · ");
+        const meta = [marker + (n.quelle || r.quelle || "Quelle unbekannt"), n.datum ? datum(n.datum, true) : "Datum nicht angegeben"].map(esc).join(" · ");
         return `<div class="mp-h"><small>${meta}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
       }).join("");
       const status = r.stale ? " · zwischengespeichert, möglicherweise veraltet" : "";
