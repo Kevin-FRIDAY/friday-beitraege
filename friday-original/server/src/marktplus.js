@@ -579,6 +579,24 @@ export async function schnellscan(symbolListe = []) {
   const mittelwert = gueltigeErgebnisse.length
     ? gueltigeErgebnisse.reduce((summe, x) => summe + x.score, 0) / gueltigeErgebnisse.length
     : null;
+  // Gleichgerichtete Tagesbewegungen im aktuellen Scan erkennen (keine Korrelations-/Kausalitätsbehauptung).
+  const bewegteMaerkte = gueltigeErgebnisse.filter((x) => Number.isFinite(x.veraenderung?.["1T"]) && Math.abs(x.veraenderung["1T"]) >= 0.75);
+  const aufwaerts = bewegteMaerkte.filter((x) => x.veraenderung["1T"] > 0);
+  const abwaerts = bewegteMaerkte.filter((x) => x.veraenderung["1T"] < 0);
+  const dominante = aufwaerts.length >= 2 && aufwaerts.length > abwaerts.length ? "AUFWÄRTS-BÜNDELUNG"
+    : abwaerts.length >= 2 && abwaerts.length > aufwaerts.length ? "ABWÄRTS-BÜNDELUNG" : "KEINE KLARE BÜNDELUNG";
+  const marktCluster = {
+    status: dominante,
+    aufwaerts: aufwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"] })),
+    abwaerts: abwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"] })),
+    schwelleProzent: 0.75,
+    anzahlGeprueft: gueltigeErgebnisse.length,
+    hinweis: "Bündelung bedeutet nur, dass mehrere Märkte im selben Scan gleichgerichtete Tagesbewegungen von mindestens 0,75 % zeigen. Unterschiedliche Handelszeiten, Währungen und Datenstände werden nicht statistisch bereinigt; keine Korrelation, Ursache oder Prognose abgeleitet.",
+  };
+  for (const x of ergebnisse.filter((e) => e?.ok)) {
+    const richtung = x.veraenderung?.["1T"] > 0 ? "aufwaerts" : x.veraenderung?.["1T"] < 0 ? "abwaerts" : null;
+    x.marktCluster = { status: marktCluster.status, richtung, aufwaertsAnzahl: aufwaerts.length, abwaertsAnzahl: abwaerts.length };
+  }
   const rangfolge = [...gueltigeErgebnisse].sort((a, b) => b.score - a.score);
   rangfolge.forEach((eintrag, index) => {
     eintrag.rang = index + 1;
@@ -591,6 +609,7 @@ export async function schnellscan(symbolListe = []) {
     mitHinweisen: ergebnisse.filter((x) => x?.ok && !x.datenqualitaet?.vergleichbar).length,
     scanMittelwert: mittelwert == null ? null : Math.round(mittelwert * 10) / 10,
     maerkte: ergebnisse,
+    marktCluster,
     sortierung: "score-absteigend",
     hinweis: "Der Score gewichtet Trend, RSI-Neutralität, 52-Wochen-Lage und Monatsmomentum. Rang und Abstand beziehen sich nur auf die erfolgreich geladenen Märkte dieses Scans. Keine Prognose und kein Handelssignal.",
   };
