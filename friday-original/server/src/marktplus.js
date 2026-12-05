@@ -112,6 +112,66 @@ export const KATALOG = [
   M("devisen", "DX-Y.NYB", "Dollar-Index", ["dollar index", "dollarindex", "dxy"]),
 ];
 export const GRUPPEN = { indizes: "Indizes", aktien: "Aktien", rohstoffe: "Rohstoffe", krypto: "Krypto", devisen: "Devisen" };
+
+// ---------- Nachrichten- und Ereigniskontext (read-only) ----------
+// Suchtreffer liefern Kontext, aber keinen Beweis für eine Kursursache.
+const newsContextCache = new Map();
+const xmlText = (value) => String(value || "")
+  .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
+
+function parseMarktRss(xml) {
+  const items = [];
+  for (const match of String(xml || "").matchAll(/<item>([\\s\\S]*?)<\\/item>/g)) {
+    const field = (tag) => xmlText(match[1].match(new RegExp(`<${tag}[^>]*>([\\\\s\\\\S]*?)</${tag}>`, "i"))?.[1] || "");
+    const title = field("title");
+    const link = field("link");
+    const dateRaw = field("pubDate");
+    const date = Number.isNaN(Date.parse(dateRaw)) ? null : new Date(dateRaw).toISOString();
+    if (!title || !/^https:\\/\\//i.test(link)) continue;
+    const source = field("source");
+    items.push({ titel: source && title.endsWith(` - ${source}`) ? title.slice(0, -source.length - 3) : title, quelle: source || "Google News RSS", url: link, datum: date });
+  }
+  return items;
+}
+
+/** Öffentliche Schlagzeilen zu einem Markt; Relevanz ist Suchbezug, keine Kausalitätsaussage. */
+export async function marktNachrichten(symbol, { limit = 8 } = {}) {
+  const s = String(symbol || "").trim().toUpperCase();
+  if (!gueltig(s)) return { ok: false, error: "Ungültiges Marktkürzel." };
+  const entry = eintragVon(s);
+  const query = entry?.name || s;
+  const cacheKey = s;
+  const cached = newsContextCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < 10 * 60e3) return cached.data;
+  const url = `${process.env.FRIDAY_TEST_NEWS || "https://news.google.com"}/rss/search?q=${encodeURIComponent(`"${query}" when:7d`)}&hl=de&gl=DE&ceid=DE:de`;
+  try {
+    const response = await fetch(url, { headers: UA, signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error(`Nachrichtenquelle antwortet mit HTTP ${response.status}`);
+    const roh = parseMarktRss(await response.text());
+    const seen = new Set();
+    const items = roh.filter((item) => {
+      const key = item.url || item.titel;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, Math.max(1, Math.min(15, Number(limit) || 8)));
+    const data = {
+      ok: true, symbol: s, markt: query, quelle: "Google News RSS",
+      abgerufenAm: new Date().toISOString(), zeitraum: "letzte 7 Tage",
+      anzahl: items.length, meldungen: items,
+      hinweis: "Automatisch gefundene Suchtreffer zum Markt. Eine zeitliche Nähe oder thematische Übereinstimmung beweist keine Ursache für Kursbewegungen. Schlagzeilen und Quellen vor einer Bewertung öffnen.",
+    };
+    newsContextCache.set(cacheKey, { at: Date.now(), data });
+    if (newsContextCache.size > 200) newsContextCache.delete(newsContextCache.keys().next().value);
+    return data;
+  } catch (error) {
+    if (cached) return { ...cached.data, stale: true, fehler: String(error?.message || error).slice(0, 160), abgerufenAm: new Date(cached.at).toISOString() };
+    return { ok: false, symbol: s, markt: query, quelle: "Google News RSS", abgerufenAm: new Date().toISOString(), meldungen: [], error: String(error?.message || error).slice(0, 160) };
+  }
+}
+
 const KRYPTO = (s) => /-USD$|-EUR$/.test(s) && !/=X$/.test(s);
 
 export function eintragVon(symbol) {
@@ -784,7 +844,7 @@ export async function werkzeug(input = {}) {
 // ---------- Routen ----------
 export function marktplusRouten(app, asyncRoute) {
   const gesperrt = (res) => res.status(403).json({ ok: false, error: "Markt-Radar Plus ist noch im Test – in Eve ausprobieren und dort freigeben." });
-  app.post("/api/marktplus/schnellscan", asyncRoute(async (req, res) => {
+  app.get("/api/marktplus/nachrichten", asyncRoute(async (req, res) => {\n    if (!plusFrei()) return gesperrt(res);\n    const result = await marktNachrichten(String(req.query.symbol || ""), { limit: req.query.limit });\n    res.status(result.ok ? 200 : 502).json(result);\n  }));\n  app.post("/api/marktplus/schnellscan", asyncRoute(async (req, res) => {
     if (!plusFrei()) return gesperrt(res);
     const result = await schnellscan(req.body?.symbole);
     res.status(result.ok ? 200 : 400).json(result);
