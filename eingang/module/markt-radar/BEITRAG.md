@@ -83,3 +83,13 @@
 - Kursmesspunkte zeigen Kursquelle und Währung; Nachrichten zeigen Veröffentlichungszeit, Quelle und – sofern vorhanden – den sicheren HTTPS-Artikel-Link.
 - Die Darstellung kennzeichnet beide Eintragstypen getrennt und weist ausdrücklich darauf hin, dass zeitliche Reihenfolge keine Ursache-Wirkung-Beziehung belegt.
 - Es wurden keine CSS-Regeln, Farben, Menüs oder Layoutbereiche geändert. Die bestehende Ereignisansicht wurde funktional ergänzt.
+
+## Auffällige Kursbewegungen mit Nachrichten-Zeitfenstern (05.12.2026)
+
+- Die Marktansicht prüft aufeinanderfolgende echte Schlusskursmesspunkte des ausgewählten Zeitraums auf ungewöhnlich große prozentuale Bewegungen.
+- Die statistische Schwelle nutzt Median und MAD der absoluten Intervallrenditen sowie eine offengelegte Mindestschwelle je ausgewähltem Zeitraum. Die größten fünf Treffer werden angezeigt.
+- Zu jedem Treffer werden öffentliche Schlagzeilen innerhalb eines Zeitfensters eingeblendet: ±2 Stunden (1T), ±6 Stunden (1W), ±12 Stunden (1M), sonst ±24 Stunden.
+- Wenn keine passende datierte Meldung vorliegt, wird das ausdrücklich angezeigt. Es werden weder Kursdaten noch Ereignisse ergänzt oder geschätzt.
+- Die Erkennung ist ein heuristischer Recherchefilter, kein validiertes Handelssignal und keine Kausalitätsanalyse. Unterschiedliche Handelszeiten, Datenintervalle, illiquide Märkte und Datenlücken können Treffer beeinflussen.
+- Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders oder automatischen Handelsaktionen.
+- Browser-/Laufzeittests der neuen Ausreißeranzeige stehen noch aus.
