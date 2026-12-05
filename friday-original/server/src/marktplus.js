@@ -721,6 +721,31 @@ async function pruefeEinen(w) {
       const hoch = Math.max(...frueher.map((p) => p[2])), tief = Math.min(...frueher.map((p) => p[3]));
       if (kurs > hoch && z.hochTag !== tagHeute()) { z.hochTag = tagHeute(); melde("hoch52", `${w.name} erreicht ein neues 52-Wochen-Hoch: ${zahl(kurs)}.`); }
       if (kurs < tief && z.tiefTag !== tagHeute()) { z.tiefTag = tagHeute(); melde("tief52", `${w.name} fällt auf ein neues 52-Wochen-Tief: ${zahl(kurs)}.`); }
+      // Frühwarnung: ungewöhnlich starke letzte Tagesbewegung relativ zu 20 vorherigen Tagesbewegungen.
+      const tagesPunkte = jahr.punkte.filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[4]) && p[4] > 0);
+      if (tagesPunkte.length >= 22) {
+        const renditen = tagesPunkte.slice(1).map((p, i) => (p[4] / tagesPunkte[i][4] - 1) * 100);
+        const letzte = renditen.at(-1);
+        const basis = renditen.slice(-21, -1).map(Math.abs).sort((a, b) => a - b);
+        const mitte = basis.length % 2 ? basis[Math.floor(basis.length / 2)] : (basis[basis.length / 2 - 1] + basis[basis.length / 2]) / 2;
+        const schwelle = Math.max(2, mitte * 3);
+        const richtung = letzte >= 0 ? "auf" : "ab";
+        const schluessel = tagHeute() + "|" + richtung;
+        if (Number.isFinite(letzte) && Math.abs(letzte) >= schwelle && z.kursausbruchTag !== schluessel) {
+          z.kursausbruchTag = schluessel;
+          melde("fruehwarnung_kurs", w.name + " zeigt eine ungewöhnlich starke Tagesbewegung von " + (letzte > 0 ? "+" : "") + letzte.toFixed(2) + " % (Vergleichsschwelle " + schwelle.toFixed(2) + " %). Bitte Quelle und Nachrichten prüfen.");
+        }
+      }
+      // RSI-Extrembereiche sind ein Prüfhinweis, keine automatische Handlungsanweisung.
+      const rsiAktuell = analysiere({ punkte: jahr.punkte, symbol: w.symbol, name: w.name, waehrung: jahr.waehrung || "" }).rsi;
+      if (Number.isFinite(rsiAktuell)) {
+        const zone = rsiAktuell >= 75 ? "hoch" : rsiAktuell <= 25 ? "niedrig" : null;
+        const schluessel = zone ? tagHeute() + "|" + zone : null;
+        if (zone && z.rsiWarnungTag !== schluessel) {
+          z.rsiWarnungTag = schluessel;
+          melde("fruehwarnung_rsi", w.name + " RSI liegt bei " + Math.round(rsiAktuell) + " (" + (zone === "hoch" ? "stark überkauft" : "stark überverkauft") + "). Das ist ein Risikohinweis, kein Handelssignal.");
+        }
+      }
     }
   }
   z.kurs = kurs; z.veraenderung = chg; z.geprueft = new Date().toISOString(); delete z.fehler;
