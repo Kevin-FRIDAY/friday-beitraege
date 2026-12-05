@@ -281,7 +281,7 @@
         if (eintrag.art === "kurs") {
           return `<div class="mp-h"><small>${esc(datum(eintrag.zeitpunkt, true))} · KURSMESSPUNKT · ${esc(daten?.quelle || "Kursquelle")}</small><b>${esc(fmt(eintrag.preis))} ${esc(daten?.waehrung || "")}</b></div>`;
         }
-        const href = /^https:\\/\\//i.test(eintrag.url || "") ? eintrag.url : "";
+        const href = String(eintrag.url || "").startsWith("https://") ? eintrag.url : "";
         const titel = esc(eintrag.titel || "Ohne Überschrift");
         return `<div class="mp-h"><small>${esc(datum(eintrag.zeitpunkt, true))} · NACHRICHT ${eintrag.nummer} · ${esc(eintrag.quelle || r.quelle || "Quelle unbekannt")}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
       }).join("");
