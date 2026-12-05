@@ -508,7 +508,8 @@ function pruefeMarktdaten(r, symbol, jetzt = Date.now()) {
     && (p[2] < Math.max(p[1], p[3], p[4]) || p[3] > Math.min(p[1], p[2], p[4])))) {
     flags.push("Widersprüchliche OHLC-Kurswerte (Hoch/Tief passen nicht zu Open/Close)"); blockiert = true;
   }
-  if (punkte.length > 1 && punkte.some((p, i) => i > 0 && p[0] <= punkte[i - 1][0])) {
+  if (punkte.length > 1 && punkte.some((p, i) => i > 0 && Array.isArray(p) && Array.isArray(punkte[i - 1])
+    && Number.isFinite(p[0]) && Number.isFinite(punkte[i - 1][0]) && p[0] <= punkte[i - 1][0])) {
     flags.push("Zeitstempel sind nicht streng aufsteigend"); blockiert = true;
   }
   if (r.verlauf?.veraltet) { flags.push("Quelle lieferte zwischengespeicherte Ersatzdaten"); blockiert = true; }
