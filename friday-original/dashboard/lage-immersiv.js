@@ -1,11 +1,12 @@
-// F.R.Ai.D.A.Y Weltgeschehen: Immersive Ansicht (eine Szene statt einzelner Felder).
-// Der Globus bleibt in der Mitte (wie in der Überwachung gewohnt) und fliegt nacheinander
-// zu den Ländern mit aktuellen Meldungen. Die Infos leben als Karten UM und ÜBER dem Globus:
-// eine Schlagzeile mit ihren Bildern/Videos, dann überlappt die nächste Karte die alte,
-// die alte blendet aus und die neue bleibt. Pausiert bei Mausberührung, Tab-Wechsel und
-// auf Knopfdruck (‹ zurück · Pause/Play · › weiter · ✕ beenden, Esc = beenden,
-// Pfeiltasten = blättern, Leertaste = Pause). Keine neuen Datenquellen, nur die
-// vorhandenen Lagezentrum-Endpunkte.
+// F.R.Ai.D.A.Y Weltgeschehen: Schwebende Meldungen um den Globus (v1 – "eine Szene statt einzelner Felder").
+// Öffnet man das Weltgeschehen, füllt der vorhandene 3D-Globus automatisch die ganze Seite und
+// fliegt nacheinander zu den Ländern mit aktuellen Meldungen. Die Nachrichten schweben als Karten
+// UM und ÜBER dem Globus: eine Schlagzeile mit ihren Bildern/Videos, dann überlappt die nächste
+// Karte die alte, die alte blendet aus und die neue bleibt. Keine neuen Felder, kein Zusatz-Knopf.
+// Pausiert automatisch, sobald ein Land gewählt wird (dann erscheint wie bisher die Detailansicht)
+// und läuft weiter, wenn es zurück zur Welt geht. Bei Mausberührung auf Karten/Land-Tafel und
+// Tab-Wechsel pausiert die Runde ebenfalls. Steuerung: Pfeiltasten = blättern, Leertaste = Pause,
+// Esc = Runde beenden. Keine neuen Datenquellen, nur die vorhandenen Lagezentrum-Endpunkte.
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -26,11 +27,16 @@
   let root = null, landEl = null, posEl = null, buehne = null, fort = null;
   const cache = new Map();
 
+  const lageEl = $("lage");
+  const buhneEl = () => lageEl?.querySelector(".lage-body");
+  const seiteOffen = () => Boolean(buhneEl()?.classList.contains("open"));
+  const lageOffen = () => Boolean(lageEl && !lageEl.classList.contains("hidden"));
+
   function baue() {
     if (root) return;
     root = document.createElement("div");
     root.id = "lage-immersiv";
-    root.setAttribute("aria-label", "Immersive Weltgeschehen-Ansicht");
+    root.setAttribute("aria-label", "Schwebende Weltmeldungen");
     root.innerHTML = `
       <div class="li-land"><span class="li-land-name">Welt</span><span class="li-land-pos"></span></div>
       <div class="li-buehne" aria-live="polite"></div>
@@ -38,7 +44,7 @@
         <button type="button" class="li-btn" data-li="zurueck" title="Zurück (Pfeil links)">‹</button>
         <button type="button" class="li-btn" data-li="pause" title="Pause (Leertaste)">⏸</button>
         <button type="button" class="li-btn" data-li="weiter" title="Weiter (Pfeil rechts)">›</button>
-        <button type="button" class="li-btn" data-li="aus" title="Beenden (Esc)">✕</button>
+        <button type="button" class="li-btn" data-li="aus" title="Runde beenden (Esc)">✕</button>
       </div>`;
     buehne = root.querySelector(".li-buehne");
     landEl = root.querySelector(".li-land-name");
@@ -54,7 +60,7 @@
     });
     root.querySelector(".li-land").addEventListener("pointerenter", () => setzePause(true));
     buehne.addEventListener("pointerenter", () => setzePause(true));
-    document.querySelector("#lage .lage-map-wrap")?.append(root);
+    lageEl?.querySelector(".lage-map-wrap")?.append(root);
   }
 
   function setzePause(v) {
@@ -156,7 +162,7 @@
   }
 
   async function besuche(nr, i, startSz, fliege = true) {
-    if (!an || nr !== lauf || !stationen.length) return;
+    if (!an || nr !== lauf || !stationen.length || !lageOffen()) return;
     si = ((i % stationen.length) + stationen.length) % stationen.length;
     sz = Math.max(0, Number(startSz) || 0);
     const c = stationen[si];
@@ -165,13 +171,13 @@
       window.FridayGlobus?.zu?.(c.lon, c.lat, 3.1);
       if (!(await wartePausierbar(FLUG_MS, nr))) return;
     }
-    if (!an || nr !== lauf) return;
+    if (!an || nr !== lauf || !lageOffen()) return;
     const d = await detailsFuer(c);
-    if (!an || nr !== lauf) return;
+    if (!an || nr !== lauf || !lageOffen()) return;
     szenen = szenenFuer(c, d);
     if (sz >= szenen.length) sz = 0;
     for (; sz < szenen.length; sz++) {
-      if (!an || nr !== lauf) return;
+      if (!an || nr !== lauf || !lageOffen()) return;
       zeigeSzene();
       if (!(await wartePausierbar(SZENE_MS, nr))) return;
     }
@@ -189,47 +195,46 @@
 
   function weiter() {
     if (!an) return;
-    setzePause(false);
+    setzePause(seiteOffen());
     if (sz + 1 < szenen.length) besuche(lauf + 1, si, sz + 1, false);
     else besuche(lauf + 1, si + 1, 0, true);
   }
 
   function zurueck() {
     if (!an) return;
-    setzePause(false);
+    setzePause(seiteOffen());
     if (sz > 0) besuche(lauf + 1, si, sz - 1, false);
     else besuche(lauf + 1, si - 1, 0, true);
   }
 
-  async function anAus() {
-    if (an) { aus(); return; }
-    if (!$("lage") || $("lage").classList.contains("hidden")) window.FridayLage?.open?.({});
+  function anfangen() {
+    if (an || !lageOffen()) return;
     if (window.FridayWelttour?.aktiv?.()) window.FridayWelttour.stopp();
     baue();
+    if (!root) return;
     an = true;
     lauf += 1;
-    setzePause(false);
-    $("lage").classList.add("im-immersiv");
-    document.body.classList.add("lage-immersiv-an");
-    try { await window.FridayGlobus?.bereit?.(); } catch { /* Globus lädt weiter */ }
-    if (!an) return;
-    try {
-      await ladeStationen();
-    } catch { landEl.textContent = "Welt"; posEl.textContent = "Lagedaten nicht erreichbar"; return; }
-    if (!an) return;
-    besuche(lauf, 0, 0, true);
+    const offen = seiteOffen();
+    setzePause(offen);
+    root.classList.toggle("versteckt", offen);
+    (async () => {
+      try { await window.FridayGlobus?.bereit?.(); } catch { /* Globus lädt weiter */ }
+      if (!an) return;
+      try {
+        await ladeStationen();
+      } catch { landEl.textContent = "Welt"; posEl.textContent = "Lagedaten nicht erreichbar"; return; }
+      if (!an) return;
+      besuche(lauf, 0, 0, true);
+    })();
   }
 
   function aus() {
     an = false;
     lauf += 1;
     setzePause(false);
-    $("lage")?.classList.remove("im-immersiv");
-    document.body.classList.remove("lage-immersiv-an");
     root?.remove();
     root = null; buehne = null; fort = null; landEl = null; posEl = null;
     stationen = []; szenen = []; si = 0; sz = 0;
-    window.FridayGlobus?.zu?.(10, 25, 1);
   }
 
   document.addEventListener("keydown", (e) => {
@@ -237,12 +242,30 @@
     if (e.key === "Escape") aus();
     else if (e.key === "ArrowRight") weiter();
     else if (e.key === "ArrowLeft") zurueck();
-    else if (e.key === " ") { e.preventDefault(); setzePause(!pause); }
+    else if (e.key === " ") { e.preventDefault(); setzePause(!pause || seiteOffen()); }
   });
 
-  $("lage-immersiv-btn")?.addEventListener("click", anAus);
+  if (lageEl) {
+    new MutationObserver(() => {
+      if (!lageOffen()) { if (an) aus(); return; }
+      const offen = seiteOffen();
+      root?.classList.toggle("versteckt", offen);
+      if (!an) anfangen();
+      else setzePause(offen || pause);
+    }).observe(lageEl, { attributes: true, attributeFilter: ["class"] });
+    const buehnenKnoten = buhneEl();
+    if (buehnenKnoten) {
+      new MutationObserver(() => {
+        const offen = seiteOffen();
+        root?.classList.toggle("versteckt", offen);
+        if (an) setzePause(offen);
+      }).observe(buehnenKnoten, { attributes: true, attributeFilter: ["class"] });
+    }
+    if (lageOffen()) anfangen();
+  }
+
   window.FridayLageImmersiv = {
-    an: anAus, aus,
+    an: anfangen, aus,
     aktiv: () => an,
     pause: () => { if (an) setzePause(true); },
     weiter: () => { if (an) weiter(); },

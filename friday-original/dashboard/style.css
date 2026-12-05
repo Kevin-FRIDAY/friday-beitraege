@@ -4728,16 +4728,10 @@ html.eve-modus #eve-mark13-panel .eve-lab-kopf h3 { color: #ff9a38; text-shadow:
   .side-nav > .side-panel:first-child .nav-item[data-nav="system"] { grid-column: 4; }
 }
 
-/* Weltgeschehen: Immersive Ansicht – eine Szene: Globus in der Mitte, Meldungen als Karten
-   rund um und über dem Globus. Karten überlappen sich, die alte blendet aus, die neue kommt.
-   Aktiv nur, wenn der Knopf „Immersiv" gedrückt ist (#lage.im-immersiv). */
-#lage.im-immersiv .lage-body { grid-template-columns: minmax(0, 1fr) !important; }
-#lage.im-immersiv .lage-side,
-#lage.im-immersiv #lage-regions,
-#lage.im-immersiv .lage-legend,
-#lage.im-immersiv .lage-zoom,
-#lage.im-immersiv #lage-ticker,
-#lage.im-immersiv #lage-lb { display: none !important; }
+/* Weltgeschehen: Schwebende Meldungen – der Globus füllt die Seite, die Meldungen
+   schweben als Karten um und über ihm. Karten überlappen sich, die alte blendet aus,
+   die neue kommt. Solange ein Land gewählt ist (Detailansicht offen), ruht die Runde. */
+#lage-immersiv.versteckt { display: none; }
 #lage-immersiv { position: absolute; inset: 8px; z-index: 7; pointer-events: none;
   display: flex; flex-direction: column; justify-content: space-between; }
 #lage-immersiv .li-land { pointer-events: auto; align-self: center; display: flex; align-items: baseline; gap: 10px;
@@ -4789,6 +4783,6 @@ html.eve-modus #eve-mark13-panel .eve-lab-kopf h3 { color: #ff9a38; text-shadow:
   #lage-immersiv .li-land-pos { display: none; }
 }
 @media (max-width: 700px) {
-  #lage-immersiv .li-karte { left: 10px !important; right: 10px !important; width: auto; max-height: 62%; }
+  #lage-immersiv .li-karte { left: 10px !important; right: 10px !important; top: auto !important; bottom: 12px !important; width: auto; max-height: 58%; }
   #lage-immersiv .li-medien .li-bild, #lage-immersiv .li-medien .li-video { max-width: 100%; flex-basis: 100%; }
 }
