@@ -207,6 +207,7 @@
       st.textContent = `Daten: ${r.quelle}${r.verlauf?.veraltet ? " (älterer Stand, Quelle gerade nicht erreichbar)" : ""}${r.verlauf?.nurTage ? " · nur Tageskurse" : ""}`;
       st.className = "mp-status";
       zeige();
+      ladeNachrichten(sym);
       return r;
     } catch (e) { st.textContent = e.message; st.className = "mp-status error"; return null; }
   }
