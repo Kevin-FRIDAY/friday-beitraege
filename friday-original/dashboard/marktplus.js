@@ -123,14 +123,14 @@
       <div class="mp-strahl"><span>⏪ ZEITSTRAHL</span><input id="mp-strahl" type="range" min="0" max="365" value="0" aria-label="Zeitstrahl bis ein Jahr zurück"><div id="mp-strahl-info" class="mp-strahl-info">Zieh den Regler nach links, um bis zu 1 Jahr zurückzuschauen.</div></div>
       <div class="mp-aktionen">
         <button class="chip primary" data-mp="analyse">📊 Analysieren</button>
-        <button class="chip" data-mp="schnellscan">⚡ Schnellscan</button>
+        <button class="chip" data-mp="schnellscan">⚡ Schnellscan</button>\n        <button class="chip" data-mp="nachrichten">📰 Ereignisse</button>
         <select id="mp-tage" aria-label="Prognose-Zeitraum"><option value="5">1 Woche</option><option value="20" selected>1 Monat</option><option value="60">3 Monate</option><option value="120">6 Monate</option></select>
         <button class="chip" data-mp="prognose">🔮 Prognose</button>
         <button class="chip" data-mp="fragen">🧠 Friday fragen</button>
         <button class="chip" data-mp="wache" id="mp-wache-knopf">👁 Bewachen</button>
       </div>
       <div id="mp-analyse"></div>
-      <div id="mp-prognose"></div>
+      <div id="mp-prognose"></div>\n      <div id="mp-news"></div>
     </div>
     <aside class="markt-panel mp-wache" id="mp-wache">
       <h3><span><span id="mp-puls" class="mp-puls"></span> MARKT-WACHE</span><button class="chip" data-mp="pruefen">Jetzt prüfen</button></h3>
@@ -241,6 +241,31 @@
       ${kachel("MAX. RÜCKGANG", pz(a.maxRueckgang), "neg")}
       <div><small>52-WOCHEN ${fmt(a.tief52)} – ${fmt(a.hoch52)}</small><b>${Math.round(a.lage52)} %</b><i style="width:100%"></i><span class="mp-marke" style="left:calc(${Math.max(0, Math.min(100, a.lage52))}% - 1px)"></span></div>
     </div><p class="mp-text">${esc(a.text)}</p>`;
+  }
+
+
+  async function ladeNachrichten(sym = symbol) {
+    const ziel = $("#mp-news");
+    if (!ziel) return;
+    ziel.innerHTML = '<p class="mp-text">📰 Lade Ereignis- und Nachrichtenkontext …</p>';
+    try {
+      const r = await json(`/api/marktplus/nachrichten?symbol=${encodeURIComponent(sym)}&limit=8`);
+      if (symbol !== sym) return;
+      const meldungen = Array.isArray(r.meldungen) ? r.meldungen : [];
+      const links = meldungen.map((n) => {
+        const href = /^https:\\/\\//i.test(n.url || "") ? n.url : "";
+        const titel = esc(n.titel || "Ohne Überschrift");
+        const meta = [n.quelle || r.quelle || "Quelle unbekannt", n.datum ? datum(n.datum, true) : "Datum nicht angegeben"].map(esc).join(" · ");
+        return `<div class="mp-h"><small>${meta}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+      }).join("");
+      const status = r.stale ? " · zwischengespeichert, möglicherweise veraltet" : "";
+      ziel.innerHTML = `<h3>📰 EREIGNIS- & NACHRICHTENKONTEXT · ${meldungen.length}</h3>
+        <p class="mp-text">Quelle: ${esc(r.quelle || "–")} · Abgerufen: ${r.abgerufenAm ? datum(r.abgerufenAm, true) : "–"}${status}</p>
+        ${links || `<div class="mp-leer">${esc(r.error || "Keine passenden Schlagzeilen gefunden.")}</div>`}
+        <p class="mp-text">${esc(r.hinweis || "Suchtreffer sind keine bestätigten Kursursachen.")}</p>`;
+    } catch (error) {
+      if (symbol === sym) ziel.innerHTML = `<div class="mp-leer">Nachrichten derzeit nicht verfügbar: ${esc(error.message)}</div>`;
+    }
   }
 
   function zeichnePrognose() {
@@ -440,7 +465,7 @@
     if (!b) return;
     const was = b.dataset.mp;
     if (was === "analyse") { const r = daten?.symbol === symbol ? daten : await lade(symbol); if (r?.analyse) sag(`${r.analyse.text} Keine Anlageberatung.`); }
-    else if (was === "schnellscan") {
+    else if (was === "nachrichten") { await ladeNachrichten(symbol); }\n    else if (was === "schnellscan") {
       if (b.disabled) return;
       b.disabled = true;
       const status = $("#mp-status");
