@@ -617,6 +617,23 @@
         }).join("");
         $("#mp-schnellscan")?.remove();
         $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b> · Vergleichbar: ${r.vergleichbar ?? 0} · Mit Datenhinweis: ${r.mitHinweisen ?? 0} · Scan-Mittel: ${Number.isFinite(r.scanMittelwert) ? `${fmt(r.scanMittelwert)}/100` : "–"}</p>${clusterHtml}<div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Marktlage kombiniert Trendrichtung und Monatsbewegung; Volatilität und Volumen werden als Risikokontext separat ausgewiesen. Abruf: ${datum(r.abgerufenAm, true)} · Keine Handelssignale.</p></section>`);
+         const newsPanel = document.createElement("div");
+         newsPanel.className = "mp-status busy";
+         newsPanel.textContent = "Suche passende öffentliche Schlagzeilen zu den gescannten Märkten …";
+         $("#mp-schnellscan").insertBefore(newsPanel, $("#mp-schnellscan").querySelector(".mp-kacheln"));
+         try {
+           const nr = await json("/api/marktplus/ereignis-nachrichten", { symbole: gute.map((m) => m.symbol).slice(0, 7) });
+           const meldungen = (nr.meldungen || []).slice(0, 12);
+           const newsHtml = meldungen.map((m) => {
+             const zeit = m.datum ? datum(m.datum, true) : "Datum nicht angegeben";
+             return `<small><b>${esc(m.markt || m.symbol)} · ${esc(m.quelle || "Quelle")}</b> · ${esc(zeit)} · ${m.stale ? "Cache" : "abgerufen"}</small><a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.titel)}</a>`;
+           }).join("");
+           newsPanel.className = "mp-status";
+           newsPanel.innerHTML = `<b>📰 EREIGNIS- UND NACHRICHTENABGLEICH</b><small>${meldungen.length} eindeutige Schlagzeilen · ${esc(nr.zeitraum || "Zeitraum nicht angegeben")} · Quelle: ${esc(nr.quelle || "nicht angegeben")}</small>${newsHtml || "<small>Keine passenden Schlagzeilen gefunden. Das ist kein Beleg dafür, dass es keine Ereignisse gab.</small>"}<small>${esc(nr.hinweis || "Suchbezug ist kein Kausalitätsnachweis.")}</small><small>Abruf: ${datum(nr.abgerufenAm, true)}</small>`;
+         } catch (newsError) {
+           newsPanel.className = "mp-status";
+           newsPanel.textContent = `Nachrichtenabgleich nicht verfügbar: ${newsError.message}`;
+         }
         status.textContent = `Schnellscan: ${r.erfolgreich} geladen, ${r.vergleichbar ?? 0} vergleichbar, ${r.mitHinweisen ?? 0} mit Datenhinweis · ${datum(r.abgerufenAm, true)}`;
         status.className = "mp-status";
       } catch (err) {
