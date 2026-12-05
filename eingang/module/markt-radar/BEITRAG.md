@@ -64,3 +64,13 @@
 - Die bestehende Markt-Radar-Oberfläche wird nur um einen Ereignisbereich im vorhandenen Fenster ergänzt; keine CSS-Datei und keine bestehenden Farben oder Layoutregeln werden geändert.
 
 - Nachbesserung: Bei Währungspaaren verwendet die Suche zusätzlich die beiden ISO-Währungscodes (z. B. EUR USD) und den Wechselkurs-Kontext. So hängt die Suche nicht nur an einer sprachlichen Bezeichnung wie „Euro → US-Dollar“.
+
+
+## Gemeinsame Kurs- und Nachrichten-Zeitleiste (05.12.2026)
+
+- Veröffentlichungszeitpunkte der geladenen Nachrichten werden in das bestehende Kursdiagramm eingeblendet, sofern sie innerhalb des aktuell sichtbaren Kurszeitraums liegen.
+- Jede Zeitmarke erhält eine Nummer, die derselben nummerierten Meldung im Nachrichtenbereich entspricht. Die senkrechte Markierung zeigt den Veröffentlichungszeitpunkt; der Punkt liegt am zeitlich nächstgelegenen vorhandenen Kurswert.
+- Meldungen ohne gültiges Veröffentlichungsdatum bleiben als Artikel sichtbar, erhalten aber keine Diagramm-Markierung.
+- Beim Wechsel des Marktes werden alte Zeitmarken verworfen. Bei Auswahl eines anderen Kurszeitraums wird die Zuordnung anhand des sichtbaren Zeitfensters neu dargestellt.
+- Die Darstellung zeigt zeitliche Nähe, keine Kausalität. Bei Tages- oder Wochenansichten können ältere Meldungen außerhalb des sichtbaren Fensters liegen.
+- Bestehendes Diagramm wird funktional erweitert; keine CSS-Regeln, Farben, Menüs oder Layoutbereiche geändert.
