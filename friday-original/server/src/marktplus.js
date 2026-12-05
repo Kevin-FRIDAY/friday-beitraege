@@ -117,19 +117,19 @@ export const GRUPPEN = { indizes: "Indizes", aktien: "Aktien", rohstoffe: "Rohst
 // Suchtreffer liefern Kontext, aber keinen Beweis für eine Kursursache.
 const newsContextCache = new Map();
 const xmlText = (value) => String(value || "")
-  .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
   .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
   .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
 
 function parseMarktRss(xml) {
   const items = [];
-  for (const match of String(xml || "").matchAll(/<item>([\\s\\S]*?)<\\/item>/g)) {
-    const field = (tag) => xmlText(match[1].match(new RegExp(`<${tag}[^>]*>([\\\\s\\\\S]*?)</${tag}>`, "i"))?.[1] || "");
+  for (const match of String(xml || "").matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const field = (tag) => xmlText(match[1].match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i"))?.[1] || "");
     const title = field("title");
     const link = field("link");
     const dateRaw = field("pubDate");
     const date = Number.isNaN(Date.parse(dateRaw)) ? null : new Date(dateRaw).toISOString();
-    if (!title || !/^https:\\/\\//i.test(link)) continue;
+    if (!title || !/^https:\/\//i.test(link)) continue;
     const source = field("source");
     items.push({ titel: source && title.endsWith(` - ${source}`) ? title.slice(0, -source.length - 3) : title, quelle: source || "Google News RSS", url: link, datum: date });
   }
