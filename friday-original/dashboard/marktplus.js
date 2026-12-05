@@ -277,6 +277,41 @@
         ...kursAuswahl.map((p) => ({ zeitpunkt: p[0], art: "kurs", preis: p[4] })),
         ...newsEvents.map((n) => ({ zeitpunkt: n.zeitpunkt, art: "nachricht", titel: n.titel, quelle: n.quelle, url: n.url, nummer: meldungen.findIndex((m) => m.url === n.url) + 1 })),
       ].sort((a, b) => a.zeitpunkt - b.zeitpunkt);
+      // Auffällige Kursbewegungen: robuste Ausreißerprüfung auf den tatsächlich geladenen
+      // Schlusskursen. Die Schwelle wird aus Median und MAD der absoluten Renditen gebildet.
+      const kurspunkte = (daten?.verlauf?.punkte || [])
+        .filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[4]) && p[4] > 0)
+        .sort((a, b) => a[0] - b[0]);
+      const renditen = kurspunkte.slice(1).map((p, i) => ({
+        zeitpunkt: p[0], vorher: kurspunkte[i][4], kurs: p[4],
+        prozent: (p[4] / kurspunkte[i][4] - 1) * 100,
+      })).filter((p) => Number.isFinite(p.prozent));
+      const median = (werte) => {
+        if (!werte.length) return 0;
+        const sortiert = [...werte].sort((a, b) => a - b);
+        const mitte = Math.floor(sortiert.length / 2);
+        return sortiert.length % 2 ? sortiert[mitte] : (sortiert[mitte - 1] + sortiert[mitte]) / 2;
+      };
+      const betraege = renditen.map((p) => Math.abs(p.prozent));
+      const mitte = median(betraege);
+      const mad = median(betraege.map((v) => Math.abs(v - mitte)));
+      const mindestSchwelle = ({ "1T": 0.35, "1W": 0.6, "1M": 0.9, "3M": 1.5, "6M": 1.8, "1J": 2.2 })[zeitraum] || 1.5;
+      const ausreisserSchwelle = Math.max(mindestSchwelle, mitte + 3 * 1.4826 * mad);
+      const auffaellig = renditen.filter((p) => Math.abs(p.prozent) >= ausreisserSchwelle)
+        .sort((a, b) => Math.abs(b.prozent) - Math.abs(a.prozent)).slice(0, 5);
+      const newsFensterMs = ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum]
+        ? ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum] * 60 * 60 * 1000
+        : 24 * 60 * 60 * 1000;
+      const auffaelligHtml = auffaellig.map((bewegung) => {
+        const passende = newsEvents.filter((n) => Math.abs(n.zeitpunkt - bewegung.zeitpunkt) <= newsFensterMs);
+        const richtung = bewegung.prozent > 0 ? "AUFWÄRTS" : "ABWÄRTS";
+        const nachrichtenHtml = passende.length ? passende.map((n) => {
+          const href = String(n.url || "").startsWith("https://") ? n.url : "";
+          const titel = esc(n.titel || "Ohne Überschrift");
+          return `<div class="mp-h"><small>${esc(datum(n.zeitpunkt, true))} · ${esc(n.quelle || "Quelle unbekannt")}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+        }).join("") : '<p class="mp-text">Keine datierte Nachricht im gewählten Zeitfenster gefunden.</p>';
+        return `<div class="mp-h"><small>${esc(datum(bewegung.zeitpunkt, true))} · STATISTISCH AUFFÄLLIGE BEWEGUNG · ${richtung}</small><b>${bewegung.prozent > 0 ? "+" : ""}${bewegung.prozent.toFixed(2)} %</b><p class="mp-text">Vorheriger Messpunkt: ${esc(fmt(bewegung.vorher))} · Messpunkt: ${esc(fmt(bewegung.kurs))}</p><small>Nachrichten im Zeitfenster (±${newsFensterMs / 3600000} Stunden)</small>${nachrichtenHtml}</div>`;
+      }).join("");
       const chronikHtml = chronik.map((eintrag) => {
         if (eintrag.art === "kurs") {
           return `<div class="mp-h"><small>${esc(datum(eintrag.zeitpunkt, true))} · KURSMESSPUNKT · ${esc(daten?.quelle || "Kursquelle")}</small><b>${esc(fmt(eintrag.preis))} ${esc(daten?.waehrung || "")}</b></div>`;
@@ -288,6 +323,9 @@
       ziel.innerHTML = `<h3>📰 EREIGNIS- & NACHRICHTENKONTEXT · ${meldungen.length}</h3>
         <p class="mp-text">Zeitmarken im Kursdiagramm: Nummern markieren Veröffentlichungszeitpunkte innerhalb des sichtbaren Kurszeitraums. Keine Aussage über Kursursachen.</p>
         <p class="mp-text">Quelle: ${esc(r.quelle || "–")} · Abgerufen: ${r.abgerufenAm ? datum(r.abgerufenAm, true) : "–"}${status}</p>
+        <h3>⚠️ AUFFÄLLIGE KURSMOVES & NACHRICHTENKONTEXT</h3>
+        <p class="mp-text">Erkennung statistischer Ausreißer gegenüber den Bewegungen im geladenen Verlauf (robuste Median-/MAD-Schwelle, mit Mindestschwelle je Zeitraum). Zu jedem Treffer werden datierte Schlagzeilen im Zeitfenster angezeigt. Das ist ein Recherchehinweis, keine Erklärung oder Kausalitätsaussage.</p>
+        ${auffaelligHtml || '<div class="mp-leer">Im geladenen Kursverlauf wurde keine Bewegung oberhalb der statistischen Schwelle erkannt.</div>'}
         <h3>⏱ KURS- & NACHRICHTEN-CHRONOLOGIE</h3>
         <p class="mp-text">Kursmesspunkte sind gleichmäßig aus dem aktuell geladenen Verlauf ausgewählt. Nachrichten erscheinen nur mit gültigem Veröffentlichungsdatum. Alle Einträge sind zeitlich sortiert; die Reihenfolge belegt keine Ursache-Wirkung-Beziehung.</p>
         ${chronikHtml || `<div class="mp-leer">Für diesen Zeitraum liegen keine datierten Kurs- oder Nachrichtenpunkte vor.</div>`}
