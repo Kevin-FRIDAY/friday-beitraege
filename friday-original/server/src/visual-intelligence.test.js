@@ -377,7 +377,8 @@ test("Dokumenttext-Grenzen prüfen Originaldaten und schneiden übergroße Seite
 
 
 test("Generischer Begriff Motor löst keine falsche Themenklassifikation aus", () => {
-  assert.ok(erkenneThemen("Motorölwechsel").some((x) => x.id === "fahrzeuge"));\n  assert.deepEqual(erkenneThemen("Motor"), []);
+  assert.ok(erkenneThemen("Motorölwechsel").some((x) => x.id === "fahrzeuge"));
+  assert.deepEqual(erkenneThemen("Motor"), []);
   const kombiniert = erkenneThemen("Baue ein 3D-Modell von einem Motorradmotor");
   assert.ok(kombiniert.some((x) => x.id === "werkstatt"));
   assert.ok(kombiniert.some((x) => x.id === "fahrzeuge"));
