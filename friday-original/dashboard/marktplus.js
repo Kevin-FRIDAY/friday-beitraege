@@ -521,6 +521,21 @@
   });
 
   // ---------- Markt-Wache ----------
+  // Gleiche Prioritätslogik wie im Server; alte gespeicherte Hinweise ohne Metadaten bleiben lesbar.
+  function wachePrioritaet(h) {
+    const gruppen = {
+      fruehwarnung_mehrfach: [1, "MEHRERE SIGNALE"],
+      fruehwarnung_kurs: [2, "EINZELINDIKATOR · KURS"],
+      fruehwarnung_rsi: [2, "EINZELINDIKATOR · RSI"],
+      bewegung: [3, "BEWEGUNGSALARM"],
+      ueber: [3, "DEIN PREISALARM · ÜBER"],
+      unter: [3, "DEIN PREISALARM · UNTER"],
+      hoch52: [4, "JAHRESHOCH"],
+      tief52: [4, "JAHRESTIEF"],
+    };
+    const [prioritaet, text] = gruppen[h?.art] || [5, "WEITERER HINWEIS"];
+    return { prioritaet: Number(h?.prioritaet) || prioritaet, text: h?.prioritaetText || text };
+  }
   function zeichneWache() {
     const s = wache;
     if (!s) return;
@@ -532,7 +547,8 @@
       <div class="k"><b data-wopen="${esc(w.symbol)}">${esc(w.name)}</b><span>${w.letzterKurs != null ? `${fmt(w.letzterKurs)} <span class="${klasse(w.letzteVeraenderung)}">${pz(w.letzteVeraenderung)}</span>` : ""}</span><button class="x" data-wweg="${esc(w.id)}" title="Nicht mehr bewachen">✕</button></div>
       <div class="f"><label>BEWEGUNG %<input inputmode="decimal" data-wfeld="bewegung" value="${w.bewegung ?? ""}"></label><label>ÜBER<input inputmode="decimal" data-wfeld="ueber" value="${w.ueber ?? ""}" placeholder="–"></label><label>UNTER<input inputmode="decimal" data-wfeld="unter" value="${w.unter ?? ""}" placeholder="–"></label></div>
     </div>`).join("") || `<div class="mp-leer">Noch nichts bewacht. Wähle einen Markt und tippe „👁 Bewachen“.</div>`;
-    $("#mp-hinweise").innerHTML = s.hinweise.map((h) => `<div class="mp-h ${h.gelesen ? "" : "neu"}"><small>${datum(h.zeit, true)} · ${esc(h.name)} · ${esc(h.art === "fruehwarnung_mehrfach" ? "MEHRERE SIGNALE" : h.art || "HINWEIS")}</small>${esc(h.text)}${h.quelle || h.datenzeit ? `<small>Quelle: ${esc(h.quelle || "nicht angegeben")} · Datenzeit: ${h.datenzeit ? datum(h.datenzeit, true) : "nicht angegeben"}</small>` : ""}</div>`).join("") || `<div class="mp-leer">Noch keine Hinweise. Die Wache meldet starke Bewegungen, deine Preis-Marken und neue Jahreshochs/-tiefs.</div>`;
+    const sortierteHinweise = [...s.hinweise].sort((a, b) => wachePrioritaet(a).prioritaet - wachePrioritaet(b).prioritaet || (Date.parse(b.zeit || "") || 0) - (Date.parse(a.zeit || "") || 0));
+    $("#mp-hinweise").innerHTML = sortierteHinweise.map((h) => { const p = wachePrioritaet(h); return `<div class="mp-h ${h.gelesen ? "" : "neu"}"><small>P${p.prioritaet} · ${esc(p.text)} · ${datum(h.zeit, true)} · ${esc(h.name)}</small>${esc(h.text)}${h.quelle || h.datenzeit ? `<small>Quelle: ${esc(h.quelle || "nicht angegeben")} · Datenzeit: ${h.datenzeit ? datum(h.datenzeit, true) : "nicht angegeben"}</small>` : ""}</div>`; }).join("") || `<div class="mp-leer">Noch keine Hinweise. Die Wache meldet starke Bewegungen, deine Preis-Marken und neue Jahreshochs/-tiefs.</div>`;
     const zahl = tab.querySelector(".mp-zahl");
     zahl.hidden = !s.neu; zahl.textContent = s.neu || "";
   }
@@ -541,8 +557,8 @@
       wache = await json("/api/marktplus/wache");
       const neu = wache.hinweise.filter((h) => !h.gelesen);
       if (gesehen && melden) {
-        const frisch = neu.filter((h) => !gesehen.has(h.id));
-        if (frisch.length) F.sagVonSelbst?.(`Markt-Wache: ${frisch.slice(0, 2).map((h) => h.text).join(" ")}`, { quelle: "markt", stufe: "warn" });
+        const frisch = neu.filter((h) => !gesehen.has(h.id)).sort((a, b) => wachePrioritaet(a).prioritaet - wachePrioritaet(b).prioritaet || (Date.parse(b.zeit || "") || 0) - (Date.parse(a.zeit || "") || 0));
+        if (frisch.length) F.sagVonSelbst?.(`Markt-Wache, zuerst die Hinweise mit höchster Prüfpriorität: ${frisch.slice(0, 2).map((h) => `Priorität ${wachePrioritaet(h).prioritaet}. ${h.text}`).join(" ")}`, { quelle: "markt", stufe: "warn" });
       }
       gesehen = new Set(wache.hinweise.map((h) => h.id));
       zeichneWache();
