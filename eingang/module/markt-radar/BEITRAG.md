@@ -198,3 +198,13 @@
 - Jahresdaten werden unabhängig geprüft. Bei ungültigen/veralteten Jahresdaten werden 52-Wochen-Hoch/-Tief, Kursausbruch- und RSI-Frühwarnung aus diesem Datensatz unterdrückt; die übrigen Tagesdaten können weiterhin geprüft werden.
 - Die neue Datenqualitätsmeldung steht in der Sichtungsreihenfolge vor Mehrfachsignalen. Prioritäten bleiben manuelle Prüfreihenfolge, keine Risikoprognose oder Handelsanweisung.
 - Keine CSS-/Designänderung, keine Orders. Laufzeit-, Browser-, Provider- und echte Marktdatenprüfungen stehen noch aus.
+
+
+## Unabhängiger Quellenabgleich der Markt-Wache (05.12.2026)
+
+- Die Markt-Wache kann bei katalogisierten Devisenpaaren Yahoo-Finance-Kurse mit dem unabhängigen EZB-Referenzkurs (über Frankfurter) abgleichen.
+- Verglichen werden ausschließlich identische Basis-/Kurswährungspaare in derselben Richtung und mit übereinstimmender Kurswährung. Datenzeitpunkte müssen innerhalb von 72 Stunden liegen; die Prüfung wird zehn Minuten zwischengespeichert.
+- Abweichungen über 1,0 % erzeugen einen deduplizierten P1-Hinweis mit beiden Kurswerten, Quellen, Währungen und Datenzeitpunkten. Kurs-, Bewegungs- und Preisalarme dieses Prüfzyklus werden ausgesetzt, bis die Quellenabweichung nicht mehr besteht.
+- Wenn die zweite Quelle ausfällt, die Daten zu alt sind oder kein exakt vergleichbares Paar existiert, wird kein Quellenfehler behauptet und die bestehende Einzelquellen-Datenprüfung bleibt maßgeblich.
+- Krypto wird derzeit bewusst nicht quellenübergreifend verglichen: Die vorhandenen Binance-Paare lauten auf USDT, während Yahoo-Kurse auf USD lauten. Ohne explizite Umrechnung und belastbare Zeitangleichung wäre ein direkter Vergleich irreführend.
+- Keine Orders, keine Kauf-/Verkaufsempfehlung und keine Änderung am Dashboard-Design. Provider-, Laufzeit- und Marktdatenprüfungen stehen noch aus.
