@@ -364,4 +364,13 @@ test("Technische Prüfcheckliste behandelt leere und ungültige Eingaben kontrol
   assert.equal(erstelleTechnischePruefcheckliste(null).erkannt, false);
   assert.equal(erstelleTechnischePruefcheckliste(Array(100).fill({ typ: "negativer-wert" })).punkte.length, 80);
 });
-\n\ntest("Dokumenttext-Grenzen prüfen Originaldaten und schneiden übergroße Seiten nicht still ab", () => {\n  assert.equal(validiereDokumentText({ text: "x".repeat(80001) }).status, 413);\n  assert.equal(validiereDokumentText({ seiten: [{ text: "x".repeat(5001) }] }).status, 413);\n  assert.equal(validiereDokumentText({ seiten: Array(81).fill({ text: "x" }) }).status, 413);\n  assert.equal(validiereDokumentText({ seiten: [{ text: "x".repeat(5000) }] }).status, 200);\n  assert.equal(validiereDokumentText({ seiten: Array(17).fill({ text: "x".repeat(5000) }) }).status, 413);\n  assert.equal(validiereDokumentText({ text: "" }).status, 400);\n});\n
+
+
+test("Dokumenttext-Grenzen prüfen Originaldaten und schneiden übergroße Seiten nicht still ab", () => {
+  assert.equal(validiereDokumentText({ text: "x".repeat(80001) }).status, 413);
+  assert.equal(validiereDokumentText({ seiten: [{ text: "x".repeat(5001) }] }).status, 413);
+  assert.equal(validiereDokumentText({ seiten: Array(81).fill({ text: "x" }) }).status, 413);
+  assert.equal(validiereDokumentText({ seiten: [{ text: "x".repeat(5000) }] }).status, 200);
+  assert.equal(validiereDokumentText({ seiten: Array(17).fill({ text: "x".repeat(5000) }) }).status, 413);
+  assert.equal(validiereDokumentText({ text: "" }).status, 400);
+});
