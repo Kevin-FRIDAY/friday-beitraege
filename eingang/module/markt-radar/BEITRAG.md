@@ -161,3 +161,12 @@
 - Die Liste ist auf 24 Einträge begrenzt. Nachrichten ohne gültiges Veröffentlichungsdatum erscheinen nicht in der Chronologie.
 - Unterschiedliche Handelszeiten, Zeitzonen, Aktualisierungsintervalle und Datenquellen werden nicht künstlich vereinheitlicht. Reihenfolge oder zeitliche Nähe belegen keine Kausalität.
 - Keine automatische Ursachenbehauptung, keine Orders und keine CSS-/Designänderung. Laufzeit- und Browserprüfung stehen aus.
+
+
+## Kombinierte Frühwarnübersicht im Schnellscan (05.12.2026)
+
+- Jede vergleichbare Markt-Kachel fasst die bereits berechneten Warnhinweise aus erhöhter Volatilität, RSI-Extrembereich, starkem historischem Rückgang und ungewöhnlichem Volumen zusammen.
+- Ab zwei vorhandenen Indikatorhinweisen wird „MEHRERE SIGNALE“, bei einem „EINZELHINWEIS“ und ohne Hinweise „KEINE AUFFÄLLIGKEIT ERKANNT“ angezeigt. Nicht vergleichbare Daten erhalten „DATEN PRÜFEN“.
+- Die Scan-Kopfzeile zählt Märkte mit mehreren Signalen, Einzelhinweisen und Datenprüfbedarf. Es wird keine Wahrscheinlichkeit, kein zusätzlicher Risikoscore und keine neue unvalidierte Schwelle erfunden.
+- Die Anzeige ist eine Priorisierung zur manuellen Prüfung, keine Prognose, Anlageempfehlung oder Handelsfreigabe. Keine Orders und keine Design-/CSS-Änderung.
+- Laufzeit-, Browser- und Marktdatenprüfungen stehen noch aus.
