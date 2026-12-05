@@ -585,12 +585,15 @@
       if (b.disabled) return;
       b.disabled = true;
       const status = $("#mp-status");
-      status.textContent = "Schnellscan läuft: bis zu 7 Märkte werden ausgewertet …";
+      status.textContent = "Schnellscan läuft: bis zu 7 Märkte und gleichgerichtete Bewegungen werden ausgewertet …";
       status.className = "mp-status busy";
       try {
         const r = await json("/api/marktplus/schnellscan", { symbole: ["^GDAXI", "^GSPC", "AAPL", "NVDA", "GC=F", "BTC-USD", "EURUSD=X"] });
         if (!r.ok) throw new Error(r.error || "Schnellscan fehlgeschlagen.");
         const gute = r.maerkte.filter((m) => m.ok).sort((x, y) => Number(Boolean(y.datenqualitaet?.vergleichbar)) - Number(Boolean(x.datenqualitaet?.vergleichbar)) || (x.rang || 999) - (y.rang || 999));
+        const cluster = r.marktCluster || {};
+        const clusterZeilen = (titel, liste) => (liste || []).map((m) => `<small>${esc(m.name || m.symbol)} (${esc(m.symbol)}): ${m.veraenderung > 0 ? "+" : ""}${fmt(m.veraenderung)} %</small>`).join("");
+        const clusterHtml = `<div class="mp-status"><b>MARKTÜBERGREIFENDE BEWEGUNGEN: ${esc(cluster.status || "nicht verfügbar")}</b><small>Gleichgerichtete Tagesbewegungen ab ${fmt(cluster.schwelleProzent || 0.75)} % · geprüft: ${cluster.anzahlGeprueft ?? 0} Märkte</small><small>Aufwärts (${cluster.aufwaerts?.length || 0}):</small>${clusterZeilen("Aufwärts", cluster.aufwaerts) || '<small>Keine</small>'}<small>Abwärts (${cluster.abwaerts?.length || 0}):</small>${clusterZeilen("Abwärts", cluster.abwaerts) || '<small>Keine</small>'}<small>${esc(cluster.hinweis || "Keine statistische Korrelation abgeleitet.")}</small></div>`;
         const karten = gute.map((m) => {
           const v = m.veraenderung || {};
           const rsi = Number.isFinite(m.rsi) ? fmt(m.rsi) : "–";
@@ -612,7 +615,7 @@
           return `<div><small>${rang} · ${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b><small>MARKTLAGE: ${esc(ml.status || "nicht verfügbar")} · VOLATILITÄT: ${esc(ml.volatilitaet || "–")}</small><small>VOLUMEN: ${esc(ml.volumenText || "nicht verfügbar")}</small><small>${esc(ml.begruendung || "Keine kombinierte Einordnung verfügbar")}</small><small>HINWEISE: ${esc(warnungen)}</small><small>${esc(qualitaet)}${esc(alter)}</small><small>${esc(abstand)} · ${esc(aufschluesselung)}</small><small>KURS ${preis} · 1 MONAT ${pz(v["1M"])}</small><small>RSI 14 ${rsi} · SCHWANKUNG/J. ${schwankung}</small><small>MAX. RÜCKGANG ${rueckgang}</small><small>52-WOCHEN ${band}</small><small>QUELLE ${quelle} · ${zeit}</small></div>`;
         }).join("");
         $("#mp-schnellscan")?.remove();
-        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b> · Vergleichbar: ${r.vergleichbar ?? 0} · Mit Datenhinweis: ${r.mitHinweisen ?? 0} · Scan-Mittel: ${Number.isFinite(r.scanMittelwert) ? `${fmt(r.scanMittelwert)}/100` : "–"}</p><div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Marktlage kombiniert Trendrichtung und Monatsbewegung; Volatilität und Volumen werden als Risikokontext separat ausgewiesen. Abruf: ${datum(r.abgerufenAm, true)} · Keine Handelssignale.</p></section>`);
+        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b> · Vergleichbar: ${r.vergleichbar ?? 0} · Mit Datenhinweis: ${r.mitHinweisen ?? 0} · Scan-Mittel: ${Number.isFinite(r.scanMittelwert) ? `${fmt(r.scanMittelwert)}/100` : "–"}</p>${clusterHtml}<div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Marktlage kombiniert Trendrichtung und Monatsbewegung; Volatilität und Volumen werden als Risikokontext separat ausgewiesen. Abruf: ${datum(r.abgerufenAm, true)} · Keine Handelssignale.</p></section>`);
         status.textContent = `Schnellscan: ${r.erfolgreich} geladen, ${r.vergleichbar ?? 0} vergleichbar, ${r.mitHinweisen ?? 0} mit Datenhinweis · ${datum(r.abgerufenAm, true)}`;
         status.className = "mp-status";
       } catch (err) {
