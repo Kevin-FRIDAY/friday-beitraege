@@ -62,3 +62,5 @@
 - Ergebnisse werden zehn Minuten zwischengespeichert. Bei einem Quellenfehler werden vorhandene Cache-Ergebnisse als möglicherweise veraltet gekennzeichnet; ohne Cache wird ein Fehlerstatus statt erfundener Meldungen angezeigt.
 - Neuer freigabegeschützter Lese-Endpunkt: `GET /api/marktplus/nachrichten?symbol=AAPL&limit=8`. Keine Orders, keine Handelsaktionen und keine automatische Anlageempfehlung.
 - Die bestehende Markt-Radar-Oberfläche wird nur um einen Ereignisbereich im vorhandenen Fenster ergänzt; keine CSS-Datei und keine bestehenden Farben oder Layoutregeln werden geändert.
+
+- Nachbesserung: Bei Währungspaaren verwendet die Suche zusätzlich die beiden ISO-Währungscodes (z. B. EUR USD) und den Wechselkurs-Kontext. So hängt die Suche nicht nur an einer sprachlichen Bezeichnung wie „Euro → US-Dollar“.
