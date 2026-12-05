@@ -682,6 +682,12 @@
       const nurAktion = !data.answer && !data.error && data.actions?.length > 0;
       let answer = data.answer || data.error || (stillLernen || nurAktion ? "" : "Keine Antwort.");
       const hat = (a) => data.actions?.includes(a);
+      if (data.visualPlan) {
+        try { window.dispatchEvent(new CustomEvent("friday-visual-plan", { detail: { ...data.visualPlan, actions: data.actions || [] } })); } catch { /* optionales Dashboard-Modul */ }
+      }
+      if (data.pdfResult) {
+        try { window.dispatchEvent(new CustomEvent("friday-visual-collected", { detail: data.pdfResult })); } catch { /* optionales Werkstatt-Modul */ }
+      }
       window.FridayAuftrag?.ende(res.ok && !data.error);
       const aktion = (p) => data.actions?.find((a) => typeof a === "string" && a.startsWith(p));
       try {

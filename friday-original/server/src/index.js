@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // F.R.Ai.D.A.Y Server - startet alles.
 import * as dateisuche from "./dateisuche.js";
 import http from "node:http";
@@ -17,6 +18,8 @@ import { getStudio, starteStudio, listeVideos, zeigeImFinder, posterPfad } from 
 import { leseAnweisung } from "./regieplan.js";
 import { komponiere, STIMMUNG_IDS } from "./musik.js";
 import { getForecast } from "./markt.js";
+import * as marktplus from "./marktplus.js";
+import { stand as fahrzeugStand } from "./fahrzeug.js";
 import { planBuild, getLatestBuild, getBuildJob, startModell as startWerkstattModell } from "./werkstatt.js";
 import { listeWerkstattQuellen, sucheWerkstattQuellen } from "./werkstatt-quellen.js";
 import * as engine3d from "./engine3d.js";
@@ -112,6 +115,7 @@ import { tagesplanRouten, tagesplanStart } from "./tagesplan.js";
 import { funktionstestStart } from "./funktionstest.js";
 import { mark13Routen } from "./mark13.js";
 import { faceIntelligenceRouten } from "./face-intelligence.js";
+import { erstellePlan as erstelleVisuellenPlan, kuratiereInhalte, erstelleVergleich, parseVergleichsAuftrag, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erstelleTechnischePruefcheckliste, validiereDokumentText } from "./visual-intelligence.js";
 
 const missing = checkConfig();
 if (missing.length) {
@@ -231,6 +235,324 @@ kontenRueckrufRoute(app, asyncRoute);
 
 app.use("/api", requireAuth);
 faceIntelligenceRouten(app);
+// Universal Visual Intelligence: Funktionslogik hinter der bestehenden Oberfläche (kein UI-/CSS-Eingriff).
+app.post("/api/visual-intelligence/plan", (req, res) => {
+  const prompt = String(req.body?.prompt || "").slice(0, 2000);
+  if (!prompt.trim()) return res.status(400).json({ error: "Bitte eine Aufgabe oder ein Thema angeben." });
+  res.json(erstelleVisuellenPlan(prompt, { rotation: req.body?.rotation, wechselSekunden: req.body?.wechselSekunden }));
+});
+// Analysiert bereits lokal extrahierten PDF-/Dokumenttext. Der Server lädt keine fremden URLs
+// herunter und behauptet nicht, PDF-Dateien selbst zu parsen.
+function analysiereDokumentText(eingabe = {}) {
+  const dokument = String(eingabe.dokument || "Technisches Dokument").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160);
+  const quelle = String(eingabe.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 100);
+  const rawUrl = String(eingabe.url || "");
+  const url = /^https:\/\/\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
+  const validierung = validiereDokumentText(eingabe);
+  if (validierung.status !== 200) return { status: validierung.status, body: { erkannt: false, error: validierung.error } };
+  const { seiten, gesamt } = validierung;
+  const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
+  const kennwertGruppen = gruppiereTechnischeKennwerte(kennwerte);
+  const auffaelligkeiten = pruefeTechnischeAuffaelligkeiten(kennwerte);
+  const nichtErkannteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"].filter((feld) => !new Set(kennwerte.map((x) => x.feld)).has(feld));
+  const abgerufenAm = new Date().toISOString();
+  const bericht = erstelleTechnischenDokumentbericht({
+    dokument, kennwerte, auffaelligkeiten, nichtErkannteFelder, abgerufenAm,
+    seitenGeprueft: seiten.length, zeichenGeprueft: gesamt,
+    extraktionsMethode: eingabe.extraktionsMethode || (eingabe.seiten ? "seitenweiser Dokumenttext / lokaler PDF-OCR-Pfad" : "übergebener Dokumenttext"),
+  });
+  const erwarteteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"];
+  const gefunden = new Set(kennwerte.map((x) => x.feld));
+  const fehlen = erwarteteFelder.filter((feld) => !gefunden.has(feld));
+  const items = kennwerte.map((k) => ({
+    typ: "technische-dokumentauswertung", titel: dokument, quelle: k.quelle, url: k.url,
+    beschreibung: k.kontext, datum: null, kennwerte: [k], abgerufenAm,
+  }));
+  return { status: 200, body: {
+    erkannt: true, profil: "werkstatt", dokument, quelle, url, kennwerte, kennwertGruppen, auffaelligkeiten, fehlen, nichtErkannteFelder, bericht,
+    seitenGeprueft: seiten.length, zeichenGeprueft: gesamt, abgerufenAm,
+    status: kennwerte.length ? "Beschriftete Kennwerte erkannt; Originaldokument und Herstellerangaben manuell prüfen." : "Keine eindeutig beschrifteten Kennwerte erkannt.",
+    hinweis: "Die PDF-/OCR-Textextraktion erfolgte lokal auf dem verbundenen Mac. Erkannte Werte sind Hinweise aus dem extrahierten Text, keine bestätigten Spezifikationen oder Sicherheitsfreigaben.",
+    items,
+  }};
+}
+
+// Vergleicht zwei zuvor extrahierte Dokumentanalysen. Keine Dateisuche und kein Datei-Upload hier.
+// Fasst mehrere bereits ausgewertete Dokumente zusammen; es werden keine Dateien gesucht oder geöffnet.
+app.post("/api/visual-intelligence/inspection-checklist", (req, res) => {
+  const pruefhinweise = req.body?.pruefhinweise;
+  if (!Array.isArray(pruefhinweise)) return res.status(400).json({ erkannt: false, error: "Bitte eine Liste zuvor ermittelter Prüfhinweise übergeben." });
+  const result = erstelleTechnischePruefcheckliste(pruefhinweise);
+  return res.status(result.erkannt ? 200 : 400).json(result);
+});
+
+app.post("/api/visual-intelligence/overview-documents", (req, res) => {
+  const dokumente = req.body?.dokumente;
+  if (!Array.isArray(dokumente)) return res.status(400).json({ erkannt: false, error: "Bitte zuvor ausgewertete Dokumentanalysen als dokumente übergeben." });
+  const result = erstelleTechnischeGesamtuebersicht(dokumente);
+  return res.status(result.erkannt ? 200 : 400).json(result);
+});
+
+app.post("/api/visual-intelligence/compare-documents", (req, res) => {
+  const links = req.body?.links, rechts = req.body?.rechts;
+  if (!links || !rechts || typeof links !== "object" || typeof rechts !== "object") {
+    return res.status(400).json({ erkannt: false, error: "Bitte zwei zuvor ausgewertete Dokumente übergeben." });
+  }
+  const anzahl = (x) => Array.isArray(x.kennwerte) ? x.kennwerte.length : Array.isArray(x.kennwertGruppen) ? x.kennwertGruppen.reduce((sum,g) => sum + (Array.isArray(g.werte) ? g.werte.length : 0), 0) : 0;
+  if (anzahl(links) > 2400 || anzahl(rechts) > 2400) return res.status(413).json({ erkannt: false, error: "Pro Dokument sind maximal 2.400 Kennwertbelege erlaubt." });
+  const vergleich = vergleicheDokumentKennwerte(links, rechts);
+  return res.json({ erkannt: true, profil: "werkstatt", vergleich });
+});
+app.post("/api/visual-intelligence/extract-document", (req, res) => {
+  const result = analysiereDokumentText(req.body || {});
+  return res.status(result.status).json(result.body);
+});
+// Extrahiert ein zuvor über FRIDAYs Dateisuche gefundenes PDF lokal auf dem verbundenen Mac
+// und führt die Seiten direkt durch dieselbe technische Dokumentenanalyse.
+app.post("/api/visual-intelligence/extract-local-pdf", asyncRoute(async (req, res) => {
+  let datei = String(req.body?.datei || "").slice(0, 2000).trim();
+  const suche = String(req.body?.suche || "").trim().slice(0, 200);
+  if (!datei && suche) {
+    const funde = await sendToAgent("find_file", { value: suche }, 30000);
+    if (!funde?.ok) return res.status(502).json({ erkannt: false, error: funde?.error || "Die Mac-Dateisuche ist fehlgeschlagen." });
+    const kandidaten = String(funde.result || "").split("\n").map((p) => p.trim()).filter((p) => p && /\.pdf$/i.test(p));
+    if (!kandidaten.length) return res.status(404).json({ erkannt: false, error: "Keine passende PDF-Datei gefunden. Bitte den Dateinamen genauer angeben." });
+    if (kandidaten.length > 1) return res.status(409).json({ erkannt: false, auswahlErforderlich: true, kandidaten, hinweis: "Mehrere PDFs gefunden. Bitte einen genauen Treffer auswählen; noch wurde keine Datei geöffnet oder übertragen." });
+    datei = kandidaten[0];
+  }
+  if (!datei) return res.status(400).json({ erkannt: false, error: "Bitte einen Suchbegriff oder eine zuvor gefundene PDF-Datei angeben." });
+  const extraktion = await sendToAgent("dokument_pdf_auswerten", { value: datei }, 190000);
+  if (!extraktion?.ok) return res.status(502).json({ erkannt: false, error: extraktion?.error || "Der Mac-Agent konnte das PDF nicht auswerten." });
+  if (!Array.isArray(extraktion.seiten) || extraktion.seiten.length > 80) return res.status(502).json({ erkannt: false, error: "Der Mac-Agent lieferte ein ungültiges Seitenformat." });
+  const seiten = extraktion.seiten.map((p, i) => ({
+    seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1,
+    text: String(p?.text || ""),
+  }));
+  const result = analysiereDokumentText({
+    dokument: String(extraktion.dokument || "Lokales PDF").slice(0, 160),
+    quelle: "Lokaler Mac-Extraktor (PDFKit/Vision OCR)",
+    seiten,
+  });
+  if (result.status !== 200) return res.status(result.status).json(result.body);
+  return res.json({
+    ...result.body,
+    datei: extraktion.dokument,
+    extraktion: { methode: "PDFKit/Vision lokal", seitenGeprueft: extraktion.seitenGeprueft, zeichenGeprueft: extraktion.zeichenGeprueft },
+    hinweis: result.body.hinweis + " OCR-Texte können Erkennungsfehler enthalten; bitte Werte an den Originalseiten kontrollieren.",
+  });
+}));
+// Automatischer Länder-Vergleich aus einer natürlichen Sprachaufgabe.
+// Es werden ausschließlich Länder aufgelöst, die der vorhandene Länder-Katalog eindeutig kennt.
+app.post("/api/visual-intelligence/compare-request", asyncRoute(async (req, res) => {
+  const prompt = String(req.body?.prompt || "").trim().slice(0, 500);
+  const paar = parseVergleichsAuftrag(prompt);
+  if (!paar) return res.status(400).json({ erkannt: false, error: "Bitte zwei eindeutig benannte Objekte nennen, zum Beispiel: Vergleiche Deutschland mit Japan oder zwei Fahrzeuge aus deinem FRIDAY-Logbuch." });
+  // Exakter Abgleich mit Fahrzeugen aus dem eigenen FRIDAY-Logbuch.
+  // Kennzeichen und Tankhistorie bleiben außerhalb des visuellen Vergleichs.
+  const garage = fahrzeugStand().filter((a) => a.name && a.name !== "Mein Auto");
+  const sucheFahrzeug = (name) => {
+    const treffer = garage.filter((a) => a.name.trim().toLocaleLowerCase("de-DE") === name.trim().toLocaleLowerCase("de-DE"));
+    return treffer.length === 1 ? treffer[0] : null;
+  };
+  const linksAuto = sucheFahrzeug(paar.links);
+  const rechtsAuto = sucheFahrzeug(paar.rechts);
+  if (linksAuto && rechtsAuto && linksAuto.id !== rechtsAuto.id) {
+    const fahrzeugDaten = (a) => {
+      const daten = { verbrauch_l100km: a.verbrauch?.l100 ?? null, berechnungsstrecke_km: a.verbrauch?.km ?? null, reifenhinweis: a.reifenTipp || null };
+      for (const [key, value] of Object.entries(a.termine || {})) {
+        daten[`termin_${key}_datum`] = value?.datum || null;
+        daten[`termin_${key}_tage`] = Number.isFinite(value?.tage) ? value.tage : null;
+      }
+      return daten;
+    };
+    const links = fahrzeugDaten(linksAuto);
+    const rechts = fahrzeugDaten(rechtsAuto);
+    const felder = [...new Set([...Object.keys(links), ...Object.keys(rechts)])];
+    const vergleich = erstelleVergleich(links, rechts, { felder, titelLinks: linksAuto.name, titelRechts: rechtsAuto.name });
+    return res.json({ erkannt: true, profil: "fahrzeuge", typ: "fahrzeugvergleich", links: { name: linksAuto.name }, rechts: { name: rechtsAuto.name }, vergleich, abgerufenAm: new Date().toISOString(), hinweis: "Verglichen werden ausschließlich Wartungs- und Verbrauchsdaten aus deinem FRIDAY-Fahrzeug-Logbuch. Kennzeichen und Tankhistorie werden nicht angezeigt. Fehlende Daten werden nicht geschätzt." });
+  }
+  const linksLand = findeLand(paar.links);
+  const rechtsLand = findeLand(paar.rechts);
+  if (!linksLand || !rechtsLand || linksLand.id === rechtsLand.id) {
+    return res.status(400).json({ erkannt: false, error: "Beide Länder müssen eindeutig und unterschiedlich erkannt werden. Bitte zwei unterschiedliche Länder aus dem Länder-Katalog oder zwei eindeutig benannte Fahrzeuge aus deinem FRIDAY-Logbuch angeben. Unbekannte Objekte werden nicht geraten." });
+  }
+  const [links, rechts] = await Promise.all([getLandInfo(linksLand), getLandInfo(rechtsLand)]);
+  const felder = ["hauptstadt", "region", "waehrung", "einwohner", "luft", "lat", "lon"];
+  const vergleich = erstelleVergleich(links, rechts, { felder, titelLinks: links.name, titelRechts: rechts.name });
+  res.json({
+    erkannt: true, profil: "welt", typ: "laendervergleich",
+    links: { name: links.name, flagge: links.flagge, daten: links },
+    rechts: { name: rechts.name, flagge: rechts.flagge, daten: rechts },
+    vergleich, abgerufenAm: new Date().toISOString(),
+    hinweis: "Verglichen werden verfügbare Steckbriefdaten aus dem vorhandenen Länder-Modul. Fehlende Werte werden nicht geschätzt."
+  });
+}));
+app.post("/api/visual-intelligence/compare", (req, res) => {
+  const links = req.body?.links;
+  const rechts = req.body?.rechts;
+  if (!links || typeof links !== "object" || Array.isArray(links) || !rechts || typeof rechts !== "object" || Array.isArray(rechts)) return res.status(400).json({ error: "Für einen Vergleich werden zwei Datenobjekte benötigt: links und rechts." });
+  res.json(erstelleVergleich(links, rechts, { felder: req.body?.felder, einheiten: req.body?.einheiten, titelLinks: req.body?.titelLinks, titelRechts: req.body?.titelRechts }));
+});
+app.post("/api/visual-intelligence/curate", (req, res) => {
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (items.length > 200) return res.status(413).json({ error: "Maximal 200 Inhalte pro Anfrage." });
+  res.json({ items: kuratiereInhalte(items, { limit: req.body?.limit }) });
+});
+
+// Reale Daten aus dem bestehenden Lagezentrum bündeln; keine neue Datenquelle und kein UI-Eingriff.
+app.post("/api/visual-intelligence/collect", asyncRoute(async (req, res) => {
+  const prompt = String(req.body?.prompt || "").slice(0, 1000);
+  const angefragt = String(req.body?.country || "").slice(0, 100);
+  const text = `${angefragt} ${prompt}`.toLocaleLowerCase("de-DE");
+  const country = (angefragt && findCountry(angefragt)) || COUNTRIES
+    .slice()
+    .sort((a, b) => b.name.length - a.name.length)
+    .find((c) => text.includes(c.name.toLocaleLowerCase("de-DE")) || (c.en && text.includes(c.en.toLocaleLowerCase("de-DE"))));
+  if (!country) return res.status(400).json({
+    error: "Für den automatischen Länder-Abruf bitte ein Land eindeutig nennen.",
+    erkannt: false,
+    unterstuetzt: ["Länderprofil", "Schlagzeilen", "Nachrichtenbilder", "Openverse-Fotos", "YouTube-Videos", "öffentliche Webcam-Links"],
+  });
+
+  const [news, newsImages, media, info] = await Promise.all([
+    getCountryNews(country).catch((error) => ({ items: [], fehler: String(error.message || error), stale: false })),
+    getNewsImages(country).catch(() => []),
+    getMedia(country).catch(() => ({ fotos: [], videos: [], webcam: null })),
+    getCountryInfo(country).catch(() => null),
+  ]);
+  const abgerufenAm = new Date().toISOString();
+  const items = [];
+  for (const n of (news.items || [])) items.push({
+    typ: "nachricht", titel: n.title, quelle: n.source || news.quelle || "Google News RSS",
+    url: n.link, datum: n.date, abgerufenAm, veraltet: Boolean(news.stale),
+  });
+  for (const b of (newsImages || [])) items.push({
+    typ: "nachrichtenbild", titel: b.titel || country.name, quelle: b.quelle || "GDELT",
+    url: b.seite || b.bild, bild: b.bild, datum: b.zeit || null, abgerufenAm,
+  });
+  for (const b of (media.fotos || [])) items.push({
+    typ: "foto", titel: b.titel || country.name, quelle: b.quelle || "Openverse",
+    url: b.seite || b.bild, bild: b.bild, autor: b.autor || "", abgerufenAm,
+  });
+  for (const id of (media.videos || [])) items.push({
+    typ: "video", titel: `Video zu ${country.name}`, quelle: "YouTube",
+    url: `https://www.youtube.com/watch?v=${encodeURIComponent(String(id))}`, abgerufenAm,
+  });
+  if (media.webcam?.seite || media.webcam?.embed) items.push({
+    typ: "oeffentliche-webcam", titel: media.webcam.titel || `Öffentliche Webcam: ${country.name}`,
+    quelle: "Windy", url: media.webcam.seite || media.webcam.embed, bild: media.webcam.bild || "", abgerufenAm,
+  });
+  res.json({
+    erkannt: true, land: { id: country.id, name: country.name, flagge: country.flag || "", hauptstadt: country.cap || "", region: country.region || "" },
+    info, items: kuratiereInhalte(items, { limit: req.body?.limit || 60 }),
+    quellenstatus: {
+      nachrichten: news.fehler ? "nicht verfügbar" : (news.stale ? "Cache – möglicherweise veraltet" : "abgerufen"),
+      nachrichtenbilder: (newsImages || []).length ? "abgerufen" : "keine Treffer",
+      medien: (media.fotos || []).length || (media.videos || []).length ? "abgerufen" : "keine Treffer",
+    },
+    abgerufenAm,
+    hinweis: "Öffentliche Quellen. Videos werden als Links geliefert; keine automatische Wiedergabe. Webcam nur als öffentlicher Link, keine Kameraübernahme.",
+  });
+}));
+
+// Read-only Datenadapter für die übrigen Themenprofile. Keine Steueraktionen.
+app.post("/api/visual-intelligence/collect-domain", asyncRoute(async (req, res) => {
+  const prompt = String(req.body?.prompt || "").slice(0, 1000);
+  const plan = erstellePlan(prompt);
+  const profile = plan.primaer;
+  const abgerufenAm = new Date().toISOString();
+  const items = [];
+  let daten = {};
+  let status = "teilweise";
+
+  if (profile === "finanzen") {
+    const asset = marktplus.findeMarkt(prompt);
+    if (!asset) return res.json({ erkannt: true, profil: profile, items, daten, status: "Kein eindeutiger Markt erkannt.", abgerufenAm });
+    if (!marktplus.plusFrei()) return res.json({ erkannt: true, profil: profile, items, daten: { symbol: asset.symbol, name: asset.name }, status: "Markt-Radar Plus ist für Live-Kursdaten derzeit nicht freigegeben.", abgerufenAm });
+    const quote = await marktplus.markt(asset.symbol).catch((error) => ({ ok: false, error: String(error.message || error) }));
+    if (quote.ok) {
+      daten = { symbol: quote.symbol, name: quote.name, kurs: quote.jetzt, waehrung: quote.waehrung, veraenderung: quote.tag?.veraenderung ?? quote.analyse?.veraenderung ?? null, trend: quote.analyse?.trend ?? null, quelle: quote.quelle || "Markt-Radar" };
+      items.push({ typ: "markt", titel: quote.name || asset.name, quelle: daten.quelle, url: "https://finance.yahoo.com/quote/" + encodeURIComponent(asset.symbol), abgerufenAm, datum: null });
+      status = "Kursdaten abgerufen";
+    } else status = quote.error || "Kursdaten nicht verfügbar";
+  } else if (profile === "werkstatt") {
+    const q = prompt.replace(/^(hey\s+)?friday[, ]*/i, "").trim();
+    if (!q) return res.json({ erkannt: true, profil: profile, items, daten, status: "Bitte ein konkretes Bauteil oder Thema nennen.", abgerufenAm });
+    const material = /material|werkstoff|legierung|chemisch|stoff/i.test(q);
+    // Modellkatalog und technische Forschungsberichte parallel abfragen; Stoffdaten nur bei Materialaufträgen.
+    const [modelle, nasa, stoffe] = await Promise.all([
+      sucheWerkstattQuellen("sketchfab", q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) })),
+      sucheWerkstattQuellen("nasa", q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) })),
+      material ? sucheWerkstattQuellen("pubchem", q).catch((error) => ({ ok: false, results: [], error: String(error.message || error) })) : Promise.resolve({ ok: false, results: [], error: "Für diesen Auftrag nicht angefragt." }),
+    ]);
+    for (const x of (modelle.results || []).slice(0, 12)) items.push({ typ: "technische-recherche", titel: x.title, quelle: x.source || "sketchfab", url: x.link, bild: x.bild || "", beschreibung: x.description, lizenz: x.license || x.meta || "", metadaten: { modellId: x.modellId || null, anzahlFlaechen: x.anzahlFlaechen ?? null, urheber: x.urheber || null }, abgerufenAm });
+    for (const x of (nasa.results || []).slice(0, 8)) {
+      const kennwerte = extrahiereTechnischeKennwerte(x.description, { quelle: "NASA NTRS Abstract", url: x.link });
+      items.push({ typ: "forschungsbericht", titel: x.title, quelle: "NASA NTRS", url: x.link, beschreibung: x.description, datum: x.datum || null, metadaten: { berichtId: x.berichtId || null }, kennwerte, abgerufenAm });
+    }
+    for (const x of (stoffe.results || []).slice(0, 8)) items.push({ typ: "stoffdaten", titel: x.title, quelle: "PubChem", url: x.link, beschreibung: x.description, abgerufenAm });
+    daten = { quellenstatus: { sketchfab: modelle.ok ? "Treffer abgerufen" : modelle.error || "nicht verfügbar", nasaNtrs: nasa.ok ? "Treffer abgerufen" : nasa.error || "nicht verfügbar", pubchem: material ? (stoffe.ok ? "Treffer abgerufen" : stoffe.error || "nicht verfügbar") : "nicht angefragt" } };
+    status = items.length ? "Modelltreffer und/oder Forschungsquellen abgerufen. Modellflächen sind keine Leistungsdaten; Forschungsberichte und Lizenzen einzeln prüfen." : "Keine passenden technischen Treffer aus den abgefragten Quellen.";
+  } else if (profile === "fahrzeuge") {
+    const garage = fahrzeugStand()
+      .filter((a) => a.name !== "Mein Auto" || Object.values(a.termine || {}).some(Boolean) || a.verbrauch || a.reifenTipp)
+      .map((a) => ({ name: a.name, termine: a.termine, verbrauch: a.verbrauch, reifenTipp: a.reifenTipp }));
+    daten = { eigeneFahrzeuge: garage };
+    for (const a of garage) items.push({ typ: "fahrzeug", titel: a.name || "Eigenes Fahrzeug", quelle: "FRIDAY Fahrzeug-Logbuch", url: "", abgerufenAm });
+    const make = (prompt.match(/\b(Can[- ]?Am|Peugeot|BMW|Mercedes|Volkswagen|Audi|Ford|Toyota|Honda|Yamaha|Kawasaki|Ducati)\b/i) || [])[0];
+    if (make && /daten|modell|modelle|fahrzeug|motorrad|auto/i.test(prompt)) {
+      const result = await sucheWerkstattQuellen("nhtsa", make).catch(() => ({ results: [] }));
+      for (const x of (result.results || []).slice(0, 12)) items.push({ typ: "fahrzeug-daten", titel: x.title, quelle: "NHTSA vPIC (US-Datenbank)", url: x.link, beschreibung: x.description, abgerufenAm });
+    }
+    status = garage.length ? "Eigenes Fahrzeug-Logbuch gelesen; keine Schreibaktionen ausgeführt." : "Keine Fahrzeuge eingetragen.";
+  } else if (profile === "smart-home-apps") {
+    const result = await alleStatus().catch(() => ({ dienste: [], verbunden: 0, gesamt: 0 }));
+    const dienste = (result.dienste || []).map((d) => ({
+      name: String(d.name || d.id || "Dienst"),
+      eingerichtet: Boolean(d.eingerichtet),
+      text: String(d.text || (d.eingerichtet ? "Verbunden" : "Nicht verbunden")).slice(0, 160),
+    }));
+    daten = { dienste, verbunden: result.verbunden || 0, gesamt: result.gesamt || dienste.length };
+    for (const d of dienste) items.push({ typ: "dienststatus", titel: d.name, quelle: "FRIDAY Verbindungsstatus", url: "", beschreibung: d.text, abgerufenAm });
+    status = "Verbindungsstatus gelesen; keine Geräte oder Apps gesteuert.";
+  } else if (profile === "ueberwachung") {
+    // Öffentliche Lagequellen, kein Zugriff auf private Kameras, Streams oder Personen.
+    const [ereignisse, beben, satelliten, infrastruktur] = await Promise.all([
+      getEonet().catch(() => null),
+      getQuakes().catch(() => null),
+      getSatellites().catch(() => null),
+      Promise.resolve().then(() => getInfra()).catch(() => null),
+    ]);
+    const listen = (value) => {
+      if (Array.isArray(value)) return value;
+      if (!value || typeof value !== "object") return [];
+      for (const key of ["events", "features", "results", "items", "satellites", "regionen", "routen", "hotspots"]) {
+        if (Array.isArray(value[key])) return value[key];
+      }
+      return [];
+    };
+    const eintrag = (item, quelle, typ) => {
+      const titel = String(item?.title || item?.name || item?.titleText || item?.properties?.title || item?.properties?.name || item?.id || quelle).slice(0, 240);
+      const rawUrl = item?.url || item?.link || item?.properties?.url || "";
+      let url = "";
+      try { const parsed = new URL(String(rawUrl)); if (["https:", "http:"].includes(parsed.protocol)) url = parsed.href; } catch { /* keine unsicheren Quelllinks übernehmen */ }
+      return { typ, titel, quelle, url, beschreibung: String(item?.description || item?.summary || item?.properties?.description || "Öffentlicher Datensatz; Details in der Originalquelle prüfen.").slice(0, 500), datum: item?.date || item?.updated || item?.properties?.date || null, abgerufenAm };
+    };
+    const eventListe = listen(ereignisse).slice(0, 15).map((x) => eintrag(x, "NASA EONET / öffentliches Ereignis", "lage-ereignis"));
+    const bebenListe = listen(beben).slice(0, 15).map((x) => eintrag(x, "Öffentliche Erdbebendaten", "lage-beben"));
+    const satListe = listen(satelliten).slice(0, 15).map((x) => eintrag(x, "FRIDAY Satelliten-Lagequelle", "lage-satellit"));
+    const infraListe = listen(infrastruktur).slice(0, 15).map((x) => eintrag(x, "Öffentliche Infrastrukturdaten", "lage-infrastruktur"));
+    items.push(...eventListe, ...bebenListe, ...satListe, ...infraListe);
+    daten = { anzahlen: { ereignisse: eventListe.length, beben: bebenListe.length, satelliten: satListe.length, infrastruktur: infraListe.length } };
+    const verfuegbar = [ereignisse, beben, satelliten, infrastruktur].filter((x) => x !== null).length;
+    status = verfuegbar ? `Öffentliche Lagequellen abgefragt (${verfuegbar}/4 verfügbar).` : "Öffentliche Lagequellen derzeit nicht erreichbar.";
+  } else {
+    return res.status(400).json({ erkannt: false, error: "Für dieses Themenprofil gibt es noch keinen Datenadapter." });
+  }
+
+  res.json({ erkannt: true, profil: profile, daten, items: kuratiereInhalte(items, { limit: 40 }), status, abgerufenAm,
+    hinweis: "Nur lesender Abruf. Keine Käufe, Trades, Fahrzeugänderungen, CAD-Ausführungen oder Smart-Home-Steuerungen." });
+}));
 // Aktivität merken (für automatische Updates nur in ruhigen Momenten).
 app.use("/api", (req, res, next) => { if (req.method !== "GET") markActive(); next(); });
 
@@ -286,6 +608,7 @@ app.use("/api", (req, res, next) => {
 
 app.get("/api/shortcut-token", (req, res) => res.json({ token: config.shortcutToken }));
 
+const pdfAuswahlSitzungen = new Map();
 const validImage = (img) =>
   img && typeof img.data === "string" && /^image\/(jpeg|png|webp|gif)$/.test(img.mediaType) ? img : undefined;
 
@@ -294,15 +617,68 @@ app.post("/api/chat", asyncRoute(async (req, res) => {
   if (!text.trim() && !validImage(image)) return res.status(400).json({ error: "Keine Nachricht" });
   const st = gueltigerStandort(standort);
   if (st) standortMerken({ ...st, quelle: "app" });
+  const saubererText = String(text).slice(0, 4000);
+  const visualPlan = mode === "translate" || image ? null : erstelleVisuellenPlan(saubererText);
+  // Kurzlebige, pro angemeldetem Token getrennte Auswahl bereits gefundener PDFs.
+  const authHeader = String(req.headers.authorization || "");
+  // Niemals das Bearer-Token selbst als Map-Schlüssel halten; nur einen kurzlebigen Hash verwenden.
+  const pdfSitzung = authHeader ? createHash("sha256").update(authHeader).digest("hex") : "";
+  for (const [key, sitzung] of pdfAuswahlSitzungen) {
+    if (!sitzung || sitzung.ablauf <= Date.now()) pdfAuswahlSitzungen.delete(key);
+  }
+  const pdfAuftrag = mode === "translate" || image ? null : erkennePdfAuftrag(saubererText);
+  let ausgewaehlterPdfPfad = null;
+  if (!pdfAuftrag && mode !== "translate" && !image && pdfSitzung) {
+    const pending = pdfAuswahlSitzungen.get(pdfSitzung);
+    if (pending && pending.ablauf > Date.now()) {
+      if (istPdfAuswahlAbbruch(saubererText)) {
+        pdfAuswahlSitzungen.delete(pdfSitzung);
+        return res.json({ answer: "Die PDF-Auswahl wurde abgebrochen. Es wurde keine Datei geöffnet oder ausgewertet.", actions: ["pdf_auswahl_abgebrochen"], visualPlan });
+      }
+      ausgewaehlterPdfPfad = waehlePdfKandidat(pending.kandidaten, saubererText);
+      if (ausgewaehlterPdfPfad) pdfAuswahlSitzungen.delete(pdfSitzung);
+      else if (/^(?:nummer|nr\.?|pdf)?\s*\d{1,2}\s*[.!]?$/i.test(saubererText.trim()) || /\.pdf$/i.test(saubererText.trim()))
+        return res.json({ answer: "Diese Auswahl passt nicht zur letzten PDF-Trefferliste. Bitte nenne eine angezeigte Nummer oder den eindeutigen Dateinamen.", actions: ["pdf_auswahl_ungueltig"], pdfResult: { erkannt: false, auswahlErforderlich: true, kandidaten: pending.kandidaten.map((p) => p.split(/[\\/]/).pop()) }, visualPlan });
+    } else if (pending) pdfAuswahlSitzungen.delete(pdfSitzung);
+  }
+  if (pdfAuftrag || ausgewaehlterPdfPfad) {
+    if (!isAgentOnline()) return res.json({ answer: "Ich kann das PDF gerade nicht lokal prüfen, weil dein Mac-Agent nicht verbunden ist. Bitte verbinde FRIDAY mit deinem Mac und versuche es erneut.", actions: ["pdf_agent_offline"], visualPlan });
+    let pdfPfad = ausgewaehlterPdfPfad;
+    if (pdfAuftrag) {
+      const funde = await sendToAgent("find_file", { value: pdfAuftrag.suchtext || "pdf" }, 30000);
+      if (!funde?.ok) return res.json({ answer: funde?.error || "Die PDF-Suche auf deinem Mac ist fehlgeschlagen.", actions: ["pdf_suche_fehler"], visualPlan });
+      const kandidaten = [...new Set(String(funde.result || "").split("\n").map((p) => p.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 2000)).filter((p) => p && /\.pdf$/i.test(p)))].slice(0, 10);
+      if (!kandidaten.length) return res.json({ answer: "Ich habe auf deinem Mac keine passende PDF-Datei gefunden. Nenne mir bitte einen genaueren Dateinamen.", actions: ["pdf_nicht_gefunden"], visualPlan });
+      if (kandidaten.length > 1) {
+        if (pdfSitzung) {
+          if (pdfAuswahlSitzungen.size >= 50) pdfAuswahlSitzungen.delete(pdfAuswahlSitzungen.keys().next().value);
+          pdfAuswahlSitzungen.set(pdfSitzung, { kandidaten, ablauf: Date.now() + 10 * 60 * 1000 });
+        }
+        const liste = kandidaten.map((p, i) => (i + 1) + ". " + p.split(/[\\/]/).pop()).join("\n");
+        return res.json({ answer: "Ich habe mehrere passende PDFs gefunden. Bitte nenne die Nummer oder den eindeutigen Dateinamen:\n" + liste + "\nDie Auswahl bleibt 10 Minuten für diese Anmeldung verfügbar.", actions: ["pdf_auswahl_erforderlich"], pdfResult: { erkannt: false, auswahlErforderlich: true, kandidaten: kandidaten.map((p) => p.split(/[\\/]/).pop()) }, visualPlan });
+      }
+      pdfPfad = kandidaten[0];
+    }
+    const extraktion = await sendToAgent("dokument_pdf_auswerten", { value: pdfPfad }, 190000);
+    if (!extraktion?.ok) return res.json({ answer: extraktion?.error || "Das PDF konnte auf deinem Mac nicht ausgewertet werden.", actions: ["pdf_auswertung_fehler"], visualPlan });
+    if (!Array.isArray(extraktion.seiten)) return res.status(502).json({ answer: "Der Mac-Extraktor hat ein ungültiges Seitenformat zurückgegeben.", error: "Ungültiges Seitenformat.", actions: ["pdf_auswertung_fehler"], visualPlan });
+    if (extraktion.seiten.length > 80) return res.status(413).json({ answer: "Maximal 80 Dokumentseiten pro Anfrage.", error: "Maximal 80 Dokumentseiten pro Anfrage.", actions: ["pdf_auswertung_fehler"], visualPlan });
+    const seiten = extraktion.seiten.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "") }));
+    const analyse = analysiereDokumentText({ dokument: String(extraktion.dokument || "Lokales PDF"), quelle: "Lokaler Mac-Extraktor (PDFKit/Vision OCR)", seiten });
+    if (analyse.status !== 200) { const message = analyse.body.error || "Die Dokumentenanalyse konnte nicht abgeschlossen werden."; return res.status(analyse.status).json({ answer: message, error: message, actions: ["pdf_auswertung_fehler"], visualPlan }); }
+    const pdfResult = { ...analyse.body, datei: extraktion.dokument, extraktion: { methode: "PDFKit/Vision lokal", seitenGeprueft: extraktion.seitenGeprueft, zeichenGeprueft: extraktion.zeichenGeprueft }, hinweis: analyse.body.hinweis + " OCR-Texte können Erkennungsfehler enthalten; bitte Werte an den Originalseiten kontrollieren." };
+    return res.json({ answer: "Ich habe " + extraktion.dokument + " lokal auf deinem Mac ausgewertet. " + pdfResult.kennwerte.length + " beschriftete technische Kennwerte gefunden. Das Ergebnis wird im Werkstattbereich angezeigt; bitte gleiche OCR-Werte mit dem Original ab.", actions: ["pdf_lokal_ausgewertet"], pdfResult, visualPlan });
+  }
   const result = await ask({
-    text: String(text).slice(0, 4000),
+    text: saubererText,
     image: validImage(image),
     mode: mode === "translate" ? "translate" : "normal",
     targetLang: typeof targetLang === "string" ? targetLang.slice(0, 40) : undefined,
     channel: "web",
     standort: st,
+    visualPlan,
   });
-  res.json(result);
+  res.json({ ...result, ...(visualPlan ? { visualPlan } : {}) });
 }));
 
 // v1.123.0: ElevenLabs ist entfernt. Friday spricht nur noch mit der Apple-Stimme des Geräts.

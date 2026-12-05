@@ -112,6 +112,94 @@ export const KATALOG = [
   M("devisen", "DX-Y.NYB", "Dollar-Index", ["dollar index", "dollarindex", "dxy"]),
 ];
 export const GRUPPEN = { indizes: "Indizes", aktien: "Aktien", rohstoffe: "Rohstoffe", krypto: "Krypto", devisen: "Devisen" };
+
+// ---------- Nachrichten- und Ereigniskontext (read-only) ----------
+// Suchtreffer liefern Kontext, aber keinen Beweis für eine Kursursache.
+const newsContextCache = new Map();
+const xmlText = (value) => String(value || "")
+  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
+
+function parseMarktRss(xml) {
+  const items = [];
+  for (const match of String(xml || "").matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const field = (tag) => xmlText(match[1].match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i"))?.[1] || "");
+    const title = field("title");
+    const link = field("link");
+    const dateRaw = field("pubDate");
+    const date = Number.isNaN(Date.parse(dateRaw)) ? null : new Date(dateRaw).toISOString();
+    if (!title || !/^https:\/\//i.test(link)) continue;
+    const source = field("source");
+    items.push({ titel: source && title.endsWith(` - ${source}`) ? title.slice(0, -source.length - 3) : title, quelle: source || "Google News RSS", url: link, datum: date });
+  }
+  return items;
+}
+
+/** Aggregiert öffentliche Schlagzeilen zu den Märkten eines Schnellscans. Keine Kausalitätsbewertung. */
+export async function marktEreignisNachrichten(symbole = []) {
+  if (!Array.isArray(symbole)) return { ok: false, error: "Symbole müssen als Liste übergeben werden." };
+  const auswahl = [...new Set(symbole.map((s) => String(s || "").trim().toUpperCase()).filter((s) => gueltig(s)))].slice(0, 7);
+  if (!auswahl.length) return { ok: false, error: "Keine gültigen Marktsymbole übergeben." };
+  const ergebnisse = await Promise.all(auswahl.map(async (symbol) => {
+    const r = await marktNachrichten(symbol, { limit: 5 });
+    return { symbol, markt: r.markt || eintragVon(symbol)?.name || symbol, ok: Boolean(r.ok), quelle: r.quelle || "Google News RSS", abgerufenAm: r.abgerufenAm || null, stale: Boolean(r.stale), meldungen: (r.meldungen || []).slice(0, 5) };
+  }));
+  const gesehen = new Set();
+  const meldungen = ergebnisse.flatMap((r) => r.meldungen.map((m) => ({ ...m, symbol: r.symbol, markt: r.markt, stale: r.stale })))
+    .filter((m) => {
+      if (!m.url || !/^https:\/\//i.test(m.url)) return false;
+      const key = m.url || m.titel;
+      if (gesehen.has(key)) return false;
+      gesehen.add(key);
+      return true;
+    })
+    .sort((a, b) => (Date.parse(b.datum || "") || 0) - (Date.parse(a.datum || "") || 0))
+    .slice(0, 20);
+  return {
+    ok: true, quelle: "Google News RSS", abgerufenAm: new Date().toISOString(),
+    zeitraum: "letzte 7 Tage", symbole: auswahl, maerkte: ergebnisse,
+    meldungen,
+    hinweis: "Schlagzeilen werden anhand des Markt-/Unternehmensbezugs gesucht. Zeitliche Nähe und Suchtreffer beweisen keine Ursache für Kursbewegungen. Meldungen und Originalquellen vor einer Bewertung prüfen; fehlende Treffer bedeuten nicht, dass kein Ereignis stattgefunden hat.",
+  };
+}
+
+/** Öffentliche Schlagzeilen zu einem Markt; Relevanz ist Suchbezug, keine Kausalitätsaussage. */
+export async function marktNachrichten(symbol, { limit = 8 } = {}) {
+  const s = String(symbol || "").trim().toUpperCase();
+  if (!gueltig(s)) return { ok: false, error: "Ungültiges Marktkürzel." };
+  const entry = eintragVon(s);
+  const query = entry?.fx ? `${entry.fx[0]} ${entry.fx[1]} exchange rate OR ${entry.name}` : entry?.name || s;
+  const cacheKey = s;
+  const cached = newsContextCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < 10 * 60e3) return cached.data;
+  const url = `${process.env.FRIDAY_TEST_NEWS || "https://news.google.com"}/rss/search?q=${encodeURIComponent(`"${query}" when:7d`)}&hl=de&gl=DE&ceid=DE:de`;
+  try {
+    const response = await fetch(url, { headers: UA, signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error(`Nachrichtenquelle antwortet mit HTTP ${response.status}`);
+    const roh = parseMarktRss(await response.text());
+    const seen = new Set();
+    const items = roh.filter((item) => {
+      const key = item.url || item.titel;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, Math.max(1, Math.min(15, Number(limit) || 8)));
+    const data = {
+      ok: true, symbol: s, markt: query, quelle: "Google News RSS",
+      abgerufenAm: new Date().toISOString(), zeitraum: "letzte 7 Tage",
+      anzahl: items.length, meldungen: items,
+      hinweis: "Automatisch gefundene Suchtreffer zum Markt. Eine zeitliche Nähe oder thematische Übereinstimmung beweist keine Ursache für Kursbewegungen. Schlagzeilen und Quellen vor einer Bewertung öffnen.",
+    };
+    newsContextCache.set(cacheKey, { at: Date.now(), data });
+    if (newsContextCache.size > 200) newsContextCache.delete(newsContextCache.keys().next().value);
+    return data;
+  } catch (error) {
+    if (cached) return { ...cached.data, stale: true, fehler: String(error?.message || error).slice(0, 160), abgerufenAm: new Date(cached.at).toISOString() };
+    return { ok: false, symbol: s, markt: query, quelle: "Google News RSS", abgerufenAm: new Date().toISOString(), meldungen: [], error: String(error?.message || error).slice(0, 160) };
+  }
+}
+
 const KRYPTO = (s) => /-USD$|-EUR$/.test(s) && !/=X$/.test(s);
 
 export function eintragVon(symbol) {
@@ -134,8 +222,8 @@ export const ZEITRAEUME = {
 const cache = new Map(); // `${symbol}|${zeitraum}` -> { at, data }
 const laeuft = new Map(); // gleiche Anfrage nicht doppelt schicken
 
-async function holeJson(url, ms = 15000) {
-  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) });
+async function holeJson(url, ms = 15000, extraHeaders = {}) {
+  const r = await fetch(url, { headers: { ...UA, ...extraHeaders }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -190,6 +278,52 @@ async function vonFrankfurter(eintrag, z) {
   const punkte = Object.entries(j.rates || {}).map(([d, r]) => { const c = r[nach]; return [Date.parse(`${d}T16:00:00Z`), c, c, c, c, 0]; }).filter((p) => Number.isFinite(p[4])).sort((a, b) => a[0] - b[0]);
   if (punkte.length < 2) throw new Error("Zu wenige Kurse");
   return { quelle: "EZB (Frankfurter)", jetzt: punkte.at(-1)[4], vortag: z === "1T" ? punkte.at(-2)[4] : null, waehrung: nach, boerse: "EZB-Referenzkurs", name: null, zeit: punkte.at(-1)[0], punkte, nurTage: true };
+}
+
+// Nur echte, unabhängige und semantisch identische Referenzen vergleichen.
+// FX: identisches Paar und Kursrichtung (Yahoo vs. EZB/Frankfurter).
+const crossCheckCache = new Map();
+async function pruefeUnabhaengigeQuelle(symbol, primaer) {
+  const eintrag = eintragVon(symbol);
+  const key = symbol;
+  const cached = crossCheckCache.get(key);
+  if (cached && Date.now() - cached.at < 10 * 60e3) return cached.data;
+
+  if (!eintrag?.fx || primaer?.quelle !== "Yahoo Finance" || primaer?.waehrung !== eintrag.fx[1]) {
+    return { verfuegbar: false, grund: "Kein freigegebenes, exakt vergleichbares Quellenpaar." };
+  }
+  try {
+    const referenz = await vonFrankfurter(eintrag, "1M");
+    const yahooZeit = Number(primaer.zeit);
+    const ezbZeit = Number(referenz.zeit);
+    const alterMax = 72 * 3600e3; // Wochenenden/Feiertage tolerieren, ältere Paare nicht vergleichen.
+    if (!Number.isFinite(primaer.jetzt) || primaer.jetzt <= 0 ||
+        !Number.isFinite(referenz.jetzt) || referenz.jetzt <= 0 ||
+        referenz.waehrung !== eintrag.fx[1] ||
+        !Number.isFinite(yahooZeit) || !Number.isFinite(ezbZeit) ||
+        Math.abs(yahooZeit - ezbZeit) > alterMax ||
+        Date.now() - ezbZeit > alterMax) {
+      return { verfuegbar: false, grund: "Quellenwerte, Kurswährung oder Datenzeiten sind nicht ausreichend vergleichbar." };
+    }
+    const differenzProzent = Math.abs(primaer.jetzt - referenz.jetzt) /
+      ((primaer.jetzt + referenz.jetzt) / 2) * 100;
+    const data = {
+      verfuegbar: true,
+      konsistent: differenzProzent <= 1,
+      differenzProzent,
+      schwelleProzent: 1,
+      primaer: { quelle: primaer.quelle, kurs: primaer.jetzt, waehrung: primaer.waehrung, zeit: new Date(yahooZeit).toISOString() },
+      referenz: { quelle: referenz.quelle, kurs: referenz.jetzt, waehrung: referenz.waehrung, zeit: new Date(ezbZeit).toISOString() },
+    };
+    crossCheckCache.set(key, { at: Date.now(), data });
+    if (crossCheckCache.size > 100) crossCheckCache.delete(crossCheckCache.keys().next().value);
+    return data;
+  } catch (error) {
+    const data = { verfuegbar: false, grund: "Unabhängige Referenzquelle derzeit nicht erreichbar: " + String(error?.message || error).slice(0, 120) };
+    crossCheckCache.set(key, { at: Date.now(), data });
+    if (crossCheckCache.size > 100) crossCheckCache.delete(crossCheckCache.keys().next().value);
+    return data;
+  }
 }
 
 /** Kursverlauf eines Markts für einen Zeitraum (mit Ausweich-Quellen und Zwischenspeicher). */
@@ -360,15 +494,29 @@ export function prognose(v, tage = 20, pfade = 500) {
   const q = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))]; };
   const band = spalten.map((col) => [q(col, 0.05), q(col, 0.25), q(col, 0.5), q(col, 0.75), q(col, 0.95)]);
   const hoeher = enden.filter((x) => x > v.jetzt).length;
-  // Rückblick: Richtung der letzten 60 Tage fortschreiben, mit dem echten Ergebnis nach h Tagen vergleichen.
-  let treffer = 0, faelle = 0, auf = 0;
+  // Historischer Walk-forward-Rückblick: Jede Regel nutzt nur Daten bis zum jeweiligen Prüfzeitpunkt.
+  // Die Zielbewegung wird erst h Kurspunkte später gemessen; überlappende Fenster sind nicht unabhängig.
+  let treffer = 0, faelle = 0, auf = 0, ab = 0;
+  let richtigAuf = 0, falschAuf = 0, richtigAb = 0, falschAb = 0;
   for (let i = 60; i + h < c.length; i++) {
-    const tipp = c[i] > c[i - 60];
-    const echt = c[i + h] > c[i];
-    faelle++; if (tipp === echt) treffer++; if (echt) auf++;
+    const tippAuf = c[i] > c[i - 60];
+    const echtAuf = c[i + h] > c[i];
+    faelle++;
+    if (echtAuf) auf++; else ab++;
+    if (tippAuf === echtAuf) treffer++;
+    if (tippAuf && echtAuf) richtigAuf++;
+    else if (tippAuf && !echtAuf) falschAuf++;
+    else if (!tippAuf && !echtAuf) richtigAb++;
+    else falschAb++;
   }
   const quote = faelle ? Math.round((treffer / faelle) * 100) : null;
   const immerAuf = faelle ? Math.round((auf / faelle) * 100) : null;
+  const referenzQuote = faelle ? Math.round((Math.max(auf, ab) / faelle) * 100) : null;
+  const sensitivitaetAuf = richtigAuf + falschAb ? Math.round((richtigAuf / (richtigAuf + falschAb)) * 100) : null;
+  const sensitivitaetAb = richtigAb + falschAuf ? Math.round((richtigAb / (richtigAb + falschAuf)) * 100) : null;
+  const balancedAccuracy = sensitivitaetAuf == null || sensitivitaetAb == null
+    ? null : Math.round((sensitivitaetAuf + sensitivitaetAb) / 2);
+  const mehrAlsReferenz = quote == null || referenzQuote == null ? null : quote - referenzQuote;
   const median = q(enden, 0.5);
   const anteil = Math.round((hoeher / pfade) * 100);
   const sicht = anteil >= 65 ? "eher steigend" : anteil <= 35 ? "eher fallend" : "offen (etwa gleich viele Wege nach oben wie nach unten)";
@@ -378,8 +526,215 @@ export function prognose(v, tage = 20, pfade = 500) {
     + "Das ist eine Rechnung aus der Vergangenheit, keine Gewissheit und keine Anlageberatung.";
   return {
     ok: true, tage: h, pfade, hoeher, anteil, median, p5: q(enden, 0.05), p25: q(enden, 0.25), p75: q(enden, 0.75), p95: q(enden, 0.95),
-    band, beispiele, sicht, rueckblick: { quote, faelle, immerAuf }, text,
+    band, beispiele, sicht, rueckblick: { methode: "Walk-forward-Trendregel: letzte 60 Kurspunkte, Ziel nach h Kurspunkten", quote, faelle, auf, ab, immerAuf, referenzQuote, mehrAlsReferenz, sensitivitaetAuf, sensitivitaetAb, balancedAccuracy, richtigAuf, falschAuf, richtigAb, falschAb, hinweis: "Historische Trefferquote; Prüfzeiträume können sich überlappen. Keine unabhängigen Stichproben, keine Gebühren oder Ausführungskosten, keine Aussage über künftige Ergebnisse." }, text,
     warnung: "Prognose, keine Gewissheit. Keine Anlageberatung. Es wird nichts gekauft oder verkauft.",
+  };
+}
+
+
+/**
+ * Prüft die Datenbasis eines Markt-Scans. Warnungen bleiben sichtbar;
+ * veraltete/fehlerhafte Werte werden nicht in Rang oder Scan-Mittel aufgenommen.
+ */
+function pruefeMarktdaten(r, symbol, jetzt = Date.now()) {
+  const flags = [];
+  const punkte = Array.isArray(r.verlauf?.punkte) ? r.verlauf.punkte : [];
+  const zeit = Number(r.verlauf?.zeit);
+  const kurs = Number(r.jetzt);
+  const gruppe = r.gruppe || (KRYPTO(symbol) ? "krypto" : "");
+  const maxAlterStunden = gruppe === "krypto" ? 36 : gruppe === "devisen" ? 120 : 168;
+  let blockiert = false;
+  if (!Number.isFinite(kurs) || kurs <= 0) { flags.push("Kurs fehlt oder ist ungültig"); blockiert = true; }
+  if (punkte.length < 2) { flags.push("Zu wenige historische Kurspunkte"); blockiert = true; }
+  if (punkte.some((p) => !Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[4]) || p[4] <= 0)) {
+    flags.push("Ungültige Zeit- oder Kurswerte im Verlauf"); blockiert = true;
+  }
+  // OHLC-Widersprüche erkennen, sofern der Anbieter Open/High/Low/Close liefert.
+  if (punkte.some((p) => Array.isArray(p) && p.length >= 5 && [p[1], p[2], p[3], p[4]].every(Number.isFinite)
+    && (p[2] < Math.max(p[1], p[3], p[4]) || p[3] > Math.min(p[1], p[2], p[4])))) {
+    flags.push("Widersprüchliche OHLC-Kurswerte (Hoch/Tief passen nicht zu Open/Close)"); blockiert = true;
+  }
+  if (punkte.length > 1 && punkte.some((p, i) => i > 0 && Array.isArray(p) && Array.isArray(punkte[i - 1])
+    && Number.isFinite(p[0]) && Number.isFinite(punkte[i - 1][0]) && p[0] <= punkte[i - 1][0])) {
+    flags.push("Zeitstempel sind nicht streng aufsteigend"); blockiert = true;
+  }
+  if (r.verlauf?.veraltet) { flags.push("Quelle lieferte zwischengespeicherte Ersatzdaten"); blockiert = true; }
+  if (!Number.isFinite(zeit) || zeit <= 0) {
+    flags.push("Zeitpunkt der letzten Kursaktualisierung fehlt");
+    blockiert = true;
+  } else {
+    const alterStunden = (jetzt - zeit) / 36e5;
+    if (alterStunden < -2) { flags.push("Zeitstempel liegt ungewöhnlich in der Zukunft"); blockiert = true; }
+    else if (alterStunden > maxAlterStunden) { flags.push(`Kursdaten älter als ${maxAlterStunden} Stunden`); blockiert = true; }
+  }
+  if (!r.quelle) flags.push("Datenquelle nicht angegeben");
+  if (flags.length === 0) flags.push("Keine Auffälligkeit nach Basisprüfung");
+  return {
+    status: blockiert ? "nicht_vergleichbar" : flags[0] === "Keine Auffälligkeit nach Basisprüfung" ? "ok" : "hinweis",
+    vergleichbar: !blockiert,
+    flags,
+    datenalterStunden: Number.isFinite(zeit) && zeit > 0 ? Math.max(0, Math.round(((jetzt - zeit) / 36e5) * 10) / 10) : null,
+    maxAlterStunden,
+    punkteAnzahl: punkte.length,
+  };
+}
+
+/**
+ * Schneller Mehrmarkt-Scan für das Dashboard.
+ * Nutzt vorhandenen Kurscache/Anfrage-Deduplizierung und begrenzt Parallelität.
+ * Der technische Score ist ein Messwert-Mix, ausdrücklich kein Kauf-/Verkaufssignal.
+ */
+export async function schnellscan(symbolListe = []) {
+  if (!Array.isArray(symbolListe) || symbolListe.length < 1) {
+    return { ok: false, error: "Bitte mindestens ein gültiges Marktkürzel übergeben." };
+  }
+  const symbole = [...new Set(symbolListe.map((s) => String(s || "").trim().toUpperCase()).filter(gueltig))].slice(0, 12);
+  if (!symbole.length) return { ok: false, error: "Keine gültigen Marktkürzel gefunden." };
+  const ergebnisse = new Array(symbole.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(4, symbole.length) }, async () => {
+    while (cursor < symbole.length) {
+      const i = cursor++;
+      const symbol = symbole[i];
+      try {
+        const r = await markt(symbol);
+        if (!r.ok || !r.analyse) {
+          ergebnisse[i] = { symbol, ok: false, error: r.error || "Nicht genügend Kursdaten für eine Analyse." };
+          continue;
+        }
+        const a = r.analyse;
+        const datenqualitaet = pruefeMarktdaten(r, symbol);
+        const trendPunkte = a.trend === "aufwärts" ? 100 : a.trend === "abwärts" ? 0 : 50;
+        const rsiPunkte = a.rsi == null ? 50 : Math.max(0, Math.min(100, 100 - Math.abs(a.rsi - 50) * 2));
+        const lagePunkte = Number.isFinite(a.lage52) ? Math.max(0, Math.min(100, a.lage52)) : 50;
+        const momentum = Number.isFinite(a.veraenderung?.["1M"]) ? Math.max(0, Math.min(100, 50 + a.veraenderung["1M"] * 2)) : 50;
+        const score = Math.round(trendPunkte * 0.35 + rsiPunkte * 0.25 + lagePunkte * 0.15 + momentum * 0.25);
+        const verlaufsPunkte = Array.isArray(r.verlauf?.punkte) ? r.verlauf.punkte : [];
+        const volumenHistorie = verlaufsPunkte.slice(0, -1).map((p) => p?.[5]).filter((v) => Number.isFinite(v) && v > 0).slice(-20);
+        const letzterVolumenPunkt = verlaufsPunkte.at(-1);
+        const sortVolumen = [...volumenHistorie].sort((x, y) => x - y);
+        const volumenMedian = sortVolumen.length
+          ? sortVolumen.length % 2 ? sortVolumen[Math.floor(sortVolumen.length / 2)] : (sortVolumen[sortVolumen.length / 2 - 1] + sortVolumen[sortVolumen.length / 2]) / 2
+          : null;
+        const volumenFaktor = volumenMedian > 0 && volumenHistorie.length >= 8 && Number.isFinite(letzterVolumenPunkt?.[5]) && letzterVolumenPunkt[5] > 0
+          ? letzterVolumenPunkt[5] / volumenMedian : null;
+        const monatsbewegung = a.veraenderung?.["1M"];
+        const richtung = a.trend === "aufwärts" && Number.isFinite(monatsbewegung) && monatsbewegung > 0.5 && score >= 60
+          ? "POSITIV"
+          : a.trend === "abwärts" && Number.isFinite(monatsbewegung) && monatsbewegung < -0.5 && score <= 40
+            ? "NEGATIV" : "GEMISCHT";
+        const volatilitaet = !Number.isFinite(a.schwankung) ? "nicht verfügbar"
+          : a.schwankung >= 50 ? "sehr hoch" : a.schwankung >= 25 ? "erhöht" : "normal";
+        const volumenText = volumenFaktor == null ? "keine belastbaren Volumendaten"
+          : volumenFaktor >= 3 ? `ungewöhnlich hoch (${volumenFaktor.toFixed(1)}× Median)` : "im üblichen Bereich";
+        const warnungen = [];
+        if (volatilitaet === "sehr hoch" || volatilitaet === "erhöht") warnungen.push("erhöhte Kursschwankung");
+        if (Number.isFinite(a.rsi) && (a.rsi >= 70 || a.rsi <= 30)) warnungen.push(a.rsi >= 70 ? "RSI im überkauften Bereich" : "RSI im überverkauften Bereich");
+        if (Number.isFinite(a.maxRueckgang) && a.maxRueckgang <= -20) warnungen.push("starker historischer Rückgang");
+        if (volumenFaktor != null && volumenFaktor >= 3) warnungen.push("ungewöhnliche Volumenspitze");
+        const marktlage = {
+          status: !datenqualitaet.vergleichbar ? "DATEN PRÜFEN" : richtung,
+          volatilitaet, volumenFaktor: volumenFaktor == null ? null : Math.round(volumenFaktor * 100) / 100,
+          volumenText, warnungen,
+          begruendung: `Trend ${a.trend}; Monatsbewegung ${Number.isFinite(monatsbewegung) ? `${monatsbewegung > 0 ? "+" : ""}${monatsbewegung.toFixed(2)} %` : "nicht verfügbar"}; Schwankung ${volatilitaet}; Volumen ${volumenText}.`,
+          hinweis: "Einordnung historischer Messwerte, kein Kauf-/Verkaufssignal und keine Prognose.",
+        };
+        // Frühwarnstufe zählt nur bereits vorhandene, explizite Indikatorhinweise.
+        // Sie ist kein Risikoscore und verwendet keine zusätzliche, unvalidierte Schwelle.
+        const fruehwarnung = {
+          status: !datenqualitaet.vergleichbar ? "DATEN PRÜFEN"
+            : warnungen.length >= 2 ? "MEHRERE SIGNALE"
+              : warnungen.length === 1 ? "EINZELHINWEIS" : "KEINE AUFFÄLLIGKEIT ERKANNT",
+          signalAnzahl: warnungen.length,
+          indikatoren: [...warnungen],
+          abgerufenAm: new Date().toISOString(),
+          hinweis: "Zusammenfassung vorhandener Hinweise zu Volatilität, RSI, historischem Rückgang und Volumen. Keine Vorhersage, kein Handelssignal und keine Order.",
+        };
+        const spark = verlaufsPunkte.slice(-40).map((p) => p[4]).filter(Number.isFinite);
+        ergebnisse[i] = {
+          ok: true, symbol, name: r.name, gruppe: r.gruppe, kurs: r.jetzt, waehrung: r.waehrung,
+          quelle: r.quelle, datenzeit: r.verlauf?.zeit || null,
+          veraenderung: a.veraenderung, trend: a.trend, rsi: a.rsi,
+          sma: a.sma, schwankungJahr: a.schwankung, maxRueckgang: a.maxRueckgang,
+          hoch52: a.hoch52, tief52: a.tief52, lage52: a.lage52,
+          score, scoreTeile: { trend: trendPunkte, rsiNeutralitaet: rsiPunkte, lage52: lagePunkte, monatsmomentum: momentum },
+          marktlage, fruehwarnung, datenqualitaet, spark, beobachtet: r.beobachtet,
+          hinweis: "Technischer Vergleichswert, kein Kaufsignal, keine Renditewahrscheinlichkeit und keine Anlageempfehlung.",
+        };
+      } catch (e) {
+        ergebnisse[i] = { symbol, ok: false, error: String(e?.message || e).slice(0, 180) };
+      }
+    }
+  }));
+  const gueltigeErgebnisse = ergebnisse.filter((x) => x?.ok && x.datenqualitaet?.vergleichbar);
+  const mittelwert = gueltigeErgebnisse.length
+    ? gueltigeErgebnisse.reduce((summe, x) => summe + x.score, 0) / gueltigeErgebnisse.length
+    : null;
+  // Gleichgerichtete Tagesbewegungen im aktuellen Scan erkennen (keine Korrelations-/Kausalitätsbehauptung).
+  const bewegteMaerkte = gueltigeErgebnisse.filter((x) => Number.isFinite(x.veraenderung?.["1T"]) && Math.abs(x.veraenderung["1T"]) >= 0.75);
+  const aufwaerts = bewegteMaerkte.filter((x) => x.veraenderung["1T"] > 0);
+  const abwaerts = bewegteMaerkte.filter((x) => x.veraenderung["1T"] < 0);
+  const marktKlasse = (x) => {
+    const s = String(x.symbol || "").toUpperCase();
+    const g = String(x.gruppe || "").toLowerCase();
+    if (s.includes("BTC") || s.includes("ETH") || g.includes("crypto") || g.includes("krypto")) return "Krypto";
+    if (s.includes("=X") || g.includes("devis") || g.includes("währung") || g.includes("waehrung")) return "Devisen";
+    if (s.includes("=F") || g.includes("rohstoff") || g.includes("commodity")) return "Rohstoffe";
+    if (s.startsWith("^") || g.includes("index") || g.includes("indizes")) return "Indizes";
+    if (g.includes("aktie") || g.includes("stock")) return "Aktien";
+    return "Sonstige";
+  };
+  const gruppiereKlassen = (liste) => {
+    const gruppen = new Map();
+    for (const x of liste) {
+      const klasse = marktKlasse(x);
+      if (!gruppen.has(klasse)) gruppen.set(klasse, []);
+      gruppen.get(klasse).push({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"] });
+    }
+    return [...gruppen.entries()].map(([klasse, maerkte]) => ({ klasse, maerkte }));
+  };
+  const aufwaertsKlassen = gruppiereKlassen(aufwaerts);
+  const abwaertsKlassen = gruppiereKlassen(abwaerts);
+  const aufwaertsBreite = aufwaertsKlassen.filter((x) => x.klasse !== "Sonstige").length;
+  const abwaertsBreite = abwaertsKlassen.filter((x) => x.klasse !== "Sonstige").length;
+  const dominante = aufwaerts.length >= 2 && aufwaerts.length > abwaerts.length ? "AUFWÄRTS-BÜNDELUNG"
+    : abwaerts.length >= 2 && abwaerts.length > aufwaerts.length ? "ABWÄRTS-BÜNDELUNG" : "KEINE KLARE BÜNDELUNG";
+  const ereignis = aufwaertsBreite >= 3 && aufwaertsBreite > abwaertsBreite ? "BREITE AUFWÄRTSBEWEGUNG"
+    : abwaertsBreite >= 3 && abwaertsBreite > aufwaertsBreite ? "BREITE ABWÄRTSBEWEGUNG"
+      : "KEIN BREITES MARKTEREIGNIS ERKANNT";
+  const marktCluster = {
+    status: dominante, ereignis,
+    aufwaerts: aufwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"], klasse: marktKlasse(x) })),
+    abwaerts: abwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"], klasse: marktKlasse(x) })),
+    aufwaertsKlassen, abwaertsKlassen, aufwaertsBreite, abwaertsBreite,
+    schwelleProzent: 0.75, anzahlGeprueft: gueltigeErgebnisse.length,
+    hinweis: "Eine breite Bewegung wird nur bei mindestens drei verschiedenen erkannten Anlageklassen in gleicher Richtung markiert. Dies ist eine zeitgleiche Ereignisübersicht, keine Korrelation oder Erklärung: Handelszeiten, Währungen, Quellen und Datenstände werden nicht normalisiert. Makroökonomische Ursachen werden nicht geraten; Nachrichten müssen separat geprüft werden.",
+  };
+  for (const x of ergebnisse.filter((e) => e?.ok)) {
+    const richtung = x.veraenderung?.["1T"] > 0 ? "aufwaerts" : x.veraenderung?.["1T"] < 0 ? "abwaerts" : null;
+    x.marktCluster = { status: marktCluster.status, richtung, aufwaertsAnzahl: aufwaerts.length, abwaertsAnzahl: abwaerts.length };
+  }
+  const rangfolge = [...gueltigeErgebnisse].sort((a, b) => b.score - a.score);
+  rangfolge.forEach((eintrag, index) => {
+    eintrag.rang = index + 1;
+    eintrag.abstandZumScanMittel = mittelwert == null ? null : Math.round((eintrag.score - mittelwert) * 10) / 10;
+  });
+  return {
+    ok: true, abgerufenAm: new Date().toISOString(), anzahl: ergebnisse.length,
+    erfolgreich: ergebnisse.filter((x) => x?.ok).length,
+    vergleichbar: gueltigeErgebnisse.length,
+    mitHinweisen: ergebnisse.filter((x) => x?.ok && !x.datenqualitaet?.vergleichbar).length,
+    fruehwarnUebersicht: {
+      mehrereSignale: ergebnisse.filter((x) => x?.ok && x.datenqualitaet?.vergleichbar && x.fruehwarnung?.signalAnzahl >= 2).length,
+      einzelHinweis: ergebnisse.filter((x) => x?.ok && x.datenqualitaet?.vergleichbar && x.fruehwarnung?.signalAnzahl === 1).length,
+      datenPruefen: ergebnisse.filter((x) => x?.ok && !x.datenqualitaet?.vergleichbar).length,
+      hinweis: "Zählt vorhandene Indikatorhinweise je Markt; keine Risikowahrscheinlichkeit und kein Handelssignal.",
+    },
+    scanMittelwert: mittelwert == null ? null : Math.round(mittelwert * 10) / 10,
+    maerkte: ergebnisse,
+    marktCluster,
+    sortierung: "score-absteigend",
+    hinweis: "Der Score gewichtet Trend, RSI-Neutralität, 52-Wochen-Lage und Monatsmomentum. Rang und Abstand beziehen sich nur auf die erfolgreich geladenen Märkte dieses Scans. Keine Prognose und kein Handelssignal.",
   };
 }
 
@@ -473,6 +828,23 @@ export function hinweiseGelesen() {
 }
 
 const tagHeute = () => new Date().toISOString().slice(0, 10);
+
+// Priorität ist nur eine Reihenfolge zur manuellen Sichtung, keine Risikoprognose.
+function marktHinweisPrioritaet(h) {
+  const gruppen = {
+    daten_pruefen: { prioritaet: 1, prioritaetText: "DATENQUALITÄT PRÜFEN" },
+    fruehwarnung_mehrfach: { prioritaet: 2, prioritaetText: "MEHRERE SIGNALE" },
+    fruehwarnung_kurs: { prioritaet: 3, prioritaetText: "EINZELINDIKATOR · KURS" },
+    fruehwarnung_rsi: { prioritaet: 3, prioritaetText: "EINZELINDIKATOR · RSI" },
+    bewegung: { prioritaet: 4, prioritaetText: "BEWEGUNGSALARM" },
+    ueber: { prioritaet: 4, prioritaetText: "DEIN PREISALARM · ÜBER" },
+    unter: { prioritaet: 4, prioritaetText: "DEIN PREISALARM · UNTER" },
+    hoch52: { prioritaet: 5, prioritaetText: "JAHRESHOCH" },
+    tief52: { prioritaet: 5, prioritaetText: "JAHRESTIEF" },
+  };
+  return gruppen[h?.art] || { prioritaet: 5, prioritaetText: "WEITERER HINWEIS" };
+}
+
 /** Prüft einen Wächter. Gibt neue Hinweise zurück (verändert w.zustand). */
 async function pruefeEinen(w) {
   const v = await verlauf(w.symbol, "1T", { maxAlter: 60e3 });
@@ -480,7 +852,61 @@ async function pruefeEinen(w) {
   const z = w.zustand || (w.zustand = {});
   const neu = [];
   const kurs = v.jetzt, chg = v.veraenderung;
-  const melde = (art, text) => neu.push({ id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(), symbol: w.symbol, name: w.name, art, kurs, text });
+  const katalogEintrag = eintragVon(w.symbol);
+  const gruppe = katalogEintrag?.gruppe || (KRYPTO(w.symbol) ? "krypto" : "");
+  const melde = (art, text, daten = v) => neu.push({
+    id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(), symbol: w.symbol, name: w.name, art, kurs, text,
+    quelle: daten?.quelle || null, datenzeit: daten?.zeit || null,
+  });
+  const meldeDatenproblem = (bereich, pruefung, daten) => {
+    const feld = bereich === "Tagesdaten" ? "tagesdatenWarnung" : "jahresdatenWarnung";
+    const signatur = pruefung.flags.join(" | ");
+    if (z[feld] === signatur) return;
+    z[feld] = signatur;
+    const alter = pruefung.datenalterStunden == null ? "unbekannt" : pruefung.datenalterStunden.toFixed(1) + " Stunden";
+    neu.push({
+      id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(), symbol: w.symbol, name: w.name,
+      art: "daten_pruefen", kurs, quelle: daten?.quelle || null, datenzeit: daten?.zeit || null,
+      bereich, datenflags: pruefung.flags,
+      text: w.name + ": " + bereich + " werden nicht für Frühwarnungen verwendet. " + pruefung.flags.join("; ")
+        + ". Datenalter: " + alter + ". Quelle und Originalkurs bitte prüfen.",
+    });
+  };
+  // Datenqualität zuerst prüfen: unzuverlässige Tagesdaten lösen keine Kurs-/Preisalarme aus.
+  const tagesPruefung = pruefeMarktdaten({ jetzt: v.jetzt, gruppe, verlauf: v }, w.symbol);
+  if (!tagesPruefung.vergleichbar) {
+    meldeDatenproblem("Tagesdaten", tagesPruefung, v);
+    z.geprueft = new Date().toISOString();
+    return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
+  }
+  z.tagesdatenWarnung = null;
+  // Zweite, unabhängige Quelle nur bei explizit freigegebenem Asset-Mapping und frischen Daten.
+  // Fehlt der Abgleich, bleibt die normale Einzelquellen-Plausibilitätsprüfung maßgeblich.
+  const quellenCheck = await pruefeUnabhaengigeQuelle(w.symbol, v);
+  if (quellenCheck.verfuegbar && !quellenCheck.konsistent) {
+    const signatur = "Quellenabweichung > " + quellenCheck.schwelleProzent + "%";
+    if (z.quellenAbweichung !== signatur) {
+      z.quellenAbweichung = signatur;
+      neu.push({
+        id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(),
+        symbol: w.symbol, name: w.name, art: "daten_pruefen", kurs,
+        quelle: quellenCheck.primaer.quelle + " + " + quellenCheck.referenz.quelle,
+        datenzeit: quellenCheck.primaer.zeit,
+        datenquellen: quellenCheck,
+        bereich: "Unabhängiger Quellenabgleich",
+        datenflags: [signatur, "Kurse oder Datenstände weichen voneinander ab"],
+        text: w.name + ": Unabhängiger Quellenabgleich weicht um " + quellenCheck.differenzProzent.toFixed(2) +
+          " % ab (Prüfschwelle " + quellenCheck.schwelleProzent + " %). " +
+          quellenCheck.primaer.quelle + ": " + zahl(quellenCheck.primaer.kurs) + " " + quellenCheck.primaer.waehrung +
+          " (" + quellenCheck.primaer.zeit + "); " + quellenCheck.referenz.quelle + ": " +
+          zahl(quellenCheck.referenz.kurs) + " " + quellenCheck.referenz.waehrung + " (" +
+          quellenCheck.referenz.zeit + "). Kurs-/Preisalarme dieses Prüfzyklus werden ausgesetzt; beide Originalquellen prüfen.",
+      });
+    }
+    z.geprueft = new Date().toISOString();
+    return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
+  }
+  z.quellenAbweichung = null;
   // 1) Starke Bewegung heute (einmal pro Tag und Richtung, danach erst wieder bei doppelter Schwelle)
   if (w.bewegung > 0 && chg != null && Math.abs(chg) >= w.bewegung) {
     const richtung = chg > 0 ? "auf" : "ab";
@@ -503,15 +929,73 @@ async function pruefeEinen(w) {
   // 3) Neues 52-Wochen-Hoch oder -Tief (einmal pro Tag)
   if (w.jahresmarken !== false) {
     const jahr = await verlauf(w.symbol, "1J", { maxAlter: 6 * 3600e3 }).catch(() => null);
-    if (jahr?.ok && jahr.punkte.length > 100) {
+    if (jahr?.ok) {
+      const jahresPruefung = pruefeMarktdaten({ jetzt: jahr.jetzt, gruppe, verlauf: jahr }, w.symbol);
+      if (!jahresPruefung.vergleichbar) {
+        meldeDatenproblem("Jahresdaten", jahresPruefung, jahr);
+        z.jahresdatenWarnung = jahresPruefung.flags.join(" | ");
+      } else {
+        z.jahresdatenWarnung = null;
+      }
+      if (jahresPruefung.vergleichbar && jahr.punkte.length > 100) {
       const frueher = jahr.punkte.slice(0, -1);
       const hoch = Math.max(...frueher.map((p) => p[2])), tief = Math.min(...frueher.map((p) => p[3]));
-      if (kurs > hoch && z.hochTag !== tagHeute()) { z.hochTag = tagHeute(); melde("hoch52", `${w.name} erreicht ein neues 52-Wochen-Hoch: ${zahl(kurs)}.`); }
-      if (kurs < tief && z.tiefTag !== tagHeute()) { z.tiefTag = tagHeute(); melde("tief52", `${w.name} fällt auf ein neues 52-Wochen-Tief: ${zahl(kurs)}.`); }
+      if (kurs > hoch && z.hochTag !== tagHeute()) { z.hochTag = tagHeute(); melde("hoch52", `${w.name} erreicht ein neues 52-Wochen-Hoch: ${zahl(kurs)}.`, jahr); }
+      if (kurs < tief && z.tiefTag !== tagHeute()) { z.tiefTag = tagHeute(); melde("tief52", `${w.name} fällt auf ein neues 52-Wochen-Tief: ${zahl(kurs)}.`, jahr); }
+      // Frühwarnung: ungewöhnlich starke letzte Tagesbewegung relativ zu 20 vorherigen Tagesbewegungen.
+      const tagesPunkte = jahr.punkte.filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[4]) && p[4] > 0);
+      if (tagesPunkte.length >= 22) {
+        const renditen = tagesPunkte.slice(1).map((p, i) => (p[4] / tagesPunkte[i][4] - 1) * 100);
+        const letzte = renditen.at(-1);
+        const basis = renditen.slice(-21, -1).map(Math.abs).sort((a, b) => a - b);
+        const mitte = basis.length % 2 ? basis[Math.floor(basis.length / 2)] : (basis[basis.length / 2 - 1] + basis[basis.length / 2]) / 2;
+        const schwelle = Math.max(2, mitte * 3);
+        const richtung = letzte >= 0 ? "auf" : "ab";
+        const schluessel = tagHeute() + "|" + richtung;
+        if (Number.isFinite(letzte) && Math.abs(letzte) >= schwelle && z.kursausbruchTag !== schluessel) {
+          z.kursausbruchTag = schluessel;
+          melde("fruehwarnung_kurs", w.name + " zeigt eine ungewöhnlich starke Tagesbewegung von " + (letzte > 0 ? "+" : "") + letzte.toFixed(2) + " % (Vergleichsschwelle " + schwelle.toFixed(2) + " %). Bitte Quelle und Nachrichten prüfen.", jahr);
+        }
+      }
+      // RSI-Extrembereiche sind ein Prüfhinweis, keine automatische Handlungsanweisung.
+      const rsiAktuell = analysiere({ punkte: jahr.punkte, symbol: w.symbol, name: w.name, waehrung: jahr.waehrung || "" }).rsi;
+      if (Number.isFinite(rsiAktuell)) {
+        const zone = rsiAktuell >= 75 ? "hoch" : rsiAktuell <= 25 ? "niedrig" : null;
+        const schluessel = zone ? tagHeute() + "|" + zone : null;
+        if (zone && z.rsiWarnungTag !== schluessel) {
+          z.rsiWarnungTag = schluessel;
+          melde("fruehwarnung_rsi", w.name + " RSI liegt bei " + Math.round(rsiAktuell) + " (" + (zone === "hoch" ? "stark überkauft" : "stark überverkauft") + "). Das ist ein Risikohinweis, kein Handelssignal.", jahr);
+        }
+      }
+      // Gemeinsame Frühwarnung nur, wenn mindestens zwei unterschiedliche
+      // vorhandene Frühwarn-Indikatoren in derselben Prüfung anschlagen.
+      const aktiveSignale = neu.filter((h) => ["fruehwarnung_kurs", "fruehwarnung_rsi"].includes(h.art));
+      const signalArten = [...new Set(aktiveSignale.map((h) => h.art))];
+      const multiTag = tagHeute() + "|" + signalArten.sort().join(",");
+      if (signalArten.length >= 2 && z.multiSignalTag !== multiTag) {
+        z.multiSignalTag = multiTag;
+        const details = aktiveSignale.map((h) => h.text).join(" ");
+        neu.push({
+          id: crypto.randomUUID().slice(0, 8),
+          zeit: new Date().toISOString(),
+          symbol: w.symbol,
+          name: w.name,
+          art: "fruehwarnung_mehrfach",
+          kurs,
+          quelle: jahr.quelle || v.quelle || null,
+          datenzeit: jahr.zeit || v.zeit || null,
+          indikatoren: signalArten,
+          text: w.name + ": Mehrere Frühwarn-Indikatoren gleichzeitig aktiv. " + details + " Kurs: " + zahl(kurs) + ". Datenquelle/Zeitpunkt bitte prüfen; keine Handlungsanweisung.",
+        });
+      }
+      }
+    } else {
+      const fehlend = { vergleichbar: false, flags: ["Jahresdaten konnten nicht geladen werden"], datenalterStunden: null };
+      meldeDatenproblem("Jahresdaten", fehlend, null);
     }
   }
   z.kurs = kurs; z.veraenderung = chg; z.geprueft = new Date().toISOString(); delete z.fehler;
-  return neu;
+  return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
 }
 
 const zuhoerer = new Set();
@@ -531,6 +1015,8 @@ export async function wachePruefen({ vonHand = false } = {}) {
       await new Promise((r) => setTimeout(r, vonHand ? 150 : 1200)); // die freien Quellen schonen
     }
     // frisch laden und nur Zustände + Hinweise übernehmen (falls zwischendurch etwas geändert wurde)
+    // Alle Ausgabekanäle erhalten dieselbe Reihenfolge nach manueller Prüfpriorität.
+    neue.sort((a, b) => marktHinweisPrioritaet(a).prioritaet - marktHinweisPrioritaet(b).prioritaet || (Date.parse(b.zeit || "") || 0) - (Date.parse(a.zeit || "") || 0));
     const frisch = wacheLaden();
     for (const w of frisch.liste) { const alt = d.liste.find((x) => x.id === w.id); if (alt) w.zustand = alt.zustand; }
     frisch.hinweise.push(...neue);
@@ -661,6 +1147,21 @@ export async function werkzeug(input = {}) {
 // ---------- Routen ----------
 export function marktplusRouten(app, asyncRoute) {
   const gesperrt = (res) => res.status(403).json({ ok: false, error: "Markt-Radar Plus ist noch im Test – in Eve ausprobieren und dort freigeben." });
+  app.get("/api/marktplus/nachrichten", asyncRoute(async (req, res) => {
+    if (!plusFrei()) return gesperrt(res);
+    const result = await marktNachrichten(String(req.query.symbol || ""), { limit: req.query.limit });
+    res.status(result.ok ? 200 : 502).json(result);
+  }));
+  app.post("/api/marktplus/ereignis-nachrichten", asyncRoute(async (req, res) => {
+    if (!plusFrei()) return gesperrt(res);
+    const result = await marktEreignisNachrichten(req.body?.symbole);
+    res.status(result.ok ? 200 : 400).json(result);
+  }));
+  app.post("/api/marktplus/schnellscan", asyncRoute(async (req, res) => {
+    if (!plusFrei()) return gesperrt(res);
+    const result = await schnellscan(req.body?.symbole);
+    res.status(result.ok ? 200 : 400).json(result);
+  }));
   app.get("/api/marktplus/katalog", (req, res) => res.json({
     ok: true, frei: plusFrei(), gruppen: GRUPPEN, zeitraeume: Object.fromEntries(Object.entries(ZEITRAEUME).map(([k, v]) => [k, v.titel])),
     maerkte: KATALOG.map(({ gruppe, symbol, name }) => ({ gruppe, symbol, name })),

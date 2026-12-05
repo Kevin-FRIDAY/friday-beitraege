@@ -123,6 +123,8 @@
       <div class="mp-strahl"><span>⏪ ZEITSTRAHL</span><input id="mp-strahl" type="range" min="0" max="365" value="0" aria-label="Zeitstrahl bis ein Jahr zurück"><div id="mp-strahl-info" class="mp-strahl-info">Zieh den Regler nach links, um bis zu 1 Jahr zurückzuschauen.</div></div>
       <div class="mp-aktionen">
         <button class="chip primary" data-mp="analyse">📊 Analysieren</button>
+        <button class="chip" data-mp="schnellscan">⚡ Schnellscan</button>
+        <button class="chip" data-mp="nachrichten">📰 Ereignisse</button>
         <select id="mp-tage" aria-label="Prognose-Zeitraum"><option value="5">1 Woche</option><option value="20" selected>1 Monat</option><option value="60">3 Monate</option><option value="120">6 Monate</option></select>
         <button class="chip" data-mp="prognose">🔮 Prognose</button>
         <button class="chip" data-mp="fragen">🧠 Friday fragen</button>
@@ -130,6 +132,7 @@
       </div>
       <div id="mp-analyse"></div>
       <div id="mp-prognose"></div>
+      <div id="mp-news"></div>
     </div>
     <aside class="markt-panel mp-wache" id="mp-wache">
       <h3><span><span id="mp-puls" class="mp-puls"></span> MARKT-WACHE</span><button class="chip" data-mp="pruefen">Jetzt prüfen</button></h3>
@@ -193,6 +196,7 @@
   // ---------- Markt laden ----------
   async function lade(sym = symbol, { prognose = prognoseTage } = {}) {
     symbol = sym;
+    newsEvents = [];
     prognoseTage = prognose;
     wurzel.querySelectorAll(".mp-zeile").forEach((z) => z.classList.toggle("on", z.dataset.symbol === sym));
     const st = $("#mp-status");
@@ -204,6 +208,7 @@
       st.textContent = `Daten: ${r.quelle}${r.verlauf?.veraltet ? " (älterer Stand, Quelle gerade nicht erreichbar)" : ""}${r.verlauf?.nurTage ? " · nur Tageskurse" : ""}`;
       st.className = "mp-status";
       zeige();
+      ladeNachrichten(sym);
       return r;
     } catch (e) { st.textContent = e.message; st.className = "mp-status error"; return null; }
   }
@@ -242,6 +247,125 @@
     </div><p class="mp-text">${esc(a.text)}</p>`;
   }
 
+
+  async function ladeNachrichten(sym = symbol) {
+    const ziel = $("#mp-news");
+    if (!ziel) return;
+    ziel.innerHTML = '<p class="mp-text">📰 Lade Ereignis- und Nachrichtenkontext …</p>';
+    try {
+      const r = await json(`/api/marktplus/nachrichten?symbol=${encodeURIComponent(sym)}&limit=8`);
+      if (symbol !== sym) return;
+      const meldungen = Array.isArray(r.meldungen) ? r.meldungen : [];
+      newsEvents = meldungen.map((n) => ({ ...n, zeitpunkt: n.datum ? Date.parse(n.datum) : NaN })).filter((n) => Number.isFinite(n.zeitpunkt)).slice(0, 8);
+      zeichneChart();
+      const links = meldungen.map((n) => {
+        const nummer = newsEvents.findIndex((e) => e.url === n.url);
+        const marker = nummer >= 0 ? `${nummer + 1} · ` : "";
+        const href = String(n.url || "").startsWith("https://") ? n.url : "";
+        const titel = esc(n.titel || "Ohne Überschrift");
+        const meta = [marker + (n.quelle || r.quelle || "Quelle unbekannt"), n.datum ? datum(n.datum, true) : "Datum nicht angegeben"].map(esc).join(" · ");
+        return `<div class="mp-h"><small>${meta}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+      }).join("");
+      const status = r.stale ? " · zwischengespeichert, möglicherweise veraltet" : "";
+      // Gemeinsame Chronologie: nur echte Zeit-/Kurswerte aus dem geladenen Verlauf
+      // und Nachrichten mit gültigem Veröffentlichungsdatum verwenden.
+      const kursRoh = (daten?.verlauf?.punkte || []).filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[4]));
+      const kursAuswahl = kursRoh.length <= 10
+        ? kursRoh
+        : Array.from({ length: 10 }, (_, i) => kursRoh[Math.round(i * (kursRoh.length - 1) / 9)]);
+      const chronik = [
+        ...kursAuswahl.map((p) => ({ zeitpunkt: p[0], art: "kurs", preis: p[4] })),
+        ...newsEvents.map((n) => ({ zeitpunkt: n.zeitpunkt, art: "nachricht", titel: n.titel, quelle: n.quelle, url: n.url, nummer: meldungen.findIndex((m) => m.url === n.url) + 1 })),
+      ].sort((a, b) => a.zeitpunkt - b.zeitpunkt);
+      // Auffällige Kursbewegungen: robuste Ausreißerprüfung auf den tatsächlich geladenen
+      // Schlusskursen. Die Schwelle wird aus Median und MAD der absoluten Renditen gebildet.
+      const kurspunkte = (daten?.verlauf?.punkte || [])
+        .filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[4]) && p[4] > 0)
+        .sort((a, b) => a[0] - b[0]);
+      const renditen = kurspunkte.slice(1).map((p, i) => ({
+        zeitpunkt: p[0], vorher: kurspunkte[i][4], kurs: p[4],
+        prozent: (p[4] / kurspunkte[i][4] - 1) * 100,
+      })).filter((p) => Number.isFinite(p.prozent));
+      const median = (werte) => {
+        if (!werte.length) return 0;
+        const sortiert = [...werte].sort((a, b) => a - b);
+        const mitte = Math.floor(sortiert.length / 2);
+        return sortiert.length % 2 ? sortiert[mitte] : (sortiert[mitte - 1] + sortiert[mitte]) / 2;
+      };
+      const betraege = renditen.map((p) => Math.abs(p.prozent));
+      const mitte = median(betraege);
+      const mad = median(betraege.map((v) => Math.abs(v - mitte)));
+      const mindestSchwelle = ({ "1T": 0.35, "1W": 0.6, "1M": 0.9, "3M": 1.5, "6M": 1.8, "1J": 2.2 })[zeitraum] || 1.5;
+      const ausreisserSchwelle = Math.max(mindestSchwelle, mitte + 3 * 1.4826 * mad);
+      const auffaellig = renditen.filter((p) => Math.abs(p.prozent) >= ausreisserSchwelle)
+        .sort((a, b) => Math.abs(b.prozent) - Math.abs(a.prozent)).slice(0, 5);
+      // Ungewöhnliches Handelsvolumen nur dort prüfen, wo die Quelle echte Volumenwerte liefert.
+      // Währungsreferenzkurse (z. B. Frankfurter/EZB) liefern Volumen=0 und werden ausgeschlossen.
+      const volumenPunkte = kurspunkte.filter((p) => Number.isFinite(p?.[5]) && p[5] > 0);
+      const volumenEreignisse = volumenPunkte.map((p) => {
+        const index = volumenPunkte.indexOf(p);
+        const historie = volumenPunkte.slice(Math.max(0, index - 20), index).map((x) => x[5]).filter((v) => v > 0);
+        if (historie.length < 8) return null;
+        const referenz = median(historie);
+        if (!(referenz > 0)) return null;
+        const faktor = p[5] / referenz;
+        if (faktor < 3) return null;
+        const vorher = kurspunkte.filter((x) => x[0] < p[0]).at(-1);
+        const kursAenderung = vorher && vorher[4] > 0 ? (p[4] / vorher[4] - 1) * 100 : null;
+        return { zeitpunkt: p[0], volumen: p[5], referenz, faktor, kursAenderung };
+      }).filter(Boolean).sort((a, b) => b.faktor - a.faktor).slice(0, 5);
+      const newsFensterMs = ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum]
+        ? ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum] * 60 * 60 * 1000
+        : 24 * 60 * 60 * 1000;
+      const volumenFormat = (wert) => new Intl.NumberFormat("de-DE", { notation: "compact", maximumFractionDigits: 2 }).format(wert);
+      const volumenHtml = volumenEreignisse.map((ereignis) => {
+        const passende = newsEvents.filter((n) => Math.abs(n.zeitpunkt - ereignis.zeitpunkt) <= newsFensterMs);
+        const kursText = ereignis.kursAenderung == null ? "Kursänderung nicht verfügbar" : `Kurs im selben Intervall: ${ereignis.kursAenderung > 0 ? "+" : ""}${ereignis.kursAenderung.toFixed(2)} %`;
+        const nachrichtenHtml = passende.length ? passende.map((n) => {
+          const href = String(n.url || "").startsWith("https://") ? n.url : "";
+          const titel = esc(n.titel || "Ohne Überschrift");
+          return `<div class="mp-h"><small>${esc(datum(n.zeitpunkt, true))} · ${esc(n.quelle || "Quelle unbekannt")}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+        }).join("") : '<p class="mp-text">Keine datierte Nachricht im gewählten Zeitfenster gefunden.</p>';
+        return `<div class="mp-h"><small>${esc(datum(ereignis.zeitpunkt, true))} · UNGEWÖHNLICHES HANDELSVOLUMEN</small><b>${ereignis.faktor.toFixed(1)}× des vorherigen 20-Punkte-Medians</b><p class="mp-text">Volumen: ${volumenFormat(ereignis.volumen)} · Referenzmedian: ${volumenFormat(ereignis.referenz)} · ${kursText}</p><small>Nachrichten im Zeitfenster (±${newsFensterMs / 3600000} Stunden)</small>${nachrichtenHtml}</div>`;
+      }).join("");
+      const auffaelligHtml = auffaellig.map((bewegung) => {
+        const passende = newsEvents.filter((n) => Math.abs(n.zeitpunkt - bewegung.zeitpunkt) <= newsFensterMs);
+        const richtung = bewegung.prozent > 0 ? "AUFWÄRTS" : "ABWÄRTS";
+        const nachrichtenHtml = passende.length ? passende.map((n) => {
+          const href = String(n.url || "").startsWith("https://") ? n.url : "";
+          const titel = esc(n.titel || "Ohne Überschrift");
+          return `<div class="mp-h"><small>${esc(datum(n.zeitpunkt, true))} · ${esc(n.quelle || "Quelle unbekannt")}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+        }).join("") : '<p class="mp-text">Keine datierte Nachricht im gewählten Zeitfenster gefunden.</p>';
+        return `<div class="mp-h"><small>${esc(datum(bewegung.zeitpunkt, true))} · STATISTISCH AUFFÄLLIGE BEWEGUNG · ${richtung}</small><b>${bewegung.prozent > 0 ? "+" : ""}${bewegung.prozent.toFixed(2)} %</b><p class="mp-text">Vorheriger Messpunkt: ${esc(fmt(bewegung.vorher))} · Messpunkt: ${esc(fmt(bewegung.kurs))}</p><small>Nachrichten im Zeitfenster (±${newsFensterMs / 3600000} Stunden)</small>${nachrichtenHtml}</div>`;
+      }).join("");
+      const chronikHtml = chronik.map((eintrag) => {
+        if (eintrag.art === "kurs") {
+          return `<div class="mp-h"><small>${esc(datum(eintrag.zeitpunkt, true))} · KURSMESSPUNKT · ${esc(daten?.quelle || "Kursquelle")}</small><b>${esc(fmt(eintrag.preis))} ${esc(daten?.waehrung || "")}</b></div>`;
+        }
+        const href = String(eintrag.url || "").startsWith("https://") ? eintrag.url : "";
+        const titel = esc(eintrag.titel || "Ohne Überschrift");
+        return `<div class="mp-h"><small>${esc(datum(eintrag.zeitpunkt, true))} · NACHRICHT ${eintrag.nummer} · ${esc(eintrag.quelle || r.quelle || "Quelle unbekannt")}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+      }).join("");
+      ziel.innerHTML = `<h3>📰 EREIGNIS- & NACHRICHTENKONTEXT · ${meldungen.length}</h3>
+        <p class="mp-text">Zeitmarken im Kursdiagramm: Nummern markieren Veröffentlichungszeitpunkte innerhalb des sichtbaren Kurszeitraums. Keine Aussage über Kursursachen.</p>
+        <p class="mp-text">Quelle: ${esc(r.quelle || "–")} · Abgerufen: ${r.abgerufenAm ? datum(r.abgerufenAm, true) : "–"}${status}</p>
+        <h3>⚠️ AUFFÄLLIGE KURSMOVES & NACHRICHTENKONTEXT</h3>
+        <p class="mp-text">Erkennung statistischer Ausreißer gegenüber den Bewegungen im geladenen Verlauf (robuste Median-/MAD-Schwelle, mit Mindestschwelle je Zeitraum). Zu jedem Treffer werden datierte Schlagzeilen im Zeitfenster angezeigt. Das ist ein Recherchehinweis, keine Erklärung oder Kausalitätsaussage.</p>
+        ${auffaelligHtml || '<div class="mp-leer">Im geladenen Kursverlauf wurde keine Bewegung oberhalb der statistischen Schwelle erkannt.</div>'}
+        <h3>📊 UNGEWÖHNLICHES HANDELSVOLUMEN</h3>
+        <p class="mp-text">Vergleich mit dem Median der bis zu 20 vorherigen Volumen-Messpunkte. Angezeigt werden Messpunkte mit mindestens dem Dreifachen des Referenzmedians. Es werden nur Quellen mit tatsächlichen positiven Volumenwerten ausgewertet; FX-Referenzkurse ohne Volumendaten bleiben außen vor. Volumenspitzen sind allein kein Kaufsignal.</p>
+        ${volumenHtml || '<div class="mp-leer">Keine belastbare Volumenspitze erkannt oder die Kursquelle liefert keine Volumendaten.</div>'}
+        <h3>⏱ KURS- & NACHRICHTEN-CHRONOLOGIE</h3>
+        <p class="mp-text">Kursmesspunkte sind gleichmäßig aus dem aktuell geladenen Verlauf ausgewählt. Nachrichten erscheinen nur mit gültigem Veröffentlichungsdatum. Alle Einträge sind zeitlich sortiert; die Reihenfolge belegt keine Ursache-Wirkung-Beziehung.</p>
+        ${chronikHtml || `<div class="mp-leer">Für diesen Zeitraum liegen keine datierten Kurs- oder Nachrichtenpunkte vor.</div>`}
+        <h3>🗞 ALLE GEFUNDENEN MELDUNGEN</h3>
+        ${links || `<div class="mp-leer">${esc(r.error || "Keine passenden Schlagzeilen gefunden.")}</div>`}
+        <p class="mp-text">${esc(r.hinweis || "Suchtreffer sind keine bestätigten Kursursachen.")}</p>`;
+    } catch (error) {
+      if (symbol === sym) ziel.innerHTML = `<div class="mp-leer">Nachrichten derzeit nicht verfügbar: ${esc(error.message)}</div>`;
+    }
+  }
+
   function zeichnePrognose() {
     const p = daten?.prognose, ziel = $("#mp-prognose");
     if (!p) { ziel.innerHTML = ""; return; }
@@ -255,12 +379,13 @@
         <div><small>BILD</small><b>${esc(p.sicht.split(" (")[0])}</b></div>
       </div>
       <p class="mp-text">${esc(p.text)}</p>
-      ${rb.quote == null ? "" : `<div class="mp-ehrlich"><span>EHRLICHKEITS-CHECK: lag ${rb.quote} % richtig (${rb.faelle} Fälle)</span><span class="balken"><span style="width:${rb.quote}%"></span><em title="Münzwurf 50 %"></em></span><span>Münzwurf 50 %</span></div>`}
+      ${rb.quote == null ? "" : `<div class="mp-ehrlich"><span>HISTORISCHER TREFFER: ${rb.quote} % (${rb.faelle} Prüfzeitpunkte)</span><span class="balken"><span style="width:${rb.quote}%"></span><em title="50-%-Marke"></em></span><span>Referenzregel (Mehrheitsrichtung): ${rb.referenzQuote ?? "–"} % · Differenz: ${rb.mehrAlsReferenz == null ? "–" : (rb.mehrAlsReferenz > 0 ? "+" : "") + rb.mehrAlsReferenz + " Prozentpunkte"}</span><span>Ausgewogenes Treffermaß: ${rb.balancedAccuracy == null ? "–" : rb.balancedAccuracy + " %"} · Aufwärts erkannt: ${rb.sensitivitaetAuf == null ? "–" : rb.sensitivitaetAuf + " %"} · Abwärts erkannt: ${rb.sensitivitaetAb == null ? "–" : rb.sensitivitaetAb + " %"}</span><small>${esc(rb.methode || "")}. ${esc(rb.hinweis || "")}</small></div>`}
     </div>`;
   }
 
   // ---------- Chart ----------
   let geom = null;
+  let newsEvents = [];
   function zeichneChart() {
     const cv = $("#mp-chart");
     const dpr = window.devicePixelRatio || 1;
@@ -301,6 +426,22 @@
     g.save(); g.shadowColor = `rgba(${farbe},.8)`; g.shadowBlur = 8;
     g.strokeStyle = `rgb(${farbe})`; g.lineWidth = 1.8;
     g.beginPath(); pts.forEach(([t, c], i) => (i ? g.lineTo(xs(t), ys(c)) : g.moveTo(xs(t), ys(c)))); g.stroke(); g.restore();
+    // Nachrichten-Zeitmarken: nur Veröffentlichungszeitpunkte innerhalb des sichtbaren Kursverlaufs.
+    if (newsEvents.length) {
+      g.save(); g.font = "bold 9px ui-monospace, Menlo, monospace";
+      newsEvents.forEach((event, index) => {
+        const t = event.zeitpunkt;
+        if (t < t0 || t > t1) return;
+        const punkt = naechster(pts, t);
+        if (!punkt) return;
+        const x = xs(t), y = ys(punkt[1]);
+        g.strokeStyle = "rgba(255,138,30,.65)"; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(x, top + 18); g.lineTo(x, H - bottom); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "#ff8a1e"; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(index + 1), x, y + .5);
+      });
+      g.restore();
+    }
     // 50-Tage-Schnitt (aus dem Jahresverlauf)
     const jahr = daten.jahr?.punkte;
     if (jahr && !intraday && jahr.length > 50) {
@@ -380,6 +521,22 @@
   });
 
   // ---------- Markt-Wache ----------
+  // Gleiche Prioritätslogik wie im Server; alte gespeicherte Hinweise ohne Metadaten bleiben lesbar.
+  function wachePrioritaet(h) {
+    const gruppen = {
+      daten_pruefen: [1, "DATENQUALITÄT PRÜFEN"],
+      fruehwarnung_mehrfach: [2, "MEHRERE SIGNALE"],
+      fruehwarnung_kurs: [3, "EINZELINDIKATOR · KURS"],
+      fruehwarnung_rsi: [3, "EINZELINDIKATOR · RSI"],
+      bewegung: [4, "BEWEGUNGSALARM"],
+      ueber: [4, "DEIN PREISALARM · ÜBER"],
+      unter: [4, "DEIN PREISALARM · UNTER"],
+      hoch52: [5, "JAHRESHOCH"],
+      tief52: [5, "JAHRESTIEF"],
+    };
+    const [prioritaet, text] = gruppen[h?.art] || [5, "WEITERER HINWEIS"];
+    return { prioritaet: Number(h?.prioritaet) || prioritaet, text: h?.prioritaetText || text };
+  }
   function zeichneWache() {
     const s = wache;
     if (!s) return;
@@ -391,7 +548,8 @@
       <div class="k"><b data-wopen="${esc(w.symbol)}">${esc(w.name)}</b><span>${w.letzterKurs != null ? `${fmt(w.letzterKurs)} <span class="${klasse(w.letzteVeraenderung)}">${pz(w.letzteVeraenderung)}</span>` : ""}</span><button class="x" data-wweg="${esc(w.id)}" title="Nicht mehr bewachen">✕</button></div>
       <div class="f"><label>BEWEGUNG %<input inputmode="decimal" data-wfeld="bewegung" value="${w.bewegung ?? ""}"></label><label>ÜBER<input inputmode="decimal" data-wfeld="ueber" value="${w.ueber ?? ""}" placeholder="–"></label><label>UNTER<input inputmode="decimal" data-wfeld="unter" value="${w.unter ?? ""}" placeholder="–"></label></div>
     </div>`).join("") || `<div class="mp-leer">Noch nichts bewacht. Wähle einen Markt und tippe „👁 Bewachen“.</div>`;
-    $("#mp-hinweise").innerHTML = s.hinweise.map((h) => `<div class="mp-h ${h.gelesen ? "" : "neu"}"><small>${datum(h.zeit, true)} · ${esc(h.name)}</small>${esc(h.text)}</div>`).join("") || `<div class="mp-leer">Noch keine Hinweise. Die Wache meldet starke Bewegungen, deine Preis-Marken und neue Jahreshochs/-tiefs.</div>`;
+    const sortierteHinweise = [...s.hinweise].sort((a, b) => wachePrioritaet(a).prioritaet - wachePrioritaet(b).prioritaet || (Date.parse(b.zeit || "") || 0) - (Date.parse(a.zeit || "") || 0));
+    $("#mp-hinweise").innerHTML = sortierteHinweise.map((h) => { const p = wachePrioritaet(h); return `<div class="mp-h ${h.gelesen ? "" : "neu"}"><small>P${p.prioritaet} · ${esc(p.text)} · ${datum(h.zeit, true)} · ${esc(h.name)}</small>${esc(h.text)}${h.quelle || h.datenzeit ? `<small>Quelle: ${esc(h.quelle || "nicht angegeben")} · Datenzeit: ${h.datenzeit ? datum(h.datenzeit, true) : "nicht angegeben"}</small>` : ""}</div>`; }).join("") || `<div class="mp-leer">Noch keine Hinweise. Die Wache meldet starke Bewegungen, deine Preis-Marken und neue Jahreshochs/-tiefs.</div>`;
     const zahl = tab.querySelector(".mp-zahl");
     zahl.hidden = !s.neu; zahl.textContent = s.neu || "";
   }
@@ -400,8 +558,8 @@
       wache = await json("/api/marktplus/wache");
       const neu = wache.hinweise.filter((h) => !h.gelesen);
       if (gesehen && melden) {
-        const frisch = neu.filter((h) => !gesehen.has(h.id));
-        if (frisch.length) F.sagVonSelbst?.(`Markt-Wache: ${frisch.slice(0, 2).map((h) => h.text).join(" ")}`, { quelle: "markt", stufe: "warn" });
+        const frisch = neu.filter((h) => !gesehen.has(h.id)).sort((a, b) => wachePrioritaet(a).prioritaet - wachePrioritaet(b).prioritaet || (Date.parse(b.zeit || "") || 0) - (Date.parse(a.zeit || "") || 0));
+        if (frisch.length) F.sagVonSelbst?.(`Markt-Wache, zuerst die Hinweise mit höchster Prüfpriorität: ${frisch.slice(0, 2).map((h) => `Priorität ${wachePrioritaet(h).prioritaet}. ${h.text}`).join(" ")}`, { quelle: "markt", stufe: "warn" });
       }
       gesehen = new Set(wache.hinweise.map((h) => h.id));
       zeichneWache();
@@ -439,6 +597,92 @@
     if (!b) return;
     const was = b.dataset.mp;
     if (was === "analyse") { const r = daten?.symbol === symbol ? daten : await lade(symbol); if (r?.analyse) sag(`${r.analyse.text} Keine Anlageberatung.`); }
+    else if (was === "nachrichten") { await ladeNachrichten(symbol); }
+    else if (was === "schnellscan") {
+      if (b.disabled) return;
+      b.disabled = true;
+      const status = $("#mp-status");
+      status.textContent = "Schnellscan läuft: bis zu 7 Märkte und gleichgerichtete Bewegungen werden ausgewertet …";
+      status.className = "mp-status busy";
+      try {
+        const r = await json("/api/marktplus/schnellscan", { symbole: ["^GDAXI", "^GSPC", "AAPL", "NVDA", "GC=F", "BTC-USD", "EURUSD=X"] });
+        if (!r.ok) throw new Error(r.error || "Schnellscan fehlgeschlagen.");
+        const gute = r.maerkte.filter((m) => m.ok).sort((x, y) => Number(Boolean(y.datenqualitaet?.vergleichbar)) - Number(Boolean(x.datenqualitaet?.vergleichbar)) || (x.rang || 999) - (y.rang || 999));
+        const cluster = r.marktCluster || {};
+        const clusterZeilen = (titel, liste) => (liste || []).map((m) => `<small>${esc(m.name || m.symbol)} (${esc(m.symbol)}): ${m.veraenderung > 0 ? "+" : ""}${fmt(m.veraenderung)} %</small>`).join("");
+        const klassenText = (gruppen) => (gruppen || []).map((g) => `${esc(g.klasse)}: ${g.maerkte.map((m) => esc(m.name || m.symbol)).join(", ")}`).join(" · ") || "Keine";
+        const clusterHtml = `<div class="mp-status"><b>MARKTÜBERGREIFENDE BEWEGUNGEN: ${esc(cluster.status || "nicht verfügbar")}</b><b>EREIGNIS-CHECK: ${esc(cluster.ereignis || "nicht verfügbar")}</b><small>Gleichgerichtete Tagesbewegungen ab ${fmt(cluster.schwelleProzent || 0.75)} % · geprüft: ${cluster.anzahlGeprueft ?? 0} Märkte</small><small>Aufwärts nach Anlageklasse (${cluster.aufwaertsBreite || 0}): ${klassenText(cluster.aufwaertsKlassen)}</small><small>Abwärts nach Anlageklasse (${cluster.abwaertsBreite || 0}): ${klassenText(cluster.abwaertsKlassen)}</small><small>Aufwärts-Einzelwerte:</small>${clusterZeilen("Aufwärts", cluster.aufwaerts) || '<small>Keine</small>'}<small>Abwärts-Einzelwerte:</small>${clusterZeilen("Abwärts", cluster.abwaerts) || '<small>Keine</small>'}<small>${esc(cluster.hinweis || "Keine statistische Korrelation abgeleitet.")}</small></div>`;
+        const karten = gute.map((m) => {
+          const v = m.veraenderung || {};
+          const rsi = Number.isFinite(m.rsi) ? fmt(m.rsi) : "–";
+          const schwankung = Number.isFinite(m.schwankungJahr) ? `${fmt(m.schwankungJahr)} %` : "–";
+          const rueckgang = Number.isFinite(m.maxRueckgang) ? pz(m.maxRueckgang) : "–";
+          const band = Number.isFinite(m.tief52) && Number.isFinite(m.hoch52) ? `${fmt(m.tief52)} – ${fmt(m.hoch52)} ${esc(m.waehrung || "")}` : "–";
+          const preis = Number.isFinite(m.kurs) ? `${fmt(m.kurs)} ${esc(m.waehrung || "")}` : "–";
+          const quelle = m.quelle ? esc(m.quelle) : "Quelle nicht angegeben";
+          const zeit = m.datenzeit ? datum(m.datenzeit, true) : "Zeit nicht angegeben";
+          const abstand = Number.isFinite(m.abstandZumScanMittel) ? `${m.abstandZumScanMittel > 0 ? "+" : ""}${fmt(m.abstandZumScanMittel)} zum Scan-Mittel` : "kein Vergleichsmittel";
+          const teile = m.scoreTeile || {};
+          const aufschluesselung = `Trend ${teile.trend ?? "–"} · RSI ${teile.rsiNeutralitaet ?? "–"} · 52W ${teile.lage52 ?? "–"} · Momentum ${teile.monatsmomentum ?? "–"}`;
+          const dq = m.datenqualitaet || {};
+          const qualitaet = dq.status === "ok" ? "DATENPRÜFUNG: unauffällig" : `DATENHINWEIS: ${(dq.flags || ["Prüfung nicht verfügbar"]).join("; ")}`;
+          const alter = Number.isFinite(dq.datenalterStunden) ? ` · Alter ${fmt(dq.datenalterStunden)} Std.` : "";
+          const rang = dq.vergleichbar ? `RANG ${m.rang ?? "–"}` : "NICHT IM RANG / MITTEL";
+          const ml = m.marktlage || {};
+          const warnungen = Array.isArray(ml.warnungen) && ml.warnungen.length ? ml.warnungen.join("; ") : "keine zusätzlichen Warnhinweise";
+          const fw = m.fruehwarnung || {};
+          const fwText = Array.isArray(fw.indikatoren) && fw.indikatoren.length ? fw.indikatoren.join("; ") : "keine erkannten Indikatorhinweise";
+          return `<div><small>${rang} · ${esc(m.name || m.symbol)} · ${esc(m.symbol)}</small><b>${m.score}/100</b><small>MARKTLAGE: ${esc(ml.status || "nicht verfügbar")} · VOLATILITÄT: ${esc(ml.volatilitaet || "–")}</small><small>FRÜHWARNUNG: ${esc(fw.status || "nicht verfügbar")} · Signale: ${fw.signalAnzahl ?? "–"}</small><small>INDIKATOREN: ${esc(fwText)}</small><small>VOLUMEN: ${esc(ml.volumenText || "nicht verfügbar")}</small><small>${esc(ml.begruendung || "Keine kombinierte Einordnung verfügbar")}</small><small>HINWEISE: ${esc(warnungen)}</small><small>${esc(qualitaet)}${esc(alter)}</small><small>${esc(abstand)} · ${esc(aufschluesselung)}</small><small>KURS ${preis} · 1 MONAT ${pz(v["1M"])}</small><small>RSI 14 ${rsi} · SCHWANKUNG/J. ${schwankung}</small><small>MAX. RÜCKGANG ${rueckgang}</small><small>52-WOCHEN ${band}</small><small>QUELLE ${quelle} · ${zeit}</small></div>`;
+        }).join("");
+        $("#mp-schnellscan")?.remove();
+        $("#mp-analyse").insertAdjacentHTML("beforeend", `<section id="mp-schnellscan"><p class="mp-text"><b>⚡ SCHNELLSCAN · ${r.erfolgreich}/${r.anzahl} Märkte</b> · Vergleichbar: ${r.vergleichbar ?? 0} · Mit Datenhinweis: ${r.mitHinweisen ?? 0} · Mehrere Warnsignale: ${r.fruehwarnUebersicht?.mehrereSignale ?? "–"} · Einzelhinweis: ${r.fruehwarnUebersicht?.einzelHinweis ?? "–"} · Scan-Mittel: ${Number.isFinite(r.scanMittelwert) ? `${fmt(r.scanMittelwert)}/100` : "–"}</p>${clusterHtml}<div class="mp-kacheln">${karten || "<div class='mp-leer'>Keine auswertbaren Märkte.</div>"}</div><p class="mp-text">${esc(r.hinweis)}<br>Marktlage kombiniert Trendrichtung und Monatsbewegung; Volatilität und Volumen werden als Risikokontext separat ausgewiesen. Abruf: ${datum(r.abgerufenAm, true)} · Keine Handelssignale.</p></section>`);
+         const newsPanel = document.createElement("div");
+         newsPanel.className = "mp-status busy";
+         newsPanel.textContent = "Suche passende öffentliche Schlagzeilen zu den gescannten Märkten …";
+         $("#mp-schnellscan").insertBefore(newsPanel, $("#mp-schnellscan").querySelector(".mp-kacheln"));
+         try {
+           const nr = await json("/api/marktplus/ereignis-nachrichten", { symbole: gute.map((m) => m.symbol).slice(0, 7) });
+           const meldungen = (nr.meldungen || []).slice(0, 12);
+           // Gemeinsame Ereigniskette: Kursdatenzeitpunkte und Veröffentlichungszeiten
+           // werden chronologisch sortiert; die Kurszeit ist kein sicherer Ereignisbeginn.
+           const kursEreignisse = gute.filter((m) => Number.isFinite(Number(m.datenzeit)) && Number.isFinite(m.veraenderung?.["1T"]))
+             .map((m) => ({
+               zeitpunkt: Number(m.datenzeit), typ: "kurs",
+               markt: m.name || m.symbol, symbol: m.symbol, quelle: m.quelle || "Kursquelle",
+               text: `Letzter erfasster Kurs ${fmt(m.kurs)} ${m.waehrung || ""} · Tagesveränderung ${pz(m.veraenderung["1T"])}`,
+             }));
+           const newsEreignisse = meldungen.filter((m) => Number.isFinite(Date.parse(m.datum || "")))
+             .map((m) => ({
+               zeitpunkt: Date.parse(m.datum), typ: "nachricht",
+               markt: m.markt || m.symbol || "Marktbezug", quelle: m.quelle || "Nachrichtenquelle",
+               text: m.titel || "Ohne Überschrift", url: m.url, stale: Boolean(m.stale),
+             }));
+           const ereigniskette = [...kursEreignisse, ...newsEreignisse]
+             .sort((a, b) => a.zeitpunkt - b.zeitpunkt).slice(-24);
+           const ereignisketteHtml = ereigniskette.map((e) => {
+             const zeit = datum(e.zeitpunkt, true);
+             const inhalt = e.url && /^https:\/\//i.test(e.url)
+               ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.text)}</a>`
+               : esc(e.text);
+             return `<div class="mp-h"><small>${e.typ === "kurs" ? "📈 KURSDATEN" : "📰 NACHRICHT"} · ${esc(e.markt)} · ${esc(e.quelle)} · ${esc(zeit)}${e.stale ? " · Cache" : ""}</small>${inhalt}</div>`;
+           }).join("");
+           const newsHtml = meldungen.map((m) => {
+             const zeit = m.datum ? datum(m.datum, true) : "Datum nicht angegeben";
+             return `<small><b>${esc(m.markt || m.symbol)} · ${esc(m.quelle || "Quelle")}</b> · ${esc(zeit)} · ${m.stale ? "Cache" : "abgerufen"}</small><a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.titel)}</a>`;
+           }).join("");
+           newsPanel.className = "mp-status";
+           newsPanel.innerHTML = `<b>📰 EREIGNIS- UND NACHRICHTENABGLEICH</b><small>${meldungen.length} eindeutige Schlagzeilen · ${esc(nr.zeitraum || "Zeitraum nicht angegeben")} · Quelle: ${esc(nr.quelle || "nicht angegeben")}</small><b>⏱ CHRONOLOGISCHE EREIGNISKETTE · ${ereigniskette.length} EINTRÄGE</b><small>Kurszeit = Zeitstempel des letzten erfassten Kursdatensatzes; Nachrichtenzeit = Veröffentlichungsdatum. Unterschiedliche Märkte/Zeitzonen und Aktualisierungsintervalle sind nicht vereinheitlicht.</small>${ereignisketteHtml || "<small>Keine ausreichend datierten Kurs- oder Nachrichtenereignisse verfügbar.</small>"}<b>🗞 GEFUNDENE SCHLAGZEILEN</b>${newsHtml || "<small>Keine passenden Schlagzeilen gefunden. Das ist kein Beleg dafür, dass es keine Ereignisse gab.</small>"}<small>${esc(nr.hinweis || "Suchbezug ist kein Kausalitätsnachweis.")}</small><small>Abruf: ${datum(nr.abgerufenAm, true)}</small>`;
+         } catch (newsError) {
+           newsPanel.className = "mp-status";
+           newsPanel.textContent = `Nachrichtenabgleich nicht verfügbar: ${newsError.message}`;
+         }
+        status.textContent = `Schnellscan: ${r.erfolgreich} geladen, ${r.vergleichbar ?? 0} vergleichbar, ${r.mitHinweisen ?? 0} mit Datenhinweis · ${datum(r.abgerufenAm, true)}`;
+        status.className = "mp-status";
+      } catch (err) {
+        status.textContent = `Schnellscan: ${err.message}`;
+        status.className = "mp-status error";
+      } finally { b.disabled = false; }
+    }
     else if (was === "prognose") {
       if (["1T", "1W", "1M"].includes(zeitraum)) { zeitraum = "6M"; zeichneGruppen(); }
       const r = await lade(symbol, { prognose: Number($("#mp-tage").value) || 20 });
