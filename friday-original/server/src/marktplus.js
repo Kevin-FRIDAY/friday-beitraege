@@ -896,6 +896,8 @@ export async function wachePruefen({ vonHand = false } = {}) {
       await new Promise((r) => setTimeout(r, vonHand ? 150 : 1200)); // die freien Quellen schonen
     }
     // frisch laden und nur Zustände + Hinweise übernehmen (falls zwischendurch etwas geändert wurde)
+    // Alle Ausgabekanäle erhalten dieselbe Reihenfolge nach manueller Prüfpriorität.
+    neue.sort((a, b) => marktHinweisPrioritaet(a).prioritaet - marktHinweisPrioritaet(b).prioritaet || (Date.parse(b.zeit || "") || 0) - (Date.parse(a.zeit || "") || 0));
     const frisch = wacheLaden();
     for (const w of frisch.liste) { const alt = d.liste.find((x) => x.id === w.id); if (alt) w.zustand = alt.zustand; }
     frisch.hinweise.push(...neue);
