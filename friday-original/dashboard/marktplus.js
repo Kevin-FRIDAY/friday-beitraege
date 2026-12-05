@@ -524,14 +524,15 @@
   // Gleiche Prioritätslogik wie im Server; alte gespeicherte Hinweise ohne Metadaten bleiben lesbar.
   function wachePrioritaet(h) {
     const gruppen = {
-      fruehwarnung_mehrfach: [1, "MEHRERE SIGNALE"],
-      fruehwarnung_kurs: [2, "EINZELINDIKATOR · KURS"],
-      fruehwarnung_rsi: [2, "EINZELINDIKATOR · RSI"],
-      bewegung: [3, "BEWEGUNGSALARM"],
-      ueber: [3, "DEIN PREISALARM · ÜBER"],
-      unter: [3, "DEIN PREISALARM · UNTER"],
-      hoch52: [4, "JAHRESHOCH"],
-      tief52: [4, "JAHRESTIEF"],
+      daten_pruefen: [1, "DATENQUALITÄT PRÜFEN"],
+      fruehwarnung_mehrfach: [2, "MEHRERE SIGNALE"],
+      fruehwarnung_kurs: [3, "EINZELINDIKATOR · KURS"],
+      fruehwarnung_rsi: [3, "EINZELINDIKATOR · RSI"],
+      bewegung: [4, "BEWEGUNGSALARM"],
+      ueber: [4, "DEIN PREISALARM · ÜBER"],
+      unter: [4, "DEIN PREISALARM · UNTER"],
+      hoch52: [5, "JAHRESHOCH"],
+      tief52: [5, "JAHRESTIEF"],
     };
     const [prioritaet, text] = gruppen[h?.art] || [5, "WEITERER HINWEIS"];
     return { prioritaet: Number(h?.prioritaet) || prioritaet, text: h?.prioritaetText || text };
