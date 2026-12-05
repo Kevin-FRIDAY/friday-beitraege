@@ -152,3 +152,12 @@
 - Der Schnellscan lädt nach der Kursauswertung passende Schlagzeilen für die erfolgreich geladenen Märkte nach und zeigt bis zu zwölf davon direkt im Scan-Ergebnis.
 - Suchbezug dient nur der Zuordnung zu einem Markt/Unternehmen. Zeitliche Nähe oder thematische Ähnlichkeit beweist keine Ursache der Kursbewegung. Es gibt keine automatische Makro-Ursachenbehauptung.
 - Keine Orders, keine Prognose aus Schlagzeilen, keine Design-/CSS-Änderung. Netz-, Laufzeit- und Browserprüfung stehen aus.
+
+## Gemeinsame chronologische Ereigniskette (05.12.2026)
+
+- Der marktübergreifende Schnellscan kombiniert jetzt Zeitstempel der letzten erfassten Kursdatensätze mit Veröffentlichungszeitpunkten gefundener Nachrichten.
+- Einträge werden chronologisch sortiert und mit Typ (Kursdaten/Nachricht), Markt, Quelle und Zeit angezeigt; Nachrichten öffnen ausschließlich HTTPS-Links.
+- Kursereignisse zeigen den letzten erfassten Kursdatensatz und die Tagesveränderung. Der Zeitstempel ist ausdrücklich kein sicherer Beginn einer Kursbewegung oder eines externen Ereignisses.
+- Die Liste ist auf 24 Einträge begrenzt. Nachrichten ohne gültiges Veröffentlichungsdatum erscheinen nicht in der Chronologie.
+- Unterschiedliche Handelszeiten, Zeitzonen, Aktualisierungsintervalle und Datenquellen werden nicht künstlich vereinheitlicht. Reihenfolge oder zeitliche Nähe belegen keine Kausalität.
+- Keine automatische Ursachenbehauptung, keine Orders und keine CSS-/Designänderung. Laufzeit- und Browserprüfung stehen aus.
