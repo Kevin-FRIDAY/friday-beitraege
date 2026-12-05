@@ -14,6 +14,15 @@ test("erkennt technische 3D-Aufgaben und mehrere passende Profile", () => {
   assert.ok(t.some((x) => x.id === "fahrzeuge"));
 });
 
+test("Überwachungsprofil bleibt auf öffentliche Lagequellen und Freigabegrenzen beschränkt", () => {
+  const p = erstellePlan("Zeig mir öffentliche Ereignisse und ein Lagebild");
+  assert.equal(p.primaer, "ueberwachung");
+  assert.ok(p.module.includes("wache"));
+  assert.equal(p.sicherheit.keineKameraOhneFreigabe, true);
+  assert.equal(p.sicherheit.keinePersonenidentifizierung, true);
+  assert.equal(p.sicherheit.keineEchtgeldaktionen, true);
+});
+
 test("Plan hält Designneutralität, Rotation und Sicherheitsgrenzen fest", () => {
   const p = erstellePlan("Zeig mir Aktien und Charts", { wechselSekunden: 2 });
   assert.equal(p.primaer, "finanzen");
