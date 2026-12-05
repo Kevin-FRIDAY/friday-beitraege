@@ -103,3 +103,15 @@
 - Volumenspitzen sind ein Recherchehinweis, kein Kaufsignal. Volumenwerte können je nach Quelle/Instrument unterschiedliche Einheiten haben; kompakte Zahlen dienen nur der Lesbarkeit.
 - Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders und keine automatische Handelsaktion.
 - Laufzeit-/Browserprüfung der neuen Volumenansicht steht noch aus.
+
+## Erklärbare kombinierte Marktlage im Schnellscan (05.12.2026)
+
+- Jede Scan-Karte erhält eine textliche Marktlage: POSITIV, NEGATIV, GEMISCHT oder DATEN PRÜFEN.
+- Die Richtung wird nur dann positiv/negativ genannt, wenn langfristiger Trend und Monatsbewegung übereinstimmen und der bestehende technische Vergleichswert die passende Mindestschwelle erreicht. Andernfalls bleibt die Lage GEMISCHT.
+- Volatilität wird separat als normal, erhöht, sehr hoch oder nicht verfügbar ausgewiesen; sie verändert nicht künstlich die Richtungsangabe.
+- Das letzte positive Volumen wird mit dem Median von bis zu 20 vorherigen positiven Volumenmesspunkten verglichen. Mindestens acht historische Messpunkte sind erforderlich. Eine Spitze ab 3× Median erscheint als Warnhinweis.
+- Zusätzliche Hinweise können RSI-Extrembereiche, starke historische Rückgänge und Volumenspitzen benennen.
+- Daten, die die vorhandene Vergleichbarkeitsprüfung nicht bestehen, erhalten „DATEN PRÜFEN“ statt einer Richtungsampel.
+- Die Einordnung ist ein erklärbarer Messwert-Kontext, keine Prognose und kein Kauf-/Verkaufssignal. Volumen und Volatilität sind je nach Anlageklasse und Quelle nur eingeschränkt vergleichbar.
+- Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders und keine automatische Handelsaktion.
+- Laufzeit-/Browser- und Marktdatenprüfungen stehen noch aus.
