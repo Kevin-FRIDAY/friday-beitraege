@@ -134,3 +134,12 @@
 - Dies ist eine zeitgleiche Bewegungsübersicht, keine statistische Korrelationsanalyse: unterschiedliche Handelszeiten, Währungen, Quellen und Datenstände werden nicht normalisiert. Daraus werden keine Ursache, Abhängigkeit oder Prognose abgeleitet.
 - Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders oder automatische Handelsaktionen.
 - Laufzeit-/Browser- und Datenvalidierung stehen noch aus.
+
+## Gemeinsame Ereignisübersicht über Anlageklassen (05.12.2026)
+
+- Die marktübergreifende Analyse ordnet die beobachteten Symbole zusätzlich grob den Anlageklassen Krypto, Devisen, Rohstoffe, Indizes und Aktien zu.
+- Eine breite Aufwärts-/Abwärtsbewegung wird nur markiert, wenn mindestens drei verschiedene erkannte Anlageklassen gleichgerichtete Tagesbewegungen von mindestens 0,75 % aufweisen und diese Richtung überwiegt.
+- Die Oberfläche zeigt die beteiligten Anlageklassen und Einzelmärkte getrennt nach Richtung.
+- Die Einordnung ist ein Ereignis- bzw. Gleichzeitigkeitshinweis, keine Korrelationsanalyse und keine Erklärung. Handelszeiten, Währungen, Quellen und Datenstände werden nicht normalisiert.
+- Es werden keine makroökonomischen Ursachen geraten. Nachrichten müssen separat geprüft werden; zeitliche Nähe belegt keine Ursache.
+- Keine Orders, keine Prognose, keine Design-/CSS-Änderung. Laufzeit- und Browserprüfung stehen aus.
