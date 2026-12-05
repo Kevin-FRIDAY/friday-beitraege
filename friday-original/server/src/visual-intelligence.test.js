@@ -374,3 +374,11 @@ test("Dokumenttext-Grenzen prüfen Originaldaten und schneiden übergroße Seite
   assert.equal(validiereDokumentText({ seiten: Array(17).fill({ text: "x".repeat(5000) }) }).status, 413);
   assert.equal(validiereDokumentText({ text: "" }).status, 400);
 });
+
+
+test("Generischer Begriff Motor löst keine falsche Themenklassifikation aus", () => {
+  assert.deepEqual(erkenneThemen("Motoröl"), []);
+  const kombiniert = erkenneThemen("Baue ein 3D-Modell von einem Motorradmotor");
+  assert.ok(kombiniert.some((x) => x.id === "werkstatt"));
+  assert.ok(kombiniert.some((x) => x.id === "fahrzeuge"));
+});
