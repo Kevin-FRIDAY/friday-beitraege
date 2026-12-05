@@ -189,3 +189,12 @@
 - Bereits gespeicherte ältere Hinweise ohne Prioritätsfelder werden anhand ihres bekannten Ereignistyps eingeordnet; unbekannte Typen bleiben neutrale P5-Hinweise.
 - Die Stufen sind ausschließlich eine Reihenfolge zur manuellen Sichtung. Sie stellen weder eine statistische Risikobewertung noch eine Prognose, Anlageempfehlung oder Handelsfreigabe dar.
 - Keine CSS-/Designänderung und keine Orderlogik. Laufzeit-, Browser-, Sprach- und Datenquellenprüfungen stehen noch aus.
+
+
+## Datenqualitäts-Schutz der Markt-Wache (05.12.2026)
+
+- Vor jeder Kurs-/Bewegungs-/Preis-Frühwarnung prüft die Wache Kurswert, Mindestanzahl und Reihenfolge der Messpunkte, Datenzeit, veraltete Cache-Ersatzdaten und OHLC-Konsistenz (Hoch/Tief müssen Open und Close einschließen).
+- Sind Tagesdaten nicht vergleichbar, werden Kurs-, Bewegungs- und Preisalarme für diesen Prüfzyklus unterdrückt. Stattdessen entsteht ein eigener P1-Hinweis „Datenqualität prüfen“ mit konkreten Prüfgründen, Quelle und Datenzeit. Gleiche Fehlerursachen werden nicht bei jedem Prüfintervall erneut gemeldet.
+- Jahresdaten werden unabhängig geprüft. Bei ungültigen/veralteten Jahresdaten werden 52-Wochen-Hoch/-Tief, Kursausbruch- und RSI-Frühwarnung aus diesem Datensatz unterdrückt; die übrigen Tagesdaten können weiterhin geprüft werden.
+- Die neue Datenqualitätsmeldung steht in der Sichtungsreihenfolge vor Mehrfachsignalen. Prioritäten bleiben manuelle Prüfreihenfolge, keine Risikoprognose oder Handelsanweisung.
+- Keine CSS-/Designänderung, keine Orders. Laufzeit-, Browser-, Provider- und echte Marktdatenprüfungen stehen noch aus.
