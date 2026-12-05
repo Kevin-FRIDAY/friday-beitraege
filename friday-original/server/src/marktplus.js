@@ -900,8 +900,7 @@ async function pruefeEinen(w) {
           quellenCheck.primaer.quelle + ": " + zahl(quellenCheck.primaer.kurs) + " " + quellenCheck.primaer.waehrung +
           " (" + quellenCheck.primaer.zeit + "); " + quellenCheck.referenz.quelle + ": " +
           zahl(quellenCheck.referenz.kurs) + " " + quellenCheck.referenz.waehrung + " (" +
-          quellenCheck.referenz.zeit + "). Kurs-/Preisalarme dieses Prüfzyklus werden ausgesetzt; beide Originalquellen prüfen." +
-          (quellenCheck.attribution ? " Powered by " + quellenCheck.attribution + "." : ""),
+          quellenCheck.referenz.zeit + "). Kurs-/Preisalarme dieses Prüfzyklus werden ausgesetzt; beide Originalquellen prüfen.",
       });
     }
     z.geprueft = new Date().toISOString();
