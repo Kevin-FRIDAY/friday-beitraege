@@ -248,7 +248,10 @@ function analysiereDokumentText(eingabe = {}) {
   const quelle = String(eingabe.quelle || "Vom Nutzer bereitgestellter Dokumenttext").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 100);
   const rawUrl = String(eingabe.url || "");
   const url = /^https:\/\/\S+$/i.test(rawUrl) ? rawUrl.slice(0, 500) : "";
-  const validierung = validiereDokumentText(eingabe);\n  if (validierung.status !== 200) return { status: validierung.status, body: { erkannt: false, error: validierung.error } };\n  const { seiten, gesamt } = validierung;\n  const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
+  const validierung = validiereDokumentText(eingabe);
+  if (validierung.status !== 200) return { status: validierung.status, body: { erkannt: false, error: validierung.error } };
+  const { seiten, gesamt } = validierung;
+  const kennwerte = seiten.flatMap((p) => extrahiereTechnischeKennwerte(p.text, { quelle, url, seite: p.seite, dokument }));
   const kennwertGruppen = gruppiereTechnischeKennwerte(kennwerte);
   const auffaelligkeiten = pruefeTechnischeAuffaelligkeiten(kennwerte);
   const nichtErkannteFelder = ["leistung", "drehmoment", "drehzahl", "gewicht", "laenge", "breite", "hoehe", "durchmesser", "druck", "temperatur", "wirkungsgrad", "spannung", "strom"].filter((feld) => !new Set(kennwerte.map((x) => x.feld)).has(feld));
