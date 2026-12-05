@@ -74,3 +74,12 @@
 - Beim Wechsel des Marktes werden alte Zeitmarken verworfen. Bei Auswahl eines anderen Kurszeitraums wird die Zuordnung anhand des sichtbaren Zeitfensters neu dargestellt.
 - Die Darstellung zeigt zeitliche Nähe, keine Kausalität. Bei Tages- oder Wochenansichten können ältere Meldungen außerhalb des sichtbaren Fensters liegen.
 - Bestehendes Diagramm wird funktional erweitert; keine CSS-Regeln, Farben, Menüs oder Layoutbereiche geändert.
+
+## Gemeinsame Kurs- und Nachrichten-Chronologie erweitert (05.12.2026)
+
+- Unterhalb des Ereigniskontexts zeigt FRIDAY eine gemeinsame, chronologisch sortierte Liste aus Kursmesspunkten und datierten Nachrichten.
+- Bis zu zehn gleichmäßig verteilte Messpunkte stammen direkt aus dem aktuell geladenen Kursverlauf; es werden keine Kurswerte oder Zeitstempel erfunden.
+- Nachrichten werden nur dann in die Chronologie aufgenommen, wenn ein gültiger Veröffentlichungszeitpunkt vorliegt. Nicht datierte Meldungen bleiben in der separaten Meldungsliste sichtbar.
+- Kursmesspunkte zeigen Kursquelle und Währung; Nachrichten zeigen Veröffentlichungszeit, Quelle und – sofern vorhanden – den sicheren HTTPS-Artikel-Link.
+- Die Darstellung kennzeichnet beide Eintragstypen getrennt und weist ausdrücklich darauf hin, dass zeitliche Reihenfolge keine Ursache-Wirkung-Beziehung belegt.
+- Es wurden keine CSS-Regeln, Farben, Menüs oder Layoutbereiche geändert. Die bestehende Ereignisansicht wurde funktional ergänzt.
