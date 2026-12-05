@@ -52,3 +52,13 @@
 - Altersgrenzen sind bewusst großzügig, damit Wochenenden und handelsfreie Tage nicht vorschnell als Fehler gelten: Krypto 36 Stunden, Devisen 120 Stunden, übrige Märkte 168 Stunden.
 - Märkte mit blockierendem Datenhinweis bleiben sichtbar, erhalten aber keinen Rang und fließen nicht in Scan-Mittelwert oder relative Abstände ein.
 - Die Prüfung ist eine Basis-Plausibilitätsprüfung und garantiert weder Richtigkeit noch Vollständigkeit des Datenanbieters.
+
+
+## Nachrichten- und Ereigniskontext (05.12.2026)
+
+- Beim Öffnen eines Marktes lädt FRIDAY zusätzlich bis zu acht passende öffentliche Schlagzeilen aus Google News RSS für die letzten sieben Tage; die Ansicht kann über „Ereignisse“ erneut geladen werden.
+- Angezeigt werden Titel, Quelle, Veröffentlichungsdatum (sofern vorhanden), Abrufzeit und ein Link zur Originalmeldung.
+- Die Zuordnung ist eine textbasierte Suche nach dem Markt-/Unternehmensnamen. Sie ist ein Recherchehinweis, keine bestätigte Unternehmenszuordnung und kein Nachweis einer Ursache für Kursbewegungen.
+- Ergebnisse werden zehn Minuten zwischengespeichert. Bei einem Quellenfehler werden vorhandene Cache-Ergebnisse als möglicherweise veraltet gekennzeichnet; ohne Cache wird ein Fehlerstatus statt erfundener Meldungen angezeigt.
+- Neuer freigabegeschützter Lese-Endpunkt: `GET /api/marktplus/nachrichten?symbol=AAPL&limit=8`. Keine Orders, keine Handelsaktionen und keine automatische Anlageempfehlung.
+- Die bestehende Markt-Radar-Oberfläche wird nur um einen Ereignisbereich im vorhandenen Fenster ergänzt; keine CSS-Datei und keine bestehenden Farben oder Layoutregeln werden geändert.
