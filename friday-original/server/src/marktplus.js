@@ -301,9 +301,9 @@ async function vonCoinGecko(eintrag) {
   return { quelle: "CoinGecko", jetzt: kurs, waehrung: "USD", zeit };
 }
 
-// Nur echte, unabhängige und semantisch identische FX-Referenzen vergleichen.
-// Yahoo und EZB müssen dasselbe Basis-/Kurswährungspaar in derselben Richtung liefern.
-// Krypto wird bewusst ausgelassen: Binance-Katalogpaare lauten auf USDT, Yahoo hier auf USD.
+// Nur echte, unabhängige und semantisch identische Referenzen vergleichen.
+// FX: identisches Paar und Kursrichtung (Yahoo vs. EZB/Frankfurter).
+// Krypto: Yahoo-USD vs. CoinGecko-USD-Aggregatkurs; Binance-USDT wird nicht umgerechnet.
 const crossCheckCache = new Map();
 async function pruefeUnabhaengigeQuelle(symbol, primaer) {
   const eintrag = eintragVon(symbol);
@@ -325,8 +325,8 @@ async function pruefeUnabhaengigeQuelle(symbol, primaer) {
       const differenzProzent = Math.abs(primaer.jetzt - referenz.jetzt) /
         ((primaer.jetzt + referenz.jetzt) / 2) * 100;
       const data = {
-        verfuegbar: true, konsistent: differenzProzent <= 1.5,
-        differenzProzent, schwelleProzent: 1.5,
+        verfuegbar: true, konsistent: differenzProzent <= 2,
+        differenzProzent, schwelleProzent: 2,
         primaer: { quelle: primaer.quelle, kurs: primaer.jetzt, waehrung: "USD", zeit: new Date(yahooZeit).toISOString() },
         referenz: { quelle: referenz.quelle, kurs: referenz.jetzt, waehrung: "USD", zeit: new Date(cgZeit).toISOString() },
         attribution: "CoinGecko",
@@ -953,7 +953,8 @@ async function pruefeEinen(w) {
           quellenCheck.primaer.quelle + ": " + zahl(quellenCheck.primaer.kurs) + " " + quellenCheck.primaer.waehrung +
           " (" + quellenCheck.primaer.zeit + "); " + quellenCheck.referenz.quelle + ": " +
           zahl(quellenCheck.referenz.kurs) + " " + quellenCheck.referenz.waehrung + " (" +
-          quellenCheck.referenz.zeit + "). Kurs-/Preisalarme dieses Prüfzyklus werden ausgesetzt; beide Originalquellen prüfen.",
+          quellenCheck.referenz.zeit + "). Kurs-/Preisalarme dieses Prüfzyklus werden ausgesetzt; beide Originalquellen prüfen." +
+          (quellenCheck.attribution ? " Powered by " + quellenCheck.attribution + "." : ""),
       });
     }
     z.geprueft = new Date().toISOString();
