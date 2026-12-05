@@ -15,6 +15,8 @@
     werkstatt: ["#werkstatt", "#werkstatt-info", "#werkstatt-modelle", "#engine3d", "#e3d-projekt", "#friday-visual-results-werkstatt"],
     fahrzeuge: ["#fahrzeug", "#fahrzeuge", "#teilebank", "#diagnose", "#autostudio", "#as-reihe-inhalt", "#friday-visual-results-fahrzeuge"],
     "smart-home-apps": ["#appzentrale", "#zuhause", "#apps", "#az-raster", "#friday-visual-results-smart-home-apps"],
+    // Nur öffentliche Lage-/Ereigniskarten. Wache-/Kamera-Streams bleiben ausdrücklich ausgeschlossen.
+    ueberwachung: ["#lage", "#lage-news", "#lage-events", "#lage-images", "#friday-visual-results-ueberwachung"],
   };
   const sichtbar = (el) => Boolean(el && !el.closest(".hidden") && el.getClientRects().length);
   const sauber = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 300);
@@ -228,12 +230,13 @@
     if (profil === "finanzen") return document.querySelector("#markt");
     if (profil === "werkstatt" || profil === "fahrzeuge") return document.querySelector("#werkstatt");
     if (profil === "smart-home-apps") return document.querySelector("#az-status")?.parentElement;
+    if (profil === "ueberwachung") return document.querySelector("#lage") || document.querySelector("#wache");
     return null;
   }
   function zeigeProfilErgebnis(event) {
     const data = event.detail || {};
     const profil = data.profil;
-    if (!["finanzen", "werkstatt", "fahrzeuge", "smart-home-apps"].includes(profil)) return;
+    if (!["finanzen", "werkstatt", "fahrzeuge", "smart-home-apps", "ueberwachung"].includes(profil)) return;
     const ziel = ergebnisZiel(profil);
     if (!ziel) return;
     const id = `friday-visual-results-${profil}`;
@@ -246,7 +249,7 @@
       ziel.appendChild(panel);
     }
     panel.replaceChildren();
-    const titel = { finanzen: "FRIDAY · MARKTANALYSE", werkstatt: "FRIDAY · TECHNISCHE RECHERCHE", fahrzeuge: "FRIDAY · FAHRZEUGDATEN", "smart-home-apps": "FRIDAY · VERBINDUNGSSTATUS" }[profil];
+    const titel = { finanzen: "FRIDAY · MARKTANALYSE", werkstatt: "FRIDAY · TECHNISCHE RECHERCHE", fahrzeuge: "FRIDAY · FAHRZEUGDATEN", "smart-home-apps": "FRIDAY · VERBINDUNGSSTATUS", ueberwachung: "FRIDAY · ÖFFENTLICHE LAGEINFORMATIONEN" }[profil];
     textKnoten(panel, "h3", "", titel);
     textKnoten(panel, "p", "hf-status", data.status || "Daten abgerufen");
     const d = data.daten || {};
@@ -277,6 +280,13 @@
     if (profil === "smart-home-apps") {
       textKnoten(panel, "p", "hf-zeile", `Verbunden: ${d.verbunden ?? 0} von ${d.gesamt ?? 0}`);
       for (const dienst of (d.dienste || [])) textKnoten(panel, "p", "hf-zeile", `${dienst.eingerichtet ? "●" : "○"} ${dienst.name}: ${dienst.text}`);
+    }
+    if (profil === "ueberwachung") {
+      textKnoten(panel, "p", "hf-status", "Nur öffentliche Ereignis- und Geodaten. Private Kamerabilder, Streams und Personenprofile werden nicht erfasst.");
+      for (const [key, label] of [["ereignisse", "Öffentliche Ereignisse"], ["beben", "Erdbebenmeldungen"], ["satelliten", "Satelliten-/Lagehinweise"], ["infrastruktur", "Öffentliche Infrastruktur"]]) {
+        const count = Number(d.anzahlen?.[key]);
+        if (Number.isFinite(count)) textKnoten(panel, "p", "hf-zeile", `${label}: ${count} Datensätze`);
+      }
     }
     const items = Array.isArray(data.items) ? data.items : [];
     if (items.length) {
@@ -468,9 +478,12 @@
         window.FridayApps?.open?.();
         sammleProfilDaten(plan);
       } else if (plan.primaer === "ueberwachung") {
+        // Öffentliche Lageinformationen dürfen automatisch geladen werden. Die private Wache/Kamera
+        // wird ausschließlich nach ausdrücklichem Öffnungswunsch des Nutzers geöffnet.
         const text = String(plan.auftrag || "").toLocaleLowerCase("de-DE");
         const ausdruecklich = /eigene kamera|meine kamera|überwachung öffnen|ueberwachung öffnen|öffne die überwachung|öffne überwachung|öffne meine kamera/.test(text);
         if (ausdruecklich) window.FridayWache?.open?.();
+        sammleProfilDaten(plan);
       }
     } catch (error) {
       console.warn("FRIDAY Visual Intelligence – Fenster konnte nicht geöffnet werden:", error?.message || error);
