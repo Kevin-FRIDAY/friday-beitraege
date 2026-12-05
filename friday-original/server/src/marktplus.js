@@ -836,6 +836,27 @@ async function pruefeEinen(w) {
           melde("fruehwarnung_rsi", w.name + " RSI liegt bei " + Math.round(rsiAktuell) + " (" + (zone === "hoch" ? "stark überkauft" : "stark überverkauft") + "). Das ist ein Risikohinweis, kein Handelssignal.");
         }
       }
+      // Gemeinsame Frühwarnung nur, wenn mindestens zwei unterschiedliche
+      // vorhandene Frühwarn-Indikatoren in derselben Prüfung anschlagen.
+      const aktiveSignale = neu.filter((h) => ["fruehwarnung_kurs", "fruehwarnung_rsi"].includes(h.art));
+      const signalArten = [...new Set(aktiveSignale.map((h) => h.art))];
+      const multiTag = tagHeute() + "|" + signalArten.sort().join(",");
+      if (signalArten.length >= 2 && z.multiSignalTag !== multiTag) {
+        z.multiSignalTag = multiTag;
+        const details = aktiveSignale.map((h) => h.text).join(" ");
+        neu.push({
+          id: crypto.randomUUID().slice(0, 8),
+          zeit: new Date().toISOString(),
+          symbol: w.symbol,
+          name: w.name,
+          art: "fruehwarnung_mehrfach",
+          kurs,
+          quelle: jahr.quelle || v.quelle || null,
+          datenzeit: jahr.zeit || v.zeit || null,
+          indikatoren: signalArten,
+          text: w.name + ": Mehrere Frühwarn-Indikatoren gleichzeitig aktiv. " + details + " Kurs: " + zahl(kurs) + ". Datenquelle/Zeitpunkt bitte prüfen; keine Handlungsanweisung.",
+        });
+      }
     }
   }
   z.kurs = kurs; z.veraenderung = chg; z.geprueft = new Date().toISOString(); delete z.fehler;
