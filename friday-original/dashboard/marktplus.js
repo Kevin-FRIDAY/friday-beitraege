@@ -267,9 +267,31 @@
         return `<div class="mp-h"><small>${meta}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
       }).join("");
       const status = r.stale ? " · zwischengespeichert, möglicherweise veraltet" : "";
+      // Gemeinsame Chronologie: nur echte Zeit-/Kurswerte aus dem geladenen Verlauf
+      // und Nachrichten mit gültigem Veröffentlichungsdatum verwenden.
+      const kursRoh = (daten?.verlauf?.punkte || []).filter((p) => Number.isFinite(p?.[0]) && Number.isFinite(p?.[4]));
+      const kursAuswahl = kursRoh.length <= 10
+        ? kursRoh
+        : Array.from({ length: 10 }, (_, i) => kursRoh[Math.round(i * (kursRoh.length - 1) / 9)]);
+      const chronik = [
+        ...kursAuswahl.map((p) => ({ zeitpunkt: p[0], art: "kurs", preis: p[4] })),
+        ...newsEvents.map((n) => ({ zeitpunkt: n.zeitpunkt, art: "nachricht", titel: n.titel, quelle: n.quelle, url: n.url, nummer: meldungen.findIndex((m) => m.url === n.url) + 1 })),
+      ].sort((a, b) => a.zeitpunkt - b.zeitpunkt);
+      const chronikHtml = chronik.map((eintrag) => {
+        if (eintrag.art === "kurs") {
+          return `<div class="mp-h"><small>${esc(datum(eintrag.zeitpunkt, true))} · KURSMESSPUNKT · ${esc(daten?.quelle || "Kursquelle")}</small><b>${esc(fmt(eintrag.preis))} ${esc(daten?.waehrung || "")}</b></div>`;
+        }
+        const href = /^https:\\/\\//i.test(eintrag.url || "") ? eintrag.url : "";
+        const titel = esc(eintrag.titel || "Ohne Überschrift");
+        return `<div class="mp-h"><small>${esc(datum(eintrag.zeitpunkt, true))} · NACHRICHT ${eintrag.nummer} · ${esc(eintrag.quelle || r.quelle || "Quelle unbekannt")}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
+      }).join("");
       ziel.innerHTML = `<h3>📰 EREIGNIS- & NACHRICHTENKONTEXT · ${meldungen.length}</h3>
         <p class="mp-text">Zeitmarken im Kursdiagramm: Nummern markieren Veröffentlichungszeitpunkte innerhalb des sichtbaren Kurszeitraums. Keine Aussage über Kursursachen.</p>
         <p class="mp-text">Quelle: ${esc(r.quelle || "–")} · Abgerufen: ${r.abgerufenAm ? datum(r.abgerufenAm, true) : "–"}${status}</p>
+        <h3>⏱ KURS- & NACHRICHTEN-CHRONOLOGIE</h3>
+        <p class="mp-text">Kursmesspunkte sind gleichmäßig aus dem aktuell geladenen Verlauf ausgewählt. Nachrichten erscheinen nur mit gültigem Veröffentlichungsdatum. Alle Einträge sind zeitlich sortiert; die Reihenfolge belegt keine Ursache-Wirkung-Beziehung.</p>
+        ${chronikHtml || `<div class="mp-leer">Für diesen Zeitraum liegen keine datierten Kurs- oder Nachrichtenpunkte vor.</div>`}
+        <h3>🗞 ALLE GEFUNDENEN MELDUNGEN</h3>
         ${links || `<div class="mp-leer">${esc(r.error || "Keine passenden Schlagzeilen gefunden.")}</div>`}
         <p class="mp-text">${esc(r.hinweis || "Suchtreffer sind keine bestätigten Kursursachen.")}</p>`;
     } catch (error) {
