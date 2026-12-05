@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, analysiereMoeglicheTechnischeUrsachen, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erstelleTechnischePruefcheckliste, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
+import { erkenneThemen, erstellePlan, kuratiereInhalte, naechsterIndex, erstelleVergleich, parseVergleichsAuftrag, extrahiereTechnischeKennwerte, gruppiereTechnischeKennwerte, vergleicheDokumentKennwerte, pruefeTechnischeAuffaelligkeiten, analysiereMoeglicheTechnischeUrsachen, erstelleTechnischenDokumentbericht, erstelleTechnischeGesamtuebersicht, erstelleTechnischePruefcheckliste, validiereDokumentText, erkennePdfAuftrag, waehlePdfKandidat, istPdfAuswahlAbbruch } from "./visual-intelligence.js";
 
 test("erkennt Welt- und Ortsaufgaben", () => {
   const t = erkenneThemen("Zeig mir Japan mit Karte und Nachrichten");
@@ -364,3 +364,4 @@ test("Technische Prüfcheckliste behandelt leere und ungültige Eingaben kontrol
   assert.equal(erstelleTechnischePruefcheckliste(null).erkannt, false);
   assert.equal(erstelleTechnischePruefcheckliste(Array(100).fill({ typ: "negativer-wert" })).punkte.length, 80);
 });
+\n\ntest("Dokumenttext-Grenzen prüfen Originaldaten und schneiden übergroße Seiten nicht still ab", () => {\n  assert.equal(validiereDokumentText({ text: "x".repeat(80001) }).status, 413);\n  assert.equal(validiereDokumentText({ seiten: [{ text: "x".repeat(5001) }] }).status, 413);\n  assert.equal(validiereDokumentText({ seiten: Array(81).fill({ text: "x" }) }).status, 413);\n  assert.equal(validiereDokumentText({ seiten: [{ text: "x".repeat(5000) }] }).status, 200);\n  assert.equal(validiereDokumentText({ seiten: Array(16).fill({ text: "x".repeat(5000) }) }).status, 413);\n  assert.equal(validiereDokumentText({ text: "" }).status, 400);\n});\n
