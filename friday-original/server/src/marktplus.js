@@ -136,6 +136,34 @@ function parseMarktRss(xml) {
   return items;
 }
 
+/** Aggregiert öffentliche Schlagzeilen zu den Märkten eines Schnellscans. Keine Kausalitätsbewertung. */
+export async function marktEreignisNachrichten(symbole = []) {
+  if (!Array.isArray(symbole)) return { ok: false, error: "Symbole müssen als Liste übergeben werden." };
+  const auswahl = [...new Set(symbole.map((s) => String(s || "").trim().toUpperCase()).filter((s) => gueltig(s)))].slice(0, 7);
+  if (!auswahl.length) return { ok: false, error: "Keine gültigen Marktsymbole übergeben." };
+  const ergebnisse = await Promise.all(auswahl.map(async (symbol) => {
+    const r = await marktNachrichten(symbol, { limit: 5 });
+    return { symbol, markt: r.markt || eintragVon(symbol)?.name || symbol, ok: Boolean(r.ok), quelle: r.quelle || "Google News RSS", abgerufenAm: r.abgerufenAm || null, stale: Boolean(r.stale), meldungen: (r.meldungen || []).slice(0, 5) };
+  }));
+  const gesehen = new Set();
+  const meldungen = ergebnisse.flatMap((r) => r.meldungen.map((m) => ({ ...m, symbol: r.symbol, markt: r.markt, stale: r.stale })))
+    .filter((m) => {
+      if (!m.url || !/^https:\/\//i.test(m.url)) return false;
+      const key = m.url || m.titel;
+      if (gesehen.has(key)) return false;
+      gesehen.add(key);
+      return true;
+    })
+    .sort((a, b) => (Date.parse(b.datum || "") || 0) - (Date.parse(a.datum || "") || 0))
+    .slice(0, 20);
+  return {
+    ok: true, quelle: "Google News RSS", abgerufenAm: new Date().toISOString(),
+    zeitraum: "letzte 7 Tage", symbole: auswahl, maerkte: ergebnisse,
+    meldungen,
+    hinweis: "Schlagzeilen werden anhand des Markt-/Unternehmensbezugs gesucht. Zeitliche Nähe und Suchtreffer beweisen keine Ursache für Kursbewegungen. Meldungen und Originalquellen vor einer Bewertung prüfen; fehlende Treffer bedeuten nicht, dass kein Ereignis stattgefunden hat.",
+  };
+}
+
 /** Öffentliche Schlagzeilen zu einem Markt; Relevanz ist Suchbezug, keine Kausalitätsaussage. */
 export async function marktNachrichten(symbol, { limit = 8 } = {}) {
   const s = String(symbol || "").trim().toUpperCase();
@@ -948,6 +976,11 @@ export function marktplusRouten(app, asyncRoute) {
     if (!plusFrei()) return gesperrt(res);
     const result = await marktNachrichten(String(req.query.symbol || ""), { limit: req.query.limit });
     res.status(result.ok ? 200 : 502).json(result);
+  }));
+  app.post("/api/marktplus/ereignis-nachrichten", asyncRoute(async (req, res) => {
+    if (!plusFrei()) return gesperrt(res);
+    const result = await marktEreignisNachrichten(req.body?.symbole);
+    res.status(result.ok ? 200 : 400).json(result);
   }));
   app.post("/api/marktplus/schnellscan", asyncRoute(async (req, res) => {
     if (!plusFrei()) return gesperrt(res);
