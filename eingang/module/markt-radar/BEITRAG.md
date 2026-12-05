@@ -180,3 +180,12 @@
 - Dashboard zeigt Ereignistyp sowie vorhandene Quellen-/Datenzeit-Metadaten. Keine neue CSS-Datei oder Änderung am bestehenden Design.
 - Diese Heuristiken sind keine validierten Handelssignale oder Prognosen. Unterschiedliche Datenstände und Handelszeiten bleiben zu beachten; keine Orders.
 - Laufzeit-, Browser-, Push-/Telegram- und Datenquellenprüfungen stehen noch aus.
+
+
+## Priorisierung der Markt-Wache (05.12.2026)
+
+- Neue Hinweise erhalten eine nachvollziehbare Sichtungspriorität: P1 mehrere gleichzeitig aktive Frühwarnindikatoren; P2 einzelner Kurs-/RSI-Indikator; P3 starke Bewegung oder vom Nutzer gesetzte Über-/Unter-Marke; P4 neues 52-Wochen-Hoch/-Tief; P5 sonstiger/unbekannter Hinweis.
+- Dashboard sortiert Hinweise nach Priorität und innerhalb einer Stufe nach Zeit. Neue Sprachausgaben nennen zuerst die Hinweise mit der höchsten Prüfpriorität.
+- Bereits gespeicherte ältere Hinweise ohne Prioritätsfelder werden anhand ihres bekannten Ereignistyps eingeordnet; unbekannte Typen bleiben neutrale P5-Hinweise.
+- Die Stufen sind ausschließlich eine Reihenfolge zur manuellen Sichtung. Sie stellen weder eine statistische Risikobewertung noch eine Prognose, Anlageempfehlung oder Handelsfreigabe dar.
+- Keine CSS-/Designänderung und keine Orderlogik. Laufzeit-, Browser-, Sprach- und Datenquellenprüfungen stehen noch aus.
