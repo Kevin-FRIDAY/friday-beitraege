@@ -123,14 +123,16 @@
       <div class="mp-strahl"><span>⏪ ZEITSTRAHL</span><input id="mp-strahl" type="range" min="0" max="365" value="0" aria-label="Zeitstrahl bis ein Jahr zurück"><div id="mp-strahl-info" class="mp-strahl-info">Zieh den Regler nach links, um bis zu 1 Jahr zurückzuschauen.</div></div>
       <div class="mp-aktionen">
         <button class="chip primary" data-mp="analyse">📊 Analysieren</button>
-        <button class="chip" data-mp="schnellscan">⚡ Schnellscan</button>\n        <button class="chip" data-mp="nachrichten">📰 Ereignisse</button>
+        <button class="chip" data-mp="schnellscan">⚡ Schnellscan</button>
+        <button class="chip" data-mp="nachrichten">📰 Ereignisse</button>
         <select id="mp-tage" aria-label="Prognose-Zeitraum"><option value="5">1 Woche</option><option value="20" selected>1 Monat</option><option value="60">3 Monate</option><option value="120">6 Monate</option></select>
         <button class="chip" data-mp="prognose">🔮 Prognose</button>
         <button class="chip" data-mp="fragen">🧠 Friday fragen</button>
         <button class="chip" data-mp="wache" id="mp-wache-knopf">👁 Bewachen</button>
       </div>
       <div id="mp-analyse"></div>
-      <div id="mp-prognose"></div>\n      <div id="mp-news"></div>
+      <div id="mp-prognose"></div>
+      <div id="mp-news"></div>
     </div>
     <aside class="markt-panel mp-wache" id="mp-wache">
       <h3><span><span id="mp-puls" class="mp-puls"></span> MARKT-WACHE</span><button class="chip" data-mp="pruefen">Jetzt prüfen</button></h3>
@@ -465,7 +467,8 @@
     if (!b) return;
     const was = b.dataset.mp;
     if (was === "analyse") { const r = daten?.symbol === symbol ? daten : await lade(symbol); if (r?.analyse) sag(`${r.analyse.text} Keine Anlageberatung.`); }
-    else if (was === "nachrichten") { await ladeNachrichten(symbol); }\n    else if (was === "schnellscan") {
+    else if (was === "nachrichten") { await ladeNachrichten(symbol); }
+    else if (was === "schnellscan") {
       if (b.disabled) return;
       b.disabled = true;
       const status = $("#mp-status");
