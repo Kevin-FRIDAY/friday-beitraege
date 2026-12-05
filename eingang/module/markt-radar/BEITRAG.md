@@ -115,3 +115,12 @@
 - Die Einordnung ist ein erklärbarer Messwert-Kontext, keine Prognose und kein Kauf-/Verkaufssignal. Volumen und Volatilität sind je nach Anlageklasse und Quelle nur eingeschränkt vergleichbar.
 - Keine CSS-, Farb-, Layout- oder Menüänderung. Keine Orders und keine automatische Handelsaktion.
 - Laufzeit-/Browser- und Marktdatenprüfungen stehen noch aus.
+
+## Automatische Frühwarnungen der Markt-Wache (05.12.2026)
+
+- Die bestehende Markt-Wache erhält zwei zusätzliche Hinweise je beobachtetem Markt: ungewöhnlich starke Tagesbewegung und RSI-Extrembereich.
+- Kursausreißer: letzte Tagesrendite wird mit den 20 vorherigen Tagesrenditen verglichen; Warnschwelle ist das Dreifache ihres Median-Betrags, mindestens jedoch 2 %. Es wird pro Tag und Richtung höchstens ein neuer Hinweis erzeugt.
+- RSI: Warnhinweis ab 75 bzw. bei 25 oder darunter, pro Tag und Extremzone höchstens einmal. Die Anzeige beschreibt nur einen technischen Extrembereich.
+- Bestehende Preis-Marken, Tagesbewegungsschwellen, 52-Wochen-Hoch/-Tief, Intervallsteuerung und Benachrichtigungseinstellungen bleiben erhalten.
+- Die Frühwarnungen sind keine Vorhersage, keine Kauf-/Verkaufsempfehlung und lösen keine Order aus. Kurslücken, Datenintervalle und verzögerte Quellen können Warnungen beeinflussen.
+- Keine Änderung am Dashboard-Design. Laufzeit-, Benachrichtigungs- und Marktdatenprüfungen stehen noch aus.
