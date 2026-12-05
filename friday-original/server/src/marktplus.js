@@ -280,6 +280,49 @@ async function vonFrankfurter(eintrag, z) {
   return { quelle: "EZB (Frankfurter)", jetzt: punkte.at(-1)[4], vortag: z === "1T" ? punkte.at(-2)[4] : null, waehrung: nach, boerse: "EZB-Referenzkurs", name: null, zeit: punkte.at(-1)[0], punkte, nurTage: true };
 }
 
+// Nur echte, unabhängige und semantisch identische FX-Referenzen vergleichen.
+// Yahoo und EZB müssen dasselbe Basis-/Kurswährungspaar in derselben Richtung liefern.
+// Krypto wird bewusst ausgelassen: Binance-Katalogpaare lauten auf USDT, Yahoo hier auf USD.
+const crossCheckCache = new Map();
+async function pruefeUnabhaengigeQuelle(symbol, primaer) {
+  const eintrag = eintragVon(symbol);
+  if (!eintrag?.fx || primaer?.quelle !== "Yahoo Finance" || primaer?.waehrung !== eintrag.fx[1]) {
+    return { verfuegbar: false, grund: "Kein freigegebenes, exakt vergleichbares Quellenpaar." };
+  }
+  const key = symbol;
+  const cached = crossCheckCache.get(key);
+  if (cached && Date.now() - cached.at < 10 * 60e3) return cached.data;
+  try {
+    const referenz = await vonFrankfurter(eintrag, "1M");
+    const yahooZeit = Number(primaer.zeit);
+    const ezbZeit = Number(referenz.zeit);
+    const alterMax = 72 * 3600e3; // Wochenenden/Feiertage tolerieren, ältere Paare nicht vergleichen.
+    if (!Number.isFinite(primaer.jetzt) || primaer.jetzt <= 0 ||
+        !Number.isFinite(referenz.jetzt) || referenz.jetzt <= 0 ||
+        referenz.waehrung !== eintrag.fx[1] ||
+        !Number.isFinite(yahooZeit) || !Number.isFinite(ezbZeit) ||
+        Math.abs(yahooZeit - ezbZeit) > alterMax ||
+        Date.now() - ezbZeit > alterMax) {
+      return { verfuegbar: false, grund: "Quellenwerte, Kurswährung oder Datenzeiten sind nicht ausreichend vergleichbar." };
+    }
+    const differenzProzent = Math.abs(primaer.jetzt - referenz.jetzt) /
+      ((primaer.jetzt + referenz.jetzt) / 2) * 100;
+    const data = {
+      verfuegbar: true,
+      konsistent: differenzProzent <= 1,
+      differenzProzent,
+      schwelleProzent: 1,
+      primaer: { quelle: primaer.quelle, kurs: primaer.jetzt, waehrung: primaer.waehrung, zeit: new Date(yahooZeit).toISOString() },
+      referenz: { quelle: referenz.quelle, kurs: referenz.jetzt, waehrung: referenz.waehrung, zeit: new Date(ezbZeit).toISOString() },
+    };
+    crossCheckCache.set(key, { at: Date.now(), data });
+    if (crossCheckCache.size > 100) crossCheckCache.delete(crossCheckCache.keys().next().value);
+    return data;
+  } catch (error) {
+    return { verfuegbar: false, grund: "Unabhängige Referenzquelle derzeit nicht erreichbar: " + String(error?.message || error).slice(0, 120) };
+  }
+}
+
 /** Kursverlauf eines Markts für einen Zeitraum (mit Ausweich-Quellen und Zwischenspeicher). */
 export async function verlauf(symbol, zeitraum = "1J", { maxAlter } = {}) {
   const z = ZEITRAEUME[zeitraum] ? zeitraum : "1J";
@@ -834,6 +877,33 @@ async function pruefeEinen(w) {
     return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
   }
   z.tagesdatenWarnung = null;
+  // Zweite, unabhängige Quelle nur bei exakt gleichem FX-Paar und frischen Daten.
+  // Fehlt der Abgleich, bleibt die normale Einzelquellen-Plausibilitätsprüfung maßgeblich.
+  const quellenCheck = await pruefeUnabhaengigeQuelle(w.symbol, v);
+  if (quellenCheck.verfuegbar && !quellenCheck.konsistent) {
+    const signatur = "Quellenabweichung > " + quellenCheck.schwelleProzent + "%";
+    if (z.quellenAbweichung !== signatur) {
+      z.quellenAbweichung = signatur;
+      neu.push({
+        id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(),
+        symbol: w.symbol, name: w.name, art: "daten_pruefen", kurs,
+        quelle: quellenCheck.primaer.quelle + " + " + quellenCheck.referenz.quelle,
+        datenzeit: quellenCheck.primaer.zeit,
+        datenquellen: quellenCheck,
+        bereich: "Unabhängiger Quellenabgleich",
+        datenflags: [signatur, "Kurse oder Datenstände weichen voneinander ab"],
+        text: w.name + ": Unabhängiger Quellenabgleich weicht um " + quellenCheck.differenzProzent.toFixed(2) +
+          " % ab (Prüfschwelle " + quellenCheck.schwelleProzent + " %). " +
+          quellenCheck.primaer.quelle + ": " + zahl(quellenCheck.primaer.kurs) + " " + quellenCheck.primaer.waehrung +
+          " (" + quellenCheck.primaer.zeit + "); " + quellenCheck.referenz.quelle + ": " +
+          zahl(quellenCheck.referenz.kurs) + " " + quellenCheck.referenz.waehrung + " (" +
+          quellenCheck.referenz.zeit + "). Kurs-/Preisalarme dieses Prüfzyklus werden ausgesetzt; beide Originalquellen prüfen.",
+      });
+    }
+    z.geprueft = new Date().toISOString();
+    return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
+  }
+  z.quellenAbweichung = null;
   // 1) Starke Bewegung heute (einmal pro Tag und Richtung, danach erst wieder bei doppelter Schwelle)
   if (w.bewegung > 0 && chg != null && Math.abs(chg) >= w.bewegung) {
     const richtung = chg > 0 ? "auf" : "ab";
