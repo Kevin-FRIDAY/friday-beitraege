@@ -933,7 +933,7 @@ async function pruefeEinen(w) {
     return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
   }
   z.tagesdatenWarnung = null;
-  // Zweite, unabhängige Quelle nur bei exakt gleichem FX-Paar und frischen Daten.
+  // Zweite, unabhängige Quelle nur bei explizit freigegebenem Asset-Mapping und frischen Daten.
   // Fehlt der Abgleich, bleibt die normale Einzelquellen-Plausibilitätsprüfung maßgeblich.
   const quellenCheck = await pruefeUnabhaengigeQuelle(w.symbol, v);
   if (quellenCheck.verfuegbar && !quellenCheck.konsistent) {
