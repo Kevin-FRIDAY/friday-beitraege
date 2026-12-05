@@ -170,3 +170,13 @@
 - Die Scan-Kopfzeile zählt Märkte mit mehreren Signalen, Einzelhinweisen und Datenprüfbedarf. Es wird keine Wahrscheinlichkeit, kein zusätzlicher Risikoscore und keine neue unvalidierte Schwelle erfunden.
 - Die Anzeige ist eine Priorisierung zur manuellen Prüfung, keine Prognose, Anlageempfehlung oder Handelsfreigabe. Keine Orders und keine Design-/CSS-Änderung.
 - Laufzeit-, Browser- und Marktdatenprüfungen stehen noch aus.
+
+
+## Mehrfachsignal-Frühwarnung in der Markt-Wache (05.12.2026)
+
+- Die Markt-Wache erzeugt einen zusätzlichen zusammengefassten Hinweis, wenn in derselben Prüfung sowohl eine ungewöhnliche Tagesbewegung (bestehende 3×-Median-/mindestens-2-%-Heuristik) als auch ein RSI-Extrembereich (bestehende Schwellen 75/25) erkannt werden.
+- Die Zusammenfassung enthält Markt, Zeitpunkt, aktuellen Kurs, vorhandene Indikatorhinweise und – soweit vom Kursanbieter geliefert – Datenquelle und Kursdatenzeit.
+- Die vorhandene Hinweis- und Benachrichtigungskette (Logbuch, Dashboard, optionale Push-/Telegram-Benachrichtigung) wird wiederverwendet. Mehrfachhinweise werden je Tag und Indikatorkombination begrenzt.
+- Dashboard zeigt Ereignistyp sowie vorhandene Quellen-/Datenzeit-Metadaten. Keine neue CSS-Datei oder Änderung am bestehenden Design.
+- Diese Heuristiken sind keine validierten Handelssignale oder Prognosen. Unterschiedliche Datenstände und Handelszeiten bleiben zu beachten; keine Orders.
+- Laufzeit-, Browser-, Push-/Telegram- und Datenquellenprüfungen stehen noch aus.
