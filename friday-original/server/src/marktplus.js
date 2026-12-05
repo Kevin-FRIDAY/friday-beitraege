@@ -503,6 +503,11 @@ function pruefeMarktdaten(r, symbol, jetzt = Date.now()) {
   if (punkte.some((p) => !Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[4]) || p[4] <= 0)) {
     flags.push("Ungültige Zeit- oder Kurswerte im Verlauf"); blockiert = true;
   }
+  // OHLC-Widersprüche erkennen, sofern der Anbieter Open/High/Low/Close liefert.
+  if (punkte.some((p) => Array.isArray(p) && p.length >= 5 && [p[1], p[2], p[3], p[4]].every(Number.isFinite)
+    && (p[2] < Math.max(p[1], p[3], p[4]) || p[3] > Math.min(p[1], p[2], p[4])))) {
+    flags.push("Widersprüchliche OHLC-Kurswerte (Hoch/Tief passen nicht zu Open/Close)"); blockiert = true;
+  }
   if (punkte.length > 1 && punkte.some((p, i) => i > 0 && p[0] <= punkte[i - 1][0])) {
     flags.push("Zeitstempel sind nicht streng aufsteigend"); blockiert = true;
   }
@@ -780,14 +785,15 @@ const tagHeute = () => new Date().toISOString().slice(0, 10);
 // Priorität ist nur eine Reihenfolge zur manuellen Sichtung, keine Risikoprognose.
 function marktHinweisPrioritaet(h) {
   const gruppen = {
-    fruehwarnung_mehrfach: { prioritaet: 1, prioritaetText: "MEHRERE SIGNALE" },
-    fruehwarnung_kurs: { prioritaet: 2, prioritaetText: "EINZELINDIKATOR · KURS" },
-    fruehwarnung_rsi: { prioritaet: 2, prioritaetText: "EINZELINDIKATOR · RSI" },
-    bewegung: { prioritaet: 3, prioritaetText: "BEWEGUNGSALARM" },
-    ueber: { prioritaet: 3, prioritaetText: "DEIN PREISALARM · ÜBER" },
-    unter: { prioritaet: 3, prioritaetText: "DEIN PREISALARM · UNTER" },
-    hoch52: { prioritaet: 4, prioritaetText: "JAHRESHOCH" },
-    tief52: { prioritaet: 4, prioritaetText: "JAHRESTIEF" },
+    daten_pruefen: { prioritaet: 1, prioritaetText: "DATENQUALITÄT PRÜFEN" },
+    fruehwarnung_mehrfach: { prioritaet: 2, prioritaetText: "MEHRERE SIGNALE" },
+    fruehwarnung_kurs: { prioritaet: 3, prioritaetText: "EINZELINDIKATOR · KURS" },
+    fruehwarnung_rsi: { prioritaet: 3, prioritaetText: "EINZELINDIKATOR · RSI" },
+    bewegung: { prioritaet: 4, prioritaetText: "BEWEGUNGSALARM" },
+    ueber: { prioritaet: 4, prioritaetText: "DEIN PREISALARM · ÜBER" },
+    unter: { prioritaet: 4, prioritaetText: "DEIN PREISALARM · UNTER" },
+    hoch52: { prioritaet: 5, prioritaetText: "JAHRESHOCH" },
+    tief52: { prioritaet: 5, prioritaetText: "JAHRESTIEF" },
   };
   return gruppen[h?.art] || { prioritaet: 5, prioritaetText: "WEITERER HINWEIS" };
 }
@@ -799,7 +805,34 @@ async function pruefeEinen(w) {
   const z = w.zustand || (w.zustand = {});
   const neu = [];
   const kurs = v.jetzt, chg = v.veraenderung;
-  const melde = (art, text) => neu.push({ id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(), symbol: w.symbol, name: w.name, art, kurs, text });
+  const katalogEintrag = eintragVon(w.symbol);
+  const gruppe = katalogEintrag?.gruppe || (KRYPTO(w.symbol) ? "krypto" : "");
+  const melde = (art, text, daten = v) => neu.push({
+    id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(), symbol: w.symbol, name: w.name, art, kurs, text,
+    quelle: daten?.quelle || null, datenzeit: daten?.zeit || null,
+  });
+  const meldeDatenproblem = (bereich, pruefung, daten) => {
+    const feld = bereich === "Tagesdaten" ? "tagesdatenWarnung" : "jahresdatenWarnung";
+    const signatur = pruefung.flags.join(" | ");
+    if (z[feld] === signatur) return;
+    z[feld] = signatur;
+    const alter = pruefung.datenalterStunden == null ? "unbekannt" : pruefung.datenalterStunden.toFixed(1) + " Stunden";
+    neu.push({
+      id: crypto.randomUUID().slice(0, 8), zeit: new Date().toISOString(), symbol: w.symbol, name: w.name,
+      art: "daten_pruefen", kurs, quelle: daten?.quelle || null, datenzeit: daten?.zeit || null,
+      bereich, datenflags: pruefung.flags,
+      text: w.name + ": " + bereich + " werden nicht für Frühwarnungen verwendet. " + pruefung.flags.join("; ")
+        + ". Datenalter: " + alter + ". Quelle und Originalkurs bitte prüfen.",
+    });
+  };
+  // Datenqualität zuerst prüfen: unzuverlässige Tagesdaten lösen keine Kurs-/Preisalarme aus.
+  const tagesPruefung = pruefeMarktdaten({ jetzt: v.jetzt, gruppe, verlauf: v }, w.symbol);
+  if (!tagesPruefung.vergleichbar) {
+    meldeDatenproblem("Tagesdaten", tagesPruefung, v);
+    z.geprueft = new Date().toISOString();
+    return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
+  }
+  z.tagesdatenWarnung = null;
   // 1) Starke Bewegung heute (einmal pro Tag und Richtung, danach erst wieder bei doppelter Schwelle)
   if (w.bewegung > 0 && chg != null && Math.abs(chg) >= w.bewegung) {
     const richtung = chg > 0 ? "auf" : "ab";
@@ -822,7 +855,15 @@ async function pruefeEinen(w) {
   // 3) Neues 52-Wochen-Hoch oder -Tief (einmal pro Tag)
   if (w.jahresmarken !== false) {
     const jahr = await verlauf(w.symbol, "1J", { maxAlter: 6 * 3600e3 }).catch(() => null);
-    if (jahr?.ok && jahr.punkte.length > 100) {
+    if (jahr?.ok) {
+      const jahresPruefung = pruefeMarktdaten({ jetzt: jahr.jetzt, gruppe, verlauf: jahr }, w.symbol);
+      if (!jahresPruefung.vergleichbar) {
+        meldeDatenproblem("Jahresdaten", jahresPruefung, jahr);
+        z.jahresdatenWarnung = jahresPruefung.flags.join(" | ");
+      } else {
+        z.jahresdatenWarnung = null;
+      }
+      if (jahresPruefung.vergleichbar && jahr.punkte.length > 100) {
       const frueher = jahr.punkte.slice(0, -1);
       const hoch = Math.max(...frueher.map((p) => p[2])), tief = Math.min(...frueher.map((p) => p[3]));
       if (kurs > hoch && z.hochTag !== tagHeute()) { z.hochTag = tagHeute(); melde("hoch52", `${w.name} erreicht ein neues 52-Wochen-Hoch: ${zahl(kurs)}.`); }
@@ -873,6 +914,10 @@ async function pruefeEinen(w) {
           text: w.name + ": Mehrere Frühwarn-Indikatoren gleichzeitig aktiv. " + details + " Kurs: " + zahl(kurs) + ". Datenquelle/Zeitpunkt bitte prüfen; keine Handlungsanweisung.",
         });
       }
+      }
+    } else {
+      const fehlend = { vergleichbar: false, flags: ["Jahresdaten konnten nicht geladen werden"], datenalterStunden: null };
+      meldeDatenproblem("Jahresdaten", fehlend, null);
     }
   }
   z.kurs = kurs; z.veraenderung = chg; z.geprueft = new Date().toISOString(); delete z.fehler;
