@@ -255,6 +255,8 @@
       const r = await json(`/api/marktplus/nachrichten?symbol=${encodeURIComponent(sym)}&limit=8`);
       if (symbol !== sym) return;
       const meldungen = Array.isArray(r.meldungen) ? r.meldungen : [];
+      newsEvents = meldungen.map((n) => ({ ...n, zeitpunkt: n.datum ? Date.parse(n.datum) : NaN })).filter((n) => Number.isFinite(n.zeitpunkt)).slice(0, 8);
+      zeichneChart();
       const links = meldungen.map((n) => {
         const href = /^https:\\/\\//i.test(n.url || "") ? n.url : "";
         const titel = esc(n.titel || "Ohne Überschrift");
@@ -263,6 +265,7 @@
       }).join("");
       const status = r.stale ? " · zwischengespeichert, möglicherweise veraltet" : "";
       ziel.innerHTML = `<h3>📰 EREIGNIS- & NACHRICHTENKONTEXT · ${meldungen.length}</h3>
+        <p class="mp-text">Zeitmarken im Kursdiagramm: Nummern markieren Veröffentlichungszeitpunkte innerhalb des sichtbaren Kurszeitraums. Keine Aussage über Kursursachen.</p>
         <p class="mp-text">Quelle: ${esc(r.quelle || "–")} · Abgerufen: ${r.abgerufenAm ? datum(r.abgerufenAm, true) : "–"}${status}</p>
         ${links || `<div class="mp-leer">${esc(r.error || "Keine passenden Schlagzeilen gefunden.")}</div>`}
         <p class="mp-text">${esc(r.hinweis || "Suchtreffer sind keine bestätigten Kursursachen.")}</p>`;
@@ -290,6 +293,7 @@
 
   // ---------- Chart ----------
   let geom = null;
+  let newsEvents = [];
   function zeichneChart() {
     const cv = $("#mp-chart");
     const dpr = window.devicePixelRatio || 1;
@@ -330,6 +334,22 @@
     g.save(); g.shadowColor = `rgba(${farbe},.8)`; g.shadowBlur = 8;
     g.strokeStyle = `rgb(${farbe})`; g.lineWidth = 1.8;
     g.beginPath(); pts.forEach(([t, c], i) => (i ? g.lineTo(xs(t), ys(c)) : g.moveTo(xs(t), ys(c)))); g.stroke(); g.restore();
+    // Nachrichten-Zeitmarken: nur Veröffentlichungszeitpunkte innerhalb des sichtbaren Kursverlaufs.
+    if (newsEvents.length) {
+      g.save(); g.font = "bold 9px ui-monospace, Menlo, monospace";
+      newsEvents.forEach((event, index) => {
+        const t = event.zeitpunkt;
+        if (t < t0 || t > t1) return;
+        const punkt = naechster(pts, t);
+        if (!punkt) return;
+        const x = xs(t), y = ys(punkt[1]);
+        g.strokeStyle = "rgba(255,138,30,.65)"; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(x, top + 18); g.lineTo(x, H - bottom); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "#ff8a1e"; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(index + 1), x, y + .5);
+      });
+      g.restore();
+    }
     // 50-Tage-Schnitt (aus dem Jahresverlauf)
     const jahr = daten.jahr?.punkte;
     if (jahr && !intraday && jahr.length > 50) {
