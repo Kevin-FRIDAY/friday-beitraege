@@ -776,6 +776,22 @@ export function hinweiseGelesen() {
 }
 
 const tagHeute = () => new Date().toISOString().slice(0, 10);
+
+// Priorität ist nur eine Reihenfolge zur manuellen Sichtung, keine Risikoprognose.
+function marktHinweisPrioritaet(h) {
+  const gruppen = {
+    fruehwarnung_mehrfach: { prioritaet: 1, prioritaetText: "MEHRERE SIGNALE" },
+    fruehwarnung_kurs: { prioritaet: 2, prioritaetText: "EINZELINDIKATOR · KURS" },
+    fruehwarnung_rsi: { prioritaet: 2, prioritaetText: "EINZELINDIKATOR · RSI" },
+    bewegung: { prioritaet: 3, prioritaetText: "BEWEGUNGSALARM" },
+    ueber: { prioritaet: 3, prioritaetText: "DEIN PREISALARM · ÜBER" },
+    unter: { prioritaet: 3, prioritaetText: "DEIN PREISALARM · UNTER" },
+    hoch52: { prioritaet: 4, prioritaetText: "JAHRESHOCH" },
+    tief52: { prioritaet: 4, prioritaetText: "JAHRESTIEF" },
+  };
+  return gruppen[h?.art] || { prioritaet: 5, prioritaetText: "WEITERER HINWEIS" };
+}
+
 /** Prüft einen Wächter. Gibt neue Hinweise zurück (verändert w.zustand). */
 async function pruefeEinen(w) {
   const v = await verlauf(w.symbol, "1T", { maxAlter: 60e3 });
@@ -860,7 +876,7 @@ async function pruefeEinen(w) {
     }
   }
   z.kurs = kurs; z.veraenderung = chg; z.geprueft = new Date().toISOString(); delete z.fehler;
-  return neu;
+  return neu.map((h) => ({ ...h, ...marktHinweisPrioritaet(h) }));
 }
 
 const zuhoerer = new Set();
