@@ -11,7 +11,21 @@ const PROFILE = [
 ];
 const norm = (v) => String(v ?? "").normalize("NFKC").toLocaleLowerCase("de-DE").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
 
-// Prüft die Originalgrößen vor jeder Verarbeitung. Nichts wird still abgeschnitten.\nexport function validiereDokumentText(eingabe = {}) {\n  const seitenInput = Array.isArray(eingabe.seiten) ? eingabe.seiten : null;\n  if (seitenInput && seitenInput.length > 80) return { status: 413, error: "Maximal 80 Dokumentseiten pro Anfrage." };\n  const seiten = seitenInput\n    ? seitenInput.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "") }))\n    : [{ seite: 1, text: String(eingabe.text || "") }];\n  if (seiten.some((p) => p.text.length > 5000)) return { status: 413, error: "Eine Dokumentseite ist zu groß. Bitte pro Seite maximal 5.000 Zeichen übergeben." };\n  const gesamt = seiten.reduce((sum, p) => sum + p.text.length, 0);\n  if (!gesamt) return { status: 400, error: "Kein extrahierter Dokumenttext übergeben." };\n  if (gesamt > 80000) return { status: 413, error: "Dokumenttext ist zu groß. Bitte in kleinere Abschnitte aufteilen (maximal 80.000 Zeichen)." };\n  return { status: 200, seiten, gesamt };\n}\n\nexport function erkenneThemen(prompt = "") {
+// Prüft die Originalgrößen vor jeder Verarbeitung. Nichts wird still abgeschnitten.
+export function validiereDokumentText(eingabe = {}) {
+  const seitenInput = Array.isArray(eingabe.seiten) ? eingabe.seiten : null;
+  if (seitenInput && seitenInput.length > 80) return { status: 413, error: "Maximal 80 Dokumentseiten pro Anfrage." };
+  const seiten = seitenInput
+    ? seitenInput.map((p, i) => ({ seite: Number.isInteger(p?.seite) && p.seite > 0 ? p.seite : i + 1, text: String(p?.text || "") }))
+    : [{ seite: 1, text: String(eingabe.text || "") }];
+  if (seiten.some((p) => p.text.length > 5000)) return { status: 413, error: "Eine Dokumentseite ist zu groß. Bitte pro Seite maximal 5.000 Zeichen übergeben." };
+  const gesamt = seiten.reduce((sum, p) => sum + p.text.length, 0);
+  if (!gesamt) return { status: 400, error: "Kein extrahierter Dokumenttext übergeben." };
+  if (gesamt > 80000) return { status: 413, error: "Dokumenttext ist zu groß. Bitte in kleinere Abschnitte aufteilen (maximal 80.000 Zeichen)." };
+  return { status: 200, seiten, gesamt };
+}
+
+export function erkenneThemen(prompt = "") {
   const text = norm(prompt);
   if (!text) return [];
   return PROFILE.map((p) => {
