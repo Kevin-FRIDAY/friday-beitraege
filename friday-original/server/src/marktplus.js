@@ -583,15 +583,41 @@ export async function schnellscan(symbolListe = []) {
   const bewegteMaerkte = gueltigeErgebnisse.filter((x) => Number.isFinite(x.veraenderung?.["1T"]) && Math.abs(x.veraenderung["1T"]) >= 0.75);
   const aufwaerts = bewegteMaerkte.filter((x) => x.veraenderung["1T"] > 0);
   const abwaerts = bewegteMaerkte.filter((x) => x.veraenderung["1T"] < 0);
+  const marktKlasse = (x) => {
+    const s = String(x.symbol || "").toUpperCase();
+    const g = String(x.gruppe || "").toLowerCase();
+    if (s.includes("BTC") || s.includes("ETH") || g.includes("crypto") || g.includes("krypto")) return "Krypto";
+    if (s.includes("=X") || g.includes("devis") || g.includes("währung") || g.includes("waehrung")) return "Devisen";
+    if (s.includes("=F") || g.includes("rohstoff") || g.includes("commodity")) return "Rohstoffe";
+    if (s.startsWith("^") || g.includes("index") || g.includes("indizes")) return "Indizes";
+    if (g.includes("aktie") || g.includes("stock")) return "Aktien";
+    return "Sonstige";
+  };
+  const gruppiereKlassen = (liste) => {
+    const gruppen = new Map();
+    for (const x of liste) {
+      const klasse = marktKlasse(x);
+      if (!gruppen.has(klasse)) gruppen.set(klasse, []);
+      gruppen.get(klasse).push({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"] });
+    }
+    return [...gruppen.entries()].map(([klasse, maerkte]) => ({ klasse, maerkte }));
+  };
+  const aufwaertsKlassen = gruppiereKlassen(aufwaerts);
+  const abwaertsKlassen = gruppiereKlassen(abwaerts);
+  const aufwaertsBreite = aufwaertsKlassen.filter((x) => x.klasse !== "Sonstige").length;
+  const abwaertsBreite = abwaertsKlassen.filter((x) => x.klasse !== "Sonstige").length;
   const dominante = aufwaerts.length >= 2 && aufwaerts.length > abwaerts.length ? "AUFWÄRTS-BÜNDELUNG"
     : abwaerts.length >= 2 && abwaerts.length > aufwaerts.length ? "ABWÄRTS-BÜNDELUNG" : "KEINE KLARE BÜNDELUNG";
+  const ereignis = aufwaertsBreite >= 3 && aufwaertsBreite > abwaertsBreite ? "BREITE AUFWÄRTSBEWEGUNG"
+    : abwaertsBreite >= 3 && abwaertsBreite > aufwaertsBreite ? "BREITE ABWÄRTSBEWEGUNG"
+      : "KEIN BREITES MARKTEREIGNIS ERKANNT";
   const marktCluster = {
-    status: dominante,
-    aufwaerts: aufwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"] })),
-    abwaerts: abwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"] })),
-    schwelleProzent: 0.75,
-    anzahlGeprueft: gueltigeErgebnisse.length,
-    hinweis: "Bündelung bedeutet nur, dass mehrere Märkte im selben Scan gleichgerichtete Tagesbewegungen von mindestens 0,75 % zeigen. Unterschiedliche Handelszeiten, Währungen und Datenstände werden nicht statistisch bereinigt; keine Korrelation, Ursache oder Prognose abgeleitet.",
+    status: dominante, ereignis,
+    aufwaerts: aufwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"], klasse: marktKlasse(x) })),
+    abwaerts: abwaerts.map((x) => ({ symbol: x.symbol, name: x.name, veraenderung: x.veraenderung["1T"], klasse: marktKlasse(x) })),
+    aufwaertsKlassen, abwaertsKlassen, aufwaertsBreite, abwaertsBreite,
+    schwelleProzent: 0.75, anzahlGeprueft: gueltigeErgebnisse.length,
+    hinweis: "Eine breite Bewegung wird nur bei mindestens drei verschiedenen erkannten Anlageklassen in gleicher Richtung markiert. Dies ist eine zeitgleiche Ereignisübersicht, keine Korrelation oder Erklärung: Handelszeiten, Währungen, Quellen und Datenstände werden nicht normalisiert. Makroökonomische Ursachen werden nicht geraten; Nachrichten müssen separat geprüft werden.",
   };
   for (const x of ergebnisse.filter((e) => e?.ok)) {
     const richtung = x.veraenderung?.["1T"] > 0 ? "aufwaerts" : x.veraenderung?.["1T"] < 0 ? "abwaerts" : null;
