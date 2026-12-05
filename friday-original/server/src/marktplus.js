@@ -844,7 +844,12 @@ export async function werkzeug(input = {}) {
 // ---------- Routen ----------
 export function marktplusRouten(app, asyncRoute) {
   const gesperrt = (res) => res.status(403).json({ ok: false, error: "Markt-Radar Plus ist noch im Test – in Eve ausprobieren und dort freigeben." });
-  app.get("/api/marktplus/nachrichten", asyncRoute(async (req, res) => {\n    if (!plusFrei()) return gesperrt(res);\n    const result = await marktNachrichten(String(req.query.symbol || ""), { limit: req.query.limit });\n    res.status(result.ok ? 200 : 502).json(result);\n  }));\n  app.post("/api/marktplus/schnellscan", asyncRoute(async (req, res) => {
+  app.get("/api/marktplus/nachrichten", asyncRoute(async (req, res) => {
+    if (!plusFrei()) return gesperrt(res);
+    const result = await marktNachrichten(String(req.query.symbol || ""), { limit: req.query.limit });
+    res.status(result.ok ? 200 : 502).json(result);
+  }));
+  app.post("/api/marktplus/schnellscan", asyncRoute(async (req, res) => {
     if (!plusFrei()) return gesperrt(res);
     const result = await schnellscan(req.body?.symbole);
     res.status(result.ok ? 200 : 400).json(result);
