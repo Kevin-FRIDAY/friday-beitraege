@@ -141,7 +141,7 @@ export async function marktNachrichten(symbol, { limit = 8 } = {}) {
   const s = String(symbol || "").trim().toUpperCase();
   if (!gueltig(s)) return { ok: false, error: "Ungültiges Marktkürzel." };
   const entry = eintragVon(s);
-  const query = entry?.name || s;
+  const query = entry?.fx ? `${entry.fx[0]} ${entry.fx[1]} exchange rate OR ${entry.name}` : entry?.name || s;
   const cacheKey = s;
   const cached = newsContextCache.get(cacheKey);
   if (cached && Date.now() - cached.at < 10 * 60e3) return cached.data;
