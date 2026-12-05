@@ -319,7 +319,10 @@ async function pruefeUnabhaengigeQuelle(symbol, primaer) {
     if (crossCheckCache.size > 100) crossCheckCache.delete(crossCheckCache.keys().next().value);
     return data;
   } catch (error) {
-    return { verfuegbar: false, grund: "Unabhängige Referenzquelle derzeit nicht erreichbar: " + String(error?.message || error).slice(0, 120) };
+    const data = { verfuegbar: false, grund: "Unabhängige Referenzquelle derzeit nicht erreichbar: " + String(error?.message || error).slice(0, 120) };
+    crossCheckCache.set(key, { at: Date.now(), data });
+    if (crossCheckCache.size > 100) crossCheckCache.delete(crossCheckCache.keys().next().value);
+    return data;
   }
 }
 
