@@ -314,6 +314,9 @@
         const kursAenderung = vorher && vorher[4] > 0 ? (p[4] / vorher[4] - 1) * 100 : null;
         return { zeitpunkt: p[0], volumen: p[5], referenz, faktor, kursAenderung };
       }).filter(Boolean).sort((a, b) => b.faktor - a.faktor).slice(0, 5);
+      const newsFensterMs = ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum]
+        ? ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum] * 60 * 60 * 1000
+        : 24 * 60 * 60 * 1000;
       const volumenFormat = (wert) => new Intl.NumberFormat("de-DE", { notation: "compact", maximumFractionDigits: 2 }).format(wert);
       const volumenHtml = volumenEreignisse.map((ereignis) => {
         const passende = newsEvents.filter((n) => Math.abs(n.zeitpunkt - ereignis.zeitpunkt) <= newsFensterMs);
@@ -325,9 +328,6 @@
         }).join("") : '<p class="mp-text">Keine datierte Nachricht im gewählten Zeitfenster gefunden.</p>';
         return `<div class="mp-h"><small>${esc(datum(ereignis.zeitpunkt, true))} · UNGEWÖHNLICHES HANDELSVOLUMEN</small><b>${ereignis.faktor.toFixed(1)}× des vorherigen 20-Punkte-Medians</b><p class="mp-text">Volumen: ${volumenFormat(ereignis.volumen)} · Referenzmedian: ${volumenFormat(ereignis.referenz)} · ${kursText}</p><small>Nachrichten im Zeitfenster (±${newsFensterMs / 3600000} Stunden)</small>${nachrichtenHtml}</div>`;
       }).join("");
-      const newsFensterMs = ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum]
-        ? ({ "1T": 2, "1W": 6, "1M": 12 })[zeitraum] * 60 * 60 * 1000
-        : 24 * 60 * 60 * 1000;
       const auffaelligHtml = auffaellig.map((bewegung) => {
         const passende = newsEvents.filter((n) => Math.abs(n.zeitpunkt - bewegung.zeitpunkt) <= newsFensterMs);
         const richtung = bewegung.prozent > 0 ? "AUFWÄRTS" : "ABWÄRTS";
