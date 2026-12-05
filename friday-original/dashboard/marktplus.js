@@ -261,7 +261,7 @@
       const links = meldungen.map((n) => {
         const nummer = newsEvents.findIndex((e) => e.url === n.url);
         const marker = nummer >= 0 ? `${nummer + 1} · ` : "";
-        const href = /^https:\\/\\//i.test(n.url || "") ? n.url : "";
+        const href = String(n.url || "").startsWith("https://") ? n.url : "";
         const titel = esc(n.titel || "Ohne Überschrift");
         const meta = [marker + (n.quelle || r.quelle || "Quelle unbekannt"), n.datum ? datum(n.datum, true) : "Datum nicht angegeben"].map(esc).join(" · ");
         return `<div class="mp-h"><small>${meta}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${titel}</a>` : titel}</div>`;
