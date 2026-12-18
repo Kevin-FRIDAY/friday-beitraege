@@ -7,7 +7,7 @@
 ## Was macht der Beitrag?
 Dieser isolierte Prototyp zeigt eine erste Bedienoberfläche für FRIDAYs immersives Projektionssystem. Er enthält eine Szenenauswahl für Globus, Stadt, 3D-Werkstatt, Markt und Lagezentrum, eine Vorschaufläche, simulierte Projektionsflächen, Helligkeits- und Skalierungsregler sowie eine Befehlszeile.
 
-Der aktuelle Stand enthält eine lokale WebGL-3D-Vorschau für Globus und prozedurales Stadtmodell sowie UI-/Interaktionsfunktionen. Er steuert noch keine echten Projektoren, ruft keine Live-Daten ab und verbindet sich nicht mit Friday-APIs.
+Der aktuelle Stand enthält eine lokale WebGL-3D-Vorschau für Globus, prozedurales Stadtmodell und ein separates schematisches Flughafenlayout mit abstrahierter Start-/Landebahn, Rollweg- und Terminalbereichen. Textbefehle wie „Zeig mir Berlin“ und „Zeig mir den Flughafen BER“ wählen unterschiedliche 3D-Szenen. Die Flughafenansicht enthält ausdrücklich keine echten Maße, Karten- oder Geodaten. Er steuert noch keine echten Projektoren, ruft keine Live-Daten ab und verbindet sich nicht mit Friday-APIs.
 
 ## Wie wird er benutzt / getestet?
 1. Die Datei index.html in einem aktuellen Browser öffnen.
