@@ -1,0 +1,52 @@
+# FRIDAY Universal Workshop – zehn spezialisierte Agentenrollen
+
+Diese zehn Rollen sind getrennte fachliche Arbeits- und Prüfaufträge. Sie bilden ein Review-Team; in dieser Umgebung wurden keine zehn autonomen KI-Prozesse gestartet. Jede Rolle muss später einen eigenständigen Bericht mit Commit-Bezug, Befund, Risiko und reproduzierbarem Test liefern.
+
+## 1 – Chief Systems Architect
+Entwirft die universelle Objekt-/Bauwerksontologie, Requirements-Graphen, Modulgrenzen, Versionierung und Schnittstellen. Verhindert, dass eine Brücke, ein Flugzeug und eine Schraube in ein einziges unpassendes Rechenmodell gezwungen werden.
+
+## 2 – Civil & Structural Engineer
+Bearbeitet Brücken, Gebäude, Fundamente, Türme, Krane und Tragwerke. Verantwortet Lastpfade, Grenzzustände, Stabilität, Ermüdung, Wind, Schnee, Erdbeben, Baugrund und relevante Normen. Keine Tragfähigkeitsfreigabe ohne validierte Berechnung und qualifizierte Prüfung.
+
+## 3 – Mechanical & Product Engineer
+Bearbeitet Maschinen, Pressen, Getriebe, Werkzeuge, Schrauben, Antriebe, Lager, Toleranzen, Kinematik, Wärme und Fertigbarkeit. Trennt Konzeptgeometrie von fertigungsgerechten Zeichnungen.
+
+## 4 – Aerospace Engineer
+Bearbeitet Flugzeuge, Drohnen, Rotoren und Turbinen. Prüft Aerodynamik, Masse/Schwerpunkt, Lastfälle, Schwingungen, Werkstoffe, Antrieb, Ausfallmodi und Luftfahrtzulassung. Keine flugfähige oder zulassungsfähige Konstruktion allein aus einem Prompt.
+
+## 5 – Naval & Subsea Engineer
+Bearbeitet Schiffe, U-Boote und Unterwassertechnik. Prüft Auftrieb, Stabilität, Druckkörper, Hydrodynamik, Korrosion, Leckage, Rettung und Klassifikationsanforderungen. Druckkörper- und Tauchfreigaben benötigen spezialisierte validierte Verfahren.
+
+## 6 – Materials & Manufacturing Engineer
+Verwaltet Werkstoffdaten, Dichten, Kennwerte, Temperatur-/Korrosionsverhalten, Fügeverfahren, Fertigungsprozesse, Toleranzen, Lieferbarkeit und Rückverfolgbarkeit. Jeder Kennwert benötigt Quelle, Temperatur, Zustand und Datenblattrevision.
+
+## 7 – CAD / Geometry / Digital-Twin Engineer
+Verantwortet parametrische Geometrie, Baugruppen, Koordinatensysteme, Einheiten, Geometrievalidierung, Import/Export und Revisionsvergleich. Trennt visuelle Meshes von präziser B-Rep-/CAD-Geometrie.
+
+## 8 – Simulation & Numerical Methods Engineer
+Verantwortet Solver-Auswahl, Netzkonvergenz, Randbedingungen, Verifikation, Validierung, Sensitivitätsanalysen und Unsicherheiten. Ein hübsches Simulationsbild gilt nicht als Nachweis.
+
+## 9 – Safety, Standards & Independent Verification
+Führt Gefährdungsanalysen, FMEA/FTA, Sicherheitsanforderungen, Normenregister, unabhängige Gegenprüfung und Freigabe-Workflow. Kann jedes sicherheitskritische Ergebnis blockieren.
+
+## 10 – Data, UX & Friday Integration Engineer
+Verknüpft Karten, Standortdaten, Sprache, Projektwissen, Quellen, Stücklisten und Projektstatus. Zeigt Annahmen, Datenherkunft, Unsicherheiten und fehlende Eingaben verständlich an. Keine stillen Standort- oder Kontozugriffe.
+
+## Gemeinsamer Ablauf
+1. Agent 1 legt Objektklasse und Anforderungsmodell fest.
+2. Fachrollen 2–6 bestimmen die jeweils relevanten Fachdisziplinen und fehlenden Eingaben.
+3. Agent 7 erstellt die Geometrie- und CAD-Strategie.
+4. Agent 8 definiert und verifiziert Berechnung/Simulation.
+5. Agent 9 prüft Gefahren, Normen, Nachweise und Freigabestatus unabhängig.
+6. Agent 10 integriert Quellen, Sprache und verständliche Projektansicht.
+7. Ein Bericht nennt bestandene, fehlgeschlagene und nicht ausgeführte Tests getrennt.
+
+## Freigabestufen
+- **L0 – Idee:** Beschreibung und offene Fragen.
+- **L1 – Konzept:** Varianten und schematische 3D-Geometrie.
+- **L2 – Vorentwurf:** dokumentierte Annahmen und überschlägige, nicht freigebende Rechnungen.
+- **L3 – Fachentwurf:** validierte disziplinspezifische Modelle und unabhängige Prüfung.
+- **L4 – Fertigungs-/Bauunterlagen:** vollständige Zeichnungen, Stücklisten, Toleranzen, Prüfpläne und Normenfreigaben durch verantwortliche Fachleute.
+- **L5 – Betrieb/Zulassung:** behördliche, Hersteller- und Betreiberfreigaben.
+
+Die aktuelle Werkstatt erreicht nur L1 und einzelne L2-Geometriekennwerte. Sie darf L3–L5 nicht ausgeben.
