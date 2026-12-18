@@ -81,3 +81,11 @@ Der native OCCT-JSONL-Worker unterstützt jetzt neben Quader, Zylinder und Platt
 - `worker-service.test.js`: sieben Tests für Verzeichnisrechte, Export-Bytes, Path-Traversal, fehlende/zu große Artefakte, Symlink-Ablehnung, Concurrency und Fehlerpfade.
 - Gesamt-Node-Testlauf über drei Testdateien: **28/28 bestanden** mit Node.js 22.
 - Noch keine Friday-HTTP-Route, Benutzer-/Projekt-Autorisierung, Rate-Limits, dauerhafte Artefaktablage oder OS-Sandbox. Diese Integration bleibt Aufgabe des Friday-Servers.
+
+
+## Native CAD – reproduzierbarer Mac-Abnahmelauf (neu)
+- `werkstatt/native-cad/verify-macos.sh` prüft die lokalen Voraussetzungen, konfiguriert CMake mit den installierten Homebrew-Präfixen, baut beide C++-Programme und startet den CTest-STEP-Roundtrip.
+- `werkstatt/native-cad/native-worker.integration.test.js` führt gegen das echte kompilierte Worker-Binary sechs Grundkörper, eine positionierte Mehrteil-Baugruppe samt Verbindungsmetadaten und einen STEP-AP242-Export in einem privaten Job-Verzeichnis aus.
+- Start: im Verzeichnis `werkstatt/native-cad/` `chmod +x verify-macos.sh && ./verify-macos.sh`. Fehlende Pakete werden nicht automatisch installiert; die einmalige Installationsanweisung steht in `native-cad/README.md`.
+- CMake registriert den STEP-Schreib-/Lese-Roundtrip als CTest. Der native Teststatus ist erst dann bestanden, wenn das Skript auf dem Ziel-Mac erfolgreich durchläuft. Er wurde in dieser Entwicklungsumgebung nicht ausgeführt, da Open CASCADE hier nicht installiert ist und kein Zugriff auf den Ziel-Mac besteht.
+- Der Beitrag enthält weiterhin keine produktive Friday-Serverroute oder Authentifizierungs-/Projektberechtigungsintegration. Diese muss nach Sichtung der tatsächlichen Friday-Serverarchitektur erfolgen; der PR verändert ausschließlich den Modul-Eingang.
