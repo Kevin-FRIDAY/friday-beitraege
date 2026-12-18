@@ -25,6 +25,7 @@
 | Brückenvarianten | BESTANDEN | Vier auswählbare Schemata (Träger als Standard/Fallback, Fachwerk, Hängebrücke, Bogen) |
 | Einheiten-/Formel-Sanity-Check | BESTANDEN | Testfall 80 × 12 m: 960 m², 336 m³ bei 0,35 m, 806,4 t bei 2.400 kg/m³, 4.800 kN bei 5 kN/m² |
 | URL-Auftragsübergabe | BESTANDEN | „Friday, baue eine Brücke über das Tal“ füllt Auftrag und wählt Brückenklasse im Mock-DOM |
+| Projekt-Schema | BESTANDEN | JSON-Schema-Datei wurde mit JSON-Parser auf gültige JSON-Syntax geprüft |
 | Mock-WebGL-Initialisierung | BESTANDEN | Shader-/Buffer-/Draw-Aufrufpfad mit simuliertem WebGL-Kontext |
 | Echter Browser-GPU-Render | OFFEN | Kein Chromium-/Safari-Lauf |
 | Geometrie-/CAD-Validierung | OFFEN | Keine B-Rep-/STEP-Validierung |
