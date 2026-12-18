@@ -77,3 +77,10 @@ Example: `examples/hydraulic-press-assembly.json` contains a sample press frame,
 The host adapter tests use mocked child processes. They are not native geometry tests. The C++ worker must be built and exercised on the target Mac; until then, OCCT API/build compatibility, boolean operations, collision screening and STEP output remain unverified.
 
 Assemblies are compounds of placed primitive solids, not full parametric CAD assemblies. There is no feature history, constraint solver, true thread geometry, named STEP component metadata, PMI, drawings, FEM/CFD solver, material strength calculation, fatigue analysis or safety certification. This does not produce construction-ready or manufacturing-approved designs. Friday server integration, authenticated job management, safe workspace creation/cleanup, concurrency limits and production process isolation remain unimplemented.
+
+
+## Export from the workshop UI
+
+The hydraulic press CAD panel adds **NATIVER OCCT-AUFTRAG JSON**. It converts the current 16 named mesh records (23 placed instances) into a `friday.cad/1` assembly request using only simple boxes and smooth cylinders. It is an envelope approximation: holes, detailed contours, welds, guards and exact mesh surfaces are not reconstructed. The button downloads a request file; it does not start the native worker or connect to Friday's server.
+
+The host test suite includes a test that loads this example JSON and validates it against the host request contract. The expanded Node test suite must still be executed on a Node.js machine.
