@@ -118,5 +118,5 @@
   $("#cadJson").addEventListener("click",()=>{if(requirePress()&&render()){const clean={...state.model,parts:state.parts.map(({triangles,...p})=>p)};download("friday-metallpresse-baugruppe.json",new Blob([JSON.stringify(clean,null,2)],{type:"application/json"}));}});
   $("#generate").addEventListener("click",render);$("#category").addEventListener("change",()=>{if(requirePress())render();});
   render();
-  window.FridayCAD={buildPress:()=>buildPress(),getParts:()=>state.parts.map(({triangles,...p})=>({...p,triangleCount:triangles.length})),getMeshValidation:()=>state.model?.meshValidation||null,exportOBJ:objText,exportSTL:stlBlob};
+  window.FridayCAD={buildPress:()=>buildPress(),getParts:()=>state.parts.map(({triangles,...p})=>({...p,triangleCount:triangles.length})),getMeshValidation:()=>state.model?.meshValidation||null,getModel:()=>state.model,exportOBJ:objText,exportSTL:stlBlob};
 })();
