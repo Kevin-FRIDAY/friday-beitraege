@@ -84,3 +84,6 @@ Assemblies are compounds of placed primitive solids, not full parametric CAD ass
 The hydraulic press CAD panel adds **NATIVER OCCT-AUFTRAG JSON**. It converts the current 16 named mesh records (23 placed instances) into a `friday.cad/1` assembly request using only simple boxes and smooth cylinders. It is an envelope approximation: holes, detailed contours, welds, guards and exact mesh surfaces are not reconstructed. The button downloads a request file; it does not start the native worker or connect to Friday's server.
 
 The host test suite includes a test that loads this example JSON and validates it against the host request contract. The expanded Node test suite must still be executed on a Node.js machine.
+
+
+The UI request conversion is isolated in `press-mesh-converter.js` and covered by `press-mesh-converter.test.js`. It expands the current mesh part records into bounded box/cylinder primitives and verifies the 23-instance hydraulic press conversion. Run all native-CAD host-side tests with `node --test *.test.js` from this directory.
