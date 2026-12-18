@@ -34,7 +34,7 @@ Optional kann `joints` bis zu 300 Verbindungseinträge enthalten. Unterstützt w
 
 Optionales `collisionCheck: true` führt nach einer Bounding-Box-Vorauswahl OCCT-Common-Volumenprüfungen durch. Gemeldet werden positive Volumenüberschneidungen. Das ist nur ein vorläufiger Interferenz-Screen: Kontaktflächen, Spiel, Toleranzen, Gewinde, Bewegungsräume und beabsichtigte Überdeckungen werden nicht fachlich klassifiziert. Die Prüfung kann bei großen Baugruppen rechenintensiv sein.
 
-Ein ausführbares Beispiel liegt in `native-cad/examples/hydraulic-press-assembly.json`. Die Werkstatt kann außerdem über den Button **NATIVER OCCT-AUFTRAG JSON** die aktuelle Pressen-Mesh-Baugruppe in 23 primitive Box-/Zylinder-Hüllkörper umwandeln. Das ist nur eine grobe Konvertierung: Bohrungen, komplexe Konturen, Schweißnähte und Detailflächen werden nicht rekonstruiert; es erfolgt kein Worker-Aufruf aus dem Browser.
+Ein ausführbares Beispiel liegt in `native-cad/examples/hydraulic-press-assembly.json`. Die Werkstatt kann außerdem über den Button **NATIVER OCCT-AUFTRAG JSON** die aktuelle Pressen-Mesh-Baugruppe in 23 primitive Box-/Zylinder-Hüllkörper umwandeln. Die Konvertierung ist als wiederverwendbares Modul `native-cad/press-mesh-converter.js` isoliert und hat eine eigene Node-Testdatei. Das ist nur eine grobe Konvertierung: Bohrungen, komplexe Konturen, Schweißnähte und Detailflächen werden nicht rekonstruiert; es erfolgt kein Worker-Aufruf aus dem Browser.
 
 ## Beispiel-Request
 ```json
