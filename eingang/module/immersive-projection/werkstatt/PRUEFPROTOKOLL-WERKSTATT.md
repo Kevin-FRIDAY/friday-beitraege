@@ -19,13 +19,13 @@
 
 | Test | Status | Grenze |
 |---|---|---|
-| JavaScript-Syntaxprüfung | BESTANDEN | Parserprüfung |
-| Pflicht-IDs im HTML | BESTANDEN | Statischer Abgleich mit JS-Selektoren |
-| Kategorien und Modellzweige | BESTANDEN | Statische Abdeckung aller 11 Objektklassen |
-| Brückenvarianten | BESTANDEN | Statische Abdeckung der 4 Schemata |
-| Einheiten-/Formel-Sanity-Check | BESTANDEN | Fläche, Volumen, Masse und Flächenlastsumme |
-| URL-Auftragsübergabe | BESTANDEN | Parser-/Routingprüfung |
-| Echter Browser-GPU-Render | OFFEN | Kein Chromium-/Safari-Lauf |
+| JavaScript-Syntaxprüfung | BESTANDEN | Parserprüfung für Werkstatt und Projection-Router |
+| Pflicht-IDs im HTML | BESTANDEN | 25 eindeutige UI-Selektoren ohne fehlende HTML-IDs |
+| Kategorien und Modellzweige | BESTANDEN | Mock-DOM-Laufzeitprüfung aller 11 Modellzweige |
+| Brückenvarianten | BESTANDEN | Vier auswählbare Schemata (Träger als Standard/Fallback, Fachwerk, Hängebrücke, Bogen) |
+| Einheiten-/Formel-Sanity-Check | BESTANDEN | Testfall 80 × 12 m: 960 m², 336 m³ bei 0,35 m, 806,4 t bei 2.400 kg/m³, 4.800 kN bei 5 kN/m² |
+| URL-Auftragsübergabe | BESTANDEN | „Friday, baue eine Brücke über das Tal“ füllt Auftrag und wählt Brückenklasse im Mock-DOM |
+| Mock-WebGL-Initialisierung | BESTANDEN | Shader-/Buffer-/Draw-Aufrufpfad mit simuliertem WebGL-Kontext |\n| Echter Browser-GPU-Render | OFFEN | Kein Chromium-/Safari-Lauf |
 | Geometrie-/CAD-Validierung | OFFEN | Keine B-Rep-/STEP-Validierung |
 | Tragwerks-/FEM-/CFD-Berechnung | NICHT IMPLEMENTIERT | Kein Solver angebunden |
 | Normen-/Zulassungsprüfung | NICHT IMPLEMENTIERT | Keine Normenbibliothek angebunden |
@@ -34,7 +34,7 @@
 
 ## Fachrollen
 
-Die zehn Rollen aus `AGENTEN-WERKSTATT.md` sind als Review-Aufträge definiert. Sie sind keine zehn separat laufenden Agentenprozesse. Fachprüfungen, die ohne validierte Solver, reale Daten oder verantwortliche Ingenieure nicht durchgeführt werden konnten, sind ausdrücklich offen.
+Die zehn Rollen aus `AGENTEN-WERKSTATT.md` sind als getrennte Fach- und Review-Aufträge definiert. Sie sind keine zehn separat laufenden Agentenprozesse. Der aktuelle Code wurde durch eine kombinierte statische und Mock-Laufzeitprüfung kontrolliert; echte disziplinspezifische Ingenieurreviews sind weiterhin offen. Fachprüfungen, die ohne validierte Solver, reale Daten oder verantwortliche Ingenieure nicht durchgeführt werden konnten, sind ausdrücklich offen.
 
 ## Rechenformeln dieser Version
 
