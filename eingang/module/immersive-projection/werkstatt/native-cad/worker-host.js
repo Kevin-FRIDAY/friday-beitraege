@@ -91,6 +91,9 @@ function assertRequest(r,maxBytes=1024*1024) {
 function runCadWorker(request,options={}) {
  const workerPath=options.workerPath;
  if(typeof workerPath!=='string'||!path.isAbsolute(workerPath)) return Promise.reject(new Error('A trusted absolute workerPath must be configured by the host'));
+ if((request?.operation==='export_step_ap242'||request?.operation==='export_assembly_step_ap242')&&
+    (typeof options.cwd!=='string'||!path.isAbsolute(options.cwd)))
+  return Promise.reject(new Error('STEP export requires a trusted absolute per-job working directory'));
  const input=assertRequest(request,options.maxRequestBytes||1048576);
  const spawnProcess=options.spawn||spawn;
  return new Promise((resolve,reject)=>{
