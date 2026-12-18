@@ -17,7 +17,10 @@ function validatePrimitive(model) {
  const schemas={
   box:{keys:['shape','widthMm','depthMm','heightMm'],dimensions:['widthMm','depthMm','heightMm']},
   cylinder:{keys:['shape','radiusMm','heightMm'],dimensions:['radiusMm','heightMm']},
-  plate_with_hole:{keys:['shape','widthMm','depthMm','heightMm','holeRadiusMm'],dimensions:['widthMm','depthMm','heightMm']}
+  plate_with_hole:{keys:['shape','widthMm','depthMm','heightMm','holeRadiusMm'],dimensions:['widthMm','depthMm','heightMm']},
+  hex_bolt:{keys:['shape','acrossFlatsMm','headHeightMm','shaftDiameterMm','shaftLengthMm'],dimensions:['acrossFlatsMm','headHeightMm','shaftDiameterMm','shaftLengthMm']},
+  hex_nut:{keys:['shape','acrossFlatsMm','heightMm','boreDiameterMm'],dimensions:['acrossFlatsMm','heightMm','boreDiameterMm']},
+  washer:{keys:['shape','outerDiameterMm','innerDiameterMm','thicknessMm'],dimensions:['outerDiameterMm','innerDiameterMm','thicknessMm']}
  };
  const schema=schemas[model.shape];
  if(!schema) throw new Error('Unsupported CAD primitive');
@@ -27,11 +30,34 @@ function validatePrimitive(model) {
   finitePositive(model.holeRadiusMm,'holeRadiusMm',Math.min(model.widthMm,model.depthMm)/2);
   if(model.holeRadiusMm>=Math.min(model.widthMm,model.depthMm)/2) throw new Error('holeRadiusMm must be smaller than half the smaller plate side');
  }
+ if(model.shape==='hex_bolt'&&model.shaftDiameterMm>=model.acrossFlatsMm) throw new Error('shaftDiameterMm must be smaller than acrossFlatsMm');
+ if(model.shape==='hex_nut'&&model.boreDiameterMm>=model.acrossFlatsMm*.95) throw new Error('boreDiameterMm is too large for the nut');
+ if(model.shape==='washer'&&model.innerDiameterMm>=model.outerDiameterMm) throw new Error('innerDiameterMm must be smaller than outerDiameterMm');
  return model;
 }
+function validateJoints(joints,ids) {
+ if(joints===undefined)return [];
+ if(!Array.isArray(joints)||joints.length>300)throw new Error('assembly.joints must be an array with at most 300 joints');
+ const jointIds=new Set();
+ for(const joint of joints){
+  if(!joint||typeof joint!=='object'||Array.isArray(joint))throw new Error('Each joint must be an object');
+  for(const k of Object.keys(joint))if(!['id','type','partA','partB','originMm','axis','limitsDeg','limitsMm'].includes(k))throw new Error('Unsupported joint field: '+k);
+  if(typeof joint.id!=='string'||!/^[A-Za-z0-9._-]{1,64}$/.test(joint.id)||jointIds.has(joint.id))throw new Error('Joint IDs must be unique safe identifiers');
+  jointIds.add(joint.id);
+  if(!ids.has(joint.partA)||!ids.has(joint.partB)||joint.partA===joint.partB)throw new Error('Joint endpoints must reference two different existing parts');
+  if(!['fixed','revolute','slider'].includes(joint.type))throw new Error('Joint type must be fixed, revolute or slider');
+  vector3(joint.originMm,'joint.originMm');vector3(joint.axis,'joint.axis');
+  if(Math.hypot(...joint.axis)<1e-9)throw new Error('Joint axis must be non-zero');
+  const pair=joint.type==='revolute'?joint.limitsDeg:joint.type==='slider'?joint.limitsMm:undefined;
+  if(joint.type==='fixed'&&(joint.limitsDeg!==undefined||joint.limitsMm!==undefined))throw new Error('fixed joints cannot define motion limits');
+  if(pair!==undefined&&(!Array.isArray(pair)||pair.length!==2||pair.some(v=>typeof v!=='number'||!Number.isFinite(v))||pair[0]>pair[1]))throw new Error('Joint limits must be an ordered finite pair');
+ }
+ return joints;
+}
 function validateAssembly(model) {
- if(!model||typeof model!=='object'||Array.isArray(model)||Object.keys(model).some(k=>k!=='parts')) throw new Error('assembly model accepts only parts');
+ if(!model||typeof model!=='object'||Array.isArray(model)||Object.keys(model).some(k=>!['parts','joints','collisionCheck'].includes(k))) throw new Error('assembly model accepts only parts');
  if(!Array.isArray(model.parts)||model.parts.length<1||model.parts.length>MAX_ASSEMBLY_PARTS) throw new Error('assembly.parts must contain between 1 and 100 parts');
+ if(model.collisionCheck!==undefined&&typeof model.collisionCheck!=='boolean')throw new Error('collisionCheck must be boolean');
  const ids=new Set();
  for(const part of model.parts) {
   if(!part||typeof part!=='object'||Array.isArray(part)) throw new Error('Each assembly part must be an object');
@@ -42,6 +68,7 @@ function validateAssembly(model) {
   if(part.rotationDeg!==undefined) vector3(part.rotationDeg,'rotationDeg');
   validatePrimitive(part.model);
  }
+ validateJoints(model.joints,ids);
  return model;
 }
 function assertRequest(r,maxBytes=1024*1024) {
@@ -86,4 +113,4 @@ function runCadWorker(request,options={}) {
   child.stdin.end(input,'utf8');
  });
 }
-module.exports={PROTOCOL,OPERATIONS,validatePrimitive,validateAssembly,assertRequest,runCadWorker};
+module.exports={PROTOCOL,OPERATIONS,validatePrimitive,validateJoints,validateAssembly,assertRequest,runCadWorker};
