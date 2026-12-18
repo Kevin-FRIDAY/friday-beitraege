@@ -29,8 +29,8 @@ function createCadJobService(options = {}) {
   if (!Number.isSafeInteger(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 8) {
     throw new Error('maxConcurrent must be an integer between 1 and 8');
   }
-  if (!Number.isSafeInteger(maxArtifactBytes) || maxArtifactBytes < 1024) {
-    throw new Error('maxArtifactBytes must be an integer of at least 1024');
+  if (!Number.isSafeInteger(maxArtifactBytes) || maxArtifactBytes < 1024 || maxArtifactBytes > 512 * 1024 * 1024) {
+    throw new Error('maxArtifactBytes must be between 1024 bytes and 512 MiB');
   }
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 300000) {
     throw new Error('timeoutMs must be between 1000 and 300000');
@@ -42,6 +42,7 @@ function createCadJobService(options = {}) {
     if (!stat.isDirectory() || stat.isSymbolicLink()) {
       throw new Error('workspaceRoot must be a real directory, not a symlink');
     }
+    await fs.chmod(workspaceRoot, 0o700);
     const realRoot = await fs.realpath(workspaceRoot);
     return realRoot;
   }
