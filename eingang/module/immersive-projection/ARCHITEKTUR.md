@@ -11,7 +11,8 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - WebGL-3D-Engine ohne externe Laufzeitbibliothek: texturierter rotierbarer Globus sowie prozedurales 3D-Stadtmodell mit Gebäudekörpern und Bodengitter.
 - Maus-/Touch-Drehung, Zoom und Reset per Doppelklick.
 - Die Erdtextur ist eine stilisierte, lokal erzeugte Illustration; das Stadtmodell bleibt prozedural. Die BER-Ansicht bildet zwei parallele Bahnen und T1/T2 im Midfield schematisch ab. Als überprüfte Betreiber-Fakten werden 3.600 m Nordbahn, 4.000 × 60 m Südbahn und 1.900 m Abstand verwendet (Flughafen Berlin Brandenburg GmbH, Datenstand Juni 2025: https://corporate.berlin-airport.de/content/dam/corporate/de/unternehmen-presse/ber/flughafenanlagen-ber.pdf). Die relative 3D-Geometrie ist eine Visualisierung, keine Vermessung; Taxiwege, Bahnbreiten der Nordbahn und Detailpositionen sind nicht als präzise Geodaten modelliert. Keine Navigations- oder Betriebsdaten.
-- Keine Hardwaresteuerung, keine Live-Daten und keine Friday-API-Anbindung.
+- Keine Hardwaresteuerung und keine Friday-API-Anbindung. Ein ausdrücklich aktivierter Online-Modus lädt optional CesiumJS 1.148.1, Cesium World Terrain und Cesium OSM Buildings nach Eingabe eines persönlichen Cesium-ion-Tokens. Ohne Token bleibt die lokale Offline-Vorschau aktiv.
+- Das Online-Geodaten-Setup ist implementiert, aber noch nicht mit einem echten Token und im Browser-End-to-End getestet. Deshalb wird der Verbindungsstatus erst nach erfolgreichem Laden von Gelände-/Gebäudedaten als verbunden angezeigt.
 
 ## Geplante Architektur
 1. **Presentation Layer:** Oberfläche, Szenenmenü, Vorschau, Status und Bedienung.
@@ -21,7 +22,8 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 5. **Integration Layer:** klar definierte Adapter zu Fridays vorhandenen Modulen; keine direkten Änderungen an produktiven Modulen in diesem Beitrag.
 
 ## Technische Richtung
-- 3D-Globus und Stadt-Prototyp: derzeit natives WebGL ohne externe Pakete. Für echte Geodaten, Gelände, Gebäude und Satellitenebenen wird später CesiumJS oder Three.js anhand von Lizenz-, Leistungs- und Offline-Anforderungen bewertet.
+- Lokale 3D-Vorschau: natives WebGL ohne externe Pakete. Optionaler Online-Geodatenmodus: CesiumJS 1.148.1 über CDN, Cesium World Terrain und Cesium OSM Buildings über Cesium ion. Das persönliche Token wird nicht in Dateien oder localStorage geschrieben.
+- Weitere öffentliche Datenquellen und ihr Integrationsstatus stehen in `DATENQUELLEN.md`. Öffentlich auffindbar bedeutet nicht automatisch frei weiterverwendbar; Lizenz, Attribution, Authentifizierung, Quoten und Aktualität werden je Datensatz geprüft.
 - 3D-Szenen und Modelle: Three.js/WebGL; Importformate und Modellgrößen müssen festgelegt werden.
 - Projektorsteuerung: bevorzugt standardisierte Betriebssystem-/Hersteller-Schnittstellen; keine Annahme, dass jeder Projektor fernsteuerbar ist.
 - MacBook Air: externe Display-Anzahl und Auflösungen hängen vom exakten Chip-/Modelljahr und der Docking-/Displaytechnik ab. Vor dem Hardwarekauf verifizieren.
@@ -32,7 +34,9 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - [x] Echte WebGL-3D-Globus-Szene als erste Engine-Probe integrieren.
 - [x] Prozedurales 3D-Stadtmodell als interaktive Szenenprobe ergänzen.
 - [x] Standortprofile für Stadt und Flughafen als getrennte schematische 3D-Szenen ergänzen.
-- [ ] Stadt-/Standortansicht mit echten Geodaten und klar gekennzeichneten Datenquellen ergänzen.
+- [x] Optionalen Cesium-Adapter für Gelände und globale OSM-3D-Gebäude ergänzen (Browser-/Token-Test noch offen).
+- [x] Öffentliche Datenquellen, Lizenz- und Qualitätsanforderungen dokumentieren.
+- [ ] Berlin FIS-Broker WMS/WFS-Layer und Copernicus-STAC-Satellitenebenen implementieren.
 - [ ] Projektor-Verbindungsmodell und Gerätefähigkeiten spezifizieren.
 - [ ] Sprachschnittstelle an Fridays vorhandenen Befehlsrouter anbinden.
 - [ ] Tests für Mobil-/Desktoplayout, Befehlsrouting und Fehlerzustände ergänzen.
@@ -45,9 +49,12 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - Die Demo darf niemals den Eindruck erwecken, echte Projektoren oder Live-Daten seien bereits verbunden.
 
 ## Test
-1. `index.html` lokal im aktuellen Browser öffnen.
+1. `index.html` lokal im aktuellen Browser öffnen. Die lokale Vorschau muss ohne Internet und Token funktionieren.
 2. Alle fünf Szenen anwählen.
 3. Projektionsflächen umschalten und Regler bedienen.
 4. Beispielbefehle testen.
 5. Desktop- und schmale Mobilansicht prüfen.
-6. Statusmeldungen darauf prüfen, dass Simulation und echte Hardware klar getrennt bleiben.
+6. Statusmeldungen darauf prüfen, dass Simulation, Online-Geodaten und echte Hardware klar getrennt bleiben.
+7. Optional einen Cesium-ion-Token mit Terrain-/OSM-Berechtigungen eingeben und den Online-Modus testen; Token nicht in Dateien oder Screenshots übernehmen.
+8. Fehlerfälle (ungültiger Token, CDN-Ausfall, fehlende OSM-Gebäude) prüfen; die lokale Vorschau muss verfügbar bleiben.
+9. Zehn Fachprüfrollen aus `AGENTEN.md` anwenden und Ergebnisse in `PRUEFPROTOKOLL.md` festhalten.
