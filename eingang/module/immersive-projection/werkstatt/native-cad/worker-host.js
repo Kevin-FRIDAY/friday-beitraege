@@ -50,6 +50,8 @@ function validateJoints(joints,ids) {
   if(Math.hypot(...joint.axis)<1e-9)throw new Error('Joint axis must be non-zero');
   const pair=joint.type==='revolute'?joint.limitsDeg:joint.type==='slider'?joint.limitsMm:undefined;
   if(joint.type==='fixed'&&(joint.limitsDeg!==undefined||joint.limitsMm!==undefined))throw new Error('fixed joints cannot define motion limits');
+  if(joint.type==='revolute'&&joint.limitsMm!==undefined)throw new Error('revolute joints use limitsDeg, not limitsMm');
+  if(joint.type==='slider'&&joint.limitsDeg!==undefined)throw new Error('slider joints use limitsMm, not limitsDeg');
   if(pair!==undefined&&(!Array.isArray(pair)||pair.length!==2||pair.some(v=>typeof v!=='number'||!Number.isFinite(v))||pair[0]>pair[1]))throw new Error('Joint limits must be an ordered finite pair');
  }
  return joints;
