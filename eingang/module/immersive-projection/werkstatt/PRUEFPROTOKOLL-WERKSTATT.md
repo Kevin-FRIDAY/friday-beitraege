@@ -113,9 +113,16 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - Hostadapter-Logik-Smoke-Test direkt gegen den aktuellen Quelltext: 5 gültige Fälle bestanden (Beispielbaugruppe, Bolzen, Mutter, Scheibe, Fixverbindung) und 3 ungültige Fälle wie erwartet zurückgewiesen (doppelte Teile-ID, unbekannter Gelenk-Endpunkt, ungültige Kollisionsoption).
 - Converter-Smoke-Test direkt gegen den aktuellen Quelltext: 16 Mesh-Bauteilpositionen in 23 primitive OCCT-Instanzen umgewandelt; Hostadapter akzeptiert die erzeugte Anfrage; ungültige Abmessung wird zurückgewiesen.
 - Beispiel `hydraulic-press-assembly.json`: JSON parsebar, 16 Teile, 10 Gelenke, eindeutige IDs, alle Gelenk-Endpunkte vorhanden und Primitive in Allowlist: BESTANDEN.
-- Zwei Node-Testdateien enthalten insgesamt 19 Testfälle: 15 Hostadaptertests plus 4 Mesh-Konvertertests für die 23-Instanzen-Übersetzung. Vollständiger `node --test *.test.js`-Lauf: AUSSTEHEND.
+- Zwei Node-Testdateien enthalten insgesamt 21 Testfälle: 16 Hostadaptertests plus 5 Mesh-Konvertertests. Vollständiger `node --test *.test.js`-Lauf in der Entwicklungsumgebung (Node.js 22): BESTANDEN, 21/21.
 - C++-Worker ergänzt um Sechskantbolzen, Sechskantmutter und Unterlegscheibe; glatte vereinfachte Geometrie ohne Gewinde.
 - Gelenktypen fixed/revolute/slider werden als Metadaten validiert; kein Constraint- oder Kinematik-Solver.
 - Optionale Volumenüberschneidungsprüfung per OCCT Common nach Bounding-Box-Vorauswahl: Code vorhanden, native Laufzeitprüfung AUSSTEHEND; keine zertifizierte Kollisions-/Spielanalyse.
 - UI-Export `NATIVER OCCT-AUFTRAG JSON`: Codepfad erzeugt vereinfachte Box-/Zylinder-Anfrage aus der bestehenden Pressen-Mesh-Baugruppe; echter Browserdownload und Worker-Integration AUSSTEHEND.
 - GitHub Actions `Vorprüfung` für Head `6c8f85d7ccdca0a6e724fbc40dfdbba2a28a7d6c`: BESTANDEN, 7/7 Schritte. Diese Vorprüfung ist eine Repository-Einreichungsprüfung, kein C++- oder Node-Testlauf.
+
+
+## Ergänzender Node-Testlauf 18.12.2026
+- Exakte Hostadapter-/Konverter-Logik in isolierter Node.js-Testumgebung ausgeführt: `node --test *.test.js`.
+- Ergebnis: 21 Tests, 21 bestanden, 0 fehlgeschlagen, 0 übersprungen.
+- Abdeckung: Beispielbaugruppe (16 Teile/10 Gelenke), sechs Primitive, Fastener-Plausibilität, Gelenk-/Grenzwertvalidierung, 100-Teile-/300-Gelenk-Limits, JSONL-Request-Grenzen, Prozess-Shell-Disable, vertrauenswürdiger absoluter Workerpfad, isoliertes STEP-Jobverzeichnis, Antwortumschlag, fehlerhafte Ausgabe und Mesh-Konvertierung auf 23 primitive Instanzen.
+- Der Node-Testlauf prüft nur Host-/Konverterlogik mit Mock-Prozess. Er ist kein OCCT-C++-Build, keine STEP-Roundtrip-Validierung und kein Browser-/GPU-Test.
