@@ -61,6 +61,13 @@ test('rejects invalid collision option and too many joints',()=>{
 test('rejects unknown top-level fields',()=>{assert.throws(()=>assertRequest(req({unexpected:'value'}),4096),/Unsupported request field/);});
 test('rejects unsafe operation, units and oversized payload',()=>{assert.throws(()=>assertRequest(req({operation:'shell'}),4096),/Unsupported/);assert.throws(()=>assertRequest(req({units:'inch'}),4096),/mm/);assert.throws(()=>assertRequest(req({model:{shape:'box',widthMm:1,depthMm:2,heightMm:3,extra:'x'.repeat(5000)}}),100),/Unsupported/);});
 test('requires a trusted absolute executable',async()=>{await assert.rejects(runCadWorker(req(),{workerPath:'worker'}),/absolute/);});
+test('requires an isolated absolute job directory for STEP exports',async()=>{
+ const exportRequest=req({operation:'export_step_ap242'});
+ await assert.rejects(runCadWorker(exportRequest,{workerPath:'/trusted/worker'}),/per-job working directory/);
+ const out=JSON.stringify({protocol:PROTOCOL,requestId:'req-001',status:'passed'})+'\\n';
+ const result=await runCadWorker(exportRequest,{workerPath:'/trusted/worker',cwd:'/trusted/jobs/job-001',spawn:fakeSpawn(out)});
+ assert.equal(result.status,'passed');
+});
 test('accepts a matching response envelope',async()=>{const out=JSON.stringify({protocol:PROTOCOL,requestId:'req-001',status:'passed'})+'\n';const r=await runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn(out)});assert.equal(r.status,'passed');});
 test('rejects mismatched IDs and malformed output',async()=>{const wrong=JSON.stringify({protocol:PROTOCOL,requestId:'wrong',status:'passed'})+'\n';await assert.rejects(runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn(wrong)}),/envelope/);await assert.rejects(runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn('not-json\n')}),/invalid JSON/);});
 test('rejects non-zero exit',async()=>{await assert.rejects(runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn(null,7)}),/failed/);});
