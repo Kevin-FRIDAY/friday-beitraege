@@ -39,7 +39,7 @@ Optional `collisionCheck: true` performs a broad-phase bounding-box test followe
 See `examples/hydraulic-press-assembly.json` for a 16-part machine-frame sample with bolt/nut/washer geometry and joint records.
 
 ## Tests
-Run with Node.js 20+: `node --test worker-host.test.js`. Tests exercise host-side schema/protocol validation with a mocked child process; they do not prove native OCCT compilation, boolean-kernel behavior, collision screening or STEP output.
+Run with Node.js 20+: `node --test *.test.js`. Tests exercise host-side schema/protocol validation with a mocked child process; they do not prove native OCCT compilation, boolean-kernel behavior, collision screening or STEP output.
 
 ## Current limitations
 - The native worker has not been compiled or run against OCCT on the target Mac.
