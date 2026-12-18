@@ -60,3 +60,11 @@ Die Formeln beschreiben nur die eingegebenen geometrischen Annahmen. Es erfolgt 
 **L1 – Konzeptgeometrie. Keine Produktions-, Bau-, Flug-, See-, Betriebs- oder Fertigungsfreigabe.**
 
 Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfälle, Randbedingungen, passende Fachsimulationen, anwendbare Normen, unabhängige Prüfung und verantwortliche Fachfreigaben erforderlich.
+
+
+## Video-orientierte Werkstatt-Erweiterung
+- Detailansicht für Brücken: Gesamtmodell, Tragwerk, Fundamente/Pfähle, Bewehrung/Einbauteile und einfaches Konzept.
+- Detaillierte WebGL-Konzeptbauteile: Längsträger, Querträger, Geländer, Widerlager, Pfeiler, schematische Pfahlgruppen, Lager und schematische Bewehrungsstäbe.
+- Zehn Fachrollen werden als sichtbare Karten dargestellt; Projektgenerierung erzeugt zehn vorbereitete Arbeitspakete mit Rollen-/Aufgaben-/Abhängigkeitsmetadaten.
+- Der Status bleibt prepared_not_executed; es laufen keine autonomen KI-Agenten.
+- Keine echte FEM-/Statik-/Bewehrungsbemessung; die zusätzliche Geometrie ist eine illustrative Konzeptdarstellung.
