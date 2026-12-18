@@ -45,3 +45,7 @@ Die Hardware-Roadmap für Raumprojektor, LED-POV-/Hologramm-Display und Pepper�
 
 ## Native CAD-Kern – erster Build-Schritt
 Die Werkstatt enthält jetzt `werkstatt/native-cad/` mit CMake/C++17-Quellgerüst für OCCT: Testkörper, B-Rep-Validierung, STEP-Export/-Import und Roundtrip-Prüfung. Das ist die erste ausführbare Build-Stufe, aber noch nicht auf dem Mac kompiliert. Der tatsächliche Build erfordert OCCT passend zur Mac-Architektur.
+
+
+## Nativer CAD-Baugruppen-Schritt
+Der native OCCT-JSONL-Worker unterstützt jetzt neben Quader, Zylinder und Platte mit Durchgangsbohrung auch Mehrteil-Baugruppen mit bis zu 100 Teilen. Jedes Bauteil erhält eine eindeutige ID, eine Position in mm und optional XYZ-Drehwinkel. Der Worker erstellt und prüft die Einzel-B-Reps, platziert sie und fügt sie zu einem OCCT-Compound zusammen. Die Operationen `validate_assembly` und `export_assembly_step_ap242` ergänzen die Einzelkörperoperationen. Der Hostadapter prüft IDs, Geometrieparameter und Transformationsvektoren; zehn Node-Hosttests laufen lokal erfolgreich. Das ist noch keine vollständige parametrische Baugruppe: Passungen, Kollisionen, Constraints, Feature-Historie und benannte STEP-Komponenten sind offen. Der native C++-Build und STEP-Roundtrip müssen auf dem Mac mit OCCT geprüft werden. Keine FEM-/Sicherheitsfreigabe und keine Friday-Serverintegration.
