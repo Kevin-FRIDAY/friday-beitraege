@@ -30,7 +30,7 @@ cmake --build "$ROOT/build" --parallel
 ctest --test-dir "$ROOT/build" --output-on-failure
 
 export FRIDAY_CAD_WORKER="$ROOT/build/friday_cad_worker"
-node --test "$ROOT"/*.test.js "$ROOT/native-worker.integration.test.js"
+node --test "$ROOT"/*.test.js
 
 printf '\nERFOLG: Native OCCT-Build, STEP-Roundtrip-Smoke-Test und Worker-Integrationstests bestanden.\n'
 printf 'Worker-Binary: %s\n' "$FRIDAY_CAD_WORKER"
