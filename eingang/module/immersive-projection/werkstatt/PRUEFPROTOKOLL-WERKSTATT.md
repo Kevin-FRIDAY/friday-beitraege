@@ -79,3 +79,11 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - JSON-Schema erweitert um Detailansicht, Entwurfsstufe und Agentenpakete; Laufzeitvalidierung des gesamten Exportartefakts noch OFFEN.
 - Keine Statik-, FEM-, Bewehrungsbemessung oder technische Freigabe implementiert.
 \n\n## Metallpresse-Demonstrator\n- Maschinenklasse ist als Standardbeispiel in der Werkstatt vorausgewählt; Auftragsrouting erkennt „Metallpresse“ und „Presse“.\n- Parametereingaben: Presskraft (kN), Hub (mm), Tischbreite/-tiefe (mm) sowie Maschinenhülle (m). Alle Werte werden als Nutzereingaben gekennzeichnet.\n- Konzeptgeometrie: Portalrahmen, vier Säulen, Oberholm, Pressentisch, Hydraulikzylinder, Kolbenstange, Stößel, Werkzeugplatten, Führungen, Querverbände, schematisches Werkstück, Schutzumhausung, Bedienpult und Antriebseinheit.\n- Detailansichten nutzen die bestehenden Modi Gesamtmodell, Tragwerk, Fundamente und Konzept; Maschinenbauteile sind illustrative Mesh-Geometrie.\n- Zehn Fachrollen erhalten maschinenbezogene Aufgaben; Status bleibt prepared_not_executed.\n- Keine Hydraulikdimensionierung, Rahmen-/Werkzeugfestigkeit, Knick-/Ermüdungs-/Dynamikberechnung, Sicherheitsvalidierung oder CE-Freigabe.\n- Browser-/GPU-Visualprüfung und echte CAD-/STEP-Prüfung bleiben offen.\n
+
+## Ergänzende Prüfung Metallpresse – 18.12.2026
+- `werkstatt.js`: V8-Parserprüfung nach der Metallpressen-Erweiterung BESTANDEN.
+- `agent-team.js`: V8-Parserprüfung nach Spezialisierung der zehn Maschinen-Arbeitspakete BESTANDEN.
+- `PROJEKTSCHEMA.json`: JSON-Syntaxprüfung BESTANDEN; bestehende Parameterliste nimmt die zusätzlichen Maschinenparameter als Nutzerannahmen auf.
+- HTML-IDs für Presskraft, Hub, Tischbreite/-tiefe, Maschinenparameterbereich und Kennwertanzeigen vorhanden.
+- Maschinenmodell-Funktion, Auswahlrouting und eigener SVG-Zeichnungspfad statisch vorhanden.
+- Nicht durchgeführt: echter Browser-/GPU-Render, visuelle Geometrieprüfung, hydraulische/festigkeitsbezogene Berechnung, CAD-/STEP-Validierung und CE-/Normenprüfung.
