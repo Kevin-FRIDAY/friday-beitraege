@@ -2,44 +2,65 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const PROTOCOL = 'friday.cad/1';
-const OPERATIONS = new Set(['validate_shape','export_step_ap242']);
+const OPERATIONS = new Set(['validate_shape','export_step_ap242','validate_assembly','export_assembly_step_ap242']);
 const MAX_DIMENSION_MM = 100000;
-function finitePositive(value, label, maximum = MAX_DIMENSION_MM) {
- if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > maximum) throw new Error(label+' must be a finite positive number within range');
+const MAX_ASSEMBLY_PARTS = 100;
+function finitePositive(value,label,maximum=MAX_DIMENSION_MM) {
+ if(typeof value!=='number'||!Number.isFinite(value)||value<=0||value>maximum) throw new Error(label+' must be a finite positive number within range');
 }
-function validateModel(model) {
- if (!model || typeof model !== 'object' || Array.isArray(model)) throw new Error('model must be an object');
- const schemas = {
+function vector3(value,label) {
+ if(!Array.isArray(value)||value.length!==3) throw new Error(label+' must be a three-number array');
+ for(const n of value) if(typeof n!=='number'||!Number.isFinite(n)||Math.abs(n)>MAX_DIMENSION_MM) throw new Error(label+' contains an invalid coordinate');
+}
+function validatePrimitive(model) {
+ if(!model||typeof model!=='object'||Array.isArray(model)) throw new Error('part model must be an object');
+ const schemas={
   box:{keys:['shape','widthMm','depthMm','heightMm'],dimensions:['widthMm','depthMm','heightMm']},
   cylinder:{keys:['shape','radiusMm','heightMm'],dimensions:['radiusMm','heightMm']},
   plate_with_hole:{keys:['shape','widthMm','depthMm','heightMm','holeRadiusMm'],dimensions:['widthMm','depthMm','heightMm']}
  };
  const schema=schemas[model.shape];
- if (!schema) throw new Error('Unsupported CAD primitive');
- for (const key of Object.keys(model)) if (!schema.keys.includes(key)) throw new Error('Unsupported model field: '+key);
- for (const key of schema.dimensions) finitePositive(model[key],key,key==='radiusMm'?MAX_DIMENSION_MM/2:MAX_DIMENSION_MM);
- if (model.shape==='plate_with_hole') {
+ if(!schema) throw new Error('Unsupported CAD primitive');
+ for(const key of Object.keys(model)) if(!schema.keys.includes(key)) throw new Error('Unsupported model field: '+key);
+ for(const key of schema.dimensions) finitePositive(model[key],key,key==='radiusMm'?MAX_DIMENSION_MM/2:MAX_DIMENSION_MM);
+ if(model.shape==='plate_with_hole') {
   finitePositive(model.holeRadiusMm,'holeRadiusMm',Math.min(model.widthMm,model.depthMm)/2);
-  if (model.holeRadiusMm>=Math.min(model.widthMm,model.depthMm)/2) throw new Error('holeRadiusMm must be smaller than half the smaller plate side');
+  if(model.holeRadiusMm>=Math.min(model.widthMm,model.depthMm)/2) throw new Error('holeRadiusMm must be smaller than half the smaller plate side');
+ }
+ return model;
+}
+function validateAssembly(model) {
+ if(!model||typeof model!=='object'||Array.isArray(model)||Object.keys(model).some(k=>k!=='parts')) throw new Error('assembly model accepts only parts');
+ if(!Array.isArray(model.parts)||model.parts.length<1||model.parts.length>MAX_ASSEMBLY_PARTS) throw new Error('assembly.parts must contain between 1 and 100 parts');
+ const ids=new Set();
+ for(const part of model.parts) {
+  if(!part||typeof part!=='object'||Array.isArray(part)) throw new Error('Each assembly part must be an object');
+  for(const key of Object.keys(part)) if(!['id','model','positionMm','rotationDeg'].includes(key)) throw new Error('Unsupported assembly part field: '+key);
+  if(typeof part.id!=='string'||!/^[A-Za-z0-9._-]{1,64}$/.test(part.id)||ids.has(part.id)) throw new Error('Assembly part IDs must be unique safe identifiers');
+  ids.add(part.id);
+  vector3(part.positionMm,'positionMm');
+  if(part.rotationDeg!==undefined) vector3(part.rotationDeg,'rotationDeg');
+  validatePrimitive(part.model);
  }
  return model;
 }
 function assertRequest(r,maxBytes=1024*1024) {
- if (!r||typeof r!=='object'||Array.isArray(r)) throw new TypeError('CAD request must be an object');
- if (r.protocol!==PROTOCOL) throw new Error('Unsupported CAD protocol');
- if (typeof r.requestId!=='string'||!/^[a-zA-Z0-9._:-]{1,128}$/.test(r.requestId)) throw new Error('Invalid requestId');
- if (typeof r.projectId!=='string'||!/^[a-zA-Z0-9._:-]{1,128}$/.test(r.projectId)) throw new Error('Invalid projectId');
- if (!Number.isSafeInteger(r.revision)||r.revision<1) throw new Error('revision must be a positive safe integer');
- if (!OPERATIONS.has(r.operation)) throw new Error('Unsupported CAD operation');
- if (r.units!=='mm') throw new Error('Only explicit mm units are accepted');
- validateModel(r.model);
+ if(!r||typeof r!=='object'||Array.isArray(r)) throw new TypeError('CAD request must be an object');
+ if(r.protocol!==PROTOCOL) throw new Error('Unsupported CAD protocol');
+ if(typeof r.requestId!=='string'||!/^[a-zA-Z0-9._:-]{1,128}$/.test(r.requestId)) throw new Error('Invalid requestId');
+ if(typeof r.projectId!=='string'||!/^[a-zA-Z0-9._:-]{1,128}$/.test(r.projectId)) throw new Error('Invalid projectId');
+ if(!Number.isSafeInteger(r.revision)||r.revision<1) throw new Error('revision must be a positive safe integer');
+ if(!OPERATIONS.has(r.operation)) throw new Error('Unsupported CAD operation');
+ if(r.units!=='mm') throw new Error('Only explicit mm units are accepted');
+ if(r.operation==='validate_assembly'||r.operation==='export_assembly_step_ap242') validateAssembly(r.model);
+ else validatePrimitive(r.model);
  const line=JSON.stringify(r)+'\n';
- if (Buffer.byteLength(line,'utf8')>maxBytes) throw new Error('CAD request exceeds size limit');
+ if(Buffer.byteLength(line,'utf8')>maxBytes) throw new Error('CAD request exceeds size limit');
  return line;
 }
 function runCadWorker(request,options={}) {
  const workerPath=options.workerPath;
- if (typeof workerPath!=='string'||!path.isAbsolute(workerPath)) return Promise.reject(new Error('A trusted absolute workerPath must be configured by the host'));
+ if(typeof workerPath!=='string'||!path.isAbsolute(workerPath)) return Promise.reject(new Error('A trusted absolute workerPath must be configured by the host'));
  const input=assertRequest(request,options.maxRequestBytes||1048576);
  const spawnProcess=options.spawn||spawn;
  return new Promise((resolve,reject)=>{
@@ -65,4 +86,4 @@ function runCadWorker(request,options={}) {
   child.stdin.end(input,'utf8');
  });
 }
-module.exports={PROTOCOL,OPERATIONS,validateModel,assertRequest,runCadWorker};
+module.exports={PROTOCOL,OPERATIONS,validatePrimitive,validateAssembly,assertRequest,runCadWorker};
