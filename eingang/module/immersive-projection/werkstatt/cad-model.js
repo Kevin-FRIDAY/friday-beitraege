@@ -100,21 +100,8 @@
   function csvText(){const rows=[["Teil-ID","Bauteil","Anzahl","Materialannahme","Abmessungen mm","Volumen je Teil m3","Masse gesamt kg","Status"],...state.parts.map(p=>[p.id,p.name,p.quantity,p.material,JSON.stringify(p.dimensions_mm),p.volume_each_m3.toFixed(6),p.mass_total_kg.toFixed(2),"Konzept / unvalidiert"] )];return rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");}
 
   function nativeAssemblyRequest(){
-    const nativeParts=[];
-    for(const part of state.parts){
-      if(part.kind==="box"){
-        const dims=part.dimensions_mm;
-        for(let i=0;i<part.centers_mm.length;i++){
-          const center=part.centers_mm[i];
-          nativeParts.push({id:(part.id+"-"+(i+1)).replace(/[^A-Za-z0-9._-]/g,"-"),model:{shape:"box",widthMm:dims[0],depthMm:dims[1],heightMm:dims[2]},positionMm:[center[0]-dims[0]/2,center[1]-dims[1]/2,center[2]-dims[2]/2],rotationDeg:[0,0,0]});
-        }
-      }else if(part.kind==="cylinder"){
-        const center=part.center_mm,d=part.dimensions_mm;
-        nativeParts.push({id:part.id.replace(/[^A-Za-z0-9._-]/g,"-"),model:{shape:"cylinder",radiusMm:d.diameter/2,heightMm:d.height},positionMm:[center[0],center[1]-d.height/2,center[2]],rotationDeg:[-90,0,0]});
-      }
-    }
-    if(!nativeParts.length||nativeParts.length>100)throw new Error("Native OCCT request needs 1–100 supported primitive instances.");
-    return {protocol:"friday.cad/1",requestId:"press-"+Date.now(),projectId:"hydraulic-press-concept",revision:1,operation:"validate_assembly",units:"mm",model:{parts:nativeParts,collisionCheck:false}};
+    if(!window.FridayCADConverter?.meshPartsToAssemblyRequest)throw new Error("Native CAD converter is not loaded.");
+    return window.FridayCADConverter.meshPartsToAssemblyRequest(state.parts);
   }
   function exportNativeRequest(){
     const request=nativeAssemblyRequest();
