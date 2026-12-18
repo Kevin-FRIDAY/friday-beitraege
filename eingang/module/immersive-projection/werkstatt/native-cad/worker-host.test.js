@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'); const assert=require('node:assert/strict'); const {EventEmitter}=require('node:events'); const {PassThrough}=require('node:stream');
+const {assertRequest,runCadWorker,PROTOCOL}=require('./worker-host');
+function req(overrides={}){return {protocol:PROTOCOL,requestId:'req-001',projectId:'press-demo',revision:1,operation:'validate_shape',units:'mm',model:{objectClass:'machine',features:[]},...overrides};}
+function fakeSpawn(response,exitCode=0){return (_p,_a,opts)=>{assert.equal(opts.shell,false);const c=new EventEmitter();c.stdin=new PassThrough();c.stdout=new PassThrough();c.stderr=new PassThrough();c.kill=()=>true;c.stdin.on('end',()=>process.nextTick(()=>{if(response!==null)c.stdout.end(response);else c.stdout.end('');c.stderr.end('');c.emit('close',exitCode,null);}));return c;};}
+test('serializes a bounded JSONL request',()=>{const line=assertRequest(req(),4096);assert.equal(line.split('\n').length,2);assert.equal(JSON.parse(line).units,'mm');});
+test('rejects unsafe operation, units and oversized payload',()=>{assert.throws(()=>assertRequest(req({operation:'shell'}),4096),/Unsupported/);assert.throws(()=>assertRequest(req({units:'inch'}),4096),/mm/);assert.throws(()=>assertRequest(req({model:{x:'x'.repeat(5000)}}),100),/size limit/);});
+test('requires a trusted absolute executable',async()=>{await assert.rejects(runCadWorker(req(),{workerPath:'worker'}),/absolute/);});
+test('accepts a matching response envelope',async()=>{const out=JSON.stringify({protocol:PROTOCOL,requestId:'req-001',status:'passed'})+'\n';const r=await runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn(out)});assert.equal(r.status,'passed');});
+test('rejects mismatched IDs and malformed output',async()=>{const wrong=JSON.stringify({protocol:PROTOCOL,requestId:'wrong',status:'passed'})+'\n';await assert.rejects(runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn(wrong)}),/envelope/);await assert.rejects(runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn('not-json\n')}),/invalid JSON/);});
+test('rejects non-zero exit',async()=>{await assert.rejects(runCadWorker(req(),{workerPath:'/trusted/worker',spawn:fakeSpawn(null,7)}),/failed/);});
