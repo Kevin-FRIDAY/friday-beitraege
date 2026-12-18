@@ -43,7 +43,7 @@ test('places box primitives by their lower corner and cylinders along the previe
 test('rejects empty, unsupported, duplicate and oversized mesh input',()=>{
  assert.throws(()=>meshPartsToAssemblyRequest([]),/at least one/);
  assert.throws(()=>meshPartsToAssemblyRequest([{id:'x',kind:'mesh'}]),/Unsupported/);
- assert.throws(()=>meshPartsToAssemblyRequest([{id:'x',kind:'box',dimensions_mm:[1,1,1],centers_mm:[[0,0,0],[0,0,0]]},{id:'x-1',kind:'box',dimensions_mm:[1,1,1],centers_mm:[[0,0,0]]}]),/Duplicate/);
+ assert.throws(()=>meshPartsToAssemblyRequest([{id:'x',kind:'box',dimensions_mm:[1,1,1],centers_mm:[[0,0,0],[0,0,0]]},{id:'x-1',kind:'cylinder',dimensions_mm:{diameter:1,height:1},center_mm:[0,0,0]}]),/Duplicate/);
  const tooMany=Array.from({length:101},(_,i)=>({id:'p'+i,kind:'box',dimensions_mm:[1,1,1],centers_mm:[[0,0,0]]}));
  assert.throws(()=>meshPartsToAssemblyRequest(tooMany),/100/);
 });
