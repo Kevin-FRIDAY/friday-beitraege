@@ -1,5 +1,11 @@
 #include <BRepAlgoAPI_Cut.hxx>
+#include <BRepAlgoAPI_Common.hxx>
 #include <BRepBuilderAPI_Transform.hxx>
+#include <BRepBuilderAPI_MakePolygon.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepPrimAPI_MakePrism.hxx>
+#include <Bnd_Box.hxx>
+#include <BRepBndLib.hxx>
 #include <BRep_Builder.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepGProp.hxx>
@@ -36,6 +42,8 @@ constexpr const char* kProtocol = "friday.cad/1";
 constexpr std::size_t kMaxLineBytes = 1024 * 1024;
 constexpr double kMaxDimensionMm = 100000.0;
 constexpr std::size_t kMaxAssemblyParts = 100;
+constexpr std::size_t kMaxJoints = 300;
+constexpr double kCollisionVolumeToleranceMm3 = 1e-6;
 
 Json response(const std::string& id, const std::string& status, const std::string& summary) {
     return Json{{"protocol", kProtocol}, {"requestId", id}, {"status", status}, {"summary", summary}};
@@ -64,6 +72,21 @@ void allowOnly(const Json& model, const std::initializer_list<const char*>& keys
         for (const char* key : keys) if (it.key() == key) { allowed = true; break; }
         if (!allowed) throw std::runtime_error("Unsupported model field: " + it.key());
     }
+}
+
+
+TopoDS_Shape makeHexPrism(double acrossFlats, double height) {
+    const double radius = acrossFlats / std::sqrt(3.0);
+    BRepBuilderAPI_MakePolygon polygon;
+    constexpr double pi = 3.14159265358979323846;
+    for (int i = 0; i < 6; ++i) {
+        const double angle = (pi / 6.0) + (static_cast<double>(i) * pi / 3.0);
+        polygon.Add(gp_Pnt(radius * std::cos(angle), radius * std::sin(angle), 0.0));
+    }
+    polygon.Close();
+    BRepBuilderAPI_MakeFace face(polygon.Wire());
+    if (!face.IsDone()) throw std::runtime_error("Hexagonal face creation failed");
+    return BRepPrimAPI_MakePrism(face.Face(), gp_Vec(0, 0, height)).Shape();
 }
 
 TopoDS_Shape buildShape(const Json& model, Json& dimensions) {
@@ -101,7 +124,54 @@ TopoDS_Shape buildShape(const Json& model, Json& dimensions) {
         dimensions = {{"widthMm", w}, {"depthMm", d}, {"heightMm", h}, {"holeRadiusMm", r}};
         return cut.Shape();
     }
-    throw std::runtime_error("Unsupported shape; use box, cylinder or plate_with_hole");
+
+    if (shape == "hex_bolt") {
+        allowOnly(model, {"shape", "acrossFlatsMm", "headHeightMm", "shaftDiameterMm", "shaftLengthMm"});
+        const double flats = positiveNumber(model, "acrossFlatsMm");
+        const double head = positiveNumber(model, "headHeightMm");
+        const double shaftD = positiveNumber(model, "shaftDiameterMm");
+        const double shaftL = positiveNumber(model, "shaftLengthMm");
+        if (shaftD >= flats) throw std::runtime_error("shaftDiameterMm must be smaller than acrossFlatsMm");
+        BRep_Builder builder;
+        TopoDS_Compound bolt;
+        builder.MakeCompound(bolt);
+        builder.Add(bolt, makeHexPrism(flats, head));
+        const gp_Ax2 axis(gp_Pnt(0, 0, head), gp_Dir(0, 0, 1));
+        builder.Add(bolt, BRepPrimAPI_MakeCylinder(axis, shaftD / 2.0, shaftL).Shape());
+        dimensions = {{"acrossFlatsMm", flats}, {"headHeightMm", head},
+                      {"shaftDiameterMm", shaftD}, {"shaftLengthMm", shaftL},
+                      {"threadGeometry", "not_modelled_smooth_shank"}};
+        return bolt;
+    }
+    if (shape == "hex_nut") {
+        allowOnly(model, {"shape", "acrossFlatsMm", "heightMm", "boreDiameterMm"});
+        const double flats = positiveNumber(model, "acrossFlatsMm");
+        const double height = positiveNumber(model, "heightMm");
+        const double bore = positiveNumber(model, "boreDiameterMm", flats);
+        if (bore >= flats * 0.95) throw std::runtime_error("boreDiameterMm is too large for the nut");
+        const TopoDS_Shape blank = makeHexPrism(flats, height);
+        const gp_Ax2 axis(gp_Pnt(0, 0, -1), gp_Dir(0, 0, 1));
+        BRepAlgoAPI_Cut cut(blank, BRepPrimAPI_MakeCylinder(axis, bore / 2.0, height + 2.0).Shape());
+        cut.Build();
+        if (!cut.IsDone() || cut.Shape().IsNull()) throw std::runtime_error("Hex nut bore cut failed");
+        dimensions = {{"acrossFlatsMm", flats}, {"heightMm", height}, {"boreDiameterMm", bore}};
+        return cut.Shape();
+    }
+    if (shape == "washer") {
+        allowOnly(model, {"shape", "outerDiameterMm", "innerDiameterMm", "thicknessMm"});
+        const double outer = positiveNumber(model, "outerDiameterMm");
+        const double inner = positiveNumber(model, "innerDiameterMm", outer);
+        const double thickness = positiveNumber(model, "thicknessMm");
+        if (inner >= outer) throw std::runtime_error("innerDiameterMm must be smaller than outerDiameterMm");
+        const TopoDS_Shape blank = BRepPrimAPI_MakeCylinder(outer / 2.0, thickness).Shape();
+        const gp_Ax2 axis(gp_Pnt(0, 0, -1), gp_Dir(0, 0, 1));
+        BRepAlgoAPI_Cut cut(blank, BRepPrimAPI_MakeCylinder(axis, inner / 2.0, thickness + 2.0).Shape());
+        cut.Build();
+        if (!cut.IsDone() || cut.Shape().IsNull()) throw std::runtime_error("Washer bore cut failed");
+        dimensions = {{"outerDiameterMm", outer}, {"innerDiameterMm", inner}, {"thicknessMm", thickness}};
+        return cut.Shape();
+    }
+    throw std::runtime_error("Unsupported shape; use box, cylinder, plate_with_hole, hex_bolt, hex_nut or washer");
 }
 
 std::array<double, 3> vector3(const Json& value, const std::string& label) {
@@ -124,13 +194,67 @@ TopoDS_Shape transformPart(const TopoDS_Shape& shape,
     return BRepBuilderAPI_Transform(shape, combined, true).Shape();
 }
 
+
+Json validateJoints(const Json& model, const std::set<std::string>& ids) {
+    Json result = Json::array();
+    if (!model.contains("joints")) return result;
+    if (!model["joints"].is_array() || model["joints"].size() > kMaxJoints)
+        throw std::runtime_error("assembly.joints must be an array with at most 300 joints");
+    std::set<std::string> jointIds;
+    for (const Json& joint : model["joints"]) {
+        if (!joint.is_object()) throw std::runtime_error("Each joint must be an object");
+        allowOnly(joint, {"id", "type", "partA", "partB", "originMm", "axis", "limitsDeg", "limitsMm"});
+        const std::string id = joint.value("id", std::string());
+        const std::string type = joint.value("type", std::string());
+        const std::string a = joint.value("partA", std::string());
+        const std::string b = joint.value("partB", std::string());
+        if (!std::regex_match(id, std::regex("[A-Za-z0-9._-]{1,64}")) || !jointIds.insert(id).second)
+            throw std::runtime_error("Joint IDs must be unique safe identifiers");
+        if (!ids.count(a) || !ids.count(b) || a == b)
+            throw std::runtime_error("Joint endpoints must reference two different existing parts");
+        if (type != "fixed" && type != "revolute" && type != "slider")
+            throw std::runtime_error("Joint type must be fixed, revolute or slider");
+        if (!joint.contains("originMm") || !joint.contains("axis"))
+            throw std::runtime_error("Each joint requires originMm and axis vectors");
+        const auto origin = vector3(joint["originMm"], "joint.originMm");
+        const auto axis = vector3(joint["axis"], "joint.axis");
+        const double axisLength = std::sqrt(axis[0]*axis[0] + axis[1]*axis[1] + axis[2]*axis[2]);
+        if (axisLength < 1e-9) throw std::runtime_error("Joint axis must be non-zero");
+        Json limits = nullptr;
+        if (type == "revolute" && joint.contains("limitsDeg")) {
+            if (!joint["limitsDeg"].is_array() || joint["limitsDeg"].size() != 2 ||
+                !joint["limitsDeg"][0].is_number() || !joint["limitsDeg"][1].is_number() ||
+                !std::isfinite(joint["limitsDeg"][0].get<double>()) ||
+                !std::isfinite(joint["limitsDeg"][1].get<double>()) ||
+                joint["limitsDeg"][0].get<double>() > joint["limitsDeg"][1].get<double>())
+                throw std::runtime_error("revolute limitsDeg must be an ordered finite pair");
+            limits = joint["limitsDeg"];
+        }
+        if (type == "slider" && joint.contains("limitsMm")) {
+            if (!joint["limitsMm"].is_array() || joint["limitsMm"].size() != 2 ||
+                !joint["limitsMm"][0].is_number() || !joint["limitsMm"][1].is_number() ||
+                !std::isfinite(joint["limitsMm"][0].get<double>()) ||
+                !std::isfinite(joint["limitsMm"][1].get<double>()) ||
+                joint["limitsMm"][0].get<double>() > joint["limitsMm"][1].get<double>())
+                throw std::runtime_error("slider limitsMm must be an ordered finite pair");
+            limits = joint["limitsMm"];
+        }
+        if (type == "fixed" && (joint.contains("limitsDeg") || joint.contains("limitsMm")))
+            throw std::runtime_error("fixed joints cannot define motion limits");
+        result.push_back({{"id", id}, {"type", type}, {"partA", a}, {"partB", b},
+                          {"originMm", origin}, {"axis", axis}, {"limits", limits},
+                          {"status", "connection_metadata_only_not_solved"}});
+    }
+    return result;
+}
+
 struct BuiltModel {
     TopoDS_Shape shape;
     Json validation;
 };
 
 BuiltModel buildAssembly(const Json& model) {
-    allowOnly(model, {"parts"});
+    allowOnly(model, {"parts", "joints", "collisionCheck"});
     if (!model.contains("parts") || !model["parts"].is_array() ||
         model["parts"].empty() || model["parts"].size() > kMaxAssemblyParts)
         throw std::runtime_error("assembly.parts must contain between 1 and 100 parts");
@@ -141,6 +265,8 @@ BuiltModel buildAssembly(const Json& model) {
     std::set<std::string> ids;
     Json parts = Json::array();
     double totalVolume = 0.0;
+    std::vector<std::pair<std::string, TopoDS_Shape>> placedParts;
+    std::vector<std::pair<std::string, Bnd_Box>> bounds;
 
     for (const Json& part : model["parts"]) {
         if (!part.is_object()) throw std::runtime_error("Each assembly part must be an object");
@@ -166,6 +292,10 @@ BuiltModel buildAssembly(const Json& model) {
             throw std::runtime_error("Assembly part has invalid volume: " + id);
         totalVolume += volume;
         builder.Add(compound, placed);
+        placedParts.emplace_back(id, placed);
+        Bnd_Box partBounds;
+        BRepBndLib::Add(placed, partBounds, false);
+        bounds.emplace_back(id, partBounds);
         parts.push_back({{"id", id}, {"shape", part["model"].value("shape", std::string())},
                          {"positionMm", position}, {"rotationDeg", rotation},
                          {"volumeMm3", volume}, {"dimensions", dimensions}});
@@ -173,8 +303,37 @@ BuiltModel buildAssembly(const Json& model) {
 
     if (!BRepCheck_Analyzer(compound).IsValid())
         throw std::runtime_error("Assembly compound failed B-Rep validation");
+    const Json joints = validateJoints(model, ids);
+    Json collisions = Json::array();
+    const bool runCollisionCheck = model.value("collisionCheck", false);
+    std::size_t candidatePairs = 0;
+    if (runCollisionCheck) {
+        for (std::size_t i = 0; i < placedParts.size(); ++i) {
+            for (std::size_t j = i + 1; j < placedParts.size(); ++j) {
+                if (bounds[i].second.IsOut(bounds[j].second)) continue;
+                ++candidatePairs;
+                BRepAlgoAPI_Common common(placedParts[i].second, placedParts[j].second);
+                common.Build();
+                if (!common.IsDone()) throw std::runtime_error("OCCT collision intersection failed");
+                if (common.Shape().IsNull()) continue;
+                GProp_GProps overlap;
+                BRepGProp::VolumeProperties(common.Shape(), overlap);
+                const double overlapVolume = overlap.Mass();
+                if (std::isfinite(overlapVolume) && overlapVolume > kCollisionVolumeToleranceMm3)
+                    collisions.push_back({{"partA", placedParts[i].first}, {"partB", placedParts[j].first},
+                                          {"overlapVolumeMm3", overlapVolume},
+                                          {"status", "volumetric_overlap_detected"}});
+            }
+        }
+    }
     return {compound, {{"brepValid", true}, {"partCount", parts.size()},
                        {"parts", parts}, {"summedPartVolumeMm3", totalVolume},
+                       {"joints", joints}, {"jointCount", joints.size()},
+                       {"collisionCheckRequested", runCollisionCheck},
+                       {"collisionCandidatePairs", candidatePairs},
+                       {"collisionPairs", collisions},
+                       {"collisionPairCount", collisions.size()},
+                       {"collisionNote", "Only volumetric solid intersections are detected. Touching/contact, clearance, tolerances and functional interference are not certified."},
                        {"volumeNote", "Sum of individual part volumes; overlaps are not subtracted."},
                        {"units", "mm"}}};
 }
