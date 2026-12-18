@@ -17,6 +17,7 @@ Friday soll aus einer natürlichen Beschreibung einen nachvollziehbaren technisc
 - Brückenvarianten: Träger, Fachwerk, Hängebrücke und Bogen als schematische Geometrie.
 - Vereinfachte Kenndaten: Plattenfläche, eingegebenes Plattenvolumen, Masse aus eingegebener Dichte sowie Summe einer vom Nutzer eingegebenen Flächenlast.
 - JSON-Projektdatei mit Parametern, Annahmen und Sicherheitsstatus.
+- Schematische SVG-Konzeptzeichnung mit Seiten-/Draufsicht, Maßangaben und deutlichem Hinweis „nicht für Bau/Fertigung“.
 
 ## Grenzen des aktuellen Rechners
 
