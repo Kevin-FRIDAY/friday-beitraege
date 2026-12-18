@@ -58,3 +58,10 @@ Der native OCCT-JSONL-Worker unterstützt jetzt neben Quader, Zylinder und Platt
 - `native-cad/examples/hydraulic-press-assembly.json`: Beispiel einer 16-teiligen Pressenrahmen-Baugruppe mit Bolzen, Muttern, Scheiben und Gelenkmetadaten.
 - Die Werkstatt bietet einen zusätzlichen Export `NATIVER OCCT-AUFTRAG JSON`. Er übersetzt die bestehende Pressen-Mesh-Baugruppe in 23 einfache Box-/Zylinder-Hüllkörper. Bohrungen, komplexe Konturen, Schweißnähte und Detailflächen werden dabei nicht rekonstruiert. Der Export ist eine vorbereitete Worker-Anfrage, keine laufende Serververbindung.
 - Hosttests wurden auf Primitive, Fastener, Baugruppen, Gelenke, Grenzwerte und unbekannte Request-Felder erweitert. Die erweiterte Testsuite ist noch nicht ausgeführt; der native OCCT-Build ist ebenfalls noch offen.
+
+
+## Native CAD-Auftragskonverter
+- `native-cad/press-mesh-converter.js` ist ein wiederverwendbarer Browser-/Node-Konverter für die aktuelle hydraulische Pressen-Mesh-Baugruppe.
+- 16 benannte Mesh-Bauteilpositionen werden in 23 primitive Box-/Zylinder-Instanzen für `friday.cad/1` übersetzt; Positionen, Abmessungen, IDs und Request-Metadaten werden begrenzt und validiert.
+- Der Werkstattbutton exportiert diese JSON-Anfrage. Er startet den Worker nicht und stellt keine Friday-Serververbindung her.
+- `press-mesh-converter.test.js` enthält vier Konvertertests; zusammen mit 15 Hostadaptertests sind 19 Node-Testfälle vorhanden. Syntax-/V8-Smoke-Prüfungen bestanden; vollständiger Node-Testlauf steht aus.
