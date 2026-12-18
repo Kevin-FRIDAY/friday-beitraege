@@ -114,7 +114,7 @@
       }
     }
     if(!nativeParts.length||nativeParts.length>100)throw new Error("Native OCCT request needs 1–100 supported primitive instances.");
-    return {protocol:"friday.cad/1",requestId:"press-"+Date.now(),projectId:"hydraulic-press-concept",revision:1,operation:"validate_assembly",units:"mm",model:{parts:nativeParts,collisionCheck:false},exportNotes:{source:"FRIDAY press concept mesh",conversion:"Each mesh part is reduced to a box or smooth cylinder envelope; detailed mesh surfaces, holes, welds and fastener details are not reconstructed.",status:"preliminary_native_worker_request_not_yet_connected_to_friday_server"}};
+    return {protocol:"friday.cad/1",requestId:"press-"+Date.now(),projectId:"hydraulic-press-concept",revision:1,operation:"validate_assembly",units:"mm",model:{parts:nativeParts,collisionCheck:false}};
   }
   function exportNativeRequest(){
     const request=nativeAssemblyRequest();
