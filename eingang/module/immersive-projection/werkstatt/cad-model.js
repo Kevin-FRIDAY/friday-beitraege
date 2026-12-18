@@ -64,7 +64,7 @@
     addBox("F-017","Schutzscheiben / Einhausung",[70,H*.48,W*.72],[-L*.49,H*.48,0],"Polycarbonat",polyDensity);
     addBox("F-018","Schutzscheiben / Einhausung",[70,H*.48,W*.72],[L*.49,H*.48,0],"Polycarbonat",polyDensity);
     addBox("F-019","Bedienpult",[480,850,360],[L*.68,H*.3,0],"Stahlblech",steelDensity);
-    addBox("F-020","Ankerplatten (schematisch)",[420,80,420],[-x,30,-z],"S355-Stahl",steelDensity,4);
+    addBox("F-020","Ankerplatten (schematisch)",[420,80,420],[0,30,0],"S355-Stahl",steelDensity,1,"box",[[-x,30,-z],[x,30,-z],[-x,30,z],[x,30,z]]);
     const force=Number($("#pressForce")?.value||2500),stroke=Number($("#pressStroke")?.value||600);
     state.model={name:"Hydraulische Metallpresse – Konzeptbaugruppe",objectClass:"machine",units:"mm",envelope_mm:{length:L,width:W,height:H},pressForce_kN:force,stroke_mm:stroke,table_mm:{width:tableW,depth:tableD},partCount:state.parts.length,triangleCount:state.parts.reduce((n,p)=>n+p.triangles.length,0),massEstimate_kg:state.parts.reduce((n,p)=>n+p.mass_total_kg,0),massMethod:"Brutto-Hüllvolumen × angenommene Materialdichte; keine reale Bauteilmassenberechnung",geometryType:"closed_triangle_mesh_components",cadKernel:"not_connected"};
     return state.model;
