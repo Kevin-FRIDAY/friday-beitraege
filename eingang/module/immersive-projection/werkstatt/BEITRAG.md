@@ -73,3 +73,11 @@ Der native OCCT-JSONL-Worker unterstützt jetzt neben Quader, Zylinder und Platt
 - 16 benannte Mesh-Bauteilpositionen werden in 23 primitive Box-/Zylinder-Instanzen für `friday.cad/1` übersetzt; Positionen, Abmessungen, IDs und Request-Metadaten werden begrenzt und validiert.
 - Der Werkstattbutton exportiert diese JSON-Anfrage. Er startet den Worker nicht und stellt keine Friday-Serververbindung her.
 - `press-mesh-converter.test.js` enthält vier Konvertertests; zusammen mit 15 Hostadaptertests sind 19 Node-Testfälle vorhanden. Syntax-/V8-Smoke-Prüfungen bestanden; vollständiger Node-Testlauf steht aus.
+
+
+## Ergänzende CAD-Härtung (18.12.2026)
+- Der native OCCT-Worker und der deterministische STEP-Smoke-Test konfigurieren jetzt Quell-/Zieleinheiten ausdrücklich auf MM und das Schema auf AP242DIS; nach Setzen der STEP-Parameter wird das Transfermodell neu erstellt.
+- Der Hostadapter verweigert STEP-Exporte ohne vertrauenswürdiges absolutes per-job-Arbeitsverzeichnis. Der Worker erhält keinen vom Browser kontrollierbaren Pfad.
+- Der Mesh-Konverter begrenzt Maße auf die nativen Worker-Grenzen.
+- Vollständige Node-Testdateien lokal mit Node.js 22 ausgeführt: **21/21 bestanden**. Die Tests verwenden für Prozessaufrufe einen Mock und validieren nicht den OCCT-Kernel.
+- Native C++-Kompilierung, tatsächlicher AP242-Export/Import-Roundtrip und Browser-End-to-End bleiben ausstehend, weil in dieser Arbeitsumgebung OCCT und Zugriff auf den Ziel-Mac fehlen.
