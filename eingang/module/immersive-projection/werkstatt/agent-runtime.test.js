@@ -1,0 +1,10 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const runtime=require("./agent-runtime.js");
+const plan=Array.from({length:10},(_,i)=>({agentId:i+1,role:"R"+(i+1),tasks:["review"],dependencies:i===0?[]:i===8?[1,2,3,4,5,6,7,8]:i===9?[1,7,8,9]:[1]}));
+const adapter=id=>async()=>({status:"completed",summary:"R"+id+" geprüft",findings:[],artifacts:[],...(id===9?{gate:{status:"review_required",reason:"Menschliche Fachprüfung offen"}}:{})});
+test("blockiert ohne echte Adapter statt Agenten vorzutäuschen",async()=>{const r=await runtime.run(plan,{});assert.equal(r.status,"blocked_missing_adapters");assert.equal(r.missingAdapters.length,10);});
+test("führt registrierte Adapter mit Sicherheitsgate aus",async()=>{const removers=[];for(let id=1;id<=10;id++)removers.push(runtime.register(id,adapter(id)));try{const r=await runtime.run(plan,{project:"test"},{concurrency:4});assert.equal(r.results.length,10);assert.equal(r.safetyGate.status,"review_required");assert.equal(r.releaseAuthorized,false);}finally{removers.forEach(fn=>fn());}});
+test("verwirft automatische Freigabe durch Sicherheitsrolle",()=>{assert.throws(()=>runtime.validateResult(9,{status:"completed",summary:"x",findings:[],artifacts:[],gate:{status:"approved"}}),/keine automatische Freigabe/);});
+test("verwirft unvollständige Agentenantworten",()=>{assert.throws(()=>runtime.validateResult(3,{status:"completed",summary:"x"}),/findings/);});
