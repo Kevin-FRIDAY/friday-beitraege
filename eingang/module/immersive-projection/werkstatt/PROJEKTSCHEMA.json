@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://friday.local/schemas/universal-workshop-project-0.1.0.json",
+  "$id": "https://friday.local/schemas/universal-workshop-project-0.2.0.json",
   "title": "FRIDAY Universal Workshop Project",
   "type": "object",
   "required": [
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "projectName": {
       "type": "string",
@@ -331,6 +331,75 @@
           "format": "date"
         }
       },
+      "additionalProperties": false
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "geoReference": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "minItems": 2,
+          "maxItems": 10000
+        },
+        "length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pointCount": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "hasZ": {
+          "type": "boolean"
+        },
+        "elevationRange_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "crs": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "importedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "coordinates",
+        "length_m",
+        "pointCount",
+        "crs",
+        "method",
+        "quality",
+        "source",
+        "importedAt"
+      ],
       "additionalProperties": false
     }
   },
