@@ -1,6 +1,6 @@
 # Native CAD Worker Host Adapter
 
-worker-host.js is a dependency-free Node.js host-side protocol adapter for a future native OCCT worker.
+worker-host.js is a dependency-free Node.js host-side protocol adapter for the first native OCCT JSONL worker (`friday_cad_worker`).
 
 ## Security boundary
 - The executable path comes only from trusted Friday server configuration and must be absolute.
@@ -16,5 +16,8 @@ The adapter exposes no network endpoint and must not be imported by browser code
 ## Tests
 Run with Node.js 20+: `node --test worker-host.test.js`. Tests use a mocked child process; they validate protocol handling, not OCCT installation or STEP generation.
 
+## Current protocol support
+The matching C++ worker currently supports only `validate_shape` and `export_step_ap242` for one bounded parametric box (`shape: box`, `widthMm`, `depthMm`, `heightMm`). It validates the OCCT B-Rep and exports STEP AP242 into its current working directory. The host must create a unique private job directory and set it as `cwd`; never let a browser request choose that path. `build_assembly` and `tessellate_glb` are intentionally not exposed yet.
+
 ## Limitation
-The current C++ target remains a one-shot smoke test, not a JSONL worker. Do not connect this adapter to that executable. The next native step is a matching C++ JSONL worker with a vetted JSON parser, strict feature allowlists, isolated job workspaces, and OCCT B-Rep/STEP operations.
+The native worker source has not yet been compiled or run against OCCT on the target Mac. The Friday server endpoint, authentication/authorization, per-job workspace creation and cleanup, concurrency limits, and production process isolation remain unimplemented. Mocked Node tests do not prove native geometry or STEP export.
