@@ -17,7 +17,7 @@
   function boxMesh(size,center){
     const [sx,sy,sz]=size.map(mm).map(v=>v/2),[x,y,z]=center;
     const p=[[-sx,-sy,-sz],[sx,-sy,-sz],[sx,sy,-sz],[-sx,sy,-sz],[-sx,-sy,sz],[sx,-sy,sz],[sx,sy,sz],[-sx,sy,sz]].map(q=>[q[0]+x,q[1]+y,q[2]+z]);
-    const faces=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]],out=[];
+    const faces=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[0,1,5,4],[3,7,6,2]],out=[];
     for(const f of faces){triangle(p[f[0]],p[f[1]],p[f[2]],out);triangle(p[f[0]],p[f[2]],p[f[3]],out);}
     return out;
   }
@@ -39,6 +39,18 @@
   function addCylinder(id,name,radius,height,center,material="Hydraulikstahl",density=steelDensity,qty=1){
     const triangles=cylinderMesh(radius,height,center),volume=Math.PI*radius*radius*height/1e9,mass=volume*density*qty;
     state.parts.push({id,name,kind:"cylinder",material,density_kg_m3:density,quantity:qty,dimensions_mm:{diameter:radius*2,height},center_mm:center,volume_each_m3:volume,mass_total_kg:mass,triangles});
+  }
+  function validateMesh(parts){
+    let openEdges=0,degenerateTriangles=0,inwardComponents=0;
+    for(const part of parts){const edges=new Map();let signedVolume=0;
+      for(const tri of part.triangles){const [a,b,c]=tri.p,ab=vec(a,b),ac=vec(a,c),area=Math.hypot(...cross(ab,ac))*.5;if(area<1e-8)degenerateTriangles++;
+        signedVolume+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;
+        for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=[u.join(","),v.join(",")].sort().join("|");edges.set(key,(edges.get(key)||0)+1);}
+      }
+      for(const n of edges.values())if(n!==2)openEdges++;
+      if(signedVolume<=0)inwardComponents++;
+    }
+    return{componentCount:parts.length,openEdges,degenerateTriangles,inwardComponents,closedComponents:parts.length-inwardComponents-(openEdges?1:0),passed:openEdges===0&&degenerateTriangles===0&&inwardComponents===0};
   }
   function buildPress(){
     state.parts=[];
@@ -65,7 +77,7 @@
     addBox("F-018","Schutzscheiben / Einhausung",[70,H*.48,W*.72],[L*.49,H*.48,0],"Polycarbonat",polyDensity);
     addBox("F-019","Bedienpult",[480,850,360],[L*.68,H*.3,0],"Stahlblech",steelDensity);
     addBox("F-020","Ankerplatten (schematisch)",[420,80,420],[0,30,0],"S355-Stahl",steelDensity,1,"box",[[-x,30,-z],[x,30,-z],[-x,30,z],[x,30,z]]);
-    state.model={name:"Hydraulische Metallpresse – Konzeptbaugruppe",objectClass:"machine",units:"mm",envelope_mm:{length:L,width:W,height:H},pressForce_kN:force,stroke_mm:stroke,table_mm:{width:tableW,depth:tableD},partCount:state.parts.length,triangleCount:state.parts.reduce((n,p)=>n+p.triangles.length,0),massEstimate_kg:state.parts.reduce((n,p)=>n+p.mass_total_kg,0),massMethod:"Brutto-Hüllvolumen × angenommene Materialdichte; keine reale Bauteilmassenberechnung",geometryType:"closed_triangle_mesh_components",cadKernel:"not_connected"};
+    const meshValidation=validateMesh(state.parts);\n    state.model={name:"Hydraulische Metallpresse – Konzeptbaugruppe",objectClass:"machine",units:"mm",meshValidation,envelope_mm:{length:L,width:W,height:H},pressForce_kN:force,stroke_mm:stroke,table_mm:{width:tableW,depth:tableD},partCount:state.parts.length,triangleCount:state.parts.reduce((n,p)=>n+p.triangles.length,0),massEstimate_kg:state.parts.reduce((n,p)=>n+p.mass_total_kg,0),massMethod:"Brutto-Hüllvolumen × angenommene Materialdichte; keine reale Bauteilmassenberechnung",geometryType:"closed_triangle_mesh_components",cadKernel:"not_connected"};
     return state.model;
   }
   function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -98,5 +110,5 @@
   $("#cadJson").addEventListener("click",()=>{if(requirePress()&&render()){const clean={...state.model,parts:state.parts.map(({triangles,...p})=>p)};download("friday-metallpresse-baugruppe.json",new Blob([JSON.stringify(clean,null,2)],{type:"application/json"}));}});
   $("#generate").addEventListener("click",render);$("#category").addEventListener("change",()=>{if(requirePress())render();});
   render();
-  window.FridayCAD={buildPress:()=>buildPress(),getParts:()=>state.parts.map(({triangles,...p})=>p),exportOBJ:objText,exportSTL:stlBlob};
+  window.FridayCAD={buildPress:()=>buildPress(),getParts:()=>state.parts.map(({triangles,...p})=>({...p,triangleCount:triangles.length})),getMeshValidation:()=>state.model?.meshValidation||null,exportOBJ:objText,exportSTL:stlBlob};
 })();
