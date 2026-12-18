@@ -49,3 +49,7 @@ Die Hardware-Roadmap für Raumprojektor, LED-POV-/Hologramm-Display und Pepper�
 - Sicherheitsrolle 9 muss `gate.status = review_required` liefern; automatische Bau-/Fertigungsfreigabe wird technisch zurückgewiesen.
 - `werkstatt/agent-runtime.test.js` enthält Node-Testfälle für fehlende Adapter, zehn Mock-Adapter, Ergebnisvalidierung und Sicherheitsgate.
 - `werkstatt/AGENT-RUNTIME-ADAPTER.md` dokumentiert den Anschlussvertrag. Provider-Anbindung muss serverseitig erfolgen; keine API-Schlüssel im Browser.
+
+
+## Nativer CAD-Smoke-Test
+Das erste CMake/C++-Projekt liegt in `native-cad/`. Es testet OCCT-B-Rep und STEP-Roundtrip an einem bekannten Testquader. Noch kein integrierter Friday-Worker, keine Nutzerdatenverarbeitung und keine FEM-/Sicherheitsberechnung. Mac-Build ist ausstehend.
