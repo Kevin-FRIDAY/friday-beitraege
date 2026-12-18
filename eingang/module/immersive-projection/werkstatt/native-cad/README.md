@@ -9,6 +9,7 @@ This is the first native OCCT build target for the Friday workshop. It creates a
 - macOS with Xcode Command Line Tools
 - CMake 3.20+
 - Open CASCADE installed for the same CPU architecture as the compiler
+- nlohmann-json 3.10+
 - C++17 compiler
 
 Check the Mac first:
@@ -22,7 +23,7 @@ brew info opencascade
 
 If the Homebrew formula is available and its license/version are acceptable for the intended distribution:
 ```bash
-brew install cmake opencascade
+brew install cmake opencascade nlohmann-json
 ```
 
 If Homebrew does not provide a compatible OCCT build, use the official OCCT source/build instructions and do not mix arm64 and x86_64 libraries.
