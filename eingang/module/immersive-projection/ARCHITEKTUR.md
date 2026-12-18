@@ -8,7 +8,10 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - Bedien-Demo für Projektionsflächen, Helligkeit, Skalierung und Kalibrierungsablauf.
 - Textbefehle als lokale Demo-Routinglogik.
 - Responsive Oberfläche im bestehenden Schwarz-/Neonorange-Stil.
-- Keine Hardwaresteuerung, keine Live-Daten, keine Friday-API-Anbindung und noch keine echte 3D-Engine.
+- WebGL-3D-Engine ohne externe Laufzeitbibliothek: texturierter rotierbarer Globus sowie prozedurales 3D-Stadtmodell mit Gebäudekörpern und Bodengitter.
+- Maus-/Touch-Drehung, Zoom und Reset per Doppelklick.
+- Die Erdtextur ist eine stilisierte, lokal erzeugte Illustration; das Stadtmodell ist prozedural und nicht geografisch maßstabsgetreu.
+- Keine Hardwaresteuerung, keine Live-Daten und keine Friday-API-Anbindung.
 
 ## Geplante Architektur
 1. **Presentation Layer:** Oberfläche, Szenenmenü, Vorschau, Status und Bedienung.
@@ -18,7 +21,7 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 5. **Integration Layer:** klar definierte Adapter zu Fridays vorhandenen Modulen; keine direkten Änderungen an produktiven Modulen in diesem Beitrag.
 
 ## Technische Richtung
-- 3D-Globus und Geodaten: CesiumJS oder Three.js – Entscheidung nach Lizenz-, Leistungs- und Offline-Prüfung.
+- 3D-Globus und Stadt-Prototyp: derzeit natives WebGL ohne externe Pakete. Für echte Geodaten, Gelände, Gebäude und Satellitenebenen wird später CesiumJS oder Three.js anhand von Lizenz-, Leistungs- und Offline-Anforderungen bewertet.
 - 3D-Szenen und Modelle: Three.js/WebGL; Importformate und Modellgrößen müssen festgelegt werden.
 - Projektorsteuerung: bevorzugt standardisierte Betriebssystem-/Hersteller-Schnittstellen; keine Annahme, dass jeder Projektor fernsteuerbar ist.
 - MacBook Air: externe Display-Anzahl und Auflösungen hängen vom exakten Chip-/Modelljahr und der Docking-/Displaytechnik ab. Vor dem Hardwarekauf verifizieren.
@@ -26,8 +29,9 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 
 ## Nächste Umsetzungsschritte
 - [ ] Szenenadapter mit einheitlichem Interface einführen.
-- [ ] Echte 3D-Globus-Szene als erste Engine-Probe integrieren.
-- [ ] Stadt-/Standortansicht mit klar gekennzeichneten Datenquellen ergänzen.
+- [x] Echte WebGL-3D-Globus-Szene als erste Engine-Probe integrieren.
+- [x] Prozedurales 3D-Stadtmodell als interaktive Szenenprobe ergänzen.
+- [ ] Stadt-/Standortansicht mit echten Geodaten und klar gekennzeichneten Datenquellen ergänzen.
 - [ ] Projektor-Verbindungsmodell und Gerätefähigkeiten spezifizieren.
 - [ ] Sprachschnittstelle an Fridays vorhandenen Befehlsrouter anbinden.
 - [ ] Tests für Mobil-/Desktoplayout, Befehlsrouting und Fehlerzustände ergänzen.
