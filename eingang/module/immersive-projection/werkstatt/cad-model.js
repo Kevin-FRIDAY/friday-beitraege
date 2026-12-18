@@ -45,7 +45,7 @@
     for(const part of parts){const edges=new Map();let signedVolume=0,partDegenerate=0,partOpen=0;
       for(const tri of part.triangles){const [a,b,c]=tri.p,ab=vec(a,b),ac=vec(a,c),area=Math.hypot(...cross(ab,ac))*.5;if(area<1e-8){degenerateTriangles++;partDegenerate++;}
         signedVolume+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;
-        for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=[u.join(","),v.join(",")].sort().join("|");edges.set(key,(edges.get(key)||0)+1);}
+        for(const [u,v] of [[a,b],[b,c],[c,a]]){const pointKey=q=>q.map(n=>Number(n.toFixed(6)).toString()).join(",");const key=[pointKey(u),pointKey(v)].sort().join("|");edges.set(key,(edges.get(key)||0)+1);}
       }
       for(const n of edges.values())if(n!==2){openEdges++;partOpen++;}
       if(signedVolume<=0)inwardComponents++;
