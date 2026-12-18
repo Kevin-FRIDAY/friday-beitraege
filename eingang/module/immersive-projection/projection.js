@@ -186,5 +186,6 @@ $("#commandForm").addEventListener("submit", event => {
   runCommand($("#commandInput").value);
 });
 document.querySelectorAll("[data-command]").forEach(button => button.addEventListener("click", () => runCommand(button.dataset.command)));
+setScene("globe");
 updateSurfaces();
 })();
