@@ -59,4 +59,6 @@ Success prints `status=passed` and creates `build/friday_occt_smoke.step`. The o
 - glTF tessellation pipeline
 - FEM/CFD solvers, material allowlists, standards checks or certified engineering review
 
+The host-side JSONL protocol adapter is documented in WORKER-HOST.md and implemented in worker-host.js, with mocked protocol tests in worker-host.test.js. It is not connected to the smoke-test executable: the matching native JSONL worker and Friday server endpoint still need to be implemented.
+
 The smoke test must be run on the actual target Mac. A source file in GitHub is not evidence that the local OCCT toolchain is installed or that the build has passed.
