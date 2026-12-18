@@ -99,3 +99,7 @@ Vor einer Weitergabe mit Friday müssen OCCT-Lizenzbedingungen und die jeweilige
 ## Nicht-Ziele dieses Schritts
 
 Ein erfolgreicher B-Rep-/STEP-Test ist kein statischer, hydraulischer, aerodynamischer, hydrodynamischer oder sicherheitstechnischer Nachweis. Die Werkstatt darf aus geometrischer Gültigkeit keine Tragfähigkeit, Betriebssicherheit oder Baufreigabe ableiten. Dafür sind domänenspezifische validierte Solver, Normen, reale Eingabedaten und unabhängige qualifizierte Prüfung erforderlich.
+
+
+## Erster nativer OCCT-Smoke-Test (Quellgerüst)
+Unter `werkstatt/native-cad/` liegt jetzt ein CMake/C++17-Projekt, das einen parametrischen 10 × 20 × 5-mm-Testkörper erzeugen, den B-Rep validieren, als STEP schreiben, erneut einlesen und Volumen sowie Bounding Box vergleichen soll. Build-Befehle und Abnahmekriterien stehen in `native-cad/README.md`. Das Projekt ist noch nicht auf dem tatsächlichen Mac gebaut oder ausgeführt; OCCT-API-/Toolchain-Kompatibilität muss dort verifiziert werden.
