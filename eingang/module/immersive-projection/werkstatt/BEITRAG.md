@@ -65,7 +65,7 @@ Der native OCCT-JSONL-Worker unterstützt jetzt neben Quader, Zylinder und Platt
 - Optionale OCCT-Volumenüberschneidungsprüfung mit Bounding-Box-Vorauswahl und BRep-Common-Abfrage. Das ist nur ein vorläufiger Interferenz-Screen und keine zertifizierte Kollisions-/Spiel-/Toleranzanalyse.
 - `native-cad/examples/hydraulic-press-assembly.json`: Beispiel einer 16-teiligen Pressenrahmen-Baugruppe mit Bolzen, Muttern, Scheiben und Gelenkmetadaten.
 - Die Werkstatt bietet einen zusätzlichen Export `NATIVER OCCT-AUFTRAG JSON`. Er übersetzt die bestehende Pressen-Mesh-Baugruppe in 23 einfache Box-/Zylinder-Hüllkörper. Bohrungen, komplexe Konturen, Schweißnähte und Detailflächen werden dabei nicht rekonstruiert. Der Export ist eine vorbereitete Worker-Anfrage, keine laufende Serververbindung.
-- Hosttests wurden auf Primitive, Fastener, Baugruppen, Gelenke, Grenzwerte und unbekannte Request-Felder erweitert. Die erweiterte Testsuite ist noch nicht ausgeführt; der native OCCT-Build ist ebenfalls noch offen.
+- Hosttests decken Primitive, Fastener, Baugruppen, Gelenke, Grenzwerte, Exportpfade und Job-Service ab. Aktueller Node-Lauf: 28/28 bestanden; der native OCCT-Build ist weiterhin offen.
 
 
 ## Native CAD-Auftragskonverter
