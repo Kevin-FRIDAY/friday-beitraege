@@ -1,0 +1,52 @@
+# Prüfprotokoll – Universal 3D Werkstatt
+
+**Prüfstand:** 18.12.2026  
+**Modul:** `eingang/module/immersive-projection/werkstatt/`  
+**Status:** Konzept-Prototyp / keine Bau- oder Fertigungsfreigabe
+
+## Implementierte Funktionen
+- Werkstatt-Oberfläche im Friday-Stil
+- 11 Objektklassen auswählbar
+- 4 Brücken-Schemata auswählbar
+- parametrische Maßeingabe
+- eigenständige WebGL-Vorschau
+- Maus-/Touch-Drehung und Zoom
+- einfache Geometrie-/Masse-/Flächenlastsummen
+- JSON-Projektdatei
+- Übernahme eines natürlichen Auftrags aus dem Projection-Befehlsrouter
+
+## Prüfstatus
+
+| Test | Status | Grenze |
+|---|---|---|
+| JavaScript-Syntaxprüfung | BESTANDEN | Parserprüfung |
+| Pflicht-IDs im HTML | BESTANDEN | Statischer Abgleich mit JS-Selektoren |
+| Kategorien und Modellzweige | BESTANDEN | Statische Abdeckung aller 11 Objektklassen |
+| Brückenvarianten | BESTANDEN | Statische Abdeckung der 4 Schemata |
+| Einheiten-/Formel-Sanity-Check | BESTANDEN | Fläche, Volumen, Masse und Flächenlastsumme |
+| URL-Auftragsübergabe | BESTANDEN | Parser-/Routingprüfung |
+| Echter Browser-GPU-Render | OFFEN | Kein Chromium-/Safari-Lauf |
+| Geometrie-/CAD-Validierung | OFFEN | Keine B-Rep-/STEP-Validierung |
+| Tragwerks-/FEM-/CFD-Berechnung | NICHT IMPLEMENTIERT | Kein Solver angebunden |
+| Normen-/Zulassungsprüfung | NICHT IMPLEMENTIERT | Keine Normenbibliothek angebunden |
+| Geräte-/Performanceprüfung | OFFEN | Mac/iPhone nicht getestet |
+| Fertigungszeichnungen / STEP / IFC | NICHT IMPLEMENTIERT | JSON-Projektexport ist kein CAD-Datensatz |
+
+## Fachrollen
+
+Die zehn Rollen aus `AGENTEN-WERKSTATT.md` sind als Review-Aufträge definiert. Sie sind keine zehn separat laufenden Agentenprozesse. Fachprüfungen, die ohne validierte Solver, reale Daten oder verantwortliche Ingenieure nicht durchgeführt werden konnten, sind ausdrücklich offen.
+
+## Rechenformeln dieser Version
+
+- Fläche: (A = L \times B)
+- Plattenvolumen: (V = A \times t)
+- Materialmasse: (m = V \times \rho)
+- Summe angenommener Flächenlast: (F = A \times q)
+
+Die Formeln beschreiben nur die eingegebenen geometrischen Annahmen. Es erfolgt keine Tragfähigkeits- oder Sicherheitsbemessung.
+
+## Freigabeentscheidung
+
+**L1 – Konzeptgeometrie. Keine Produktions-, Bau-, Flug-, See-, Betriebs- oder Fertigungsfreigabe.**
+
+Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfälle, Randbedingungen, passende Fachsimulationen, anwendbare Normen, unabhängige Prüfung und verantwortliche Fachfreigaben erforderlich.
