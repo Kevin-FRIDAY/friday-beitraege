@@ -1,8 +1,8 @@
-# Native CAD Kernel – Open CASCADE smoke test
+# Native CAD Kernel – Open CASCADE
 
-This is the first native OCCT build target for the Friday workshop. It creates a deterministic 10 × 20 × 5 mm solid, validates its B-Rep, writes STEP, reads STEP back, then checks B-Rep validity, volume and bounding-box dimensions.
-
-**It is a kernel integration smoke test, not yet the Friday CAD worker and not a structural/safety calculation.** It does not process user-supplied CAD files or expose arbitrary file paths.
+This directory contains two native targets:
+- friday_occt_smoke: deterministic 10 × 20 × 5 mm B-Rep creation, STEP write/read roundtrip, volume and bounding-box checks.
+- friday_cad_worker: bounded JSONL worker for one parametric CAD primitive per request.
 
 ## Requirements
 
@@ -13,6 +13,7 @@ This is the first native OCCT build target for the Friday workshop. It creates a
 - C++17 compiler
 
 Check the Mac first:
+
 ```bash
 uname -m
 xcode-select -p
@@ -21,16 +22,18 @@ cmake --version
 brew info opencascade
 ```
 
-If the Homebrew formula is available and its license/version are acceptable for the intended distribution:
+If compatible Homebrew formulae are available:
+
 ```bash
 brew install cmake opencascade nlohmann-json
 ```
 
-If Homebrew does not provide a compatible OCCT build, use the official OCCT source/build instructions and do not mix arm64 and x86_64 libraries.
+Do not mix arm64 and x86_64 libraries. If Homebrew does not provide a compatible OCCT build, follow the official OCCT source/build instructions.
 
-## Build and run
+## Build and smoke test
 
 From this directory:
+
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
@@ -38,28 +41,22 @@ cd build
 ./friday_occt_smoke
 ```
 
-Success prints `status=passed` and creates `build/friday_occt_smoke.step`. The output is deliberately written only into the build directory.
+The smoke test writes its STEP file inside the build directory.
 
-## Acceptance checks
+## Worker protocol
 
-- OCCT package discovered by CMake
-- Native build succeeds for the host architecture
-- Source B-Rep passes `BRepCheck_Analyzer`
-- STEP writer and reader both return `IFSelect_RetDone`
-- At least one STEP root transfers
-- Imported B-Rep is valid
-- Imported volume is 1000 mm³ within 1e-5 relative tolerance
-- Imported bounding box is 10 × 20 × 5 mm within 1e-5 mm
+Run friday_cad_worker from a private job working directory. It reads one JSON line from stdin and writes one JSON response line to stdout. Protocol: friday.cad/1, units: mm.
 
-## Not implemented yet
+Example validation request:
 
-- JSON-lines worker protocol and Node host integration
-- Native parametric feature tree and assembly graph
-- Import of untrusted user CAD files
-- STEP AP242 PMI, assembly metadata and drawing generation
-- glTF tessellation pipeline
-- FEM/CFD solvers, material allowlists, standards checks or certified engineering review
+```json
+{"protocol":"friday.cad/1","requestId":"demo-01","operation":"validate_shape","units":"mm","model":{"shape":"plate_with_hole","widthMm":120,"depthMm":80,"heightMm":8,"holeRadiusMm":10}}
+```
 
-The host-side JSONL protocol adapter is documented in WORKER-HOST.md and implemented in worker-host.js, with mocked protocol tests in worker-host.test.js. It is not connected to the smoke-test executable: the matching native JSONL worker and Friday server endpoint still need to be implemented.
+Supported shapes: box, cylinder and plate_with_hole. Operations: validate_shape and export_step_ap242. The worker rejects unknown fields, invalid dimensions, unsupported operations and oversized input. STEP files are written only into the process working directory; the caller must create a unique private workspace and never expose a browser-controlled path.
 
-The smoke test must be run on the actual target Mac. A source file in GitHub is not evidence that the local OCCT toolchain is installed or that the build has passed.
+## Validation status and limits
+
+The host adapter tests use mocked child processes. They are not native geometry tests. The C++ targets must be built and exercised on the actual target Mac; until then, OCCT API/build compatibility and STEP export remain unverified.
+
+The worker supports one primitive per request only. It is not yet a parametric feature tree, assembly engine, drawing generator, FEM/CFD solver or safety-certification system. It does not produce construction-ready or manufacturing-approved designs. Friday server integration, authenticated job management and workspace cleanup are not implemented.
