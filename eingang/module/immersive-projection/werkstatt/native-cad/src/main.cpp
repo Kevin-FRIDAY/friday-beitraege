@@ -3,7 +3,7 @@
 #include <BRepGProp.hxx>
 #include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
-#include <IFSelect_ReturnStatus.hxx>
+#include <IFSelect_ReturnStatus.hxx>\n#include <Interface_Static.hxx>
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_StepModelType.hxx>
 #include <STEPControl_Writer.hxx>
@@ -51,7 +51,14 @@ int main() {
             return 2;
         }
 
+        if (!Interface_Static::SetCVal("xstep.cascade.unit", "MM") ||
+            !Interface_Static::SetCVal("write.step.unit", "MM") ||
+            !Interface_Static::SetCVal("write.step.schema", "AP242DIS")) {
+            std::cerr << "FAIL: could not configure STEP AP242 millimetre units\\n";
+            return 3;
+        }
         STEPControl_Writer writer;
+        writer.Model(Standard_True);
         if (writer.Transfer(source, STEPControl_AsIs) != IFSelect_RetDone) {
             std::cerr << "FAIL: STEP transfer failed\n";
             return 3;
