@@ -32,9 +32,9 @@
     }
     return out;
   }
-  function addBox(id,name,size,center,material="S355-Stahl",density=steelDensity,qty=1,kind="box"){
-    const triangles=boxMesh(size,center),volume=size[0]*size[1]*size[2]/1e9,mass=volume*density*qty;
-    state.parts.push({id,name,kind,material,density_kg_m3:density,quantity:qty,dimensions_mm:size,center_mm:center,volume_each_m3:volume,mass_total_kg:mass,triangles});
+  function addBox(id,name,size,center,material="S355-Stahl",density=steelDensity,qty=1,kind="box",centers=null){
+    const locations=centers||[center],triangles=locations.flatMap(c=>boxMesh(size,c)),volume=size[0]*size[1]*size[2]/1e9,mass=volume*density*locations.length;
+    state.parts.push({id,name,kind,material,density_kg_m3:density,quantity:locations.length,dimensions_mm:size,centers_mm:locations,volume_each_m3:volume,mass_total_kg:mass,triangles});
   }
   function addCylinder(id,name,radius,height,center,material="Hydraulikstahl",density=steelDensity,qty=1){
     const triangles=cylinderMesh(radius,height,center),volume=Math.PI*radius*radius*height/1e9,mass=volume*density*qty;
@@ -44,12 +44,13 @@
     state.parts=[];
     const L=mm(Number($("#span")?.value||4.8)*1000),W=mm(Number($("#width")?.value||2.4)*1000),H=mm(Number($("#height")?.value||4.5)*1000);
     const tableW=mm(Number($("#tableWidth")?.value||1200)),tableD=mm(Number($("#tableDepth")?.value||900));
-    const x=L*.37,z=W*.34,baseY=160,bedY=H*.25,topY=H*.88;
+    const force=Number($("#pressForce")?.value||2500),stroke=Number($("#pressStroke")?.value||600);
+    if(!Number.isFinite(force)||force<=0)throw Error("Presskraft muss eine positive Zahl sein.");
+    if(!Number.isFinite(stroke)||stroke<=0||stroke>H*.5)throw Error("Der eingegebene Hub muss positiv sein und darf höchstens die halbe Maschinenhöhe betragen.");
+    if(tableW>L*.75||tableD>W*.75)throw Error("Pressentisch überschreitet 75 % der Maschinenhülle. Bitte Maße oder Maschinenhülle anpassen.");
+    const x=L*.37,z=W*.34,baseY=160,bedY=H*.25,topY=H*.88,strokeOffset=stroke*.25;
     addBox("F-001","Grundrahmen / Maschinenbett",[L*.94,W*.88,300],[0,baseY,0]);
-    addBox("F-002","Portalstützen",[260,H*.78,260],[-x,H*.5,-z],"S355-Stahl",steelDensity,1);
-    addBox("F-003","Portalstütze",[260,H*.78,260],[x,H*.5,-z],"S355-Stahl",steelDensity,1);
-    addBox("F-004","Portalstütze",[260,H*.78,260],[-x,H*.5,z],"S355-Stahl",steelDensity,1);
-    addBox("F-005","Portalstütze",[260,H*.78,260],[x,H*.5,z],"S355-Stahl",steelDensity,1);
+    addBox("F-002","Portalstützen",[260,H*.78,260],[0,H*.5,0],"S355-Stahl",steelDensity,1,"box",[[-x,H*.5,-z],[x,H*.5,-z],[-x,H*.5,z],[x,H*.5,z]]);
     addBox("F-006","Oberholm / Pressenkopf",[L*.9,500,W*.82],[0,topY,0]);
     addBox("F-007","Pressentisch / Aufspannplatte",[tableW*1.35,380,tableD*1.35],[0,bedY,0]);
     addBox("F-008","Untere Werkzeugplatte",[tableW*.72,140,tableD*.72],[0,bedY+260,0],"Werkzeugstahl",steelDensity);
@@ -57,15 +58,13 @@
     addBox("F-010","Stößel / Pressschlitten",[L*.42,320,W*.55],[0,bedY+1100-strokeOffset,0]);
     addCylinder("F-011","Hydraulikzylinder-Gehäuse",320,850,[0,topY-700,0]);
     addCylinder("F-012","Kolbenstange",145,900,[0,topY-1450-strokeOffset,0],"Vergütungsstahl");
-    addBox("F-013","Führungsschienen",[110,H*.38,110],[-x*.8,H*.48,-z*.72],"Vergütungsstahl",steelDensity,2);
-    addBox("F-014","Führungsschienen",[110,H*.38,110],[x*.8,H*.48,z*.72],"Vergütungsstahl",steelDensity,2);
+    addBox("F-013","Führungsschienen",[110,H*.38,110],[0,H*.48,0],"Vergütungsstahl",steelDensity,1,"box",[[-x*.8,H*.48,-z*.72],[x*.8,H*.48,z*.72]]);
     addBox("F-015","Hydraulikaggregat",[850,1150,720],[-L*.58,H*.34,0],"Stahl / Hydraulikkomponenten",steelDensity);
     addBox("F-016","Schaltschrank",[600,1450,450],[L*.58,H*.36,0],"Stahlblech",steelDensity);
     addBox("F-017","Schutzscheiben / Einhausung",[70,H*.48,W*.72],[-L*.49,H*.48,0],"Polycarbonat",polyDensity);
     addBox("F-018","Schutzscheiben / Einhausung",[70,H*.48,W*.72],[L*.49,H*.48,0],"Polycarbonat",polyDensity);
     addBox("F-019","Bedienpult",[480,850,360],[L*.68,H*.3,0],"Stahlblech",steelDensity);
     addBox("F-020","Ankerplatten (schematisch)",[420,80,420],[0,30,0],"S355-Stahl",steelDensity,1,"box",[[-x,30,-z],[x,30,-z],[-x,30,z],[x,30,z]]);
-    const force=Number($("#pressForce")?.value||2500),stroke=Number($("#pressStroke")?.value||600);
     state.model={name:"Hydraulische Metallpresse – Konzeptbaugruppe",objectClass:"machine",units:"mm",envelope_mm:{length:L,width:W,height:H},pressForce_kN:force,stroke_mm:stroke,table_mm:{width:tableW,depth:tableD},partCount:state.parts.length,triangleCount:state.parts.reduce((n,p)=>n+p.triangles.length,0),massEstimate_kg:state.parts.reduce((n,p)=>n+p.mass_total_kg,0),massMethod:"Brutto-Hüllvolumen × angenommene Materialdichte; keine reale Bauteilmassenberechnung",geometryType:"closed_triangle_mesh_components",cadKernel:"not_connected"};
     return state.model;
   }
