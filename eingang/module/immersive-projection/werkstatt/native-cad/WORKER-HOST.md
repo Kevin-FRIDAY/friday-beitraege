@@ -6,6 +6,7 @@
 - Executable path comes only from trusted Friday server configuration and must be absolute.
 - Browser requests cannot choose executables, arguments, working directories, environment variables or output paths.
 - Process creation uses `spawn` with shell disabled and no arguments.
+- Both STEP export operations require an absolute per-job `cwd`; the adapter refuses to export into an implicit/shared server working directory. The trusted server must create and clean up this private directory.
 - Requests are allowlisted by protocol version, operation, identifiers, revision, explicit mm units, primitive type and primitive fields.
 - Assembly requests are limited to 100 parts and 300 joints; IDs must be unique safe identifiers.
 - Placement and joint vectors must contain exactly three finite values and be bounded to +/-100,000 mm.
@@ -39,7 +40,7 @@ Optional `collisionCheck: true` performs a broad-phase bounding-box test followe
 See `examples/hydraulic-press-assembly.json` for a 16-part machine-frame sample with bolt/nut/washer geometry and joint records.
 
 ## Tests
-Run with Node.js 20+: `node --test *.test.js`. Tests exercise host-side schema/protocol validation with a mocked child process; they do not prove native OCCT compilation, boolean-kernel behavior, collision screening or STEP output.
+Run with Node.js 20+: `node --test *.test.js`. The current suite has 21 tests and passed on Node.js 22 in the development container. Tests exercise host-side schema/protocol validation with a mocked child process; they do not prove native OCCT compilation, boolean-kernel behavior, collision screening or STEP output.
 
 ## Current limitations
 - The native worker has not been compiled or run against OCCT on the target Mac.
