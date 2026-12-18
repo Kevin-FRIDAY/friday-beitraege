@@ -2,7 +2,7 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const PROTOCOL = 'friday.cad/1';
-const OPERATIONS = new Set(['build_assembly','validate_shape','export_step_ap242','tessellate_glb']);
+const OPERATIONS = new Set(['validate_shape','export_step_ap242']);
 function assertRequest(r, maxBytes = 1024 * 1024) {
  if (!r || typeof r !== 'object' || Array.isArray(r)) throw new TypeError('CAD request must be an object');
  if (r.protocol !== PROTOCOL) throw new Error('Unsupported CAD protocol');
