@@ -37,7 +37,8 @@ if(full||show==="foundation"){for(const x of [-frameL*.38,frameL*.38])for(const 
 // Guarded flywheel / hydraulic power pack on rear side
 if(full||show==="reinforcement"){box(V(-frameL*.64,frameH*.34,0),V(.62,.82,.72),dark);box(V(-frameL*.64,frameH*.58,0),V(.38,.3,.42),orange);}
 // Schematic labels are kept in the UI; all parts remain concept geometry.
-}\nfunction makeModel(){vertices=[];const L=clamp(state.span/10,2,18),W=clamp(state.width/3,1,5),H=clamp(state.height/5,1,6);
+}
+function makeModel(){vertices=[];const L=clamp(state.span/10,2,18),W=clamp(state.width/3,1,5),H=clamp(state.height/5,1,6);
 switch(state.category){
 case"bridge":makeBridge();break;
 case"building":for(let y=0;y<Math.max(2,Math.round(H));y++)box(V(0,y*.65,0),V(L,.52,W),y%2?steel:dark);for(let x=-L/2+.3;x<=L/2;x+=Math.max(1,L/5))for(let z=-W/2+.3;z<=W/2;z+=Math.max(1,W/3))box(V(x,H*.3,z),V(.12,H*.6,.12),orange);break;
