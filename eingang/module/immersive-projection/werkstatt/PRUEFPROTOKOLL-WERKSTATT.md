@@ -68,3 +68,13 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - Zehn Fachrollen werden als sichtbare Karten dargestellt; Projektgenerierung erzeugt zehn vorbereitete Arbeitspakete mit Rollen-/Aufgaben-/Abhängigkeitsmetadaten.
 - Der Status bleibt prepared_not_executed; es laufen keine autonomen KI-Agenten.
 - Keine echte FEM-/Statik-/Bewehrungsbemessung; die zusätzliche Geometrie ist eine illustrative Konzeptdarstellung.
+
+
+## Ergänzende statische Prüfung – Video-Workflow
+- JavaScript-Parserprüfung für Werkstatt und Agentenplaner: BESTANDEN.
+- HTML: 10 Fachkarten, Detailansicht und Agentenplaner-Script eingebunden: BESTANDEN.
+- Agentenplaner-Mock: exakt 10 eindeutige Rollen/Arbeitspakete erstellt: BESTANDEN.
+- Alle zehn Pakete behalten Status prepared_not_executed: BESTANDEN; es wird keine autonome Ausführung vorgetäuscht.
+- Brücken-Detailzweige für Fundamente/Pfähle und Bewehrung: Codepfad vorhanden; visueller Browser-/GPU-Test OFFEN.
+- JSON-Schema erweitert um Detailansicht, Entwurfsstufe und Agentenpakete; Laufzeitvalidierung des gesamten Exportartefakts noch OFFEN.
+- Keine Statik-, FEM-, Bewehrungsbemessung oder technische Freigabe implementiert.
