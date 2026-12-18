@@ -117,3 +117,9 @@ Die aktuelle Version ist ausschließlich eine Konzept- und Geometrie-Demo. Bei r
 ## Ergänzung – GeoJSON und CAD-Kern
 
 Der erste lokale Geodatenpfad ist in `geo-import.js` implementiert: GeoJSON-LineString einlesen, WGS84-Koordinaten plausibilisieren, geodätische Linienlänge als Startwert übernehmen und Quellen-/Qualitätsmetadaten exportieren. Die Linienlänge ersetzt keine Vermessung; Z-Werte sind ohne vertikales Datum nicht als Geländehöhen verwendbar. Die technische CAD-Entscheidung und die Integrationsstufen stehen in `CAD-GEODATEN-PIPELINE.md`. OCCT ist als nativer B-Rep-/STEP-Kern vorgesehen, IfcOpenShell als BIM-/IFC-Ergänzung. Beide sind noch nicht eingebunden.
+
+
+## Video-orientierter Engineering-Workflow
+Die Zielansicht folgt dem Referenzvideo: Standort und Tal erfassen → Brückenvarianten → Tragwerk → Pfeiler/Widerlager → Pfahlgründung → Bewehrung/Einbauteile → Gesamtmodell → Visualisierung → Mengen-/Dokumentpaket → unabhängige Freigabe. Die aktuelle UI ergänzt Detailansichten und schematische Bauteile für Tragwerk, Gründung und Bewehrung. Sie erzeugt damit eine reichere Konzeptvisualisierung, aber keine statisch bemessenen oder baureifen Bauteile.
+
+Die zehn Fachrollen erhalten beim Projektstart strukturierte Arbeitspakete. Im Prototyp werden diese nur erzeugt und exportiert; eine echte Agentenlaufzeit, die die Rollen unabhängig parallel ausführt, ist noch nicht angebunden. Ein zukünftiger Orchestrator muss Agentenergebnisse versionieren, Quellen und Rechenprotokolle verlangen, Konflikte auflösen und Agent 9 als unabhängiges Stop-Gate erzwingen.
