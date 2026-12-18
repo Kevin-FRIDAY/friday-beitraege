@@ -21,7 +21,7 @@ Jeder Datenadapter muss diese Metadaten liefern:
 |---|---|---|---|
 | 3D-Globus / Gelände | CesiumJS + Cesium World Terrain über Cesium ion | Globale Geländeoberfläche, WGS84-Globus | Optionaler Online-Adapter vorbereitet; Token erforderlich, noch nicht live verifiziert |
 | 3D-Gebäude weltweit | Cesium OSM Buildings | Gebäudegeometrie und verfügbare Objektmetadaten | Optionaler Online-Adapter vorbereitet; Token und OSM-Attribution erforderlich |
-| Straßen / POIs / Infrastruktur | OpenStreetMap | Straßen, Wege, Plätze, POIs und viele Infrastruktur-Tags | Quelle dokumentiert; kein dauerhafter Direktabruf aus öffentlichem Overpass in dieser Version |
+| Straßen / POIs / Infrastruktur | OpenStreetMap | Straßen, Wege, Plätze, POIs und viele Infrastruktur-Tags | Optional über Cesium OSM Buildings für 3D-Gebäude; lokaler GeoJSON-LineString-Import für Nutzerdateien; kein allgemeiner OSM-Abfragedienst |
 | Satellitenbilder / Erdbeobachtung | Copernicus Data Space Ecosystem (Sentinel, STAC, OData, Sentinel Hub) | Satellitenbilder, Zeitreihen, Vegetation, Landnutzung und Umweltindikatoren | Geprüfte Integrationsquelle; Adapter noch nicht implementiert |
 | Berlin-Geodaten | Geoportal Berlin / FIS-Broker | Fachkarten, Verwaltungs- und Geodaten über WMS/WFS/CSW | Geprüfte Schnittstellen; Layer-Auswahl und Rechteprüfung noch offen |
 | Deutschlandweite Open-Data-Suche | GovData / CKAN / SPARQL / DCAT-AP.de | Metadaten zu Daten von Bund, Ländern und Kommunen | Katalogquelle dokumentiert; Suchadapter noch nicht implementiert |
@@ -98,6 +98,10 @@ Offizielle Einstiege:
 8. Jede Quelle kann unabhängig deaktiviert werden.
 9. Lizenz und Attribution müssen auch bei Projektion sichtbar bleiben.
 10. Ein erfolgreicher Download gilt nicht als Qualitätsprüfung des Datensatzes.
+
+## Neu implementierter lokaler Importpfad
+
+Die Universal-Werkstatt kann GeoJSON-LineStrings lokal aus einem eingefügten Text einlesen. WGS84-Koordinaten werden plausibilisiert und die Linienlänge mit einer Haversine-Näherung auf dem mittleren Erdradius berechnet. Die Länge dient ausschließlich als Spannweiten-Startwert. Der Projekt-Export speichert Punktfolge, CRS-Hinweis, Quelle, Importzeitpunkt und Qualitätsstatus. Es findet kein Upload statt. Es werden weder Höhenmodell noch Baugrund oder vermessungstechnische Genauigkeit ermittelt.
 
 ## Nächste Ausbauschritte
 
