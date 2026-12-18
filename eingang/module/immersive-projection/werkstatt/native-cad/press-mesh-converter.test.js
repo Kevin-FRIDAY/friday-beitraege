@@ -52,3 +52,9 @@ test('rejects malformed dimensions, centers and unsafe request metadata',()=>{
  assert.throws(()=>meshPartsToAssemblyRequest([{id:'x',kind:'box',dimensions_mm:[1,1,1],centers_mm:[[0,Infinity,0]]}]),/vector/);
  assert.throws(()=>meshPartsToAssemblyRequest([{id:'x',kind:'cylinder',dimensions_mm:{diameter:1,height:1},center_mm:[0,0,0]}],{projectId:'../unsafe'}),/projectId/);
 });
+
+test('rejects dimensions beyond the native worker maximum and non-object options',()=>{
+ assert.throws(()=>meshPartsToAssemblyRequest([{id:'huge',kind:'box',dimensions_mm:[100001,1,1],centers_mm:[[0,0,0]]}]),/100000 mm/);
+ assert.throws(()=>meshPartsToAssemblyRequest([{id:'huge',kind:'cylinder',dimensions_mm:{diameter:100001,height:1},center_mm:[0,0,0]}]),/100000 mm/);
+ assert.throws(()=>meshPartsToAssemblyRequest([],[]),/options must be an object/);
+});
