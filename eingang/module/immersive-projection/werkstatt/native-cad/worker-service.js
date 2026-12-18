@@ -107,8 +107,11 @@ function createCadJobService(options = {}) {
       }
       return await consume({ response, artifacts, jobId: path.basename(realJobDir) });
     } finally {
-      if (jobDir) await fs.rm(jobDir, { recursive: true, force: true });
-      activeJobs -= 1;
+      try {
+        if (jobDir) await fs.rm(jobDir, { recursive: true, force: true });
+      } finally {
+        activeJobs -= 1;
+      }
     }
   }
 
