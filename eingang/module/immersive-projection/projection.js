@@ -1,191 +1,46 @@
 (() => {
 "use strict";
-const $ = (selector) => document.querySelector(selector);
-const scenes = {
-  globe: { name: "Welt & Globus", title: "EARTH · GLOBAL VIEW", sub: "Interaktiver Globus · ziehen zum Drehen", response: "Die Globusansicht ist geöffnet. Du kannst den Globus mit der Maus oder per Touch drehen." },
-  city: { name: "3D-Stadtansicht", title: "CITY · 3D ENVIRONMENT", sub: "Stadtmodell und Gebäudestruktur · Datenquelle noch offen", response: "Die 3D-Stadtansicht ist geöffnet. Ein konkreter Ort kann über den Befehl angegeben werden." },
-  workshop: { name: "3D-Werkstatt", title: "WORKSHOP · MODEL VIEW", sub: "Technische Modelle und Bauteile", response: "Die Werkstatt-Vorschau ist geöffnet. Modellimport wird später angebunden." },
-  market: { name: "Markt-Projektion", title: "MARKET · DASHBOARD", sub: "Marktdaten-Schnittstelle noch nicht verbunden", response: "Die Markt-Projektion ist vorbereitet; Live-Daten sind noch nicht angebunden." },
-  situation: { name: "Lagezentrum", title: "SITUATION · GLOBAL OVERVIEW", sub: "Ereignis- und Kartenebenen vorbereitet", response: "Die Lagezentrum-Projektion ist vorbereitet; Datenquellen sind noch nicht angebunden." }
-};
-const sceneButtons = [...document.querySelectorAll("[data-scene]")];
-const surfaceToggles = [...document.querySelectorAll(".surface-toggle")];
-const screen = $("#projectionScreen");
-const response = $("#response");
-const globeCanvas = $("#globeCanvas");
-const ctx = globeCanvas ? globeCanvas.getContext("2d") : null;
-let rotation = 0;
-let tilt = -0.18;
-let zoom = 1;
-let dragging = false;
-let lastPointer = null;
-let animationFrame = 0;
-
-function drawGlobe() {
-  if (!ctx || !globeCanvas || !globeCanvas.isConnected) return;
-  const rect = globeCanvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const width = Math.max(1, Math.round(rect.width * dpr));
-  const height = Math.max(1, Math.round(rect.height * dpr));
-  if (globeCanvas.width !== width || globeCanvas.height !== height) {
-    globeCanvas.width = width;
-    globeCanvas.height = height;
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, rect.width, rect.height);
-  if (screen.dataset.scene !== "globe") return;
-  const radius = Math.min(rect.width * 0.24, rect.height * 0.38) * zoom;
-  const cx = rect.width * 0.53;
-  const cy = rect.height * 0.46;
-  const gradient = ctx.createRadialGradient(cx - radius * .35, cy - radius * .4, radius * .04, cx, cy, radius);
-  gradient.addColorStop(0, "#438b9b");
-  gradient.addColorStop(.58, "#17445b");
-  gradient.addColorStop(1, "#071522");
-  ctx.save();
-  ctx.shadowColor = "#48b6cf88";
-  ctx.shadowBlur = 30;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fillStyle = gradient;
-  ctx.fill();
-  ctx.restore();
-
-  const project = (lat, lon) => {
-    const a = lon + rotation;
-    const x = Math.cos(lat) * Math.sin(a);
-    const y = Math.sin(lat) * Math.cos(tilt) - Math.cos(lat) * Math.cos(a) * Math.sin(tilt);
-    const z = Math.sin(lat) * Math.sin(tilt) + Math.cos(lat) * Math.cos(a) * Math.cos(tilt);
-    return { x: cx + x * radius, y: cy - y * radius, z };
-  };
-  ctx.lineWidth = 1;
-  for (let lat = -75; lat <= 75; lat += 15) {
-    ctx.beginPath();
-    let started = false;
-    for (let lon = -180; lon <= 180; lon += 3) {
-      const p = project(lat * Math.PI / 180, lon * Math.PI / 180);
-      if (p.z < 0) { started = false; continue; }
-      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-      else ctx.lineTo(p.x, p.y);
-    }
-    ctx.strokeStyle = "rgba(151, 225, 232, .30)";
-    ctx.stroke();
-  }
-  for (let lon = -180; lon < 180; lon += 15) {
-    ctx.beginPath();
-    let started = false;
-    for (let lat = -90; lat <= 90; lat += 3) {
-      const p = project(lat * Math.PI / 180, lon * Math.PI / 180);
-      if (p.z < 0) { started = false; continue; }
-      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-      else ctx.lineTo(p.x, p.y);
-    }
-    ctx.strokeStyle = "rgba(151, 225, 232, .25)";
-    ctx.stroke();
-  }
-  const glow = ctx.createRadialGradient(cx, cy, radius * .7, cx, cy, radius * 1.15);
-  glow.addColorStop(0, "rgba(36, 152, 179, 0)");
-  glow.addColorStop(1, "rgba(36, 152, 179, .18)");
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
-  ctx.fillStyle = glow;
-  ctx.fill();
-  if (!dragging) rotation += 0.0018;
-  animationFrame = window.requestAnimationFrame(drawGlobe);
-}
-function resizeGlobe() {
-  if (animationFrame) window.cancelAnimationFrame(animationFrame);
-  drawGlobe();
-}
-if (globeCanvas && ctx) {
-  globeCanvas.addEventListener("pointerdown", (event) => {
-    dragging = true;
-    lastPointer = { x: event.clientX, y: event.clientY };
-    globeCanvas.setPointerCapture(event.pointerId);
-  });
-  globeCanvas.addEventListener("pointermove", (event) => {
-    if (!dragging || !lastPointer) return;
-    const dx = event.clientX - lastPointer.x;
-    const dy = event.clientY - lastPointer.y;
-    rotation += dx * .008;
-    tilt = Math.max(-1.1, Math.min(1.1, tilt + dy * .006));
-    lastPointer = { x: event.clientX, y: event.clientY };
-  });
-  globeCanvas.addEventListener("pointerup", () => { dragging = false; lastPointer = null; });
-  globeCanvas.addEventListener("pointercancel", () => { dragging = false; lastPointer = null; });
-  globeCanvas.addEventListener("wheel", (event) => {
-    if (screen.dataset.scene !== "globe") return;
-    event.preventDefault();
-    zoom = Math.max(.72, Math.min(1.5, zoom - Math.sign(event.deltaY) * .06));
-  }, { passive: false });
-  window.addEventListener("resize", resizeGlobe);
-  drawGlobe();
-}
-
-function setScene(key) {
-  const scene = scenes[key];
-  if (!scene) return;
-  sceneButtons.forEach(button => button.classList.toggle("active", button.dataset.scene === key));
-  $("#sceneName").textContent = scene.name;
-  $("#previewTitle").textContent = scene.name;
-  $("#screenHeadline").textContent = scene.title;
-  $("#screenSubline").textContent = scene.sub;
-  response.textContent = scene.response;
-  screen.dataset.scene = key;
-  if (globeCanvas) globeCanvas.style.display = key === "globe" ? "block" : "none";
-  $("#screenOrb").style.display = "none";
-  if (key === "city") screen.style.background = "linear-gradient(135deg,#101a21,#19212a 48%,#080b10)";
-  else if (key === "workshop") screen.style.background = "radial-gradient(ellipse at 50% 45%,#392216,#121417 65%,#08090b)";
-  else if (key === "market") screen.style.background = "radial-gradient(ellipse at 50% 45%,#10251f,#0c1314 60%,#08090b)";
-  else screen.style.background = "";
-}
-sceneButtons.forEach(button => button.addEventListener("click", () => setScene(button.dataset.scene)));
-
-function updateSurfaces() {
-  const active = surfaceToggles.filter(toggle => toggle.checked).length;
-  $("#surfaceCount").textContent = active + (active === 1 ? " Projektionsfläche ausgewählt" : " Projektionsflächen ausgewählt");
-}
-surfaceToggles.forEach(toggle => toggle.addEventListener("change", updateSurfaces));
-$("#brightness").addEventListener("input", event => {
-  const value = Number(event.target.value);
-  $("#brightnessValue").textContent = value + "%";
-  screen.style.filter = "brightness(" + (value / 80) + ")";
-});
-$("#scale").addEventListener("input", event => {
-  const value = Number(event.target.value);
-  $("#scaleValue").textContent = value + "%";
-  zoom = Math.max(.72, Math.min(1.5, value / 100));
-});
-$("#powerButton").addEventListener("click", event => {
-  const button = event.currentTarget;
-  const active = button.getAttribute("aria-pressed") !== "true";
-  button.setAttribute("aria-pressed", String(active));
-  button.textContent = active ? "SYSTEM PAUSIEREN" : "SYSTEM STARTEN";
-  response.textContent = active ? "Projektionssimulation gestartet. Es wurde keine echte Hardware eingeschaltet." : "Projektionssimulation pausiert.";
-  screen.style.opacity = active ? "1" : ".35";
-});
-$("#calibrateButton").addEventListener("click", () => {
-  $("#calibrationNote").textContent = "Demo: Flächen ausgewählt. Für echte Kalibrierung werden Projektorverbindung und Raumgeometrie benötigt.";
-  response.textContent = "Kalibrierungsablauf simuliert – keine Hardware wurde verändert.";
-});
-function runCommand(command) {
-  const text = command.trim();
-  if (!text) return;
-  const lower = text.toLocaleLowerCase("de");
-  if (lower.includes("markt")) setScene("market");
-  else if (lower.includes("werkstatt") || lower.includes("maschine") || lower.includes("fahrzeug")) setScene("workshop");
-  else if (lower.includes("lagezentrum") || lower.includes("ereignis") || lower.includes("nachrichten")) setScene("situation");
-  else if (lower.includes("berlin") || lower.includes("stadt") || lower.includes("flughafen") || lower.includes("ber ")) setScene("city");
-  else if (lower.includes("erde") || lower.includes("globus") || lower.includes("welt")) setScene("globe");
-  else response.textContent = "Befehl erkannt: „" + text + "“. Für diese Aktion ist noch keine Friday-Schnittstelle verbunden.";
-  if (lower.includes("berlin")) $("#screenSubline").textContent = "Berlin · Ortsansicht als nächste Ausbaustufe";
-  if (lower.includes("flughafen") || lower.includes("ber ")) $("#screenSubline").textContent = "Flughafenansicht · Detaildaten noch nicht verbunden";
-  $("#commandInput").value = "";
-}
-$("#commandForm").addEventListener("submit", event => {
-  event.preventDefault();
-  runCommand($("#commandInput").value);
-});
-document.querySelectorAll("[data-command]").forEach(button => button.addEventListener("click", () => runCommand(button.dataset.command)));
-setScene("globe");
-updateSurfaces();
+const $=s=>document.querySelector(s),canvas=$("#projectionCanvas"),screen=$("#projectionScreen"),response=$("#response");
+const sceneButtons=[...document.querySelectorAll("[data-scene]")],surfaceToggles=[...document.querySelectorAll(".surface-toggle")];
+const scenes={
+globe:{name:"Welt & Globus",title:"EARTH · GLOBAL VIEW",sub:"Echter 3D-Globus · ziehen zum Drehen",response:"3D-Globus geöffnet. Ziehe zum Drehen und nutze Mausrad oder Pinch zum Zoomen."},
+city:{name:"3D-Stadtansicht",title:"CITY · 3D ENVIRONMENT",sub:"Prozedurales 3D-Stadtmodell · schematische Darstellung",response:"3D-Stadtansicht geöffnet. Das Modell ist eine schematische 3D-Szene, keine maßstabsgetreue Stadtkarte."},
+workshop:{name:"3D-Werkstatt",title:"WORKSHOP · MODEL VIEW",sub:"Technische Modelle und Bauteile · nächste Ausbaustufe",response:"Werkstatt-Vorschau geöffnet. Der 3D-Modellimport folgt als eigener Ausbau."},
+market:{name:"Markt-Projektion",title:"MARKET · DASHBOARD",sub:"Marktdaten-Schnittstelle noch nicht verbunden",response:"Markt-Projektion vorbereitet; Live-Daten sind noch nicht angebunden."},
+situation:{name:"Lagezentrum",title:"SITUATION · GLOBAL OVERVIEW",sub:"Ereignis- und Kartenebenen vorbereitet",response:"Lagezentrum-Projektion vorbereitet; Datenquellen sind noch nicht angebunden."}};
+let scene="globe",cityName="3D CITY MODEL",yaw=.35,pitch=-.18,zoom=1,dragging=false,last=null,frame=0,gl=null,program=null,sphereBuffer=null,cityBuffer=null,cityCount=0,gridBuffer=null,gridCount=0,globeTexture=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),identity=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+function multiply(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+function translate(x,y,z){const m=identity();m[12]=x;m[13]=y;m[14]=z;return m;}
+function rotateX(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
+function rotateY(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);}
+function perspective(fov,aspect,near,far){const f=1/Math.tan(fov/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]);}
+function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+function makeBuffer(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b;}
+const vertexSource="attribute vec3 aPosition;attribute vec3 aNormal;attribute vec2 aUv;uniform mat4 uMvp;uniform mat4 uModel;varying vec3 vNormal;varying vec2 vUv;void main(){gl_Position=uMvp*vec4(aPosition,1.0);vNormal=mat3(uModel)*aNormal;vUv=aUv;}";
+const fragmentSource="precision mediump float;uniform vec4 uColor;uniform sampler2D uTexture;uniform float uUseTexture;varying vec3 vNormal;varying vec2 vUv;void main(){vec3 n=normalize(vNormal);float light=0.48+0.52*max(dot(n,normalize(vec3(-0.4,0.65,0.8))),0.0);vec4 base=mix(uColor,texture2D(uTexture,vUv),uUseTexture);gl_FragColor=vec4(base.rgb*light,base.a);}";
+function buildSphere(){const p=[],n=[],uv=[],idx=[],latN=48,lonN=72;for(let y=0;y<=latN;y++){const v=y/latN,lat=(v-.5)*Math.PI;for(let x=0;x<=lonN;x++){const u=x/lonN,lon=(u-.5)*Math.PI*2,px=Math.cos(lat)*Math.sin(lon),py=Math.sin(lat),pz=Math.cos(lat)*Math.cos(lon);p.push(px,py,pz);n.push(px,py,pz);uv.push(u,1-v);}}for(let y=0;y<latN;y++)for(let x=0;x<lonN;x++){const a=y*(lonN+1)+x,b=a+lonN+1;idx.push(a,b,a+1,b,b+1,a+1);}const packed=[];for(const i of idx)packed.push(p[i*3],p[i*3+1],p[i*3+2],n[i*3],n[i*3+1],n[i*3+2],uv[i*2],uv[i*2+1]);sphereBuffer=makeBuffer(packed);}
+function makeEarthTexture(){const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d"),sea=x.createLinearGradient(0,0,0,512);sea.addColorStop(0,"#153f56");sea.addColorStop(.5,"#0e5266");sea.addColorStop(1,"#102d48");x.fillStyle=sea;x.fillRect(0,0,1024,512);x.strokeStyle="rgba(126,211,219,.13)";x.lineWidth=1;for(let lon=0;lon<=360;lon+=15){const px=lon/360*1024;x.beginPath();x.moveTo(px,0);x.lineTo(px,512);x.stroke();}for(let lat=0;lat<=180;lat+=15){const py=lat/180*512;x.beginPath();x.moveTo(0,py);x.lineTo(1024,py);x.stroke();}
+const land=[[[-168,70],[-145,72],[-128,55],[-123,45],[-112,30],[-98,18],[-84,10],[-78,25],[-60,48],[-80,60],[-100,72],[-130,72]],[[-82,12],[-70,8],[-52,-4],[-44,-22],[-56,-55],[-70,-48],[-76,-20]],[[-18,36],[4,38],[30,31],[42,12],[35,-10],[22,-35],[8,-35],[-5,-20],[-16,4]],[[-10,72],[20,70],[42,58],[30,48],[12,44],[-5,55]],[[30,70],[60,68],[95,58],[130,52],[160,60],[178,48],[150,35],[125,20],[105,5],[80,8],[65,25],[45,28],[35,45]],[[112,-11],[153,-10],[155,-38],[132,-44],[114,-30]],[[-52,82],[-20,78],[-28,60],[-48,58],[-60,70]],[[46,-13],[50,-16],[49,-25],[44,-22]]];
+const xy=p=>[(p[0]+180)/360*1024,(90-p[1])/180*512];x.fillStyle="#4c987d";x.strokeStyle="#8ac4a1";x.lineWidth=2;for(const poly of land){x.beginPath();poly.forEach((pt,i)=>{const q=xy(pt);if(i===0)x.moveTo(q[0],q[1]);else x.lineTo(q[0],q[1]);});x.closePath();x.fill();x.stroke();}
+const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);globeTexture=t;}
+function cubeVertices(cx,cy,cz,w,h,d){const x=w/2,y=h/2,z=d/2,faces=[[[-x,-y,z],[x,-y,z],[x,y,z],[-x,-y,z],[x,y,z],[-x,y,z],[0,0,1]],[[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,-y,-z],[-x,y,-z],[x,y,-z],[0,0,-1]],[[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,-y,-z],[-x,y,z],[-x,y,-z],[-1,0,0]],[[x,-y,z],[x,-y,-z],[x,y,-z],[x,-y,z],[x,y,-z],[x,y,z],[1,0,0]],[[-x,y,z],[x,y,z],[x,y,-z],[-x,y,z],[x,y,-z],[-x,y,-z],[0,1,0]],[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,-z],[x,-y,z],[-x,-y,z],[0,-1,0]]];const out=[];for(const f of faces)for(let i=0;i<6;i++){const v=f[i],n=f[6];out.push(cx+v[0],cy+v[1],cz+v[2],n[0],n[1],n[2],0,0);}return out;}
+function buildCity(){const data=[],grid=[];for(let i=-12;i<=12;i++){grid.push(-14,.015,i,-14,.015,i,i,.015,-14,i,.015,14);}const palette=[[.17,.27,.34,1],[.20,.31,.38,1],[.25,.28,.32,1],[.32,.24,.18,1],[.19,.35,.37,1]];for(let z=-10;z<=10;z+=2)for(let x=-10;x<=10;x+=2){if(Math.abs(x)<2&&Math.abs(z)<2)continue;const seed=Math.abs(Math.sin(x*12.3+z*4.7)*43758.5)%1,h=1.3+seed*5.8,w=.82+seed*.28,d=.82+(1-seed)*.28;const v=cubeVertices(x,h/2,z,w,h,d);for(let i=0;i<v.length;i+=8)data.push(...v.slice(i,i+8));}const landmark=cubeVertices(0,2.4,0,1.15,4.8,1.15);for(let i=0;i<landmark.length;i+=8)data.push(...landmark.slice(i,i+8));cityBuffer=makeBuffer(data);cityCount=data.length/8;gridBuffer=makeBuffer(grid);gridCount=grid.length/3;}
+function initGL(){try{gl=canvas.getContext("webgl",{antialias:true,alpha:true})||canvas.getContext("experimental-webgl");if(!gl)return false;program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);program.aPosition=gl.getAttribLocation(program,"aPosition");program.aNormal=gl.getAttribLocation(program,"aNormal");program.aUv=gl.getAttribLocation(program,"aUv");program.uMvp=gl.getUniformLocation(program,"uMvp");program.uModel=gl.getUniformLocation(program,"uModel");program.uColor=gl.getUniformLocation(program,"uColor");program.uUseTexture=gl.getUniformLocation(program,"uUseTexture");program.uTexture=gl.getUniformLocation(program,"uTexture");buildSphere();makeEarthTexture();buildCity();gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(0,0,0,0);return true;}catch(e){console.error("FRIDAY WebGL:",e);return false;}}
+function bindBuffer(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);const stride=32;gl.enableVertexAttribArray(program.aPosition);gl.vertexAttribPointer(program.aPosition,3,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(program.aNormal);gl.vertexAttribPointer(program.aNormal,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(program.aUv);gl.vertexAttribPointer(program.aUv,2,gl.FLOAT,false,stride,24);}
+function render(){if(!gl)return;const dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);const proj=perspective(Math.PI/4,w/h,.1,100),model=scene==="globe"?multiply(translate(0,0,-4.2/zoom),multiply(rotateX(pitch),rotateY(yaw))):multiply(translate(0,-1.7,-19/zoom),multiply(rotateX(pitch+.18),rotateY(yaw)));gl.uniformMatrix4fv(program.uMvp,false,multiply(proj,model));gl.uniformMatrix4fv(program.uModel,false,model);
+if(scene==="globe"){gl.uniform4f(program.uColor,1,1,1,1);gl.uniform1f(program.uUseTexture,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,globeTexture);gl.uniform1i(program.uTexture,0);bindBuffer(sphereBuffer);gl.drawArrays(gl.TRIANGLES,0,48*72*6);}
+else if(scene==="city"){gl.uniform1f(program.uUseTexture,0);gl.disable(gl.CULL_FACE);bindBuffer(cityBuffer);gl.uniform4f(program.uColor,.72,.43,.25,1);gl.drawArrays(gl.TRIANGLES,0,cityCount);gl.bindBuffer(gl.ARRAY_BUFFER,gridBuffer);gl.enableVertexAttribArray(program.aPosition);gl.vertexAttribPointer(program.aPosition,3,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(program.aNormal);gl.disableVertexAttribArray(program.aUv);gl.uniform4f(program.uColor,.20,.34,.39,1);gl.drawArrays(gl.LINES,0,gridCount);gl.enable(gl.CULL_FACE);}
+if(!dragging)yaw+=scene==="globe"?.0015:.00065;frame=requestAnimationFrame(render);}
+function setScene(key){if(!scenes[key])return;scene=key;const s=scenes[key];sceneButtons.forEach(b=>b.classList.toggle("active",b.dataset.scene===key));$("#sceneName").textContent=s.name;$("#previewTitle").textContent=s.name;$("#screenHeadline").textContent=s.title;$("#screenSubline").textContent=key==="city"?cityName+" · schematisches 3D-Modell":s.sub;response.textContent=s.response;screen.dataset.scene=key;if(key==="city")screen.style.background="radial-gradient(ellipse at 50% 45%,#162c35,#0b1118 68%,#08090b)";else if(key==="globe")screen.style.background="radial-gradient(ellipse at 50% 45%,#102b39,#080d14 70%)";else if(key==="workshop")screen.style.background="radial-gradient(ellipse at 50% 45%,#392216,#121417 65%,#08090b)";else if(key==="market")screen.style.background="radial-gradient(ellipse at 50% 45%,#10251f,#0c1314 60%,#08090b)";else screen.style.background="";}
+sceneButtons.forEach(b=>b.addEventListener("click",()=>setScene(b.dataset.scene)));
+function updateSurfaces(){const n=surfaceToggles.filter(t=>t.checked).length;$("#surfaceCount").textContent=n+(n===1?" Projektionsfläche ausgewählt":" Projektionsflächen ausgewählt");}surfaceToggles.forEach(t=>t.addEventListener("change",updateSurfaces));
+$("#brightness").addEventListener("input",e=>{const v=+e.target.value;$("#brightnessValue").textContent=v+"%";screen.style.filter="brightness("+(v/80)+")";});
+$("#scale").addEventListener("input",e=>{const v=+e.target.value;$("#scaleValue").textContent=v+"%";zoom=clamp(v/100,.55,1.65);});
+$("#powerButton").addEventListener("click",e=>{const b=e.currentTarget,on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(on));b.textContent=on?"SYSTEM PAUSIEREN":"SYSTEM STARTEN";response.textContent=on?"3D-Projektion läuft als lokale Simulation. Keine Hardware wurde eingeschaltet.":"3D-Projektionssimulation pausiert.";screen.style.opacity=on?"1":".35";});
+$("#calibrateButton").addEventListener("click",()=>{$("#calibrationNote").textContent="Demo: Flächen ausgewählt. Für echte Kalibrierung werden Projektorverbindung und Raumgeometrie benötigt.";response.textContent="Kalibrierungsablauf simuliert – keine Hardware wurde verändert.";});
+function runCommand(command){const value=command.trim();if(!value)return;const lower=value.toLocaleLowerCase("de");if(lower.includes("markt"))setScene("market");else if(lower.includes("werkstatt")||lower.includes("maschine")||lower.includes("fahrzeug"))setScene("workshop");else if(lower.includes("lagezentrum")||lower.includes("ereignis")||lower.includes("nachrichten"))setScene("situation");else if(lower.includes("berlin")||lower.includes("stadt")||lower.includes("flughafen")||lower.includes("ber "))setScene("city");else if(lower.includes("erde")||lower.includes("globus")||lower.includes("welt"))setScene("globe");else response.textContent="Befehl erkannt: „"+value+"“. Für diese Aktion ist noch keine Friday-Schnittstelle verbunden.";if(scene==="city"){cityName=lower.includes("flughafen")?"BERLIN / FLUGHAFEN-ANSICHT":lower.includes("berlin")?"BERLIN · 3D-STADTMODELL":value.toLocaleUpperCase("de");$("#screenSubline").textContent=cityName+" · schematisches 3D-Modell";response.textContent="3D-Stadtmodell für „"+cityName+"“ angezeigt. Das Modell ist prozedural und enthält noch keine echten Gebäude- oder Geodaten.";}$("#commandInput").value="";}
+$("#commandForm").addEventListener("submit",e=>{e.preventDefault();runCommand($("#commandInput").value);});document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>runCommand(b.dataset.command)));
+canvas.addEventListener("pointerdown",e=>{dragging=true;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener("pointermove",e=>{if(!dragging||!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;yaw+=dx*.009;pitch=clamp(pitch+dy*.007,-1.15,1.15);last={x:e.clientX,y:e.clientY};});const stop=()=>{dragging=false;last=null;};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom-Math.sign(e.deltaY)*.07,.55,1.65);},{passive:false});canvas.addEventListener("dblclick",()=>{yaw=.35;pitch=-.18;zoom=1;});
+updateSurfaces();setScene("globe");if(initGL()){render();$("#screenSubline").textContent="WebGL 3D-Globus · ziehen zum Drehen · Mausrad zum Zoomen";}else{$("#screenSubline").textContent="3D-Grafik nicht verfügbar · bitte WebGL aktivieren";response.textContent="Dieser Browser oder diese Sitzung stellt WebGL nicht bereit. Die übrige Oberfläche bleibt bedienbar.";}window.addEventListener("resize",()=>{if(gl&&frame){cancelAnimationFrame(frame);render();}});
 })();
