@@ -37,3 +37,7 @@ Die Werkstatt zeigt nun zehn sichtbare Fachrollen und erstellt beim Generieren z
  
 ## CAD- und Agenten-Erweiterung
 Die Werkstatt bietet einen benannten Mesh-Baugruppenexport für die hydraulische Metallpresse (OBJ/STL), Stückliste (CSV), Baugruppenmanifest (JSON) sowie zehn strukturierte Fachpakete mit erwarteten Artefakten und Abnahmekriterien (Projekt-Schema 0.3.0). Das sind Konzept-/Austauschdaten, keine nativen B-Rep-/STEP-Konstruktionen oder geprüften Fertigungsunterlagen. Eine native OCCT-Integration und echte Agentenlaufzeit bleiben ausdrücklich offen.
+
+
+## Projektor-/Hologramm-Hardware und nativer CAD-Kern
+Die Hardware-Roadmap für Raumprojektor, LED-POV-/Hologramm-Display und Pepper’s-Ghost-Aufbau ist in `PROJEKTOR-HOLOGRAMM-HARDWARE.md` dokumentiert. Sie trennt reale Gerätefähigkeiten, erforderliche Adapter und offene Hardwaretests; es wird ausdrücklich keine bereits vorhandene Projektor- oder Hologrammsteuerung behauptet. Der native OCCT-Pfad für macOS/Apple Silicon und Intel ist in `werkstatt/CAD-KERNEL-MACOS.md` als reproduzierbarer Installations-, Build-, STEP-Roundtrip- und Abnahmeplan beschrieben. Der native Worker selbst ist weiterhin nicht implementiert und muss auf dem Ziel-Mac gebaut und getestet werden.
