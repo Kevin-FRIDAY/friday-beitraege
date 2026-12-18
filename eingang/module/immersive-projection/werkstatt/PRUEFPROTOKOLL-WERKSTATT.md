@@ -32,15 +32,15 @@
 | Projekt-Schema | BESTANDEN (Syntax) | JSON-Schema 0.2.0; Laufzeitvalidierung des Browserexports noch offen |
 | GeoJSON-Parser | CODEPFAD IMPLEMENTIERT | WGS84-Linien, Punktgrenzen und geodätische Längenberechnung; Browser-End-to-End-Test offen |
 | GeoJSON-Qualität | BEGRENZT | Keine Vermessungs-/Höhenbezug-/Baugrundprüfung; Z-Werte nur als vorhanden markiert |
-| CAD-Kernel | ENTSCHEIDUNG DOKUMENTIERT | OCCT vorgesehen, aber noch nicht eingebaut; kein STEP-/B-Rep-Export |
+| CAD-Kernel | QUELLCODE VORHANDEN / BUILD OFFEN | OCCT-Worker für primitive B-Rep-Körper und Baugruppen ist im Repository; noch nicht auf Ziel-Mac kompiliert oder mit Friday-Server verbunden |
 | SVG-Konzeptzeichnung | BESTANDEN (Codepfad) | SVG wird aus Parametern erzeugt; echter Browser-Download noch offen |
 | Mock-WebGL-Initialisierung | BESTANDEN | Shader-/Buffer-/Draw-Aufrufpfad mit simuliertem WebGL-Kontext |
 | Echter Browser-GPU-Render | OFFEN | Kein Chromium-/Safari-Lauf |
-| Geometrie-/CAD-Validierung | OFFEN | Keine B-Rep-/STEP-Validierung |
+| Geometrie-/CAD-Validierung | TEILWEISE IMPLEMENTIERT / NATIVTEST OFFEN | Worker prüft primitive B-Reps und Einzelteile; native Ausführung und STEP-Roundtrip auf Ziel-Mac offen |
 | Tragwerks-/FEM-/CFD-Berechnung | NICHT IMPLEMENTIERT | Kein Solver angebunden |
 | Normen-/Zulassungsprüfung | NICHT IMPLEMENTIERT | Keine Normenbibliothek angebunden |
 | Geräte-/Performanceprüfung | OFFEN | Mac/iPhone nicht getestet |
-| Fertigungszeichnungen / STEP / IFC | NICHT IMPLEMENTIERT | JSON-Projektexport ist kein CAD-Datensatz |
+| Fertigungszeichnungen / IFC | NICHT IMPLEMENTIERT | Keine zertifizierten Fertigungszeichnungen/IFC; STEP AP242 Worker-Code vorhanden, aber nicht nativ gebaut/roundtrip-geprüft |
 
 ## Fachrollen
 
@@ -105,3 +105,16 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - Nicht durchgeführt: echter Safari-/Chromium-Render, GPU-Visualprüfung, nativer OCCT-Build, STEP-Roundtrip, FEM-/Hydraulik-/Sicherheitsnachweise.
 
 - GitHub Actions Vorprüfung für Head `b2323720ac229b41f58aa2bdcb63a9e4653a5a38`: BESTANDEN, Run `50397951587`, alle 7 Prüfschritte erfolgreich (Pfadregeln, BEITRAG.md, Dateigröße/Binärdateien, Secret-Scan).
+
+
+## Native CAD-Baugruppen – Erweiterungsprüfung 18.12.2026
+- Native Worker-Syntax und OCCT-Build: NICHT AUSGEFÜHRT; OCCT ist in dieser Arbeitsumgebung nicht installiert, Ziel-Mac-Build steht aus.
+- JavaScript-Syntax für `worker-host.js`, `worker-host.test.js` und `cad-model.js`: BESTANDEN (V8-Parserprüfung).
+- Hostadapter-Logik-Smoke-Test direkt gegen den aktuellen Quelltext: 5 gültige Fälle bestanden (Beispielbaugruppe, Bolzen, Mutter, Scheibe, Fixverbindung) und 3 ungültige Fälle wie erwartet zurückgewiesen (doppelte Teile-ID, unbekannter Gelenk-Endpunkt, ungültige Kollisionsoption).
+- Beispiel `hydraulic-press-assembly.json`: JSON parsebar, 16 Teile, 10 Gelenke, eindeutige IDs, alle Gelenk-Endpunkte vorhanden und Primitive in Allowlist: BESTANDEN.
+- Hosttestdatei erweitert um Tests für Fastener, Gelenke, Limits, Kollisionsoption, unbekannte Request-Felder und Beispielmodell. Vollständiger `node --test`-Lauf: AUSSTEHEND.
+- C++-Worker ergänzt um Sechskantbolzen, Sechskantmutter und Unterlegscheibe; glatte vereinfachte Geometrie ohne Gewinde.
+- Gelenktypen fixed/revolute/slider werden als Metadaten validiert; kein Constraint- oder Kinematik-Solver.
+- Optionale Volumenüberschneidungsprüfung per OCCT Common nach Bounding-Box-Vorauswahl: Code vorhanden, native Laufzeitprüfung AUSSTEHEND; keine zertifizierte Kollisions-/Spielanalyse.
+- UI-Export `NATIVER OCCT-AUFTRAG JSON`: Codepfad erzeugt vereinfachte Box-/Zylinder-Anfrage aus der bestehenden Pressen-Mesh-Baugruppe; echter Browserdownload und Worker-Integration AUSSTEHEND.
+- GitHub Actions `Vorprüfung` für Head `6c8f85d7ccdca0a6e724fbc40dfdbba2a28a7d6c`: BESTANDEN, 7/7 Schritte. Diese Vorprüfung ist eine Repository-Einreichungsprüfung, kein C++- oder Node-Testlauf.
