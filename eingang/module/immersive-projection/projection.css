@@ -16,3 +16,5 @@
 .geo-panel button:disabled{opacity:.55;cursor:wait}
 #localModeButton{padding:9px 12px}
 @media(max-width:520px){.geo-attribution{font-size:7px;right:6px;top:6px;max-width:70%}#cesiumContainer .cesium-viewer-bottom{max-width:75%;font-size:8px}}
+
+.workshop-launch{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #ff6a1a;color:#ff6a1a;text-decoration:none;font-size:9px;font-weight:800;letter-spacing:.1em;white-space:nowrap}.workshop-launch:hover{background:#ff6a1a18}@media(max-width:850px){.workshop-launch{align-self:flex-start}}
