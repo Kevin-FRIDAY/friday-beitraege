@@ -410,8 +410,19 @@ Json process(const Json& request) {
 
 int main() {
     std::string line;
-    if (!std::getline(std::cin, line)) { std::cerr << "No JSONL request received\n"; return 2; }
-    if (line.size() > kMaxLineBytes) { std::cerr << "Request exceeds size limit\n"; return 3; }
+    line.reserve(4096);
+    char character = 0;
+    bool received = false;
+    while (std::cin.get(character)) {
+        if (character == '\n') break;
+        received = true;
+        if (line.size() >= kMaxLineBytes) {
+            std::cerr << "Request exceeds size limit\n";
+            return 3;
+        }
+        line.push_back(character);
+    }
+    if (!received && line.empty()) { std::cerr << "No JSONL request received\n"; return 2; }
     std::string requestId;
     try {
         const Json request = Json::parse(line);
