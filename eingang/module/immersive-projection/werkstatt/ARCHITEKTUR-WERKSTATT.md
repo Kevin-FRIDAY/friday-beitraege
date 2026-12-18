@@ -40,7 +40,7 @@ Jedes Projekt muss mindestens enthalten:
 - CAD-/Baugruppenstruktur, Stückliste, Zeichnungen und Prüfplan
 - Review- und Freigabestatus mit verantwortlichen Rollen
 
-Jeder Wert ist als `measured`, `source_verified`, `user_assumption`, `derived` oder `unknown` zu kennzeichnen. Unbekannte Werte dürfen nicht stillschweigend erfunden werden.
+Jeder Wert ist als `measured`, `source_verified`, `user_assumption`, `derived` oder `unknown` zu kennzeichnen. Unbekannte Werte dürfen nicht stillschweigend erfunden werden. Das erste versionierte Austauschmodell liegt in `PROJEKTSCHEMA.json`; die fachlichen Mindestanforderungen je Objektklasse stehen in `DOMAEN-MATRIX.md`.
 
 ## Domänenarchitektur
 
