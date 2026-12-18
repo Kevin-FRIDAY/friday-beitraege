@@ -14,6 +14,8 @@
 #include <gp_Dir.hxx>
 #include <gp_Pnt.hxx>
 #include <nlohmann/json.hpp>
+#include <algorithm>
+#include <initializer_list>
 #include <cmath>
 #include <iostream>
 #include <regex>
