@@ -35,6 +35,8 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace {
 using Json = nlohmann::json;
