@@ -71,5 +71,13 @@ Der native OCCT-JSONL-Worker unterstützt jetzt neben Quader, Zylinder und Platt
 - Der native OCCT-Worker und der deterministische STEP-Smoke-Test konfigurieren jetzt Quell-/Zieleinheiten ausdrücklich auf MM und das Schema auf AP242DIS; nach Setzen der STEP-Parameter wird das Transfermodell neu erstellt.
 - Der Hostadapter verweigert STEP-Exporte ohne vertrauenswürdiges absolutes per-job-Arbeitsverzeichnis. Der Worker erhält keinen vom Browser kontrollierbaren Pfad.
 - Der Mesh-Konverter begrenzt Maße auf die nativen Worker-Grenzen.
-- Vollständige Node-Testdateien lokal mit Node.js 22 ausgeführt: **21/21 bestanden**. Die Tests verwenden für Prozessaufrufe einen Mock und validieren nicht den OCCT-Kernel.
+- Vollständige Node-Testdateien lokal mit Node.js 22 ausgeführt: **28/28 bestanden**. Die Tests verwenden für Prozessaufrufe einen Mock und validieren nicht den OCCT-Kernel.
 - Native C++-Kompilierung, tatsächlicher AP242-Export/Import-Roundtrip und Browser-End-to-End bleiben ausstehend, weil in dieser Arbeitsumgebung OCCT und Zugriff auf den Ziel-Mac fehlen.
+
+
+## CAD-Job-Service-Erweiterung
+- `native-cad/worker-service.js` erstellt private pro-Job-Verzeichnisse mit Modus 0700, prüft den konfigurierten Workspace gegen Symlinks und begrenzt die Parallelität auf maximal acht Jobs.
+- STEP-Ausgaben werden nur als reguläre Dateien mit sicherem Dateinamen und innerhalb des jeweiligen Job-Verzeichnisses akzeptiert; die Größe ist konfigurierbar begrenzt. Die Datei-Bytes werden dem Callback übergeben; das temporäre Verzeichnis wird anschließend auch bei Fehlern aufgeräumt.
+- `worker-service.test.js`: sieben Tests für Verzeichnisrechte, Export-Bytes, Path-Traversal, fehlende/zu große Artefakte, Symlink-Ablehnung, Concurrency und Fehlerpfade.
+- Gesamt-Node-Testlauf über drei Testdateien: **28/28 bestanden** mit Node.js 22.
+- Noch keine Friday-HTTP-Route, Benutzer-/Projekt-Autorisierung, Rate-Limits, dauerhafte Artefaktablage oder OS-Sandbox. Diese Integration bleibt Aufgabe des Friday-Servers.
