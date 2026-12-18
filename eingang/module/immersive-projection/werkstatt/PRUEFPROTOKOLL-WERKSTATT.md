@@ -103,3 +103,5 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - Projekt-Schema 0.3.0: JSON parsebar; neue Agentenfelder im Schema vorhanden.
 - HTML/CSS: CAD-Panel, Exportbuttons und Script-Einbindung vorhanden.
 - Nicht durchgeführt: echter Safari-/Chromium-Render, GPU-Visualprüfung, nativer OCCT-Build, STEP-Roundtrip, FEM-/Hydraulik-/Sicherheitsnachweise.
+
+- GitHub Actions Vorprüfung für Head `b2323720ac229b41f58aa2bdcb63a9e4653a5a38`: BESTANDEN, Run `50397951587`, alle 7 Prüfschritte erfolgreich (Pfadregeln, BEITRAG.md, Dateigröße/Binärdateien, Secret-Scan).
