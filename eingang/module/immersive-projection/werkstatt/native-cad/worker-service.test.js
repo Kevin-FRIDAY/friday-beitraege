@@ -40,6 +40,7 @@ test('creates a private per-job workspace and removes it after callback', async 
     jobPath = path.join(root, jobId);
     const stat = await fs.stat(jobPath);
     assert.equal(stat.isDirectory(), true);
+    assert.equal(stat.mode & 0o777, 0o700);
     assert.deepEqual(artifacts, []);
     return 'consumed';
   });
