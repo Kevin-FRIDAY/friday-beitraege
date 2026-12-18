@@ -123,7 +123,7 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 
 ## Ergänzender Node-Testlauf 18.12.2026
 - Exakte Hostadapter-/Konverter-Logik in isolierter Node.js-Testumgebung ausgeführt: `node --test *.test.js`.
-- Ergebnis: 21 Tests, 21 bestanden, 0 fehlgeschlagen, 0 übersprungen.
+- Historischer Stand vor dem Job-Service: 21 Tests, 21 bestanden. Aktueller Stand nach Ergänzung des Job-Service: 28 Tests, 28 bestanden, 0 fehlgeschlagen, 0 übersprungen.
 - Abdeckung: Beispielbaugruppe (16 Teile/10 Gelenke), sechs Primitive, Fastener-Plausibilität, Gelenk-/Grenzwertvalidierung, 100-Teile-/300-Gelenk-Limits, JSONL-Request-Grenzen, Prozess-Shell-Disable, vertrauenswürdiger absoluter Workerpfad, isoliertes STEP-Jobverzeichnis, Antwortumschlag, fehlerhafte Ausgabe und Mesh-Konvertierung auf 23 primitive Instanzen.
 - Der Node-Testlauf prüft nur Host-/Konverterlogik mit Mock-Prozess. Er ist kein OCCT-C++-Build, keine STEP-Roundtrip-Validierung und kein Browser-/GPU-Test.
 
