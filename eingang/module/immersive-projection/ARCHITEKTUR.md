@@ -10,7 +10,7 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - Responsive Oberfläche im bestehenden Schwarz-/Neonorange-Stil.
 - WebGL-3D-Engine ohne externe Laufzeitbibliothek: texturierter rotierbarer Globus sowie prozedurales 3D-Stadtmodell mit Gebäudekörpern und Bodengitter.
 - Maus-/Touch-Drehung, Zoom und Reset per Doppelklick.
-- Die Erdtextur ist eine stilisierte, lokal erzeugte Illustration; Stadt- und Flughafenmodelle sind schematische 3D-Geometrie und nicht geografisch oder maßstabsgetreu. Die Flughafenansicht zeigt nur abstrahierte Bahn-, Rollweg- und Terminalbereiche; sie enthält keine echten BER-Maße oder Geodaten.
+- Die Erdtextur ist eine stilisierte, lokal erzeugte Illustration; das Stadtmodell bleibt prozedural. Die BER-Ansicht bildet zwei parallele Bahnen und T1/T2 im Midfield schematisch ab. Als überprüfte Betreiber-Fakten werden 3.600 m Nordbahn, 4.000 × 60 m Südbahn und 1.900 m Abstand verwendet (Flughafen Berlin Brandenburg GmbH, Datenstand Juni 2025: https://corporate.berlin-airport.de/content/dam/corporate/de/unternehmen-presse/ber/flughafenanlagen-ber.pdf). Die relative 3D-Geometrie ist eine Visualisierung, keine Vermessung; Taxiwege, Bahnbreiten der Nordbahn und Detailpositionen sind nicht als präzise Geodaten modelliert. Keine Navigations- oder Betriebsdaten.
 - Keine Hardwaresteuerung, keine Live-Daten und keine Friday-API-Anbindung.
 
 ## Geplante Architektur
