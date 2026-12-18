@@ -13,7 +13,7 @@
 - Request and response sizes are bounded; each invocation has a timeout.
 - Exactly one JSON response line is accepted, with matching protocol and request ID.
 
-The adapter exposes no network endpoint and must not be imported by browser code. Before calling it, the Friday server must perform authentication, authorization, project ownership checks, rate limits and safe per-job workspace creation.
+The adapter exposes no network endpoint and must not be imported by browser code. Before calling it, the Friday server must perform authentication, authorization, project ownership checks and rate limits. `worker-service.js` provides private per-job workspace creation/cleanup, STEP artifact validation and an in-process concurrency cap, but it does not provide the server's authentication or project-authorization layer.
 
 ## Supported primitives
 - `box`: widthMm, depthMm, heightMm.
@@ -40,11 +40,15 @@ Optional `collisionCheck: true` performs a broad-phase bounding-box test followe
 See `examples/hydraulic-press-assembly.json` for a 16-part machine-frame sample with bolt/nut/washer geometry and joint records.
 
 ## Tests
-Run with Node.js 20+: `node --test *.test.js`. The current suite has 21 tests and passed on Node.js 22 in the development container. Tests exercise host-side schema/protocol validation with a mocked child process; they do not prove native OCCT compilation, boolean-kernel behavior, collision screening or STEP output.
+Run with Node.js 20+: `node --test *.test.js`. The current suite has 28 tests across the host adapter, job service and mesh converter, and passed on Node.js 22 in the development container. Tests exercise host-side schema/protocol validation with a mocked child process; they do not prove native OCCT compilation, boolean-kernel behavior, collision screening or STEP output.
 
 ## Current limitations
 - The native worker has not been compiled or run against OCCT on the target Mac.
 - STEP AP242 export has not been verified by import/readback. It exports a geometric compound; component naming and assembly semantics are not yet preserved as named XDE components.
 - There is no feature tree, parametric constraint solver, true thread geometry, thread engagement, tolerance/clearance calculation, kinematic solver or certified collision analysis.
-- Friday server endpoint, authentication/authorization, per-job workspace creation/cleanup, concurrency limits and production process isolation remain unimplemented.
+- `worker-service.js` provides private job directories, artifact checks, cleanup and a bounded in-process concurrency cap. The Friday server endpoint, authentication/authorization, project ownership/rate limiting and production sandbox/process isolation remain unimplemented.
 - No FEM/CFD, structural safety checks, standards assessment or engineering signoff is provided.
+
+
+## Private job service
+`worker-service.js` is the server-side wrapper around `worker-host.js`. It creates a private directory per request, enforces an absolute trusted worker path, limits concurrent jobs, validates exported STEP files, gives the caller file bytes inside a callback and removes the job directory after the callback returns. It must only be instantiated from trusted server configuration. The server still owns user authentication, authorization, project access checks, rate limiting, persistence and delivery.
