@@ -61,7 +61,16 @@
   <p class="hint" id="calculationNote">Beispielparameter zur Konzeptdarstellung. Keine geprüfte Maschinenberechnung.</p>
 </section>
 </section>
-<section class="panel pipeline">
+<section class="panel cad-workspace" id="cadWorkspace">
+  <div class="panel-head"><div><span class="eyebrow">04 / CAD & BAUGRUPPEN</span><h2>Maschinen-CAD · Teile & Stückliste</h2></div><span class="tag">MESH-EXPORT</span></div>
+  <p class="hint">Die hydraulische Presse wird in benannte Komponenten zerlegt. Du kannst die Konzept-Baugruppe als OBJ oder STL, die Teileliste als CSV und die Baugruppen-Metadaten als JSON exportieren. Diese Dateien sind triangulierte Mesh-/Konzeptdaten, keine nativen B-Rep-/STEP-CAD-Dateien.</p>
+  <div class="cad-summary"><strong id="cadSummary">Baugruppe wird vorbereitet …</strong><strong id="cadMass">—</strong></div>
+  <div class="cad-export-actions"><button class="secondary" id="cadObj">BAUGRUPPE OBJ ↓</button><button class="secondary" id="cadStl">3D-DRUCK-MESH STL ↓</button><button class="secondary" id="cadBom">STÜCKLISTE CSV ↓</button><button class="secondary" id="cadJson">BAUGRUPPEN-DATEN JSON ↓</button></div>
+  <div class="cad-table-wrap"><table class="cad-table"><thead><tr><th>POS.</th><th>BAUTEIL</th><th>ANZAHL</th><th>MATERIALANNAHME</th></tr></thead><tbody id="cadParts"></tbody></table></div>
+  <p class="hint" id="cadStatus" role="status" aria-live="polite">Noch kein CAD-Export erzeugt.</p>
+  <p class="cad-warning">CAD-Kernel: nicht verbunden. Für echte Volumenkörper, Feature-Historie, Toleranzen und STEP AP242 wird ein lokaler OCCT-Backend-Dienst benötigt. Die Mesh-Exporte dürfen nicht als Fertigungsfreigabe verwendet werden.</p>
+</section>
+\n<section class="panel pipeline">
   <div class="panel-head"><div><span class="eyebrow">04 / ENGINEERING-PIPELINE</span><h2>Vom Wunsch zum belastbaren Projekt</h2></div><span class="tag">MEHRSTUFIG</span></div>
   <div class="steps">
     <div class="step"><b>01</b><strong>Verstehen</strong><small>Anforderungen, Standort, Zweck, Randbedingungen</small></div>
@@ -90,5 +99,5 @@
 </main></div>
 <script src="werkstatt.js"></script>
 <script src="agent-team.js"></script>
-<script src="geo-import.js"></script>
+<script src="geo-import.js"></script>\n<script src="cad-model.js"></script>
 </body></html>
