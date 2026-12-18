@@ -7,7 +7,7 @@
 ## Was macht der Beitrag?
 Dieser isolierte Prototyp zeigt eine erste Bedienoberfläche für FRIDAYs immersives Projektionssystem. Er enthält eine Szenenauswahl für Globus, Stadt, 3D-Werkstatt, Markt und Lagezentrum, eine Vorschaufläche, simulierte Projektionsflächen, Helligkeits- und Skalierungsregler sowie eine Befehlszeile.
 
-Der aktuelle Stand enthält eine lokale WebGL-3D-Vorschau für Globus, prozedurales Stadtmodell und eine schematische BER-Flughafenansicht mit zwei parallelen Start-/Landebahnen und T1/T2 im Midfield. Textbefehle wie „Zeig mir Berlin“ und „Zeig mir den Flughafen BER“ wählen unterschiedliche 3D-Szenen. In der BER-Ansicht werden Betreiberangaben (Datenstand Juni 2025) zu Nordbahn (3.600 m), Südbahn (4.000 × 60 m) und Bahnabstand (1.900 m) angezeigt und proportional angenähert. Quelle: Flughafen Berlin Brandenburg GmbH, https://corporate.berlin-airport.de/content/dam/corporate/de/unternehmen-presse/ber/flughafenanlagen-ber.pdf. Das 3D-Modell ist trotzdem nur eine schematische Visualisierung; es ist keine präzise Karte, Vermessung oder Navigationsdarstellung. Er steuert noch keine echten Projektoren, ruft keine Live-Daten ab und verbindet sich nicht mit Friday-APIs.
+Der aktuelle Stand enthält eine lokale WebGL-3D-Vorschau für Globus, prozedurales Stadtmodell und eine schematische BER-Flughafenansicht mit zwei parallelen Start-/Landebahnen und T1/T2 im Midfield. Textbefehle wie „Zeig mir Berlin“ und „Zeig mir den Flughafen BER“ wählen unterschiedliche 3D-Szenen. In der BER-Ansicht werden Betreiberangaben (Datenstand Juni 2025) zu Nordbahn (3.600 m), Südbahn (4.000 × 60 m) und Bahnabstand (1.900 m) angezeigt und proportional angenähert. Quelle: Flughafen Berlin Brandenburg GmbH, https://corporate.berlin-airport.de/content/dam/corporate/de/unternehmen-presse/ber/flughafenanlagen-ber.pdf. Das 3D-Modell ist trotzdem nur eine schematische Visualisierung; es ist keine präzise Karte, Vermessung oder Navigationsdarstellung. Ein optionaler Online-Modus lädt nach bewusster Eingabe eines persönlichen Cesium-ion-Tokens CesiumJS 1.148.1, Geländedaten und globale OSM-3D-Gebäude. Das Token wird nur im Arbeitsspeicher der Seite gehalten und nicht in Repository oder localStorage gespeichert. Der Online-Modus wurde noch nicht mit einem echten Token und in einem Browser-End-to-End-Test verifiziert. Es gibt weiterhin keine Projektor-Hardwaresteuerung und keine Friday-API-Anbindung. Weitere geprüfte öffentliche Quellen und ihr Status sind in `DATENQUELLEN.md` dokumentiert.
 
 ## Wie wird er benutzt / getestet?
 1. Die Datei index.html in einem aktuellen Browser öffnen.
@@ -16,11 +16,13 @@ Der aktuelle Stand enthält eine lokale WebGL-3D-Vorschau für Globus, prozedura
 4. Helligkeit und Ansichtsgröße verändern.
 5. Beispielbefehle wie „Zeig mir Berlin“, „Zeig mir den Flughafen BER“ oder „Öffne mein Markt-Radar“ ausprobieren; Berlin und BER müssen unterschiedliche schematische 3D-Layouts anzeigen.
 6. Prüfen, dass die Oberfläche auch auf schmalen Mobilbildschirmen nutzbar bleibt.
+7. Optional den Online-Geodatenmodus mit einem eigenen Cesium-ion-Token testen. Niemals Token in GitHub oder Screenshots einfügen.
+8. Agentenrollen und Testgates gemäß `AGENTEN.md` anwenden.
 
 ## Braucht er etwas?
-- Externe Dienste / APIs: keine
-- Neue Pakete: keine
-- Netzwerkzugriffe: keine
+- Externe Dienste / APIs: optional Cesium ion (Terrain und OSM Buildings); persönliche Token-Eingabe erforderlich
+- Neue Pakete: keine npm-Pakete; CesiumJS 1.148.1 wird nur nach Klick dynamisch vom offiziellen CDN geladen
+- Netzwerkzugriffe: ausschließlich nach bewusster Aktivierung des Online-Geodatenmodus; lokale Vorschau bleibt offline nutzbar
 - Hardware: keine; Hardwarestatus wird nur simuliert
 
 ## Sonstiges
