@@ -94,4 +94,12 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - Massenkennwert wird als Brutto-Hüllvolumen-Schätzung ausgewiesen, nicht als reale Masse.
 - Agentenpakete enthalten jetzt erwartete Artefakte, Abnahmekriterien, Risikostufe und Reviewpflicht (Schema 0.3.0).
 - Keine native B-Rep-/STEP-Engine integriert; kein FEM-/CFD-Solver; keine sicherheitsbezogene Freigabe.
-- V8-Parser- und Mock-DOM-/Geometrieprüfungen werden nach Commit erneut ausgeführt.
+- V8-Parserprüfung für `cad-model.js`, `agent-team.js` und `werkstatt.js`: BESTANDEN.
+- Mock-DOM-Lauf des CAD-Moduls: 16 benannte Teilpositionen, 23 physische Instanzen und 508 Dreiecke erzeugt.
+- OBJ-Export: 508 Face-Einträge vorhanden.
+- Binärer STL-Export: 25.484 Bytes; Größenformel 84 + 50 × Dreieckzahl erfüllt.
+- Plausibilitätsprüfung: übergroßer Pressentisch (50.000 mm) wird abgewiesen.
+- Zehn Fachpakete: 10 eindeutige IDs, Status überall `prepared_not_executed`, erwartete Artefakte/Abnahmekriterien/Reviewpflicht vorhanden.
+- Projekt-Schema 0.3.0: JSON parsebar; neue Agentenfelder im Schema vorhanden.
+- HTML/CSS: CAD-Panel, Exportbuttons und Script-Einbindung vorhanden.
+- Nicht durchgeführt: echter Safari-/Chromium-Render, GPU-Visualprüfung, nativer OCCT-Build, STEP-Roundtrip, FEM-/Hydraulik-/Sicherheitsnachweise.
