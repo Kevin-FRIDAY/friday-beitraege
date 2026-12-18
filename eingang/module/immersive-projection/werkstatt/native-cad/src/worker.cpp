@@ -392,9 +392,15 @@ Json process(const Json& request) {
     if (operation == "export_step_ap242" || operation == "export_assembly_step_ap242") {
         const std::string safeId = std::regex_replace(id, std::regex("[^A-Za-z0-9._-]"), "_");
         const std::string filename = "friday_" + safeId + ".step";
-        if (!Interface_Static::SetCVal("write.step.schema", "AP242DIS"))
-            throw std::runtime_error("Could not select STEP AP242 schema");
+        // Make both source and output units explicit. OCCT's STEP settings are
+        // process-global, so the worker is intentionally one request per process.
+        if (!Interface_Static::SetCVal("xstep.cascade.unit", "MM") ||
+            !Interface_Static::SetCVal("write.step.unit", "MM") ||
+            !Interface_Static::SetCVal("write.step.schema", "AP242DIS"))
+            throw std::runtime_error("Could not configure STEP AP242 millimetre units");
         STEPControl_Writer writer;
+        // Recreate the STEP model after changing global translation parameters.
+        writer.Model(Standard_True);
         if (writer.Transfer(resultShape, STEPControl_AsIs) != IFSelect_RetDone ||
             writer.Write(filename.c_str()) != IFSelect_RetDone)
             throw std::runtime_error("STEP AP242 export failed");
