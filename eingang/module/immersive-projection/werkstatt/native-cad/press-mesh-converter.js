@@ -21,6 +21,7 @@
   return value;
  }
  function meshPartsToAssemblyRequest(parts,options={}){
+  if(!options||typeof options!=='object'||Array.isArray(options))throw new Error('Converter options must be an object');
   if(!Array.isArray(parts))throw new Error('Mesh parts must be an array');
   const nativeParts=[],ids=new Set();
   for(const part of parts){
@@ -36,8 +37,9 @@
      if(ids.has(id))throw new Error('Duplicate converted part ID: '+id);
      ids.add(id);
      const center=position(part.centers_mm[i],'Box center');
+     const lower=position([center[0]-dims[0]/2,center[1]-dims[1]/2,center[2]-dims[2]/2],'Box lower corner');
      nativeParts.push({id,model:{shape:'box',widthMm:dims[0],depthMm:dims[1],heightMm:dims[2]},
-      positionMm:[center[0]-dims[0]/2,center[1]-dims[1]/2,center[2]-dims[2]/2],rotationDeg:[0,0,0]});
+      positionMm:lower,rotationDeg:[0,0,0]});
     }
    }else if(part.kind==='cylinder'){
     const d=part.dimensions_mm,center=position(part.center_mm,'Cylinder center');
@@ -46,8 +48,9 @@
     const id=idBase;
     if(ids.has(id))throw new Error('Duplicate converted part ID: '+id);
     ids.add(id);
+    const base=position([center[0],center[1]-d.height/2,center[2]],'Cylinder base');
     nativeParts.push({id,model:{shape:'cylinder',radiusMm:d.diameter/2,heightMm:d.height},
-     positionMm:[center[0],center[1]-d.height/2,center[2]],rotationDeg:[-90,0,0]});
+     positionMm:base,rotationDeg:[-90,0,0]});
    }else{
     throw new Error('Unsupported mesh part kind: '+String(part.kind));
    }
