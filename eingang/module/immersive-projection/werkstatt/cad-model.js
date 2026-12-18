@@ -27,8 +27,8 @@
       const a=i*Math.PI*2/segments,b=(i+1)*Math.PI*2/segments;
       const p0=[cx+r*Math.cos(a),cy-h/2,cz+r*Math.sin(a)],p1=[cx+r*Math.cos(b),cy-h/2,cz+r*Math.sin(b)];
       const p2=[cx+r*Math.cos(b),cy+h/2,cz+r*Math.sin(b)],p3=[cx+r*Math.cos(a),cy+h/2,cz+r*Math.sin(a)];
-      triangle(p0,p1,p2,out);triangle(p0,p2,p3,out);
-      triangle([cx,cy-h/2,cz],p1,p0,out);triangle([cx,cy+h/2,cz],p3,p2,out);
+      triangle(p0,p2,p1,out);triangle(p0,p3,p2,out);
+      triangle([cx,cy-h/2,cz],p0,p1,out);triangle([cx,cy+h/2,cz],p2,p3,out);
     }
     return out;
   }
