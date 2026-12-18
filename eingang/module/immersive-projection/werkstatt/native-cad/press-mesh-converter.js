@@ -6,8 +6,8 @@
 })(typeof globalThis!=='undefined'?globalThis:null,function(){
  const MAX_PARTS=100;
  const SAFE_ID=/^[A-Za-z0-9._-]{1,64}$/;
- function finitePositive(value,label){
-  if(typeof value!=='number'||!Number.isFinite(value)||value<=0)throw new Error(label+' must be a finite positive number');
+ function finitePositive(value,label,maximum=100000){
+  if(typeof value!=='number'||!Number.isFinite(value)||value<=0||value>maximum)throw new Error(label+' must be a finite positive number within 100000 mm');
  }
  function safeId(value){
   if(typeof value!=='string')throw new Error('Part ID must be a string');
