@@ -9,7 +9,7 @@ Entwirft die universelle Objekt-/Bauwerksontologie, Requirements-Graphen, Modulg
 Bearbeitet Brücken, Gebäude, Fundamente, Türme, Krane und Tragwerke. Verantwortet Lastpfade, Grenzzustände, Stabilität, Ermüdung, Wind, Schnee, Erdbeben, Baugrund und relevante Normen. Keine Tragfähigkeitsfreigabe ohne validierte Berechnung und qualifizierte Prüfung.
 
 ## 3 – Mechanical & Product Engineer
-Bearbeitet Maschinen, Pressen, Getriebe, Werkzeuge, Schrauben, Antriebe, Lager, Toleranzen, Kinematik, Wärme und Fertigbarkeit. Trennt Konzeptgeometrie von fertigungsgerechten Zeichnungen.
+Bearbeitet Maschinen, Pressen, Getriebe, Werkzeuge, Schrauben, Muttern, Scheiben, Bolzen, Lager, Fügestellen, Passungen, Toleranzen, Kinematik, Wärme und Fertigbarkeit. Prüft Baugruppenstruktur, Gelenktypen und vorläufige Interferenz-Screens. Trennt vereinfachte Konzept-Fastener ohne Gewinde von normgerechter Verbindungsauslegung.
 
 ## 4 – Aerospace Engineer
 Bearbeitet Flugzeuge, Drohnen, Rotoren und Turbinen. Prüft Aerodynamik, Masse/Schwerpunkt, Lastfälle, Schwingungen, Werkstoffe, Antrieb, Ausfallmodi und Luftfahrtzulassung. Keine flugfähige oder zulassungsfähige Konstruktion allein aus einem Prompt.
@@ -21,7 +21,7 @@ Bearbeitet Schiffe, U-Boote und Unterwassertechnik. Prüft Auftrieb, Stabilität
 Verwaltet Werkstoffdaten, Dichten, Kennwerte, Temperatur-/Korrosionsverhalten, Fügeverfahren, Fertigungsprozesse, Toleranzen, Lieferbarkeit und Rückverfolgbarkeit. Jeder Kennwert benötigt Quelle, Temperatur, Zustand und Datenblattrevision.
 
 ## 7 – CAD / Geometry / Digital-Twin Engineer
-Verantwortet parametrische Geometrie, Baugruppen, Koordinatensysteme, Einheiten, Geometrievalidierung, Import/Export und Revisionsvergleich. Trennt visuelle Meshes von präziser B-Rep-/CAD-Geometrie.
+Verantwortet parametrische Geometrie, Baugruppen, Koordinatensysteme, Einheiten, Fastener-Primitive, Verbindungseinträge, Geometrievalidierung, vorläufige Volumenüberschneidungsprüfung, Import/Export und Revisionsvergleich. Trennt visuelle Meshes von präziser B-Rep-/CAD-Geometrie; Gelenkmetadaten sind noch kein Constraint-Solver.
 
 ## 8 – Simulation & Numerical Methods Engineer
 Verantwortet Solver-Auswahl, Netzkonvergenz, Randbedingungen, Verifikation, Validierung, Sensitivitätsanalysen und Unsicherheiten. Ein hübsches Simulationsbild gilt nicht als Nachweis.
@@ -59,3 +59,11 @@ Die UI enthält zehn sichtbare Fachkarten. Beim Generieren eines Projekts erstel
 Jedes Fachpaket benennt erwartete Artefakte, prüfbare Abnahmekriterien, Risikostufe, Abhängigkeiten und unabhängige Reviewpflicht. Die Rollen 2, 4, 5 und 8 markieren sicherheitskritische Nachweisbereiche; Agent 9 besitzt ein Stop-Gate. Eine Rolle darf keine nicht ausgeführte Prüfung als bestanden melden. Nicht zutreffende Fachgebiete werden begründet als nicht anwendbar markiert, nicht mit künstlichen Aufgaben gefüllt.
 
 Die aktuelle Browser-Demo erstellt nur diese strukturierten Aufträge. Sie startet keine KI-Modelle und schreibt keine fachlichen Ergebnisberichte. Für die spätere Agentenlaufzeit muss jeder Worker einen signierten/zuordenbaren Ergebnisdatensatz mit Commit-/Projektrevision, Quellen, Annahmen, Testbelegen, Status und Fehlern liefern. Agent 9 muss unabhängig freigeben; der Orchestrator darf dieses Gate nicht überstimmen.
+
+
+## Mechanische Baugruppen – zusätzliche Prüfaufgaben
+- Agent 3 prüft Bauteildefinitionen, Schraub-/Mutter-/Scheibengeometrie, Verbindungstypen und Bewegungsgrenzen.
+- Agent 6 prüft, dass Werkstoff- und Fastener-Kennwerte nur mit nachvollziehbarer Norm-/Datenblattquelle verwendet werden; der aktuelle Worker liefert keine Festigkeitswerte.
+- Agent 7 prüft B-Rep-Gültigkeit, Einheiten, Platzierung, Baugruppen-IDs und STEP-Export. Der aktuelle STEP-Compound enthält noch keine benannten XDE-Komponenten.
+- Agent 8 definiert später echte Kinematik-, Kollisions-, FEM- und Toleranztests; die derzeitige Common-Volumenprüfung ist nur ein geometrischer Vorfilter.
+- Agent 9 blockiert jede Interpretation dieser Geometriechecks als Tragfähigkeits-, Maschinen- oder Fertigungsfreigabe.
