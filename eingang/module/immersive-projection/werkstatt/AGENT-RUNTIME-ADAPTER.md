@@ -7,6 +7,9 @@
 - parallele Ausführung unabhängiger Arbeitspakete mit Abhängigkeitsreihenfolge
 - begrenzte Parallelität und Adapter-Timeout
 - strukturierte Ergebnisprüfung (`status`, `summary`, `findings`, `artifacts`)
+- Vorabprüfung auf doppelte Rollen, ungültige Abhängigkeiten und Abhängigkeitszyklen
+- Fehlerfortpflanzung: abhängige Pakete werden blockiert, wenn eine Voraussetzung fehlschlägt
+- Sicherheits-Gate bleibt zwingend `review_required`; automatische Freigabe ist ausgeschlossen
 - Ereignisse für Statusanzeige und Fehler
 - gesondertes Sicherheits-Gate der Rolle 9; diese Rolle darf keine Freigabe erteilen
 - bei fehlenden Adaptern wird der Lauf blockiert und ausdrücklich kein Agent als ausgeführt dargestellt
