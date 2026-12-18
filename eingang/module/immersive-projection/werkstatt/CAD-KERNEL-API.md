@@ -1,6 +1,6 @@
 # FRIDAY Native CAD-Kernel Bridge – Integrationsvertrag
 
-**Status:** Schnittstellenvertrag / noch kein eingebauter OCCT-Prozess. Der Browser-Mesh-Exporter ist bereits separat implementiert.
+**Status:** Schnittstellenvertrag plus begrenzter nativer OCCT-Worker-Quellcode unter `native-cad/`; noch kein in Friday eingebauter OCCT-Prozess. Der Browser-Mesh-Exporter ist separat implementiert.
 
 ## Zielarchitektur
 - Friday Web-UI sendet nur typisierte Projektbefehle an die vorhandene Friday-Host-API.
