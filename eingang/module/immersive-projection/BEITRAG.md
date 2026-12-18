@@ -33,3 +33,7 @@ Der Prototyp ist als eigenständiger Beitrag im Modul-Eingang zur Prüfung gedac
 
 ## Video-orientierte Werkstatt-Erweiterung
 Die Werkstatt zeigt nun zehn sichtbare Fachrollen und erstellt beim Generieren zehn strukturierte, voneinander abhängige Arbeitspakete. Diese sind im Prototyp vorbereitet, nicht von autonomen Agenten ausgeführt. Die Brücken-3D-Vorschau enthält zusätzliche schematische Details für Längs-/Querträger, Geländer, Lager, Pfeiler, Pfahlgruppen und Bewehrungsstäbe. Über eine Detailauswahl können Gesamtmodell, Tragwerk, Gründung, Bewehrung oder einfaches Konzept betrachtet werden. Diese Details sind visuelle Konzeptgeometrie, keine statische Bemessung.
+
+ 
+## CAD- und Agenten-Erweiterung
+Die Werkstatt bietet einen benannten Mesh-Baugruppenexport für die hydraulische Metallpresse (OBJ/STL), Stückliste (CSV), Baugruppenmanifest (JSON) sowie zehn strukturierte Fachpakete mit erwarteten Artefakten und Abnahmekriterien (Projekt-Schema 0.3.0). Das sind Konzept-/Austauschdaten, keine nativen B-Rep-/STEP-Konstruktionen oder geprüften Fertigungsunterlagen. Eine native OCCT-Integration und echte Agentenlaufzeit bleiben ausdrücklich offen.
