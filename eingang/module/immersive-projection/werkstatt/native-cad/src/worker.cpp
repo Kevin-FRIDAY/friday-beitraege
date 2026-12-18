@@ -21,6 +21,7 @@
 #include <gp_Vec.hxx>
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <initializer_list>
