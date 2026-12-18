@@ -76,3 +76,18 @@ Quellen:
 
 ## Noch nicht implementiert
 Der native Worker, seine macOS-Buildpipeline, Node-Host-Endpunkte, OCCT-Bindings, STEP AP242 Export und GLB-Roundtrip sind nicht Teil des jetzigen Commits. Die bestehende OBJ-/STL-Schicht ist ausschließlich ein triangulierter Konzept-Mesh-Exporter.
+
+
+## Implementierter Zwischenstand – nativer OCCT-Worker
+
+Der Quellcode unter `native-cad/` enthält inzwischen einen begrenzten nativen JSONL-Worker. Er unterstützt:
+- Einzelkörper: `box`, `cylinder`, `plate_with_hole`.
+- Einzelkörper-Operationen: `validate_shape`, `export_step_ap242`.
+- Baugruppen-Operationen: `validate_assembly`, `export_assembly_step_ap242`.
+- Baugruppen mit 1–100 eindeutig identifizierten Teilen. Jedes Teil besitzt einen Grundkörper, `positionMm: [x,y,z]` und optional `rotationDeg: [x,y,z]`.
+- OCCT erstellt die Einzel-B-Reps, wendet die Platzierung an, prüft jedes platzierte Teil und fügt die Geometrien in einen Compound ein.
+- Die Antwort führt Teile-IDs, primitive Typen, Maße, Platzierung und Einzelvolumen auf. Das Summenvolumen ist eine Summe der Einzelvolumina; überlappende Volumina werden nicht abgezogen.
+
+Der Hostadapter validiert die gleiche Baugruppenstruktur, begrenzt die Teileanzahl und weist doppelte IDs, unbekannte Felder und ungültige Transformationsvektoren zurück. Hosttests verwenden weiterhin einen gemockten Kindprozess.
+
+**Nicht implementiert:** Feature-Historie, Baugruppenabhängigkeiten/Constraints, Kollisions- und Passungsprüfung, benannte STEP-Komponentenmetadaten, STEP-Import-/Roundtrip für den Worker, GLB-Tessellierung und Friday-Serverintegration. Der C++-Worker ist noch nicht auf dem Ziel-Mac mit OCCT kompiliert. Der Compound-Export muss dort auf Teilezahl, Platzierung und Geometrie-Roundtrip geprüft werden.
