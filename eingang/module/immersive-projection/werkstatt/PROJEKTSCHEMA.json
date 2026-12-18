@@ -401,6 +401,12 @@
         "importedAt"
       ],
       "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "$defs": {
