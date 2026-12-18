@@ -75,7 +75,7 @@ Quellen:
 - https://github.com/Open-Cascade-SAS/OCCT/blob/master/OCCT_LGPL_EXCEPTION.txt
 
 ## Noch nicht implementiert
-Der native Worker, seine macOS-Buildpipeline, Node-Host-Endpunkte, OCCT-Bindings, STEP AP242 Export und GLB-Roundtrip sind nicht Teil des jetzigen Commits. Die bestehende OBJ-/STL-Schicht ist ausschließlich ein triangulierter Konzept-Mesh-Exporter.
+Der native Worker-Quellcode und der Node-Host-Protokolladapter liegen unter `native-cad/`. Noch nicht implementiert sind eine reproduzierbare macOS-Buildpipeline, Friday-Server-Endpunkte, sichere Job-Verzeichnisverwaltung, GLB-Tessellierung und ein nativer STEP-Import-/Roundtrip-Test. Die bestehende OBJ-/STL-Schicht ist weiterhin ausschließlich ein triangulierter Konzept-Mesh-Exporter.
 
 
 ## Implementierter Zwischenstand – nativer OCCT-Worker
