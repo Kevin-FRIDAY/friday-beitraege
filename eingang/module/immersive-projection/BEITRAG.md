@@ -24,4 +24,4 @@ Der aktuelle Stand ist ausdrücklich ein UI-/Interaktions-Demonstrator. Er steue
 - Hardware: keine; Hardwarestatus wird nur simuliert
 
 ## Sonstiges
-Der Prototyp ist als eigenständiger Beitrag im Modul-Eingang zur Prüfung gedacht. Er ist nicht Teil einer nicht mehr verwendeten Eve-Umgebung. Vor einer Integration müssen die tatsächliche Friday-Modularchitektur, Integrationsfreigaben, vorhandene 3D-Engine und die Display-Grenzen des konkreten MacBook-Air-Modells geprüft werden. Keine Änderungen am produktiven Friday erfolgen durch diesen Beitrag.
+Der Prototyp ist als eigenständiger Beitrag im Modul-Eingang zur Prüfung gedacht. Vor einer Integration müssen die tatsächliche Friday-Modularchitektur, Integrationsfreigaben, vorhandene 3D-Engine und die Display-Grenzen des konkreten MacBook-Air-Modells geprüft werden. Keine Änderungen am produktiven Friday erfolgen durch diesen Beitrag.
