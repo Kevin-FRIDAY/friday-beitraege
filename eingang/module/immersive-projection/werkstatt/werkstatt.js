@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),canvas=$("#modelCanvas"),ctx=canvas.getContext("webgl",{antialias:true,alpha:false});
-const state={category:"bridge",structure:"beam",span:80,width:12,height:8,thickness:.35,density:2400,surfaceLoad:5,material:"concrete",detailMode:"complete",designVariant:"concept",prompt:"",pressForce:2500,pressStroke:600,tableWidth:1200,tableDepth:900};
+const state={category:"machine",structure:"concept",span:4.8,width:2.4,height:4.5,thickness:.35,density:7850,surfaceLoad:5,material:"steel",detailMode:"complete",designVariant:"concept",prompt:"Hydraulische Metallpresse – Konzeptprojekt",pressForce:2500,pressStroke:600,tableWidth:1200,tableDepth:900};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let gl=ctx,program=null,buffer=null,vertexCount=0,rotationX=-.38,rotationY=.55,zoom=1,drag=false,last=null,raf=0,vertices=[];
 const V=(x,y,z)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const n=Math.hypot(...a)||1;return mul(a,1/n)};
@@ -35,7 +35,7 @@ if(full){for(const x of [-frameL*.52,frameL*.52]){box(V(x,bedY+.5,0),V(.06,1.15,
 // Foundation / anchor representation, not a foundation design
 if(full||show==="foundation"){for(const x of [-frameL*.38,frameL*.38])for(const z of [front*.78,back*.78]){box(V(x,-.42,z),V(.62,.24,.58),dark);beam(V(x,-.55,z),V(x,-.2,z),.06,.06,orange);}}
 // Guarded flywheel / hydraulic power pack on rear side
-if(full||show==="mechanics"){box(V(-frameL*.64,frameH*.34,0),V(.62,.82,.72),dark);box(V(-frameL*.64,frameH*.58,0),V(.38,.3,.42),orange);}
+if(full||show==="reinforcement"){box(V(-frameL*.64,frameH*.34,0),V(.62,.82,.72),dark);box(V(-frameL*.64,frameH*.58,0),V(.38,.3,.42),orange);}
 // Schematic labels are kept in the UI; all parts remain concept geometry.
 }\nfunction makeModel(){vertices=[];const L=clamp(state.span/10,2,18),W=clamp(state.width/3,1,5),H=clamp(state.height/5,1,6);
 switch(state.category){
