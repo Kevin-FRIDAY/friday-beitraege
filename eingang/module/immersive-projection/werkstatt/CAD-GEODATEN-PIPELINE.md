@@ -80,3 +80,23 @@ Ein CAD-Kernel ersetzt keine domänenspezifischen Solver oder verantwortlichen I
 7. **R0 – Freigabe:** unabhängiger Review, Fachverantwortlicher und revisionssicherer Bericht.
 
 Kein Übergang zu Bau/Fertigung/Flugbetrieb/Seebetrieb allein aufgrund einer erfolgreichen Modellgenerierung.
+
+## 6. Umsetzungsstand CAD-Austauschschicht (18.12.2026)
+Implementiert ist ein lokaler, netzwerkfreier Mesh-Generator für die hydraulische Metallpresse mit benannten Komponenten, Einheiten in mm, Materialannahmen, Stückzahl und grober Hüllvolumen-Massenschätzung. Exportformate: OBJ, binäres STL, CSV-Stückliste und JSON-Baugruppenmanifest. Jede Datei ist als Konzept-Mesh gekennzeichnet. Die Bauteile sind vereinfachte Primitiven; Schweißnähte, Bohrungen, Gewinde, Passungen, echte Verbindungen, Blechabwicklungen und Toleranzen sind nicht konstruiert.
+
+### Native CAD-Kernentscheidung
+Der primäre Integrationskandidat bleibt Open CASCADE Technology (OCCT) als nativer C++-Dienst auf macOS. Die offizielle Produktseite führt aktuell OCCT 8.0.2; OCCT unterstützt B-Rep-Modellierung und STEP-Datenaustausch einschließlich AP242. Die offizielle Lizenz ist LGPL 2.1 mit Open-CASCADE-Ausnahme. Die konkreten LGPL-Pflichten müssen vor einer Friday-Distribution juristisch/technisch geprüft werden. OpenCascade.js ist ein Browser/WASM-Port, aber das Projekt-/Beta-Ökosystem ist versionsabhängig; die ältere npm-Projektseite nennt eine auf OCCT 7.6.2 basierende Codebasis. Deshalb wird kein ungetesteter CDN- oder Beta-Kernel in die Offline-Werkstatt geladen.
+
+Quellen:
+- https://occt3d.com/open-cascade-technology/ (Release-/Produktübersicht)
+- https://occt3d.com/dev/doc/overview/html/ (offizielle Dokumentation und Lizenzhinweise)
+- https://github.com/Open-Cascade-SAS/OCCT/blob/master/dox/user_guides/step/step.md (STEP/AP242-Datenaustausch)
+- https://ocjs.org/docs/about (OpenCascade.js Status)
+- https://github.com/donalffons/opencascade.js (ältere Port-/Buildbasis)
+
+### Backend-Vertrag für spätere native Integration
+- Host-App startet einen lokalen OCCT-Prozess; keine Browserseite darf beliebige lokale Ports oder Shell-Befehle aufrufen.
+- Friday-Host vermittelt typisierte, erlaubte Aufträge mit Projekt-ID, Revision, Einheiten, Geometrie-Features und Größenlimits.
+- OCCT erstellt B-Rep-Teile und XDE-Baugruppen, führt Shape-Validity-/Solid-Checks aus und exportiert STEP AP242 plus GLB-Vorschau.
+- Antwort enthält Kernelversion, Feature-Historie, Teil-IDs, Volumen, Bounding Box, Einheiten, Validierungsstatus und Fehler.
+- Ohne vorhandenen und getesteten Host-Bridge-Dienst bleibt STEP-Export deaktiviert; Mesh-Exporte werden niemals als STEP/B-Rep ausgegeben.
