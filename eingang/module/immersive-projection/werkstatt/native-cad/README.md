@@ -44,7 +44,7 @@ The smoke test writes its STEP file inside the build directory. The native worke
 
 ## Worker protocol
 
-The worker reads one JSON line from stdin and writes one JSON response line to stdout. Protocol: `friday.cad/1`, units: `mm`. Run each request in a private host-created job directory. Never accept executable paths, working directories or output paths from a browser request.
+The worker reads one JSON line from stdin and writes one JSON response line to stdout. Protocol: `friday.cad/1`, units: `mm`. Both STEP import and export units are explicitly set to millimetres and the STEP schema is set to AP242DIS before the STEP model is created. Run every STEP export in a private host-created job directory. The Node host adapter rejects STEP export unless `cwd` is a trusted absolute per-job directory. Never accept executable paths, working directories or output paths from a browser request.
 
 Single-part operations:
 - `validate_shape`
@@ -74,7 +74,7 @@ Example: `examples/hydraulic-press-assembly.json` contains a sample press frame,
 
 ## Validation status and limits
 
-The host adapter tests use mocked child processes. They are not native geometry tests. The C++ worker must be built and exercised on the target Mac; until then, OCCT API/build compatibility, boolean operations, collision screening and STEP output remain unverified.
+The host adapter tests use mocked child processes. They are not native geometry tests. The current host-side suite has 21 tests and has passed with Node.js 22 in the development container. The C++ worker must still be built and exercised on the target Mac; until then, OCCT API/build compatibility, boolean operations, collision screening and STEP output remain unverified.
 
 Assemblies are compounds of placed primitive solids, not full parametric CAD assemblies. There is no feature history, constraint solver, true thread geometry, named STEP component metadata, PMI, drawings, FEM/CFD solver, material strength calculation, fatigue analysis or safety certification. This does not produce construction-ready or manufacturing-approved designs. Friday server integration, authenticated job management, safe workspace creation/cleanup, concurrency limits and production process isolation remain unimplemented.
 
@@ -83,7 +83,13 @@ Assemblies are compounds of placed primitive solids, not full parametric CAD ass
 
 The hydraulic press CAD panel adds **NATIVER OCCT-AUFTRAG JSON**. It converts the current 16 named mesh records (23 placed instances) into a `friday.cad/1` assembly request using only simple boxes and smooth cylinders. It is an envelope approximation: holes, detailed contours, welds, guards and exact mesh surfaces are not reconstructed. The button downloads a request file; it does not start the native worker or connect to Friday's server.
 
-The host test suite includes a test that loads this example JSON and validates it against the host request contract. The expanded Node test suite must still be executed on a Node.js machine.
+The host test suite includes a test that loads this example JSON and validates it against the host request contract. The Node test suite is executed with `node --test *.test.js`; the current 21 tests passed in the development container. This does not substitute for the native OCCT build or browser-to-worker integration.
 
 
 The UI request conversion is isolated in `press-mesh-converter.js` and covered by `press-mesh-converter.test.js`. It expands the current mesh part records into bounded box/cylinder primitives and verifies the 23-instance hydraulic press conversion. Run all native-CAD host-side tests with `node --test *.test.js` from this directory.
+
+
+## STEP export isolation
+- `runCadWorker()` requires an absolute `workerPath` for every operation.
+- Both `export_step_ap242` and `export_assembly_step_ap242` additionally require an absolute per-job `cwd`; this prevents the native worker from writing STEP output into the Friday server's general working directory.
+- The service that calls this adapter must create a unique private directory, set restrictive permissions, enforce quotas/timeouts, and clean it up after the caller has collected the output. The current contribution does not yet provide the Friday HTTP/service endpoint or that lifecycle manager.
