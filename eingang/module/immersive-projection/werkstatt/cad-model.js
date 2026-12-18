@@ -53,10 +53,10 @@
     addBox("F-006","Oberholm / Pressenkopf",[L*.9,500,W*.82],[0,topY,0]);
     addBox("F-007","Pressentisch / Aufspannplatte",[tableW*1.35,380,tableD*1.35],[0,bedY,0]);
     addBox("F-008","Untere Werkzeugplatte",[tableW*.72,140,tableD*.72],[0,bedY+260,0],"Werkzeugstahl",steelDensity);
-    addBox("F-009","Obere Werkzeugplatte",[tableW*.72,140,tableD*.72],[0,bedY+850,0],"Werkzeugstahl",steelDensity);
-    addBox("F-010","Stößel / Pressschlitten",[L*.42,320,W*.55],[0,bedY+1100,0]);
+    addBox("F-009","Obere Werkzeugplatte",[tableW*.72,140,tableD*.72],[0,bedY+850-strokeOffset,0],"Werkzeugstahl",steelDensity);
+    addBox("F-010","Stößel / Pressschlitten",[L*.42,320,W*.55],[0,bedY+1100-strokeOffset,0]);
     addCylinder("F-011","Hydraulikzylinder-Gehäuse",320,850,[0,topY-700,0]);
-    addCylinder("F-012","Kolbenstange",145,900,[0,topY-1450,0],"Vergütungsstahl");
+    addCylinder("F-012","Kolbenstange",145,900,[0,topY-1450-strokeOffset,0],"Vergütungsstahl");
     addBox("F-013","Führungsschienen",[110,H*.38,110],[-x*.8,H*.48,-z*.72],"Vergütungsstahl",steelDensity,2);
     addBox("F-014","Führungsschienen",[110,H*.38,110],[x*.8,H*.48,z*.72],"Vergütungsstahl",steelDensity,2);
     addBox("F-015","Hydraulikaggregat",[850,1150,720],[-L*.58,H*.34,0],"Stahl / Hydraulikkomponenten",steelDensity);
@@ -79,7 +79,7 @@
   }
   function stlBlob(){
     const count=state.parts.reduce((n,p)=>n+p.triangles.length,0),buffer=new ArrayBuffer(84+count*50),view=new DataView(buffer);
-    const header="FRIDAY CONCEPT MESH - NOT FOR MANUFACTURE";for(let i=0;i<header.length;i++)view.setUint8(i,header.charCodeAt(i));
+    const header="FRIDAY CONCEPT MESH - UNITS=MM - NOT FOR MANUFACTURE";for(let i=0;i<header.length;i++)view.setUint8(i,header.charCodeAt(i));
     view.setUint32(80,count,true);let offset=84;
     for(const p of state.parts)for(const t of p.triangles){for(let i=0;i<3;i++)view.setFloat32(offset+i*4,t.n[i],true);offset+=12;for(const v of t.p){for(let i=0;i<3;i++)view.setFloat32(offset+i*4,v[i],true);offset+=12;}view.setUint16(offset,0,true);offset+=2;}
     return new Blob([buffer],{type:"model/stl"});
@@ -93,10 +93,10 @@
     $("#cadStatus").textContent="Mesh-Baugruppe erzeugt. OCCT/B-Rep/STEP-Kernel ist nicht verbunden; Exporte sind triangulierte Konzeptgeometrie.";
   }
   function requirePress(){if($("#category")?.value!=="machine"){ $("#cadStatus").textContent="Der detaillierte Stücklisten-/Mesh-Export ist derzeit für die hydraulische Metallpresse verfügbar. Andere Objektklassen bleiben im allgemeinen Konzeptmodell.";return false;}return true;}
-  $("#cadObj").addEventListener("click",()=>{if(requirePress()){render();download("friday-metallpresse.obj",new Blob([objText()],{type:"text/plain"}));}});
-  $("#cadStl").addEventListener("click",()=>{if(requirePress()){render();download("friday-metallpresse.stl",stlBlob());}});
-  $("#cadBom").addEventListener("click",()=>{if(requirePress()){render();download("friday-metallpresse-stueckliste.csv",new Blob([csvText()],{type:"text/csv;charset=utf-8"}));}});
-  $("#cadJson").addEventListener("click",()=>{if(requirePress()){render();const clean={...state.model,parts:state.parts.map(({triangles,...p})=>p)};download("friday-metallpresse-baugruppe.json",new Blob([JSON.stringify(clean,null,2)],{type:"application/json"}));}});
+  $("#cadObj").addEventListener("click",()=>{if(requirePress()&&render())download("friday-metallpresse.obj",new Blob([objText()],{type:"text/plain"}));});
+  $("#cadStl").addEventListener("click",()=>{if(requirePress()&&render())download("friday-metallpresse.stl",stlBlob());});
+  $("#cadBom").addEventListener("click",()=>{if(requirePress()&&render())download("friday-metallpresse-stueckliste.csv",new Blob([csvText()],{type:"text/csv;charset=utf-8"}));});
+  $("#cadJson").addEventListener("click",()=>{if(requirePress()&&render()){const clean={...state.model,parts:state.parts.map(({triangles,...p})=>p)};download("friday-metallpresse-baugruppe.json",new Blob([JSON.stringify(clean,null,2)],{type:"application/json"}));}});
   $("#generate").addEventListener("click",render);$("#category").addEventListener("change",()=>{if(requirePress())render();});
   render();
   window.FridayCAD={buildPress:()=>buildPress(),getParts:()=>state.parts.map(({triangles,...p})=>p),exportOBJ:objText,exportSTL:stlBlob};
