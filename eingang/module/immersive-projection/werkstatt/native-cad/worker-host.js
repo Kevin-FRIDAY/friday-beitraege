@@ -75,6 +75,7 @@ function validateAssembly(model) {
 }
 function assertRequest(r,maxBytes=1024*1024) {
  if(!r||typeof r!=='object'||Array.isArray(r)) throw new TypeError('CAD request must be an object');
+ for(const key of Object.keys(r))if(!['protocol','requestId','projectId','revision','operation','units','model'].includes(key))throw new Error('Unsupported request field: '+key);
  if(r.protocol!==PROTOCOL) throw new Error('Unsupported CAD protocol');
  if(typeof r.requestId!=='string'||!/^[a-zA-Z0-9._:-]{1,128}$/.test(r.requestId)) throw new Error('Invalid requestId');
  if(typeof r.projectId!=='string'||!/^[a-zA-Z0-9._:-]{1,128}$/.test(r.projectId)) throw new Error('Invalid projectId');
