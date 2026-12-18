@@ -22,9 +22,10 @@ brew list --versions cmake >/dev/null 2>&1 || printf 'Hinweis: CMake stammt nich
 
 OCCT_PREFIX="$(brew --prefix opencascade)"
 JSON_PREFIX="$(brew --prefix nlohmann-json)"
-export CMAKE_PREFIX_PATH="${OCCT_PREFIX}:${JSON_PREFIX}${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+CMAKE_PREFIX_PATH_VALUE="${OCCT_PREFIX};${JSON_PREFIX}"
+if [[ -n "${CMAKE_PREFIX_PATH:-}" ]]; then CMAKE_PREFIX_PATH_VALUE="${CMAKE_PREFIX_PATH_VALUE};${CMAKE_PREFIX_PATH}"; fi
 
-cmake -S "$ROOT" -B "$ROOT/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH"
+cmake -S "$ROOT" -B "$ROOT/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH_VALUE"
 cmake --build "$ROOT/build" --parallel
 ctest --test-dir "$ROOT/build" --output-on-failure
 
