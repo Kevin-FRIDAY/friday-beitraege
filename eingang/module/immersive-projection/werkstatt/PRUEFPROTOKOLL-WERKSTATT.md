@@ -9,6 +9,10 @@
 - 11 Objektklassen auswählbar
 - 4 Brücken-Schemata auswählbar
 - parametrische Maßeingabe
+- lokaler GeoJSON-LineString-Import mit WGS84-Plausibilitätsprüfung und geodätischer Längenschätzung
+- Übernahme der importierten Linienlänge als Spannweiten-Startwert
+- Herkunfts-/Qualitätsmetadaten im JSON-Projektexport (Schema 0.2.0)
+- CAD-/Geodaten-Architekturentscheidung für OCCT und IfcOpenShell
 - eigenständige WebGL-Vorschau
 - Maus-/Touch-Drehung und Zoom
 - einfache Geometrie-/Masse-/Flächenlastsummen
@@ -25,7 +29,10 @@
 | Brückenvarianten | BESTANDEN | Vier auswählbare Schemata (Träger als Standard/Fallback, Fachwerk, Hängebrücke, Bogen) |
 | Einheiten-/Formel-Sanity-Check | BESTANDEN | Testfall 80 × 12 m: 960 m², 336 m³ bei 0,35 m, 806,4 t bei 2.400 kg/m³, 4.800 kN bei 5 kN/m² |
 | URL-Auftragsübergabe | BESTANDEN | „Friday, baue eine Brücke über das Tal“ füllt Auftrag und wählt Brückenklasse im Mock-DOM |
-| Projekt-Schema | BESTANDEN | JSON-Schema-Datei wurde mit JSON-Parser auf gültige JSON-Syntax geprüft |
+| Projekt-Schema | BESTANDEN (Syntax) | JSON-Schema 0.2.0; Laufzeitvalidierung des Browserexports noch offen |
+| GeoJSON-Parser | CODEPFAD IMPLEMENTIERT | WGS84-Linien, Punktgrenzen und geodätische Längenberechnung; Browser-End-to-End-Test offen |
+| GeoJSON-Qualität | BEGRENZT | Keine Vermessungs-/Höhenbezug-/Baugrundprüfung; Z-Werte nur als vorhanden markiert |
+| CAD-Kernel | ENTSCHEIDUNG DOKUMENTIERT | OCCT vorgesehen, aber noch nicht eingebaut; kein STEP-/B-Rep-Export |
 | SVG-Konzeptzeichnung | BESTANDEN (Codepfad) | SVG wird aus Parametern erzeugt; echter Browser-Download noch offen |
 | Mock-WebGL-Initialisierung | BESTANDEN | Shader-/Buffer-/Draw-Aufrufpfad mit simuliertem WebGL-Kontext |
 | Echter Browser-GPU-Render | OFFEN | Kein Chromium-/Safari-Lauf |
