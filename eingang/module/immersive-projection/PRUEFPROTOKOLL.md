@@ -60,3 +60,19 @@ Die lokale WebGL-Demo und der optionale Cesium-Verbindungsablauf bestehen Parser
 **Status: WEITERENTWICKLUNG / NICHT PRODUKTIONSFREIGEGEBEN.**
 
 Der Draft bleibt offen. Keine Änderung an der installierten Friday-Version. Nutzeraktion erforderlich: später eigenes Cesium-ion-Token bereitstellen und Browser-/Hardwaretests ausführen. Kein Token in GitHub einchecken.
+
+
+## Nachtrag: Universal Engineering Workshop (18.12.2026)
+
+- Werkstatt-Unterseite und Verknüpfung aus dem Projection-Lab ergänzt.
+- 11 Objektklassen, vier schematische Brückentypen, parametrische WebGL-Konzeptgeometrie und JSON-Projektexport.
+- Zehn Fachrollen dokumentiert; keine zehn autonomen Agentenprozesse gestartet.
+- Parserprüfungen für Werkstatt und Projection-Router bestanden.
+- 25 UI-Selektoren ohne fehlende HTML-IDs.
+- Mock-DOM-/WebGL-Prüfung aller elf Objektklassen bestanden.
+- Auftragsübergabe „Friday, baue eine Brücke über das Tal“ im Mock-DOM geprüft.
+- Geometrie-/Lastsummen-Testfall: 960 m², 336 m³, 806,4 t und 4.800 kN bei den dokumentierten Eingabeannahmen.
+- Ungültige Maße werden abgefangen.
+- GitHub Actions Vorprüfung für Commit `e1100cb9d56b14e55eb736ed350da84b9f196589` erfolgreich (Run 50308614764).
+
+Die Werkstatt bleibt auf Konzeptstufe L1. Es gibt keine Tragfähigkeits-/Sicherheitsbemessung, keine validierten FEM-/CFD-Solver, keine normgerechten Bau-/Fertigungszeichnungen und keine CAD-Fertigungsfreigabe. Echter Browser-/GPU-Render, iPhone-/Mac-Test und fachliche Ingenieurfreigabe sind offen.
