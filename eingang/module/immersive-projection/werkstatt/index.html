@@ -22,18 +22,18 @@
 <aside class="panel input-panel">
   <div class="panel-head"><div><span class="eyebrow">01 / AUFTRAG</span><h2>Was soll entstehen?</h2></div><span class="tag">NEUES PROJEKT</span></div>
   <label for="prompt">Deine Beschreibung</label>
-  <textarea id="prompt" rows="4" placeholder="Beispiel: Friday, entwirf eine Brücke über dieses Tal. Die Spannweite beträgt 80 Meter."></textarea>
+  <textarea id="prompt" rows="4" placeholder="Beispiel: Friday, konstruiere eine hydraulische Metallpresse mit 2.500 kN Presskraft und 600 mm Hub."></textarea>
   <div class="row two">
     <div><label for="category">Objektklasse</label><select id="category">
-      <option value="bridge">Brücke / Bauwerk</option><option value="building">Gebäude / Architektur</option><option value="car">Auto / Fahrzeug</option><option value="aircraft">Flugzeug</option><option value="ship">Schiff</option><option value="submarine">U-Boot</option><option value="turbine">Turbine / Rotor</option><option value="crane">Kran / Bagger</option><option value="machine">Maschine / Presse</option><option value="tool">Werkzeug / Akkuschrauber</option><option value="screw">Schraube / Einzelteil</option>
+      <option value="bridge">Brücke / Bauwerk</option><option value="building">Gebäude / Architektur</option><option value="car">Auto / Fahrzeug</option><option value="aircraft">Flugzeug</option><option value="ship">Schiff</option><option value="submarine">U-Boot</option><option value="turbine">Turbine / Rotor</option><option value="crane">Kran / Bagger</option><option value="machine" selected>Maschine / Metallpresse</option><option value="tool">Werkzeug / Akkuschrauber</option><option value="screw">Schraube / Einzelteil</option>
     </select></div>
     <div><label for="structure">Konstruktionsart</label><select id="structure"><option value="beam">Träger / Balken</option><option value="truss">Fachwerk</option><option value="suspension">Hängebrücke</option><option value="arch">Bogen</option><option value="concept">Freie Konzeptform</option></select></div>
   </div>
   <div class="row two"><div><label for="detailMode">Modell-Detailansicht</label><select id="detailMode"><option value="complete">Gesamtmodell mit Details</option><option value="structure">Tragwerk & Überbau</option><option value="foundation">Fundamente & Pfähle</option><option value="reinforcement">Bewehrung & Einbauteile</option><option value="concept">Einfaches Konzept</option></select></div><div><label for="designVariant">Entwurfsstufe</label><select id="designVariant"><option value="concept">Konzeptentwurf</option><option value="preliminary">Vorentwurf</option><option value="detailed">Detailansicht (nur Darstellung)</option></select></div></div>
   <div class="row three">
-    <div><label for="span">Länge / Spannweite (m)</label><input id="span" type="number" min="0.1" max="100000" step="0.1" value="80"></div>
-    <div><label for="width">Breite (m)</label><input id="width" type="number" min="0.1" max="10000" step="0.1" value="12"></div>
-    <div><label for="height">Höhe (m)</label><input id="height" type="number" min="0.1" max="10000" step="0.1" value="8"></div>
+    <div><label for="span">Länge / Spannweite (m)</label><input id="span" type="number" min="0.1" max="100000" step="0.1" value="4.8"></div>
+    <div><label for="width">Breite (m)</label><input id="width" type="number" min="0.1" max="10000" step="0.1" value="2.4"></div>
+    <div><label for="height">Höhe (m)</label><input id="height" type="number" min="0.1" max="10000" step="0.1" value="4.5"></div>
   </div>
   <div class="row two">
     <div><label for="thickness">Bauteildicke (m)</label><input id="thickness" type="number" min="0.01" max="1000" step="0.01" value="0.35"></div>
@@ -43,21 +43,22 @@
     <div><label for="surfaceLoad">Angenommene Flächenlast (kN/m²)</label><input id="surfaceLoad" type="number" min="0" max="100000" step="0.1" value="5"></div>
     <div><label for="material">Material</label><select id="material"><option value="concrete">Beton (Dichte editierbar)</option><option value="steel">Stahl (Dichte editierbar)</option><option value="timber">Holz (Dichte editierbar)</option><option value="aluminium">Aluminium (Dichte editierbar)</option><option value="custom">Benutzerdefiniert</option></select></div>
   </div>
+  <section class="machine-specs" id="machineSpecs" hidden><div class="spec-title">MASCHINENMODUL · HYDRAULISCHE PRESSE</div><div class="row two"><div><label for="pressForce">Nenn-Presskraft (kN, Eingabe)</label><input id="pressForce" type="number" min="1" max="1000000" step="1" value="2500"></div><div><label for="pressStroke">Hub (mm, Eingabe)</label><input id="pressStroke" type="number" min="1" max="10000" step="1" value="600"></div></div><div class="row two"><div><label for="tableWidth">Tischbreite (mm, Eingabe)</label><input id="tableWidth" type="number" min="50" max="20000" step="10" value="1200"></div><div><label for="tableDepth">Tischtiefe (mm, Eingabe)</label><input id="tableDepth" type="number" min="50" max="20000" step="10" value="900"></div></div><p class="hint">Beispielwerte zur Visualisierung. Keine Auslegung von Hydraulik, Rahmen, Werkzeug, Fundament oder Schutzsystemen.</p></section>
   <div class="actions"><button class="primary" id="generate">KONZEPT GENERIEREN <span>↗</span></button><button class="secondary" id="reset">ZURÜCKSETZEN</button></div>
   <p class="hint" id="formNote">Die Eingaben erzeugen ein parametrisches Anschauungsmodell. Fehlende Angaben werden nicht als bekannte Fakten behandelt.</p>
 </aside>
 <section class="panel model-panel">
-  <div class="panel-head"><div><span class="eyebrow">02 / DIGITALER ENTWURF</span><h2 id="modelTitle">Brücken-Konzept</h2></div><span class="tag live">3D-VORSCHAU</span></div>
+  <div class="panel-head"><div><span class="eyebrow">02 / DIGITALER ENTWURF</span><h2 id="modelTitle">Metallpresse-Konzept</h2></div><span class="tag live">3D-VORSCHAU</span></div>
   <div class="viewport"><canvas id="modelCanvas" aria-label="Interaktives schematisches 3D-Modell"></canvas><div class="view-label" id="viewLabel">SCHEMATISCHES MODELL · NICHT MASSSTABS-/BAUFREIGEGEBEN</div><div class="view-help">Ziehen: drehen · Mausrad: zoomen</div></div>
-  <div class="model-meta"><span id="geometryStatus">GEOMETRIE: KONZEPT</span><span id="objectType">BRÜCKE</span><span id="modelScale">PARAMETRISCH</span></div>
-  <div class="panel-head lower-head"><div><span class="eyebrow">03 / VORLÄUFIGE KENNDATEN</span><h2>Geometrie & Lastannahmen</h2></div></div>
+  <div class="model-meta"><span id="geometryStatus">GEOMETRIE: KONZEPT</span><span id="objectType">METALLPRESSE</span><span id="modelScale">PARAMETRISCH</span></div>
+  <div class="panel-head lower-head"><div><span class="eyebrow">03 / VORLÄUFIGE KENNDATEN</span><h2 id="metricsTitle">Maschinen-Kenndaten</h2></div></div>
   <div class="metrics">
-    <div class="metric"><small>Grundfläche</small><strong id="area">960 m²</strong></div>
-    <div class="metric"><small>Modellvolumen*</small><strong id="volume">336 m³</strong></div>
-    <div class="metric"><small>Materialmasse*</small><strong id="mass">806,4 t</strong></div>
-    <div class="metric"><small>Angenommene Flächenlast</small><strong id="load">4.800 kN</strong></div>
+    <div class="metric"><small id="metricLabel1">Presskraft · Eingabe</small><strong id="area">2.500 kN</strong></div>
+    <div class="metric"><small id="metricLabel2">Hub · Eingabe</small><strong id="volume">600 mm</strong></div>
+    <div class="metric"><small id="metricLabel3">Pressentisch · Eingabe</small><strong id="mass">1.200 × 900 mm</strong></div>
+    <div class="metric"><small id="metricLabel4">Maschinenhülle · Eingabe</small><strong id="load">4,8 × 2,4 × 4,5 m</strong></div>
   </div>
-  <p class="hint" id="calculationNote">* Vereinfachtes geometrisches Volumen der eingegebenen Platte und daraus abgeleitete Masse. Die Flächenlast ist eine Eingabeannahme, keine normgerechte Bemessung.</p>
+  <p class="hint" id="calculationNote">Beispielparameter zur Konzeptdarstellung. Keine geprüfte Maschinenberechnung.</p>
 </section>
 </section>
 <section class="panel pipeline">
