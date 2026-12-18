@@ -76,14 +76,14 @@ Example: `examples/hydraulic-press-assembly.json` contains a sample press frame,
 
 The host adapter tests use mocked child processes. They are not native geometry tests. The current host-side suite has 21 tests and has passed with Node.js 22 in the development container. The C++ worker must still be built and exercised on the target Mac; until then, OCCT API/build compatibility, boolean operations, collision screening and STEP output remain unverified.
 
-Assemblies are compounds of placed primitive solids, not full parametric CAD assemblies. There is no feature history, constraint solver, true thread geometry, named STEP component metadata, PMI, drawings, FEM/CFD solver, material strength calculation, fatigue analysis or safety certification. This does not produce construction-ready or manufacturing-approved designs. Friday server integration, authenticated job management, safe workspace creation/cleanup, concurrency limits and production process isolation remain unimplemented.
+Assemblies are compounds of placed primitive solids, not full parametric CAD assemblies. There is no feature history, constraint solver, true thread geometry, named STEP component metadata, PMI, drawings, FEM/CFD solver, material strength calculation, fatigue analysis or safety certification. This does not produce construction-ready or manufacturing-approved designs. `worker-service.js` now provides private per-job workspace creation, restrictive directory permissions, STEP artifact path/type/size validation, cleanup and an in-process concurrency cap. It is not yet called by a Friday server endpoint. Authentication/authorization, project ownership, rate limits, production sandboxing and process isolation remain unimplemented.
 
 
 ## Export from the workshop UI
 
 The hydraulic press CAD panel adds **NATIVER OCCT-AUFTRAG JSON**. It converts the current 16 named mesh records (23 placed instances) into a `friday.cad/1` assembly request using only simple boxes and smooth cylinders. It is an envelope approximation: holes, detailed contours, welds, guards and exact mesh surfaces are not reconstructed. The button downloads a request file; it does not start the native worker or connect to Friday's server.
 
-The host test suite includes a test that loads this example JSON and validates it against the host request contract. The Node test suite is executed with `node --test *.test.js`; the current 21 tests passed in the development container. This does not substitute for the native OCCT build or browser-to-worker integration.
+The host test suite includes a test that loads this example JSON and validates it against the host request contract. The Node test suite is executed with `node --test *.test.js`; the current 28 tests passed with Node.js 22 in the development container. This does not substitute for the native OCCT build or browser-to-worker integration.
 
 
 The UI request conversion is isolated in `press-mesh-converter.js` and covered by `press-mesh-converter.test.js`. It expands the current mesh part records into bounded box/cylinder primitives and verifies the 23-instance hydraulic press conversion. Run all native-CAD host-side tests with `node --test *.test.js` from this directory.
@@ -93,3 +93,28 @@ The UI request conversion is isolated in `press-mesh-converter.js` and covered b
 - `runCadWorker()` requires an absolute `workerPath` for every operation.
 - Both `export_step_ap242` and `export_assembly_step_ap242` additionally require an absolute per-job `cwd`; this prevents the native worker from writing STEP output into the Friday server's general working directory.
 - The service that calls this adapter must create a unique private directory, set restrictive permissions, enforce quotas/timeouts, and clean it up after the caller has collected the output. The current contribution does not yet provide the Friday HTTP/service endpoint or that lifecycle manager.
+
+
+## Host-side job service
+`worker-service.js` wraps the worker adapter for a trusted Node.js server:
+- creates a unique private job directory below a configured absolute workspace root (rejects a symlink root);
+- passes only the server-configured absolute worker path and generated job directory to the process adapter;
+- validates STEP artifact basename, regular-file status, resolved path and size before exposing file bytes to the caller;
+- passes artifact bytes to a callback and removes the private job directory in a `finally` block;
+- enforces a configurable in-process concurrency cap (1–8 jobs).
+
+Example integration pattern (the caller must still authenticate/authorize the user and project):
+
+```js
+const { createCadJobService } = require('./worker-service');
+const cadJobs = createCadJobService({
+  workerPath: '/trusted/bin/friday_cad_worker',
+  workspaceRoot: '/private/friday-cad-jobs',
+  maxConcurrent: 1
+});
+
+const result = await cadJobs.withJob(validatedRequest, async ({ response, artifacts }) => {
+  // Persist/stream the returned Buffer before this callback finishes.
+  return { response, fileName: artifacts[0]?.fileName ?? null };
+});
+```
