@@ -407,6 +407,99 @@
       "items": {
         "type": "string"
       }
+    },
+    "designVariant": {
+      "enum": [
+        "concept",
+        "preliminary",
+        "detailed"
+      ]
+    },
+    "detailMode": {
+      "enum": [
+        "complete",
+        "structure",
+        "foundation",
+        "reinforcement",
+        "concept"
+      ]
+    },
+    "agentWorkPackages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "agentId",
+          "role",
+          "status",
+          "tasks",
+          "project",
+          "dependencies"
+        ],
+        "properties": {
+          "agentId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "const": "prepared_not_executed"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "project": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              },
+              "objectClass": {
+                "type": "string"
+              },
+              "structure": {
+                "type": "string"
+              },
+              "detailMode": {
+                "type": "string"
+              },
+              "designVariant": {
+                "type": "string"
+              },
+              "dimensions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "request",
+              "objectClass",
+              "structure",
+              "detailMode",
+              "designVariant",
+              "dimensions"
+            ],
+            "additionalProperties": false
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "$defs": {
