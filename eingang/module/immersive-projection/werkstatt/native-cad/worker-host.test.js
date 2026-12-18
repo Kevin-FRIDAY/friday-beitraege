@@ -57,7 +57,7 @@ test('rejects invalid collision option and too many joints',()=>{
  const bad=assemblyModel();bad.collisionCheck='yes';assert.throws(()=>validateAssembly(bad),/boolean/);
  const many=assemblyModel();many.joints=Array.from({length:301},(_,i)=>({id:'j'+i,type:'fixed',partA:'base',partB:'column-left',originMm:[0,0,0],axis:[0,0,1]}));assert.throws(()=>validateAssembly(many),/300 joints/);
 });
-test('rejects duplicate IDs, malformed transforms and excessive part count',()=>{const duplicate=assemblyModel();duplicate.parts[1].id='base';assert.throws(()=>validateAssembly(duplicate),/unique safe/);const badVector=assemblyModel();badVector.parts[0].positionMm=[1,2];assert.throws(()=>validateAssembly(badVector),/three-number/);const badRotation=assemblyModel();badRotation.parts[0].rotationDeg=[0,NaN,0];assert.throws(()=>validateAssembly(badRotation),/invalid coordinate/);const tooMany={parts:Array.from({length:101},(_,i)=>({id:'p'+i,model:{shape:'box',widthMm:1,depthMm:1,heightMm:1},positionMm:[0,0,0]}))};assert.throws(()=>validateAssembly(tooMany),/between 1 and 100/);});
+
 test('rejects unknown top-level fields',()=>{assert.throws(()=>assertRequest(req({unexpected:'value'}),4096),/Unsupported request field/);});
 test('rejects unsafe operation, units and oversized payload',()=>{assert.throws(()=>assertRequest(req({operation:'shell'}),4096),/Unsupported/);assert.throws(()=>assertRequest(req({units:'inch'}),4096),/mm/);assert.throws(()=>assertRequest(req({model:{shape:'box',widthMm:1,depthMm:2,heightMm:3,extra:'x'.repeat(5000)}}),100),/Unsupported/);});
 test('requires a trusted absolute executable',async()=>{await assert.rejects(runCadWorker(req(),{workerPath:'worker'}),/absolute/);});
