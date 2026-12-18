@@ -31,6 +31,7 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - [ ] Szenenadapter mit einheitlichem Interface einführen.
 - [x] Echte WebGL-3D-Globus-Szene als erste Engine-Probe integrieren.
 - [x] Prozedurales 3D-Stadtmodell als interaktive Szenenprobe ergänzen.
+- [x] Standortprofile für Stadt und Flughafen als getrennte schematische 3D-Szenen ergänzen.
 - [ ] Stadt-/Standortansicht mit echten Geodaten und klar gekennzeichneten Datenquellen ergänzen.
 - [ ] Projektor-Verbindungsmodell und Gerätefähigkeiten spezifizieren.
 - [ ] Sprachschnittstelle an Fridays vorhandenen Befehlsrouter anbinden.
