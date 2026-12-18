@@ -63,12 +63,12 @@
 </section>
 <section class="panel cad-workspace" id="cadWorkspace">
   <div class="panel-head"><div><span class="eyebrow">04 / CAD & BAUGRUPPEN</span><h2>Maschinen-CAD · Teile & Stückliste</h2></div><span class="tag">MESH-EXPORT</span></div>
-  <p class="hint">Die hydraulische Presse wird in benannte Komponenten zerlegt. Du kannst die Konzept-Baugruppe als OBJ oder STL, die Teileliste als CSV und die Baugruppen-Metadaten als JSON exportieren. Diese Dateien sind triangulierte Mesh-/Konzeptdaten, keine nativen B-Rep-/STEP-CAD-Dateien.</p>
+  <p class="hint">Die hydraulische Presse wird in benannte Komponenten zerlegt. Du kannst die Konzept-Baugruppe als OBJ oder STL, die Teileliste als CSV und die Baugruppen-Metadaten als JSON exportieren. Die neue OCCT-Auftragsdatei übersetzt die Baugruppe in vereinfachte Box-/Zylinder-Hüllkörper für den nativen Worker. Sie ist noch nicht mit dem Friday-Server verbunden und ersetzt keine detailgetreue CAD-Geometrie.</p>
   <div class="cad-summary"><strong id="cadSummary">Baugruppe wird vorbereitet …</strong><strong id="cadMass">—</strong></div>
   <div class="cad-export-actions"><button class="secondary" id="cadObj">BAUGRUPPE OBJ ↓</button><button class="secondary" id="cadStl">STL-MESH (KONZEPT) ↓</button><button class="secondary" id="cadBom">STÜCKLISTE CSV ↓</button><button class="secondary" id="cadJson">BAUGRUPPEN-DATEN JSON ↓</button><button class="secondary" id="cadNative">NATIVER OCCT-AUFTRAG JSON ↓</button></div>
   <div class="cad-table-wrap"><table class="cad-table"><thead><tr><th>POS.</th><th>BAUTEIL</th><th>ANZAHL</th><th>MATERIALANNAHME</th></tr></thead><tbody id="cadParts"></tbody></table></div>
   <p class="hint" id="cadStatus" role="status" aria-live="polite">Noch kein CAD-Export erzeugt.</p>
-  <p class="cad-warning">CAD-Kernel: nicht verbunden. Für echte Volumenkörper, Feature-Historie, Toleranzen und STEP AP242 wird ein lokaler OCCT-Backend-Dienst benötigt. Die Mesh-Exporte dürfen nicht als Fertigungsfreigabe verwendet werden.</p>
+  <p class="cad-warning">Der native OCCT-Worker-Quellcode unterstützt Grundkörper, vereinfachte Schrauben/Muttern/Unterlegscheiben, Baugruppen, Verbindungsmetadaten und eine vorläufige Volumenüberschneidungsprüfung. Der Worker ist noch nicht mit Friday-Server oder UI verbunden; der Mac-Build ist ausstehend. Die Mesh-Exporte dürfen nicht als Fertigungsfreigabe verwendet werden.</p>
 </section>
 \n<section class="panel pipeline">
   <div class="panel-head"><div><span class="eyebrow">04 / ENGINEERING-PIPELINE</span><h2>Vom Wunsch zum belastbaren Projekt</h2></div><span class="tag">MEHRSTUFIG</span></div>
