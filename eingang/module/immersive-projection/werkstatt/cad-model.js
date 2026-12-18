@@ -98,6 +98,28 @@
     return new Blob([buffer],{type:"model/stl"});
   }
   function csvText(){const rows=[["Teil-ID","Bauteil","Anzahl","Materialannahme","Abmessungen mm","Volumen je Teil m3","Masse gesamt kg","Status"],...state.parts.map(p=>[p.id,p.name,p.quantity,p.material,JSON.stringify(p.dimensions_mm),p.volume_each_m3.toFixed(6),p.mass_total_kg.toFixed(2),"Konzept / unvalidiert"] )];return rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");}
+
+  function nativeAssemblyRequest(){
+    const nativeParts=[];
+    for(const part of state.parts){
+      if(part.kind==="box"){
+        const dims=part.dimensions_mm;
+        for(let i=0;i<part.centers_mm.length;i++){
+          const center=part.centers_mm[i];
+          nativeParts.push({id:(part.id+"-"+(i+1)).replace(/[^A-Za-z0-9._-]/g,"-"),model:{shape:"box",widthMm:dims[0],depthMm:dims[1],heightMm:dims[2]},positionMm:[center[0]-dims[0]/2,center[1]-dims[1]/2,center[2]-dims[2]/2],rotationDeg:[0,0,0]});
+        }
+      }else if(part.kind==="cylinder"){
+        const center=part.center_mm,d=part.dimensions_mm;
+        nativeParts.push({id:part.id.replace(/[^A-Za-z0-9._-]/g,"-"),model:{shape:"cylinder",radiusMm:d.diameter/2,heightMm:d.height},positionMm:[center[0],center[1]-d.height/2,center[2]],rotationDeg:[-90,0,0]});
+      }
+    }
+    if(!nativeParts.length||nativeParts.length>100)throw new Error("Native OCCT request needs 1–100 supported primitive instances.");
+    return {protocol:"friday.cad/1",requestId:"press-"+Date.now(),projectId:"hydraulic-press-concept",revision:1,operation:"validate_assembly",units:"mm",model:{parts:nativeParts,collisionCheck:false},exportNotes:{source:"FRIDAY press concept mesh",conversion:"Each mesh part is reduced to a box or smooth cylinder envelope; detailed mesh surfaces, holes, welds and fastener details are not reconstructed.",status:"preliminary_native_worker_request_not_yet_connected_to_friday_server"}};
+  }
+  function exportNativeRequest(){
+    const request=nativeAssemblyRequest();
+    download("friday-metallpresse-occt-auftrag.json",new Blob([JSON.stringify(request,null,2)],{type:"application/json"}));
+  }
   function render(){
     let model;
     try{model=buildPress();}catch(e){$("#cadStatus").textContent="CAD-Modell nicht erzeugt: "+e.message;$("#cadSummary").textContent="Eingaben prüfen";$("#cadMass").textContent="—";$("#cadParts").replaceChildren();return false;}
@@ -116,7 +138,8 @@
   $("#cadStl").addEventListener("click",()=>{if(requirePress()&&render())download("friday-metallpresse.stl",stlBlob());});
   $("#cadBom").addEventListener("click",()=>{if(requirePress()&&render())download("friday-metallpresse-stueckliste.csv",new Blob([csvText()],{type:"text/csv;charset=utf-8"}));});
   $("#cadJson").addEventListener("click",()=>{if(requirePress()&&render()){const clean={...state.model,parts:state.parts.map(({triangles,...p})=>p)};download("friday-metallpresse-baugruppe.json",new Blob([JSON.stringify(clean,null,2)],{type:"application/json"}));}});
+  $("#cadNative").addEventListener("click",()=>{if(requirePress()&&render()){try{exportNativeRequest();$("#cadStatus").textContent="OCCT-Auftrag exportiert. Er enthält vereinfachte Hüllkörper und ist noch nicht mit einem Friday-Server verbunden.";}catch(e){$("#cadStatus").textContent=e.message;}}});
   $("#generate").addEventListener("click",render);$("#category").addEventListener("change",()=>{if(requirePress())render();});
   render();
-  window.FridayCAD={buildPress:()=>buildPress(),getParts:()=>state.parts.map(({triangles,...p})=>({...p,triangleCount:triangles.length})),getMeshValidation:()=>state.model?.meshValidation||null,getModel:()=>state.model,exportOBJ:objText,exportSTL:stlBlob};
+  window.FridayCAD={buildPress:()=>buildPress(),getParts:()=>state.parts.map(({triangles,...p})=>({...p,triangleCount:triangles.length})),getMeshValidation:()=>state.model?.meshValidation||null,getModel:()=>state.model,exportOBJ:objText,exportSTL:stlBlob,exportNativeRequest:nativeAssemblyRequest};
 })();
