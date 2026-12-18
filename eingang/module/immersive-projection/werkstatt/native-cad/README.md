@@ -126,3 +126,23 @@ const result = await cadJobs.withJob(validatedRequest, async ({ response, artifa
 - `worker-service.test.js`: sieben Tests für Verzeichnisrechte, Export-Bytes, Path-Traversal, fehlende/zu große Artefakte, Symlink-Ablehnung, Concurrency und Fehlerpfade.
 - Gesamt-Node-Testlauf über drei Testdateien: **28/28 bestanden** mit Node.js 22.
 - Noch keine Friday-HTTP-Route, Benutzer-/Projekt-Autorisierung, Rate-Limits, dauerhafte Artefaktablage oder OS-Sandbox. Diese Integration bleibt Aufgabe des Friday-Servers.
+
+
+## Reproducible macOS verification
+
+From this directory, run:
+
+```bash
+chmod +x verify-macos.sh
+./verify-macos.sh
+```
+
+The script does not install or modify Homebrew packages automatically. If dependencies are missing, install them once with:
+
+```bash
+brew install cmake opencascade nlohmann-json
+```
+
+It configures and compiles both C++ targets, runs the CTest STEP write/read roundtrip smoke test, runs the host-side Node.js tests, and then runs `native-worker.integration.test.js` against the compiled executable. The integration test validates all six supported primitives, a placed multi-part assembly with joint metadata, and a real STEP AP242 artifact produced inside a private per-job workspace. A successful script run on the target Mac is the acceptance evidence required before calling the native CAD worker ready.
+
+The script checks the Mac's active architecture and uses Homebrew's installed OCCT and nlohmann-json prefixes. Keep Homebrew, compiler and libraries on the same architecture (arm64 or x86_64). It does not configure Friday's production server and does not install the module into Friday.
