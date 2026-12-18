@@ -41,16 +41,17 @@
     state.parts.push({id,name,kind:"cylinder",material,density_kg_m3:density,quantity:qty,dimensions_mm:{diameter:radius*2,height},center_mm:center,volume_each_m3:volume,mass_total_kg:mass,triangles});
   }
   function validateMesh(parts){
-    let openEdges=0,degenerateTriangles=0,inwardComponents=0;
-    for(const part of parts){const edges=new Map();let signedVolume=0;
-      for(const tri of part.triangles){const [a,b,c]=tri.p,ab=vec(a,b),ac=vec(a,c),area=Math.hypot(...cross(ab,ac))*.5;if(area<1e-8)degenerateTriangles++;
+    let openEdges=0,degenerateTriangles=0,inwardComponents=0;const invalidParts=[];
+    for(const part of parts){const edges=new Map();let signedVolume=0,partDegenerate=0,partOpen=0;
+      for(const tri of part.triangles){const [a,b,c]=tri.p,ab=vec(a,b),ac=vec(a,c),area=Math.hypot(...cross(ab,ac))*.5;if(area<1e-8){degenerateTriangles++;partDegenerate++;}
         signedVolume+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;
         for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=[u.join(","),v.join(",")].sort().join("|");edges.set(key,(edges.get(key)||0)+1);}
       }
-      for(const n of edges.values())if(n!==2)openEdges++;
+      for(const n of edges.values())if(n!==2){openEdges++;partOpen++;}
       if(signedVolume<=0)inwardComponents++;
+      if(partOpen||partDegenerate||signedVolume<=0)invalidParts.push({id:part.id,openEdges:partOpen,degenerateTriangles:partDegenerate,signedVolume_mm3:signedVolume});
     }
-    return{componentCount:parts.length,openEdges,degenerateTriangles,inwardComponents,closedComponents:parts.length-inwardComponents-(openEdges?1:0),passed:openEdges===0&&degenerateTriangles===0&&inwardComponents===0};
+    return{componentCount:parts.length,openEdges,degenerateTriangles,inwardComponents,closedComponents:parts.length-invalidParts.length,invalidParts,passed:openEdges===0&&degenerateTriangles===0&&inwardComponents===0};
   }
   function buildPress(){
     state.parts=[];
