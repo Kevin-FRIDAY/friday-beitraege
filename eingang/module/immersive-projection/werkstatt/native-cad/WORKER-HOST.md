@@ -1,57 +1,49 @@
 # Native CAD Worker Host Adapter
 
-worker-host.js is a dependency-free Node.js host-side protocol adapter for the native OCCT JSONL worker (friday_cad_worker).
+`worker-host.js` is a dependency-free Node.js host-side protocol adapter for the native OCCT JSONL worker.
 
 ## Security boundary
-- The executable path comes only from trusted Friday server configuration and must be absolute.
-- Browser requests cannot choose executables, arguments, working directories, environment variables, or file paths.
-- Process creation uses spawn with shell disabled and no arguments.
-- Requests are allowlisted by protocol version, operation, identifiers, revision, explicit millimetre units, primitive type and primitive fields.
-- Assembly requests are limited to 100 parts; IDs must be unique safe identifiers.
-- Placement vectors must contain exactly three finite values and are bounded to +/-100,000 mm.
+- Executable path comes only from trusted Friday server configuration and must be absolute.
+- Browser requests cannot choose executables, arguments, working directories, environment variables or output paths.
+- Process creation uses `spawn` with shell disabled and no arguments.
+- Requests are allowlisted by protocol version, operation, identifiers, revision, explicit mm units, primitive type and primitive fields.
+- Assembly requests are limited to 100 parts and 300 joints; IDs must be unique safe identifiers.
+- Placement and joint vectors must contain exactly three finite values and be bounded to +/-100,000 mm.
 - Request and response sizes are bounded; each invocation has a timeout.
 - Exactly one JSON response line is accepted, with matching protocol and request ID.
 
-The adapter exposes no network endpoint and must not be imported by browser code. Before calling it, the Friday server must perform authentication, authorization, project ownership checks, rate limits, and safe per-job workspace creation.
+The adapter exposes no network endpoint and must not be imported by browser code. Before calling it, the Friday server must perform authentication, authorization, project ownership checks, rate limits and safe per-job workspace creation.
 
-## Supported single-part primitives
-- box: widthMm, depthMm, heightMm.
-- cylinder: radiusMm, heightMm.
-- plate_with_hole: widthMm, depthMm, heightMm, holeRadiusMm; the through-hole is centered.
+## Supported primitives
+- `box`: widthMm, depthMm, heightMm.
+- `cylinder`: radiusMm, heightMm.
+- `plate_with_hole`: widthMm, depthMm, heightMm, holeRadiusMm.
+- `hex_bolt`: acrossFlatsMm, headHeightMm, shaftDiameterMm, shaftLengthMm.
+- `hex_nut`: acrossFlatsMm, heightMm, boreDiameterMm.
+- `washer`: outerDiameterMm, innerDiameterMm, thicknessMm.
 
-## Multi-part assembly request
-Use operation validate_assembly or export_assembly_step_ap242. The model contains a parts array. Each part has a unique id, a primitive model, positionMm [x,y,z], and optional rotationDeg [x,y,z]. Rotations are applied about the part origin in X, then Y, then Z order, followed by translation. All coordinates and dimensions use millimetres; rotation values use degrees.
+Bolt threads are not modelled; shanks are smooth. Nuts have a smooth bore. No thread engagement, torque, preload, material strength or fastener standard compliance is calculated.
 
-Example:
+## Multi-part assemblies and connection metadata
+Use `validate_assembly` or `export_assembly_step_ap242`. Each part has a unique ID, primitive model, `positionMm: [x,y,z]` and optional `rotationDeg: [x,y,z]`. Rotation is around the part origin in X/Y/Z order, then translation.
 
-```json
-{
-  "protocol": "friday.cad/1",
-  "requestId": "press-frame-01",
-  "projectId": "press-demo",
-  "revision": 1,
-  "operation": "validate_assembly",
-  "units": "mm",
-  "model": {
-    "parts": [
-      {"id":"base","model":{"shape":"box","widthMm":1000,"depthMm":800,"heightMm":100},"positionMm":[0,0,0]},
-      {"id":"left-column","model":{"shape":"box","widthMm":100,"depthMm":100,"heightMm":1600},"positionMm":[0,0,100]},
-      {"id":"right-column","model":{"shape":"box","widthMm":100,"depthMm":100,"heightMm":1600},"positionMm":[900,0,100]},
-      {"id":"hydraulic-cylinder","model":{"shape":"cylinder","radiusMm":90,"heightMm":500},"positionMm":[500,400,1700]}
-    ]
-  }
-}
-```
+Optional `joints` accepts up to 300 records:
+- `fixed`: fixed connection metadata.
+- `revolute`: rotational connection metadata; optional ordered `limitsDeg: [min,max]`.
+- `slider`: linear connection metadata; optional ordered `limitsMm: [min,max]`.
 
-The native worker creates each B-Rep, applies placement, validates each placed part, and assembles the results into a compound. The response includes each part ID, primitive type, dimensions, placement and individual volume. The summed volume is a simple sum of part volumes; overlapping solids are not subtracted and the result is not a mass or fit calculation.
+Every joint requires a unique ID, two different existing part IDs, `originMm` and a non-zero `axis`. Joints are validated and returned in the response with status `connection_metadata_only_not_solved`. They do not reposition parts or solve a mechanism.
+
+Optional `collisionCheck: true` performs a broad-phase bounding-box test followed by OCCT common-volume calculations on candidate pairs. It reports positive volumetric overlaps. It does not certify contact, clearance, tolerances, moving envelopes or whether an overlap is intentional. Use only as a preliminary interference screen.
+
+See `examples/hydraulic-press-assembly.json` for a 16-part machine-frame sample with bolt/nut/washer geometry and joint records.
 
 ## Tests
-Run with Node.js 20+: `node --test worker-host.test.js`. Tests validate host-side schema/protocol handling with a mocked child process. They do not prove native OCCT compilation, boolean-kernel behavior or STEP output.
+Run with Node.js 20+: `node --test worker-host.test.js`. Tests exercise host-side schema/protocol validation with a mocked child process; they do not prove native OCCT compilation, boolean-kernel behavior, collision screening or STEP output.
 
 ## Current limitations
-- The worker supports a compound of up to 100 placed primitives, not a feature tree, mating constraints, parametric dependencies, named STEP assembly metadata, PMI or drawing generation.
-- Assembly export is a geometric STEP AP242 compound; component naming/assembly semantics need native round-trip verification.
-- The C++ worker has not been compiled or run against OCCT on the target Mac.
-- STEP AP242 export has not been verified by import/readback.
-- The Friday server endpoint, authentication/authorization, per-job workspace creation and cleanup, concurrency limits, and production process isolation remain unimplemented.
+- The native worker has not been compiled or run against OCCT on the target Mac.
+- STEP AP242 export has not been verified by import/readback. It exports a geometric compound; component naming and assembly semantics are not yet preserved as named XDE components.
+- There is no feature tree, parametric constraint solver, true thread geometry, thread engagement, tolerance/clearance calculation, kinematic solver or certified collision analysis.
+- Friday server endpoint, authentication/authorization, per-job workspace creation/cleanup, concurrency limits and production process isolation remain unimplemented.
 - No FEM/CFD, structural safety checks, standards assessment or engineering signoff is provided.
