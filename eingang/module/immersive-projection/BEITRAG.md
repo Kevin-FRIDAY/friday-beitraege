@@ -14,7 +14,7 @@ Der aktuelle Stand enthält eine lokale WebGL-3D-Vorschau für Globus, prozedura
 2. Zwischen den Szenen wechseln.
 3. Projektionsflächen aktivieren/deaktivieren.
 4. Helligkeit und Ansichtsgröße verändern.
-5. Beispielbefehle wie „Zeig mir Berlin“ oder „Öffne mein Markt-Radar“ ausprobieren.
+5. Beispielbefehle wie „Zeig mir Berlin“, „Zeig mir den Flughafen BER“ oder „Öffne mein Markt-Radar“ ausprobieren; Berlin und BER müssen unterschiedliche schematische 3D-Layouts anzeigen.
 6. Prüfen, dass die Oberfläche auch auf schmalen Mobilbildschirmen nutzbar bleibt.
 
 ## Braucht er etwas?
