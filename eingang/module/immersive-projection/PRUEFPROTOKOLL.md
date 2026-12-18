@@ -22,6 +22,7 @@ Die lokale WebGL-Demo und der optionale Cesium-Verbindungsablauf bestehen Parser
 | Wechsel zurück zu Offline | BESTANDEN (Mock-DOM) | Online-Container ausgeblendet, lokale Vorschau wieder sichtbar |
 | CDN-Fehlerpfad | BESTANDEN (Mock-DOM) | Fehlerstatus, Button wird reaktiviert, Offline-Vorschau bleibt verfügbar |
 | Geheimnisse im Code | BESTANDEN (statische Prüfung) | Kein fest codiertes API-Token erkannt |
+| GitHub Actions Vorprüfung | BESTANDEN | Geänderte Dateien, Ablagepfad, BEITRAG.md, Dateigrößen und Geheimnissuche erfolgreich; Run 50306744603 |
 | Echtes Browser-Rendering | OFFEN | Kein echter Chromium-/Safari-Renderlauf durchgeführt |
 | Reale Cesium-Daten | OFFEN | Kein gültiges persönliches Token verwendet |
 | iPhone / MacBook Air | OFFEN | Reale Geräte- und GPU-Prüfung fehlt |
