@@ -130,7 +130,7 @@
     $("#cadMass").textContent=(model.massEstimate_kg/1000).toLocaleString("de-DE",{maximumFractionDigits:1})+" t (Brutto-Schätzung)";
     const tbody=$("#cadParts");tbody.replaceChildren();
     for(const p of state.parts){const tr=document.createElement("tr");for(const v of [p.id,p.name,p.quantity,p.material]){const td=document.createElement("td");td.textContent=v;tr.appendChild(td);}tbody.appendChild(tr);}
-    $("#cadStatus").textContent=(model.meshValidation.passed?"Mesh-Topologie: "+model.meshValidation.closedComponents+" Komponenten geschlossen, ohne degenerierte Dreiecke. ":"Mesh-Topologieprüfung fehlgeschlagen. ")+"OCCT/B-Rep/STEP-Kernel ist nicht verbunden; Exporte sind triangulierte Konzeptgeometrie.";
+    $("#cadStatus").textContent=(model.meshValidation.passed?"Mesh-Topologie: "+model.meshValidation.closedComponents+" Komponenten geschlossen, ohne degenerierte Dreiecke. ":"Mesh-Topologieprüfung fehlgeschlagen. ")+"OBJ/STL bleiben triangulierte Konzeptgeometrie; ein vereinfachter nativer OCCT-Auftrag kann separat exportiert werden. Der Worker ist noch nicht mit Friday verbunden.";
     return model.meshValidation.passed;
   }
   function requirePress(){if($("#category")?.value!=="machine"){ $("#cadStatus").textContent="Der detaillierte Stücklisten-/Mesh-Export ist derzeit für die hydraulische Metallpresse verfügbar. Andere Objektklassen bleiben im allgemeinen Konzeptmodell.";return false;}return true;}
