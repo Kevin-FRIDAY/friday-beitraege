@@ -99,11 +99,17 @@
   }
   function csvText(){const rows=[["Teil-ID","Bauteil","Anzahl","Materialannahme","Abmessungen mm","Volumen je Teil m3","Masse gesamt kg","Status"],...state.parts.map(p=>[p.id,p.name,p.quantity,p.material,JSON.stringify(p.dimensions_mm),p.volume_each_m3.toFixed(6),p.mass_total_kg.toFixed(2),"Konzept / unvalidiert"] )];return rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");}
   function render(){
-    const model=buildPress();const flat=[];for(const part of state.parts){const color=part.material==="Polycarbonat"?[.24,.57,.68]:/Hydraulik|Werkzeug|Verguetungs/.test(part.material)?[.95,.42,.14]:/Schaltschrank|Stahlblech/.test(part.material)?[.13,.17,.21]:[.48,.61,.7];for(const tri of part.triangles)for(const v of tri.p)flat.push(v[0]/1000,v[1]/1000,v[2]/1000,...color);}window.FridayWorkshopSetMesh?.(flat);$("#cadSummary").textContent=model.partCount+" benannte Baugruppen-Teile · "+model.triangleCount+" Dreiecke · "+model.envelope_mm.length+" × "+model.envelope_mm.width+" × "+model.envelope_mm.height+" mm";
+    let model;
+    try{model=buildPress();}catch(e){$("#cadStatus").textContent="CAD-Modell nicht erzeugt: "+e.message;$("#cadSummary").textContent="Eingaben prüfen";$("#cadMass").textContent="—";$("#cadParts").replaceChildren();return false;}
+    const flat=[];
+    for(const part of state.parts){const color=part.material==="Polycarbonat"?[.24,.57,.68]:/Hydraulik|Werkzeug|Verguetungs/.test(part.material)?[.95,.42,.14]:/Schaltschrank|Stahlblech/.test(part.material)?[.13,.17,.21]:[.48,.61,.7];for(const tri of part.triangles)for(const v of tri.p)flat.push(v[0]/1000,v[1]/1000,v[2]/1000,...color);}
+    window.FridayWorkshopSetMesh?.(flat);
+    $("#cadSummary").textContent=model.partCount+" benannte Baugruppen-Teile · "+model.triangleCount+" Dreiecke · "+model.envelope_mm.length+" × "+model.envelope_mm.width+" × "+model.envelope_mm.height+" mm";
     $("#cadMass").textContent=(model.massEstimate_kg/1000).toLocaleString("de-DE",{maximumFractionDigits:1})+" t (Brutto-Schätzung)";
     const tbody=$("#cadParts");tbody.replaceChildren();
     for(const p of state.parts){const tr=document.createElement("tr");for(const v of [p.id,p.name,p.quantity,p.material]){const td=document.createElement("td");td.textContent=v;tr.appendChild(td);}tbody.appendChild(tr);}
-    $("#cadStatus").textContent="Mesh-Baugruppe erzeugt. OCCT/B-Rep/STEP-Kernel ist nicht verbunden; Exporte sind triangulierte Konzeptgeometrie.";
+    $("#cadStatus").textContent=(model.meshValidation.passed?"Mesh-Topologie: "+model.meshValidation.closedComponents+" Komponenten geschlossen, ohne degenerierte Dreiecke. ":"Mesh-Topologieprüfung fehlgeschlagen. ")+"OCCT/B-Rep/STEP-Kernel ist nicht verbunden; Exporte sind triangulierte Konzeptgeometrie.";
+    return model.meshValidation.passed;
   }
   function requirePress(){if($("#category")?.value!=="machine"){ $("#cadStatus").textContent="Der detaillierte Stücklisten-/Mesh-Export ist derzeit für die hydraulische Metallpresse verfügbar. Andere Objektklassen bleiben im allgemeinen Konzeptmodell.";return false;}return true;}
   $("#cadObj").addEventListener("click",()=>{if(requirePress()&&render())download("friday-metallpresse.obj",new Blob([objText()],{type:"text/plain"}));});
