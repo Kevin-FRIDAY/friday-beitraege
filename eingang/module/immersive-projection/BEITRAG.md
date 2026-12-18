@@ -41,3 +41,7 @@ Die Werkstatt bietet einen benannten Mesh-Baugruppenexport für die hydraulische
 
 ## Projektor-/Hologramm-Hardware und nativer CAD-Kern
 Die Hardware-Roadmap für Raumprojektor, LED-POV-/Hologramm-Display und Pepper’s-Ghost-Aufbau ist in `PROJEKTOR-HOLOGRAMM-HARDWARE.md` dokumentiert. Sie trennt reale Gerätefähigkeiten, erforderliche Adapter und offene Hardwaretests; es wird ausdrücklich keine bereits vorhandene Projektor- oder Hologrammsteuerung behauptet. Der native OCCT-Pfad für macOS/Apple Silicon und Intel ist in `werkstatt/CAD-KERNEL-MACOS.md` als reproduzierbarer Installations-, Build-, STEP-Roundtrip- und Abnahmeplan beschrieben. Der native Worker selbst ist weiterhin nicht implementiert und muss auf dem Ziel-Mac gebaut und getestet werden.
+
+
+## Native CAD-Kern – erster Build-Schritt
+Die Werkstatt enthält jetzt `werkstatt/native-cad/` mit CMake/C++17-Quellgerüst für OCCT: Testkörper, B-Rep-Validierung, STEP-Export/-Import und Roundtrip-Prüfung. Das ist die erste ausführbare Build-Stufe, aber noch nicht auf dem Mac kompiliert. Der tatsächliche Build erfordert OCCT passend zur Mac-Architektur.
