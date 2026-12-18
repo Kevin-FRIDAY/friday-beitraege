@@ -345,8 +345,15 @@ BuiltModel buildAssembly(const Json& model) {
 }
 
 Json process(const Json& request) {
+    allowOnly(request, {"protocol", "requestId", "projectId", "revision", "operation", "units", "model"});
     const std::string id = request.value("requestId", std::string());
     if (!std::regex_match(id, std::regex("[A-Za-z0-9._:-]{1,128}"))) throw std::runtime_error("Invalid requestId");
+    const std::string projectId = request.value("projectId", std::string());
+    if (!std::regex_match(projectId, std::regex("[A-Za-z0-9._:-]{1,128}")))
+        throw std::runtime_error("Invalid projectId");
+    if (!request.contains("revision") || !request["revision"].is_number_integer() ||
+        request["revision"].get<long long>() < 1)
+        throw std::runtime_error("revision must be a positive integer");
     if (request.value("protocol", std::string()) != kProtocol) throw std::runtime_error("Unsupported protocol");
     if (request.value("units", std::string()) != "mm") throw std::runtime_error("Only mm units are supported");
     const std::string operation = request.value("operation", std::string());
