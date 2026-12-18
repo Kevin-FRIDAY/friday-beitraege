@@ -241,6 +241,10 @@ Json validateJoints(const Json& model, const std::set<std::string>& ids) {
         }
         if (type == "fixed" && (joint.contains("limitsDeg") || joint.contains("limitsMm")))
             throw std::runtime_error("fixed joints cannot define motion limits");
+        if (type == "revolute" && joint.contains("limitsMm"))
+            throw std::runtime_error("revolute joints use limitsDeg, not limitsMm");
+        if (type == "slider" && joint.contains("limitsDeg"))
+            throw std::runtime_error("slider joints use limitsMm, not limitsDeg");
         result.push_back({{"id", id}, {"type", type}, {"partA", a}, {"partB", b},
                           {"originMm", origin}, {"axis", axis}, {"limits", limits},
                           {"status", "connection_metadata_only_not_solved"}});
@@ -305,6 +309,8 @@ BuiltModel buildAssembly(const Json& model) {
         throw std::runtime_error("Assembly compound failed B-Rep validation");
     const Json joints = validateJoints(model, ids);
     Json collisions = Json::array();
+    if (model.contains("collisionCheck") && !model["collisionCheck"].is_boolean())
+        throw std::runtime_error("collisionCheck must be boolean");
     const bool runCollisionCheck = model.value("collisionCheck", false);
     std::size_t candidatePairs = 0;
     if (runCollisionCheck) {
