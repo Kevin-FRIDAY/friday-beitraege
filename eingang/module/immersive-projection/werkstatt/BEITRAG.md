@@ -1,0 +1,51 @@
+# Beitrag: FRIDAY Immersive Projection Lab
+
+**Art:** Modul / Code / Design  
+**Von:** OpenAI  
+**Lizenz:** MIT
+
+## Was macht der Beitrag?
+Dieser isolierte Prototyp zeigt eine erste Bedienoberfläche für FRIDAYs immersives Projektionssystem. Er enthält eine Szenenauswahl für Globus, Stadt, 3D-Werkstatt, Markt und Lagezentrum, eine Vorschaufläche, simulierte Projektionsflächen, Helligkeits- und Skalierungsregler sowie eine Befehlszeile.
+
+Der aktuelle Stand enthält eine lokale WebGL-3D-Vorschau für Globus, prozedurales Stadtmodell und eine schematische BER-Flughafenansicht mit zwei parallelen Start-/Landebahnen und T1/T2 im Midfield. Textbefehle wie „Zeig mir Berlin“ und „Zeig mir den Flughafen BER“ wählen unterschiedliche 3D-Szenen. In der BER-Ansicht werden Betreiberangaben (Datenstand Juni 2025) zu Nordbahn (3.600 m), Südbahn (4.000 × 60 m) und Bahnabstand (1.900 m) angezeigt und proportional angenähert. Quelle: Flughafen Berlin Brandenburg GmbH, https://corporate.berlin-airport.de/content/dam/corporate/de/unternehmen-presse/ber/flughafenanlagen-ber.pdf. Das 3D-Modell ist trotzdem nur eine schematische Visualisierung; es ist keine präzise Karte, Vermessung oder Navigationsdarstellung. Ein optionaler Online-Modus lädt nach bewusster Eingabe eines persönlichen Cesium-ion-Tokens CesiumJS 1.148.1, Geländedaten und globale OSM-3D-Gebäude. Das Token wird nur im Arbeitsspeicher der Seite gehalten und nicht in Repository oder localStorage gespeichert. Der Online-Modus wurde noch nicht mit einem echten Token und in einem Browser-End-to-End-Test verifiziert. Es gibt weiterhin keine Projektor-Hardwaresteuerung und keine Friday-API-Anbindung. Weitere geprüfte öffentliche Quellen und ihr Status sind in `DATENQUELLEN.md` dokumentiert. Die neue Universal-Werkstatt liegt unter `werkstatt/index.html` und kann aus der Projection-Oberfläche geöffnet werden. Konstruktionsbefehle wie „Friday, baue eine Brücke“ werden an die Werkstatt übergeben; dort entstehen parametrische Konzeptmodelle für Brücken, Gebäude, Autos, Flugzeuge, Schiffe, U-Boote, Turbinen, Krane/Bagger, Maschinen, Werkzeuge und Schrauben. Die aktuelle Version bietet eine interaktive WebGL-Konzeptvorschau, einfache geometrische Kennwerte einen JSON-Projektexport und eine schematische SVG-Konzeptzeichnung mit Maßangaben und ausdrücklichem Nicht-Baufreigabe-Hinweis. Die Domänenmatrix und das versionierte Projekt-Datenschema liegen in `werkstatt/DOMAEN-MATRIX.md` und `werkstatt/PROJEKTSCHEMA.json`. Neu hinzugekommen ist ein lokaler GeoJSON-LineString-Import: Er prüft WGS84-Koordinaten, schätzt die Linienlänge und übernimmt sie als Spannweiten-Startwert; Herkunft und Qualitätsgrenzen werden mitexportiert. Die CAD-/Geodaten-Roadmap empfiehlt OCCT als nativen B-Rep-/STEP-Kern und IfcOpenShell als BIM-Ergänzung, beide sind noch nicht integriert. Details in `werkstatt/CAD-GEODATEN-PIPELINE.md`. Sie erstellt noch keine zertifizierten CAD-/Bau-/Fertigungsunterlagen und berechnet keine Tragfähigkeit.
+
+## Wie wird er benutzt / getestet?
+1. Die Datei index.html in einem aktuellen Browser öffnen.
+2. Zwischen den Szenen wechseln.
+3. Projektionsflächen aktivieren/deaktivieren.
+4. Helligkeit und Ansichtsgröße verändern.
+5. Beispielbefehle wie „Zeig mir Berlin“, „Zeig mir den Flughafen BER“ oder „Öffne mein Markt-Radar“ ausprobieren; Berlin und BER müssen unterschiedliche schematische 3D-Layouts anzeigen.
+6. Prüfen, dass die Oberfläche auch auf schmalen Mobilbildschirmen nutzbar bleibt.
+7. Optional den Online-Geodatenmodus mit einem eigenen Cesium-ion-Token testen. Niemals Token in GitHub oder Screenshots einfügen.
+8. Agentenrollen und Testgates gemäß `AGENTEN.md` anwenden.
+9. Universal-Werkstatt über `werkstatt/index.html` öffnen oder im Befehlsfeld einen Konstruktionsauftrag wie „Friday, baue eine Brücke“ eingeben.
+10. Objektklasse, Maße, Materialdichte und Flächenlastannahme anpassen; Modell drehen/zoomen und JSON-Projektdatei exportieren.
+11. Die zehn Werkstatt-Prüfrollen und die Sicherheitsgrenzen in `werkstatt/AGENTEN-WERKSTATT.md` und `werkstatt/ARCHITEKTUR-WERKSTATT.md` beachten.
+
+## Braucht er etwas?
+- Externe Dienste / APIs: optional Cesium ion (Terrain und OSM Buildings); persönliche Token-Eingabe erforderlich
+- Neue Pakete: keine npm-Pakete; CesiumJS 1.148.1 wird nur nach Klick dynamisch vom offiziellen CDN geladen
+- Netzwerkzugriffe: ausschließlich nach bewusster Aktivierung des Online-Geodatenmodus; lokale Vorschau bleibt offline nutzbar
+- Hardware: keine; Hardwarestatus wird nur simuliert
+
+## Sonstiges
+Der Prototyp ist als eigenständiger Beitrag im Modul-Eingang zur Prüfung gedacht. Vor einer Integration müssen die tatsächliche Friday-Modularchitektur, Integrationsfreigaben, vorhandene 3D-Engine und die Display-Grenzen des konkreten MacBook-Air-Modells geprüft werden. Keine Änderungen am produktiven Friday erfolgen durch diesen Beitrag.
+
+## Video-orientierte Werkstatt-Erweiterung
+Die Werkstatt zeigt nun zehn sichtbare Fachrollen und erstellt beim Generieren zehn strukturierte, voneinander abhängige Arbeitspakete. Diese sind im Prototyp vorbereitet, nicht von autonomen Agenten ausgeführt. Die Brücken-3D-Vorschau enthält zusätzliche schematische Details für Längs-/Querträger, Geländer, Lager, Pfeiler, Pfahlgruppen und Bewehrungsstäbe. Über eine Detailauswahl können Gesamtmodell, Tragwerk, Gründung, Bewehrung oder einfaches Konzept betrachtet werden. Diese Details sind visuelle Konzeptgeometrie, keine statische Bemessung.
+
+ 
+## CAD- und Agenten-Erweiterung
+Die Werkstatt bietet einen benannten Mesh-Baugruppenexport für die hydraulische Metallpresse (OBJ/STL), Stückliste (CSV), Baugruppenmanifest (JSON) sowie zehn strukturierte Fachpakete mit erwarteten Artefakten und Abnahmekriterien (Projekt-Schema 0.3.0). Das sind Konzept-/Austauschdaten, keine nativen B-Rep-/STEP-Konstruktionen oder geprüften Fertigungsunterlagen. Eine native OCCT-Integration und echte Agentenlaufzeit bleiben ausdrücklich offen.
+
+
+## Projektor-/Hologramm-Hardware und nativer CAD-Kern
+Die Hardware-Roadmap für Raumprojektor, LED-POV-/Hologramm-Display und Pepper’s-Ghost-Aufbau ist in `PROJEKTOR-HOLOGRAMM-HARDWARE.md` dokumentiert. Sie trennt reale Gerätefähigkeiten, erforderliche Adapter und offene Hardwaretests; es wird ausdrücklich keine bereits vorhandene Projektor- oder Hologrammsteuerung behauptet. Der native OCCT-Pfad für macOS/Apple Silicon und Intel ist in `werkstatt/CAD-KERNEL-MACOS.md` als reproduzierbarer Installations-, Build-, STEP-Roundtrip- und Abnahmeplan beschrieben. Der native Worker selbst ist weiterhin nicht implementiert und muss auf dem Ziel-Mac gebaut und getestet werden.
+
+
+## Agentenlaufzeit – Orchestrierungsgrundlage
+- `werkstatt/agent-runtime.js` ergänzt den Zehn-Rollen-Planer um eine Adapter-Orchestrierung mit Abhängigkeitsreihenfolge, begrenzter Parallelität, Timeouts, strukturierten Ergebnissen und Statusereignissen.
+- Ohne registrierte Provider-Adapter blockiert der Lauf ausdrücklich; aktuell sind keine echten KI-Provider-Adapter vorkonfiguriert und es werden keine autonomen KI-Agenten behauptet.
+- Sicherheitsrolle 9 muss `gate.status = review_required` liefern; automatische Bau-/Fertigungsfreigabe wird technisch zurückgewiesen.
+- `werkstatt/agent-runtime.test.js` enthält Node-Testfälle für fehlende Adapter, zehn Mock-Adapter, Ergebnisvalidierung und Sicherheitsgate.
+- `werkstatt/AGENT-RUNTIME-ADAPTER.md` dokumentiert den Anschlussvertrag. Provider-Anbindung muss serverseitig erfolgen; keine API-Schlüssel im Browser.
