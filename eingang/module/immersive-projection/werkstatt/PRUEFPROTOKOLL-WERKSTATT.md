@@ -109,10 +109,11 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 
 ## Native CAD-Baugruppen – Erweiterungsprüfung 18.12.2026
 - Native Worker-Syntax und OCCT-Build: NICHT AUSGEFÜHRT; OCCT ist in dieser Arbeitsumgebung nicht installiert, Ziel-Mac-Build steht aus.
-- JavaScript-Syntax für `worker-host.js`, `worker-host.test.js` und `cad-model.js`: BESTANDEN (V8-Parserprüfung).
+- JavaScript-Syntax für `worker-host.js`, `worker-host.test.js`, `press-mesh-converter.js`, `press-mesh-converter.test.js` und `cad-model.js`: BESTANDEN (V8-Parserprüfung).
 - Hostadapter-Logik-Smoke-Test direkt gegen den aktuellen Quelltext: 5 gültige Fälle bestanden (Beispielbaugruppe, Bolzen, Mutter, Scheibe, Fixverbindung) und 3 ungültige Fälle wie erwartet zurückgewiesen (doppelte Teile-ID, unbekannter Gelenk-Endpunkt, ungültige Kollisionsoption).
+- Converter-Smoke-Test direkt gegen den aktuellen Quelltext: 16 Mesh-Bauteilpositionen in 23 primitive OCCT-Instanzen umgewandelt; Hostadapter akzeptiert die erzeugte Anfrage; ungültige Abmessung wird zurückgewiesen.
 - Beispiel `hydraulic-press-assembly.json`: JSON parsebar, 16 Teile, 10 Gelenke, eindeutige IDs, alle Gelenk-Endpunkte vorhanden und Primitive in Allowlist: BESTANDEN.
-- Hosttestdatei erweitert um Tests für Fastener, Gelenke, Limits, Kollisionsoption, unbekannte Request-Felder und Beispielmodell. Vollständiger `node --test`-Lauf: AUSSTEHEND.
+- Zwei Node-Testdateien enthalten insgesamt 19 Testfälle: 15 Hostadaptertests plus 4 Mesh-Konvertertests für die 23-Instanzen-Übersetzung. Vollständiger `node --test *.test.js`-Lauf: AUSSTEHEND.
 - C++-Worker ergänzt um Sechskantbolzen, Sechskantmutter und Unterlegscheibe; glatte vereinfachte Geometrie ohne Gewinde.
 - Gelenktypen fixed/revolute/slider werden als Metadaten validiert; kein Constraint- oder Kinematik-Solver.
 - Optionale Volumenüberschneidungsprüfung per OCCT Common nach Bounding-Box-Vorauswahl: Code vorhanden, native Laufzeitprüfung AUSSTEHEND; keine zertifizierte Kollisions-/Spielanalyse.
