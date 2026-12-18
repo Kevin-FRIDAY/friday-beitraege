@@ -30,6 +30,7 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - Mehrflächenbetrieb: erst nach Hardwaretest verbindlich planen; keine Zusage für unabhängige Ausgänge auf jedem MacBook-Air-Modell.
 
 ## Nächste Umsetzungsschritte
+- [x] Eigenständige Universal-Werkstatt als erste Konzeptstufe anbinden (keine zertifizierten CAD-/Fertigungsdaten).
 - [ ] Szenenadapter mit einheitlichem Interface einführen.
 - [x] Echte WebGL-3D-Globus-Szene als erste Engine-Probe integrieren.
 - [x] Prozedurales 3D-Stadtmodell als interaktive Szenenprobe ergänzen.
@@ -41,6 +42,12 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - [ ] Sprachschnittstelle an Fridays vorhandenen Befehlsrouter anbinden.
 - [ ] Tests für Mobil-/Desktoplayout, Befehlsrouting und Fehlerzustände ergänzen.
 - [ ] Erst nach Prüfung der Friday-Hauptarchitektur Integrations-PR vorbereiten.
+
+## Universal Engineering Workshop
+- Details, Objektklassen, internes Datenmodell, Entwicklungsphasen und Grenzen stehen in `werkstatt/ARCHITEKTUR-WERKSTATT.md`.
+- Zehn Fachrollen und ihre Prüfaufträge stehen in `werkstatt/AGENTEN-WERKSTATT.md`.
+- Rechenumfang und Testergebnisse stehen in `werkstatt/PRUEFPROTOKOLL-WERKSTATT.md`.
+- Der aktuelle Prototyp erreicht nur Konzeptgeometrie (L1) und einfache, explizit angenommene Geometriekennwerte (einzelne L2-Daten). Er ist keine Bemessungssoftware.
 
 ## Sicherheits- und Betriebsgrenzen
 - Keine Zugangsdaten, API-Schlüssel oder personenbezogenen Daten in diesem Modul.
