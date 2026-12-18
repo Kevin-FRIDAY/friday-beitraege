@@ -29,6 +29,7 @@
     </select></div>
     <div><label for="structure">Konstruktionsart</label><select id="structure"><option value="beam">Träger / Balken</option><option value="truss">Fachwerk</option><option value="suspension">Hängebrücke</option><option value="arch">Bogen</option><option value="concept">Freie Konzeptform</option></select></div>
   </div>
+  <div class="row two"><div><label for="detailMode">Modell-Detailansicht</label><select id="detailMode"><option value="complete">Gesamtmodell mit Details</option><option value="structure">Tragwerk & Überbau</option><option value="foundation">Fundamente & Pfähle</option><option value="reinforcement">Bewehrung & Einbauteile</option><option value="concept">Einfaches Konzept</option></select></div><div><label for="designVariant">Entwurfsstufe</label><select id="designVariant"><option value="concept">Konzeptentwurf</option><option value="preliminary">Vorentwurf</option><option value="detailed">Detailansicht (nur Darstellung)</option></select></div></div>
   <div class="row three">
     <div><label for="span">Länge / Spannweite (m)</label><input id="span" type="number" min="0.1" max="100000" step="0.1" value="80"></div>
     <div><label for="width">Breite (m)</label><input id="width" type="number" min="0.1" max="10000" step="0.1" value="12"></div>
@@ -70,9 +71,11 @@
     <div class="step"><b>06</b><strong>Dokumentieren</strong><small>Zeichnungen, Stückliste, Revisionen, Quellen</small></div>
   </div>
 </section>
+<section class="panel agent-command" id="agentCommand"><div class="panel-head"><div><span class="eyebrow">05 / SPECIALIST TEAM</span><h2>Zehn Fachbereiche für jeden Bauauftrag</h2></div><span class="tag">10 ARBEITSPAKETE</span></div><p class="hint agent-intro" id="agentPlanStatus">Die zehn Fachrollen sind definiert. Beim Generieren eines Auftrags erstellt Friday daraus einen abgestimmten Arbeitsplan. Eine tatsächliche Ausführung benötigt eine angebundene Agentenlaufzeit.</p><div class="agent-grid">
+<article class="agent-card"><b>01</b><strong>Systemarchitektur</strong><small>Anforderungen, Objektstruktur, Schnittstellen</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>02</b><strong>Bau & Tragwerk</strong><small>Lastpfade, Fundamente, Tragstruktur</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>03</b><strong>Maschinenbau</strong><small>Mechanik, Antriebe, Bauteile, Toleranzen</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>04</b><strong>Luft- & Raumfahrt</strong><small>Aerodynamik, Flugstrukturen, Rotoren</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>05</b><strong>Schiff- & Unterwasserbau</strong><small>Auftrieb, Rumpf, Druckkörper</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>06</b><strong>Werkstoffe & Fertigung</strong><small>Materialien, Verbindungen, Herstellbarkeit</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>07</b><strong>CAD & Digital Twin</strong><small>Parametrik, Baugruppen, Zeichnungen</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>08</b><strong>Simulation & Berechnung</strong><small>FEM/CFD, Lastfälle, Validierung</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>09</b><strong>Sicherheit & Normen</strong><small>Risiken, Prüfungen, Freigabegates</small><span>PAKET DEFINIERT</span></article><article class="agent-card"><b>10</b><strong>Daten & Friday-Integration</strong><small>Karten, Quellen, Sprache, Projektdaten</small><span>PAKET DEFINIERT</span></article></div></section>
 <section class="bottom-grid">
   <article class="panel">
-    <span class="eyebrow">05 / PROJEKTDATEI</span><h2>Entwurfsdaten exportieren</h2>
+    <span class="eyebrow">06 / PROJEKTDATEI</span><h2>Entwurfsdaten exportieren</h2>
     <p class="hint">Exportiert Eingaben, Annahmen, Geometriekenndaten und Prüfstatus als JSON-Projektdatei. Kein CAD-/Fertigungsdatensatz.</p>
     <div class="export-actions"><button class="secondary" id="export">PROJEKTDATEI EXPORTIEREN ↓</button><button class="secondary" id="exportDrawing">KONZEPTZEICHNUNG (SVG) ↓</button></div>
   </article>
@@ -85,5 +88,6 @@
 <footer>FRIDAY UNIVERSAL WORKSHOP · PROTOTYP · KEINE ZERTIFIZIERTE ENGINEERING-SOFTWARE</footer>
 </main></div>
 <script src="werkstatt.js"></script>
+<script src="agent-team.js"></script>
 <script src="geo-import.js"></script>
 </body></html>
