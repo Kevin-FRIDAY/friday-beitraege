@@ -74,7 +74,7 @@ Example: `examples/hydraulic-press-assembly.json` contains a sample press frame,
 
 ## Validation status and limits
 
-The host adapter tests use mocked child processes. They are not native geometry tests. The current host-side suite has 21 tests and has passed with Node.js 22 in the development container. The C++ worker must still be built and exercised on the target Mac; until then, OCCT API/build compatibility, boolean operations, collision screening and STEP output remain unverified.
+The host adapter tests use mocked child processes. They are not native geometry tests. The current host-side suite has 28 tests and has passed with Node.js 22 in the development container. The C++ worker must still be built and exercised on the target Mac; until then, OCCT API/build compatibility, boolean operations, collision screening and STEP output remain unverified.
 
 Assemblies are compounds of placed primitive solids, not full parametric CAD assemblies. There is no feature history, constraint solver, true thread geometry, named STEP component metadata, PMI, drawings, FEM/CFD solver, material strength calculation, fatigue analysis or safety certification. This does not produce construction-ready or manufacturing-approved designs. `worker-service.js` now provides private per-job workspace creation, restrictive directory permissions, STEP artifact path/type/size validation, cleanup and an in-process concurrency cap. It is not yet called by a Friday server endpoint. Authentication/authorization, project ownership, rate limits, production sandboxing and process isolation remain unimplemented.
 
@@ -118,3 +118,11 @@ const result = await cadJobs.withJob(validatedRequest, async ({ response, artifa
   return { response, fileName: artifacts[0]?.fileName ?? null };
 });
 ```
+
+
+## CAD-Job-Service-Erweiterung
+- `native-cad/worker-service.js` erstellt private pro-Job-Verzeichnisse mit Modus 0700, prüft den konfigurierten Workspace gegen Symlinks und begrenzt die Parallelität auf maximal acht Jobs.
+- STEP-Ausgaben werden nur als reguläre Dateien mit sicherem Dateinamen und innerhalb des jeweiligen Job-Verzeichnisses akzeptiert; die Größe ist konfigurierbar begrenzt. Die Datei-Bytes werden dem Callback übergeben; das temporäre Verzeichnis wird anschließend auch bei Fehlern aufgeräumt.
+- `worker-service.test.js`: sieben Tests für Verzeichnisrechte, Export-Bytes, Path-Traversal, fehlende/zu große Artefakte, Symlink-Ablehnung, Concurrency und Fehlerpfade.
+- Gesamt-Node-Testlauf über drei Testdateien: **28/28 bestanden** mit Node.js 22.
+- Noch keine Friday-HTTP-Route, Benutzer-/Projekt-Autorisierung, Rate-Limits, dauerhafte Artefaktablage oder OS-Sandbox. Diese Integration bleibt Aufgabe des Friday-Servers.
