@@ -113,7 +113,7 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - Hostadapter-Logik-Smoke-Test direkt gegen den aktuellen Quelltext: 5 gültige Fälle bestanden (Beispielbaugruppe, Bolzen, Mutter, Scheibe, Fixverbindung) und 3 ungültige Fälle wie erwartet zurückgewiesen (doppelte Teile-ID, unbekannter Gelenk-Endpunkt, ungültige Kollisionsoption).
 - Converter-Smoke-Test direkt gegen den aktuellen Quelltext: 16 Mesh-Bauteilpositionen in 23 primitive OCCT-Instanzen umgewandelt; Hostadapter akzeptiert die erzeugte Anfrage; ungültige Abmessung wird zurückgewiesen.
 - Beispiel `hydraulic-press-assembly.json`: JSON parsebar, 16 Teile, 10 Gelenke, eindeutige IDs, alle Gelenk-Endpunkte vorhanden und Primitive in Allowlist: BESTANDEN.
-- Zwei Node-Testdateien enthalten insgesamt 21 Testfälle: 16 Hostadaptertests plus 5 Mesh-Konvertertests. Vollständiger `node --test *.test.js`-Lauf in der Entwicklungsumgebung (Node.js 22): BESTANDEN, 21/21.
+- Drei Node-Testdateien enthalten insgesamt 28 Testfälle: 16 Hostadaptertests, 7 Job-Service-Tests und 5 Mesh-Konvertertests. Vollständiger `node --test *.test.js`-Lauf in der Entwicklungsumgebung (Node.js 22): BESTANDEN, 28/28.
 - C++-Worker ergänzt um Sechskantbolzen, Sechskantmutter und Unterlegscheibe; glatte vereinfachte Geometrie ohne Gewinde.
 - Gelenktypen fixed/revolute/slider werden als Metadaten validiert; kein Constraint- oder Kinematik-Solver.
 - Optionale Volumenüberschneidungsprüfung per OCCT Common nach Bounding-Box-Vorauswahl: Code vorhanden, native Laufzeitprüfung AUSSTEHEND; keine zertifizierte Kollisions-/Spielanalyse.
@@ -126,3 +126,11 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - Ergebnis: 21 Tests, 21 bestanden, 0 fehlgeschlagen, 0 übersprungen.
 - Abdeckung: Beispielbaugruppe (16 Teile/10 Gelenke), sechs Primitive, Fastener-Plausibilität, Gelenk-/Grenzwertvalidierung, 100-Teile-/300-Gelenk-Limits, JSONL-Request-Grenzen, Prozess-Shell-Disable, vertrauenswürdiger absoluter Workerpfad, isoliertes STEP-Jobverzeichnis, Antwortumschlag, fehlerhafte Ausgabe und Mesh-Konvertierung auf 23 primitive Instanzen.
 - Der Node-Testlauf prüft nur Host-/Konverterlogik mit Mock-Prozess. Er ist kein OCCT-C++-Build, keine STEP-Roundtrip-Validierung und kein Browser-/GPU-Test.
+
+
+## CAD-Job-Service-Erweiterung
+- `native-cad/worker-service.js` erstellt private pro-Job-Verzeichnisse mit Modus 0700, prüft den konfigurierten Workspace gegen Symlinks und begrenzt die Parallelität auf maximal acht Jobs.
+- STEP-Ausgaben werden nur als reguläre Dateien mit sicherem Dateinamen und innerhalb des jeweiligen Job-Verzeichnisses akzeptiert; die Größe ist konfigurierbar begrenzt. Die Datei-Bytes werden dem Callback übergeben; das temporäre Verzeichnis wird anschließend auch bei Fehlern aufgeräumt.
+- `worker-service.test.js`: sieben Tests für Verzeichnisrechte, Export-Bytes, Path-Traversal, fehlende/zu große Artefakte, Symlink-Ablehnung, Concurrency und Fehlerpfade.
+- Gesamt-Node-Testlauf über drei Testdateien: **28/28 bestanden** mit Node.js 22.
+- Noch keine Friday-HTTP-Route, Benutzer-/Projekt-Autorisierung, Rate-Limits, dauerhafte Artefaktablage oder OS-Sandbox. Diese Integration bleibt Aufgabe des Friday-Servers.
