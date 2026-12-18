@@ -5,6 +5,7 @@
 #include <IFSelect_ReturnStatus.hxx>
 #include <Interface_Static.hxx>
 #include <STEPControl_Writer.hxx>
+#include <STEPControl_StepModelType.hxx>
 #include <Standard_Failure.hxx>
 #include <TopoDS_Shape.hxx>
 #include <nlohmann/json.hpp>
@@ -104,23 +105,29 @@ Json process(const Json& request) {
 int main() {
     std::string line;
     if (!std::getline(std::cin, line)) {
-        std::cerr << "No JSONL request received\n";
+        std::cerr << "No JSONL request received\\n";
         return 2;
     }
     if (line.size() > kMaxLineBytes) {
-        std::cerr << "Request exceeds size limit\n";
+        std::cerr << "Request exceeds size limit\\n";
         return 3;
     }
+    std::string requestId;
     try {
         const Json request = Json::parse(line);
+        if (request.is_object() && request.contains("requestId") &&
+            request["requestId"].is_string()) {
+            requestId = request["requestId"].get<std::string>();
+        }
         std::cout << process(request).dump() << std::endl;
         return 0;
     } catch (const Standard_Failure& failure) {
-        Json out = response("", "failed", std::string("OCCT error: ") + failure.GetMessageString());
+        Json out = response(requestId, "failed",
+            std::string("OCCT error: ") + failure.GetMessageString());
         std::cout << out.dump() << std::endl;
         return 0;
     } catch (const std::exception& failure) {
-        Json out = response("", "failed", failure.what());
+        Json out = response(requestId, "failed", failure.what());
         std::cout << out.dump() << std::endl;
         return 0;
     }
