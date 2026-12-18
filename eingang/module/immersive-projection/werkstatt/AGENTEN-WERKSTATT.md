@@ -50,3 +50,7 @@ Verknüpft Karten, Standortdaten, Sprache, Projektwissen, Quellen, Stücklisten 
 - **L5 – Betrieb/Zulassung:** behördliche, Hersteller- und Betreiberfreigaben.
 
 Die aktuelle Werkstatt erreicht nur L1 und einzelne L2-Geometriekennwerte. Sie darf L3–L5 nicht ausgeben.
+
+
+## Umsetzung im Werkstatt-Prototyp
+Die UI enthält zehn sichtbare Fachkarten. Beim Generieren eines Projekts erstellt agent-team.js zehn versionierbare Arbeitspakete mit Rollenname, Aufgaben, Projektparametern und Abhängigkeiten. Der Status lautet bewusst prepared_not_executed: Der Prototyp startet keine zehn autonomen KI-Prozesse und behauptet keine parallele Ausführung. Für echte Agentenarbeit muss Friday später zehn Worker/Agenten-Backends mit Aufgabenübergabe, Ergebnisformat, Zeitüberschreitung, Quellenpflicht, Review und Wiederholungslogik anbinden.
