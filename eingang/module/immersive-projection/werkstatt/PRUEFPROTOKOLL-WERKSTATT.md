@@ -87,3 +87,11 @@ Vor jeder realen Konstruktion sind Standort-/Messdaten, Materialdaten, Lastfäll
 - HTML-IDs für Presskraft, Hub, Tischbreite/-tiefe, Maschinenparameterbereich und Kennwertanzeigen vorhanden.
 - Maschinenmodell-Funktion, Auswahlrouting und eigener SVG-Zeichnungspfad statisch vorhanden.
 - Nicht durchgeführt: echter Browser-/GPU-Render, visuelle Geometrieprüfung, hydraulische/festigkeitsbezogene Berechnung, CAD-/STEP-Validierung und CE-/Normenprüfung.
+
+## CAD-Austausch und Ergebnisvertrag – Zusatzprüfung
+- Neue CAD-Datei erzeugt benannte Pressenkomponenten mit Parametern in mm und trennt Komponenten-Meshes.
+- OBJ, binäres STL, CSV-Stückliste und JSON-Baugruppenmanifest sind als Exportpfade implementiert.
+- Massenkennwert wird als Brutto-Hüllvolumen-Schätzung ausgewiesen, nicht als reale Masse.
+- Agentenpakete enthalten jetzt erwartete Artefakte, Abnahmekriterien, Risikostufe und Reviewpflicht (Schema 0.3.0).
+- Keine native B-Rep-/STEP-Engine integriert; kein FEM-/CFD-Solver; keine sicherheitsbezogene Freigabe.
+- V8-Parser- und Mock-DOM-/Geometrieprüfungen werden nach Commit erneut ausgeführt.
