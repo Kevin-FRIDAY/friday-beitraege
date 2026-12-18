@@ -3,6 +3,8 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
 const {PassThrough}=require('node:stream');
+const fs=require('node:fs');
+const path=require('node:path');
 const {assertRequest,runCadWorker,PROTOCOL,validatePrimitive,validateAssembly}=require('./worker-host');
 function req(overrides={}){return {protocol:PROTOCOL,requestId:'req-001',projectId:'press-demo',revision:1,operation:'validate_shape',units:'mm',model:{shape:'box',widthMm:10,depthMm:20,heightMm:5},...overrides};}
 function assemblyModel(){return {parts:[
@@ -12,6 +14,7 @@ function assemblyModel(){return {parts:[
  {id:'hydraulic-cylinder',model:{shape:'cylinder',radiusMm:8,heightMm:60},positionMm:[50,40,110]}
 ]};}
 function fakeSpawn(response,exitCode=0){return (_p,_a,opts)=>{assert.equal(opts.shell,false);const c=new EventEmitter();c.stdin=new PassThrough();c.stdout=new PassThrough();c.stderr=new PassThrough();c.kill=()=>true;c.stdin.on('finish',()=>process.nextTick(()=>{if(response!==null)c.stdout.end(response);else c.stdout.end('');c.stderr.end('');c.emit('close',exitCode,null);}));return c;};}
+test('validates the documented hydraulic press assembly example',()=>{const example=JSON.parse(fs.readFileSync(path.join(__dirname,'examples','hydraulic-press-assembly.json'),'utf8'));assert.doesNotThrow(()=>assertRequest(example,65536));assert.equal(example.model.parts.length,16);assert.equal(example.model.joints.length,10);});
 test('serializes a bounded JSONL box request',()=>{const line=assertRequest(req(),4096);assert.equal(line.split('\n').length,2);assert.equal(JSON.parse(line).model.shape,'box');});
 test('accepts cylinder, plate, hex bolt, hex nut and washer primitives',()=>{
  assert.equal(validatePrimitive({shape:'cylinder',radiusMm:12,heightMm:40}).shape,'cylinder');
