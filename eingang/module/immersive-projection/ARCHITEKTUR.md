@@ -10,7 +10,7 @@ Eine eigenständige, später in Friday integrierbare Projektionsoberfläche. Das
 - Responsive Oberfläche im bestehenden Schwarz-/Neonorange-Stil.
 - WebGL-3D-Engine ohne externe Laufzeitbibliothek: texturierter rotierbarer Globus sowie prozedurales 3D-Stadtmodell mit Gebäudekörpern und Bodengitter.
 - Maus-/Touch-Drehung, Zoom und Reset per Doppelklick.
-- Die Erdtextur ist eine stilisierte, lokal erzeugte Illustration; das Stadtmodell ist prozedural und nicht geografisch maßstabsgetreu.
+- Die Erdtextur ist eine stilisierte, lokal erzeugte Illustration; Stadt- und Flughafenmodelle sind schematische 3D-Geometrie und nicht geografisch oder maßstabsgetreu. Die Flughafenansicht zeigt nur abstrahierte Bahn-, Rollweg- und Terminalbereiche; sie enthält keine echten BER-Maße oder Geodaten.
 - Keine Hardwaresteuerung, keine Live-Daten und keine Friday-API-Anbindung.
 
 ## Geplante Architektur
