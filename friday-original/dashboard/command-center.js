@@ -223,9 +223,5 @@
 
   // Preserve all legacy destinations, but expose them through the four central areas.
   window.FridayZentrale = { open: openArea, close, items };
-  menu.querySelectorAll(".fc-menu-entry").forEach(btn => btn.addEventListener("click", () => {
-    const target = btn.dataset.target.replace("fc-open-","");
-    openArea(target);
-  }));
   document.addEventListener("friday-zentrale-open", e => openArea(e.detail?.area || "lage"));
 })();
