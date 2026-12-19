@@ -182,7 +182,7 @@
     });
     const targetGroups = {
       lage: [new Set(["lage-btn","oeffentlich-open","sport-open"]),new Set(["dokwissen-open","archiv-open","logbuch-open","briefing-btn","mail-btn"]),new Set(["wache-open","vision-open","camera-live-btn","look-btn","dwaechter-open","routen-open"])],
-      werkstatt: [new Set(["werkstatt-open","webseiten-open","apps-open"]),new Set(["ideen-open","schnitt-open","lernen-open"]),new Set()],
+      werkstatt: [new Set(["werkstatt-open","webseiten-open","apps-open"]),new Set(["ideen-open","schnitt-open"]),new Set(["lernen-open"])],
       markt: [new Set(["markt-open"]),new Set(["handelsbudget-open","konten-open"])],
       settings: [new Set(["dienste-open","alexa-open","konten-open"]),new Set(["backups-btn","aktiv-btn","syscheck-btn","kern-open","glocke-open","agents-open","vorschlaege-open","cockpit-open"]),new Set(["settings-btn","gehirn-open","zentrale-open","oekosystem-open","update-btn","apple-open","new-chat-btn","call-btn"])]
     };
