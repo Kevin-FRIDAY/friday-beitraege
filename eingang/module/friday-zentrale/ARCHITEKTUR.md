@@ -126,3 +126,8 @@ Die Zuordnung ist eine Navigations-/Verantwortungszuordnung. Vorhandene Funktion
 - Trading- und Kameraaktionen prüfen Berechtigungen.
 - Mobile und Desktop funktionieren.
 - Kein produktiver Umbau, bevor Integration und Tests erfolgreich sind.
+
+## Implementierungsstand in der Friday-Kopie
+Die Vier-Bereiche-Navigation ist als `friday-original/dashboard/command-center.js` eingebunden. Sie gruppiert vorhandene Menüaktionen, ohne Fachmodule zu löschen oder deren Handler umzubenennen. Das vorhandene Lagezentrum behält seine integrierten Satelliten-, Flugzeug- und Schiffs-Layer; eigene Kameras bleiben über Kamera-Wache/Vision erreichbar. Die Werkstatt bündelt die bestehenden 3D-, Webseiten-, Spiele-/App- und Konstruktionswerkzeuge als gemeinsame Einstiegsfläche. Trading und Einstellungen verlinken auf die vorhandenen Markt- und Konfigurationsfenster.
+
+Diese Schicht ist eine reversible Navigationsmigration, noch keine vollständige Zusammenführung aller Fachmodule in eine einzige interne Code-Engine. Die eigentlichen APIs und Module bleiben zunächst separat, damit Daten und bestehende Funktionen erhalten bleiben.
