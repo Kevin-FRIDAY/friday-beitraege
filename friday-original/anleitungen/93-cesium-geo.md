@@ -1,0 +1,31 @@
+# Cesium-Globus und 3D-Werkstatt
+
+## Lokal starten
+
+Friday benötigt die reguläre Installation der Server-Abhängigkeiten mit `npm ci` im Ordner `server`. In der lokalen Datei `server/.env` oder in der Prozessumgebung wird `CESIUM_ION_ACCESS_TOKEN` gesetzt. Den Wert ausschließlich lokal eintragen und die Datei nicht einchecken. Für den Browser einen eigenen, auf die benötigten ion-Assets und zulässigen Ursprünge beschränkten Zugriffstoken verwenden. CesiumJS benötigt diesen zur Laufzeit im angemeldeten Browser. Die Friday-API liefert ihn erst nach Anmeldung und mit `no-store` aus. Der Wert wird von dieser Integration weder protokolliert noch in Browser-Speichern abgelegt.
+
+Ohne Token bleibt die bisherige Geo-Karte einschließlich der einfachen Erdansicht nutzbar. Die Cesium-Ansicht wird erst beim Öffnen geladen. WebGL und Internetzugang sind erforderlich.
+
+## Bedienung
+
+In der Geo-Karte öffnet „3D-Globus“ den Cesium-Viewer. „Welt“ zeigt die globale Ansicht, Mausrad und Ziehen zoomen und drehen. Die Ortssuche der bestehenden Karte kann die Kamera zum Suchergebnis bewegen. Straßenkarte und 3D-Gebäude lassen sich umschalten. Gebäude und Auflösung hängen von der jeweiligen Datengrundlage ab.
+
+Ein Klick wählt eine Position. „Profil wählen“ nimmt zwei Punkte bis maximal 100 km Abstand auf und berechnet 33 Höhenwerte aus World Terrain. Die angezeigten Höhen beziehen sich auf das WGS84-Ellipsoid. „An 3D-Werkstatt“ übergibt die Koordinaten und gegebenenfalls die Profilendpunkte an ein geöffnetes Friday-Dashboard im selben Browser und Ursprung. Die Werkstatt lädt das Gelände dort erneut live. Beide Fenster müssen geöffnet sein. Der bestehende Werkstatt-Bauplan bleibt erhalten.
+
+Für ein eigenständiges, drehbares Werkstattmodell bietet das Gelände-Fenster ein optionales 9 × 9-Höhenraster. Es wird nach Auswahl der nichtkommerziellen Nutzung und einem Klick ausdrücklich bei Open-Meteo angefragt. Die Rasterbreite ist zwischen 500 und 5.000 m wählbar. Das Raster nutzt Copernicus DEM GLO-90 und ist eine grobe Oberflächenannäherung einschließlich möglicher Gebäude und Vegetation. Es ist kein Vermessungsmodell. Für diese lokale Näherung sind Breiten oberhalb von 80° nördlicher oder südlicher Breite ausgeschlossen. Das Vorschaufenster verarbeitet die Werte im Arbeitsspeicher. Es speichert oder exportiert keine Cesium-Quelldaten.
+
+## Lizenzen und Verfügbarkeit
+
+Stand der Prüfung 19. Dezember 2026. Preise und Bedingungen können sich ändern.
+
+- [CesiumJS](https://cesium.com/platform/cesiumjs/) steht unter Apache 2.0. Der Zugriff auf ion-Daten unterliegt gesonderten Bedingungen.
+- [Cesium ion Preise](https://cesium.com/platform/cesium-ion/pricing/) nennen für Community persönliche, nichtkommerzielle Nutzung mit 10 GB Speicher, 15 GB Streaming pro Monat und 1.000 globalen Bildsitzungen pro Monat. Commercial für einzelne Nutzer kostet 149 USD pro Monat mit 100 GB Speicher, 150 GB Streaming und 5.000 Bildsitzungen. Premium kostet 499 USD pro Monat mit 500 GB Speicher, 500 GB Streaming und 10.000 Bildsitzungen. Unternehmens- und Integratorrechte gesondert prüfen. Überschreitungen können Gebühren verursachen.
+- [World Terrain](https://cesium.com/platform/cesium-ion/content/cesium-world-terrain/) liefert globales, je nach Region unterschiedlich aufgelöstes Gelände. [Bing Aerial](https://cesium.com/platform/cesium-ion/content/bing-maps-imagery/) ist die Standard-Bildebene über ion. Aufnahmezeit und Auflösung variieren. Die Anzeige behält die Cesium-Quellenangaben bei.
+- [Cesium OSM Buildings](https://cesium.com/platform/cesium-ion/content/cesium-osm-buildings/) nutzt OpenStreetMap-Gebäude. Weltweite Abdeckung bedeutet keine vollständigen Gebäude- oder Höhenangaben für jede Stadt. Weitere Partnerdaten wie Google Photorealistic 3D Tiles und Japan PLATEAU sind im [ion-Katalog](https://cesium.com/platform/cesium-ion/content) verfügbar und werden hier nicht automatisch geladen. Google hat eigene Quoten und Bedingungen.
+- [ion-Nutzungsbedingungen](https://cesium.com/legal/terms-of-service) und [Archiv- und Exportregeln](https://cesium.com/learn/ion/cesium-ion-archives-and-exports/) beschränken lokale Kopien und Weitergabe. Die Integration überträgt daher keine ion-Geländekacheln oder Höhenraster in Dateien oder KI-Funktionen. Die Bedingungen zur Nutzung in KI-Anwendungen müssen für den jeweiligen Einsatz gesondert geprüft werden.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) stellt Daten unter ODbL bereit. Straßenkacheln und Ortsdaten sind von den öffentlichen Diensten abhängig. Die [Kachelregeln](https://operations.osmfoundation.org/policies/tiles/) und [Nominatim-Regeln](https://operations.osmfoundation.org/policies/nominatim/) gelten für die bestehenden öffentlichen Dienste. Nominatim erlaubt höchstens eine Anfrage pro Sekunde insgesamt und keine automatische Vervollständigung. Für größere oder kommerzielle Bereitstellungen ist ein geeigneter eigener oder vertraglicher Dienst erforderlich.
+- Das optionale Werkstattraster stammt aus der [Open-Meteo Elevation API](https://open-meteo.com/en/docs/elevation-api), basierend auf [Copernicus DEM GLO-90](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). Der kostenlose API-Zugang ist [nichtkommerziell](https://open-meteo.com/en/terms) mit Grenzen von 600 Aufrufen pro Minute, 5.000 pro Stunde und 10.000 pro Tag. Für kommerzielle Nutzung gelten die [bezahlten API-Pläne](https://open-meteo.com/en/pricing). Die Integration bietet nur den kostenlosen, ausdrücklich gewählten Zugang an. Die API erlaubt bis zu 100 Koordinaten pro Anfrage. Bei Weitergabe abgeleiteter Copernicus-Daten sind die Quellen- und Haftungshinweise aus Artikel 6 der [GLO-90-Lizenz](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf#page=19) zu beachten.
+
+## Prüfung
+
+Im Ordner `server` führt `npm test` die Tests einschließlich der Raster-, Koordinaten- und Konfigurationsprüfungen aus. Eine Browserprüfung mit simulierten Daten deckt die Viewer-Oberfläche und das Höhenprofil ab. Die Live-Verfügbarkeit der ion-Daten hängt vom lokal eingetragenen Token und dem gebuchten Plan ab.

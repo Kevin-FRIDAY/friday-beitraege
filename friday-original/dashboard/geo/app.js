@@ -37,7 +37,7 @@
 
   function coords(lat,lng){return lat.toFixed(5)+"° "+(lat>=0?"N":"S")+"  /  "+lng.toFixed(5)+"° "+(lng>=0?"E":"W");}
   function selectPoint(lat,lng,label){
-    selected={lat,lng};$("coord").textContent=coords(lat,lng);
+    selected={lat,lng};cesiumGlobe?.setSelection(selected);$("coord").textContent=coords(lat,lng);
     $("place-name").textContent=label||"Kartenposition ausgewählt";
     $("coords-footer").textContent=lat.toFixed(4)+" / "+lng.toFixed(4);
     window.dispatchEvent(new CustomEvent("friday:geo-selection",{detail:{lat,lng,label:label||"Kartenposition ausgewählt"}}));
@@ -120,6 +120,7 @@
       const data=await res.json();if(!data.length)throw new Error("Kein Ort gefunden");
       const p=data[0],lat=Number(p.lat),lng=Number(p.lon);
       map.setView([lat,lng],Math.max(map.getZoom(),14));selectPoint(lat,lng,p.display_name);
+      cesiumGlobe?.flyTo({lat,lng}, 4000);
       L.circleMarker([lat,lng],{radius:7,color:"#53b9e8",fillColor:"#53b9e8",fillOpacity:.9}).addTo(map).bindPopup(escapeHtml(p.display_name)).openPopup();
       $("map-status").textContent="ORT GEFUNDEN";
     }catch(err){$("map-status").textContent=err.message.toUpperCase();}
@@ -203,7 +204,7 @@
   $("toggle-compare").onclick=setupCompare;
   $("close-compare").onclick=()=>{$("compare-wrap").hidden=true;};
 
-  function openGlobe(){
+  function openLegacyGlobe(){
     $("globe-modal").hidden=false;
     if(globeInstance){globeInstance.width($("globe-view").clientWidth).height($("globe-view").clientHeight);return;}
     if(typeof Globe!=="function"){$("globe-view").textContent="3D-Globus konnte nicht geladen werden. Bitte Internetverbindung prüfen.";return;}
@@ -216,8 +217,35 @@
     globeInstance.controls().autoRotate=true;globeInstance.controls().autoRotateSpeed=0.35;
     window.addEventListener("resize",()=>{if(globeInstance)globeInstance.width($("globe-view").clientWidth).height($("globe-view").clientHeight);});
   }
-  $("show-globe").onclick=openGlobe;
+  let cesiumGlobe = null, globeLoading = false;
+  const geoChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("friday-geo-workshop") : null;
+  if (geoChannel) geoChannel.onmessage = e => {
+    if (e.data?.type === "received") $("globe-note").textContent = "Position an die 3D-Werkstatt übergeben.";
+  };
+  async function openGlobe(){
+    $("globe-modal").hidden = false;
+    if (cesiumGlobe || globeInstance || globeLoading) return;
+    globeLoading = true;
+    $("globe-view").textContent = "Cesium wird geladen …";
+    try {
+      cesiumGlobe = await window.FridayCesium.create($("globe-view"), {
+        selection:selected, onSelect:p => selectPoint(p.lat,p.lng,"Cesium-Position"),
+        onTransfer: payload => {
+          if (!geoChannel) { $("globe-note").textContent = "Browser unterstützt keine Übergabe zwischen Fenstern."; return; }
+          $("globe-note").textContent = "Übergabe gesendet. Friday muss im selben Browser geöffnet sein.";
+          geoChannel.postMessage({type:"selection", ...payload});
+        }
+      });
+      $("globe-note").textContent = "Cesium ion · Wähle einen Punkt oder zwei Punkte für ein Höhenprofil. Die Werkstatt lädt das Gelände live.";
+    } catch (err) {
+      $("globe-view").replaceChildren();
+      $("globe-note").textContent = err.message + " · Die einfache Erdansicht bleibt verfügbar.";
+      openLegacyGlobe();
+    } finally { globeLoading = false; }
+  }
+  $("show-globe").onclick=() => { openGlobe(); $("globe-modal").scrollIntoView({behavior:"smooth"}); };
   $("close-globe").onclick=()=>$("globe-modal").hidden=true;
+  if (location.hash === "#cesium") openGlobe().then(() => $("globe-modal").scrollIntoView({behavior:"smooth"}));
 
 
   function downloadText(filename,text,mime){

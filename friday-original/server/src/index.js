@@ -2,6 +2,9 @@
 import * as dateisuche from "./dateisuche.js";
 import http from "node:http";
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { cesiumKonfiguration } from "./cesium-geo.js";
 import { config, checkConfig, DASHBOARD_DIR, IST_EVE } from "./config.js";
 import { requireAuth, requireShortcutOrAuth, verifyToken, verifyPassword, createToken, loginAllowed, recordFailure, clearFailures } from "./auth.js";
 import { ask } from "./brain.js";
@@ -230,6 +233,10 @@ app.get("/api/studio/poster/:name", (req, res) => {
 kontenRueckrufRoute(app, asyncRoute);
 
 app.use("/api", requireAuth);
+app.get("/api/geo/cesium", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json(cesiumKonfiguration());
+});
 faceIntelligenceRouten(app);
 // Aktivität merken (für automatische Updates nur in ruhigen Momenten).
 app.use("/api", (req, res, next) => { if (req.method !== "GET") markActive(); next(); });
@@ -884,6 +891,9 @@ zuhauseRouten(app, asyncRoute);
 tagesplanRouten(app, asyncRoute);
 
 // --- Dashboard ---
+// CesiumJS einschließlich Worker und Widgets aus der lokalen npm-Installation.
+const cesiumBuild = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../node_modules/cesium/Build/Cesium");
+app.use("/cesium", express.static(cesiumBuild));
 app.use(express.static(DASHBOARD_DIR, { index: "index.html" }));
 
 const server = http.createServer(app);

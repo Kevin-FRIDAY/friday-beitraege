@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://gibs.earthdata.nasa.gov">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cesium-view.css">
 </head>
 <body>
   <div class="shell">
@@ -77,13 +78,14 @@
       <section class="globe-modal" id="globe-modal" hidden aria-label="3D-Globus">
         <div class="globe-head"><div><div class="eyebrow">FRIDAY / PLANETARE ÜBERSICHT</div><b>Interaktiver 3D-Globus</b></div><button class="mini-btn ghost" id="close-globe">SCHLIESSEN</button></div>
         <div id="globe-view"></div>
-        <p class="data-note">Globale Übersicht mit öffentlicher Erdtextur. Für präzise Orts- und Detailanalyse bitte die Kartenansicht verwenden.</p>
+        <p class="data-note" id="globe-note">Cesium ion · Wähle einen Punkt oder zwei Punkte für ein Höhenprofil. Die Werkstatt öffnet das Gelände live.</p>
       </section>
       <footer><span>FRIDAY GEO WORKSPACE</span><span>ÖFFENTLICHE QUELLEN · KEINE PERSONENIDENTIFIKATION</span><span id="coords-footer">52.5200 / 13.4050</span></footer>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js" integrity="sha384-1uolMBZ25k3zJcNwCLEv49+L+m2dZudqAzsoSAJfQTzDCSBxJzrMuZ2dkp/5JKiT" crossorigin="anonymous"></script>
+  <script src="cesium-view.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

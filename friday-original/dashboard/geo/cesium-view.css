@@ -1,0 +1,16 @@
+.fc-root { display:flex; flex-direction:column; width:100%; min-height:0; color:#dcebf5; background:#0b141e; font:14px system-ui,sans-serif; }
+.fc-tools { display:flex; flex-wrap:wrap; gap:6px; padding:8px; }
+.fc-tools button { background:#173047; color:#dcebf5; border:1px solid #3c6179; border-radius:5px; padding:6px 10px; cursor:pointer; font:inherit; }
+.fc-tools button:disabled { opacity:.55; cursor:default; }
+.fc-viewport { height: min(52vh,520px); min-height:240px; width:100%; }
+.fc-status, .fc-profile { margin:0; padding:5px 10px; font-size:12px; }
+.fc-profile:empty { display:none; }
+.fc-profile svg { width:min(100%,400px); height:90px; display:block; }
+.fc-credit { display:block; align-self:flex-start; padding:4px 10px; }
+.fc-credit img { height:20px; width:auto; }
+#globe-view:has(.fc-root) { height:auto; overflow:visible; }
+.fc-workshop { position:absolute; right:12px; top:64px; width:min(68vw,900px); max-height:calc(100% - 160px); overflow:auto; background:#0b141e; border:1px solid #3c6179; border-radius:10px; z-index:8; }
+.fc-workshop[hidden] { display:none!important; }
+.fc-workshop header { display:flex; justify-content:space-between; align-items:center; padding:8px; color:#dcebf5; }
+.fc-workshop .fc-viewport { height:min(44vh,440px); }
+@media(max-width:700px) { .fc-workshop { width:calc(100% - 16px); right:8px; } }

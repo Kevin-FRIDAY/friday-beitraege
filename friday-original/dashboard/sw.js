@@ -15,6 +15,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   // /datei/ = private Dateien aus der Dateisuche (z. B. Lohnabrechnungen): nie im App-Speicher ablegen.
+  // Cesium-Inhalte werden live gestreamt und nicht im Friday-App-Cache abgelegt.
+  if (url.pathname.startsWith("/cesium/") || /(^|\.)(cesium\.com|cesium\.io|virtualearth\.net|open-meteo\.com|tile\.openstreetmap\.org)$/.test(url.hostname)) return;
   if (e.request.method !== "GET" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/datei/")) return;
   // Videos/Audio (z. B. Stimmungs-Sound-Videos von Wikimedia) nicht anfassen: die laden stückweise (Range) und wären zu groß für den Speicher.
   // v2.10.0: Kartenkacheln der Geo-Karte nicht speichern (würden den App-Speicher füllen).

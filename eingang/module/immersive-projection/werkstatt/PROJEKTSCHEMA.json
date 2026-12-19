@@ -1,0 +1,581 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://friday.local/schemas/universal-workshop-project-0.3.0.json",
+  "title": "FRIDAY Universal Workshop Project",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "projectName",
+    "objectClass",
+    "maturityLevel",
+    "request",
+    "parameters",
+    "assumptions",
+    "approvals"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.3.0"
+    },
+    "projectName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objectClass": {
+      "enum": [
+        "bridge",
+        "building",
+        "car",
+        "aircraft",
+        "ship",
+        "submarine",
+        "turbine",
+        "crane",
+        "machine",
+        "tool",
+        "screw",
+        "other"
+      ]
+    },
+    "subClass": {
+      "type": "string"
+    },
+    "maturityLevel": {
+      "enum": [
+        "L0_IDEA",
+        "L1_CONCEPT",
+        "L2_PRELIMINARY",
+        "L3_ENGINEERING_DESIGN",
+        "L4_MANUFACTURING_OR_CONSTRUCTION",
+        "L5_OPERATION_OR_CERTIFICATION"
+      ]
+    },
+    "request": {
+      "type": "string"
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "coordinates": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "coordinateReferenceSystem": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "surveyQuality": {
+          "enum": [
+            "unknown",
+            "user_supplied",
+            "public_map_only",
+            "surveyed",
+            "verified"
+          ]
+        },
+        "consent": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "dataStatus"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "density_kg_m3": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "dataStatus": {
+            "$ref": "#/$defs/dataStatus"
+          },
+          "source": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "temperature_C": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "loadCases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "magnitude": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "combinationRule": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/dataStatus"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "statement",
+          "status"
+        ],
+        "properties": {
+          "statement": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "user_assumption",
+              "derived",
+              "unknown"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "calculations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "software": {
+            "type": "string"
+          },
+          "softwareVersion": {
+            "type": "string"
+          },
+          "result": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "verification": {
+            "enum": [
+              "not_run",
+              "unverified",
+              "verified",
+              "validated"
+            ]
+          },
+          "status": {
+            "enum": [
+              "not_implemented",
+              "not_run",
+              "draft",
+              "reviewed",
+              "approved"
+            ]
+          },
+          "reportUri": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "status"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "concept_mesh",
+              "parametric_cad",
+              "step",
+              "ifc",
+              "gltf",
+              "drawing",
+              "bill_of_materials",
+              "simulation_report",
+              "test_plan",
+              "other"
+            ]
+          },
+          "uri": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "placeholder",
+              "draft",
+              "checked",
+              "approved"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "required": [
+        "engineeringReview",
+        "independentReview",
+        "releaseStatus"
+      ],
+      "properties": {
+        "engineeringReview": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "passed",
+            "failed"
+          ]
+        },
+        "independentReview": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "passed",
+            "failed"
+          ]
+        },
+        "releaseStatus": {
+          "enum": [
+            "concept_only",
+            "not_for_construction",
+            "not_for_manufacture",
+            "approved_by_authorized_professional",
+            "certified_by_authority"
+          ]
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "reviewDate": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "additionalProperties": false
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "geoReference": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "minItems": 2,
+          "maxItems": 10000
+        },
+        "length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pointCount": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "hasZ": {
+          "type": "boolean"
+        },
+        "elevationRange_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "crs": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "importedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "coordinates",
+        "length_m",
+        "pointCount",
+        "crs",
+        "method",
+        "quality",
+        "source",
+        "importedAt"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "designVariant": {
+      "enum": [
+        "concept",
+        "preliminary",
+        "detailed"
+      ]
+    },
+    "detailMode": {
+      "enum": [
+        "complete",
+        "structure",
+        "foundation",
+        "reinforcement",
+        "concept"
+      ]
+    },
+    "agentWorkPackages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "agentId",
+          "role",
+          "status",
+          "tasks",
+          "project",
+          "dependencies",
+          "expectedArtifacts",
+          "acceptanceCriteria",
+          "riskLevel",
+          "requiresIndependentReview"
+        ],
+        "properties": {
+          "agentId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "const": "prepared_not_executed"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "project": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              },
+              "objectClass": {
+                "type": "string"
+              },
+              "structure": {
+                "type": "string"
+              },
+              "detailMode": {
+                "type": "string"
+              },
+              "designVariant": {
+                "type": "string"
+              },
+              "dimensions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "request",
+              "objectClass",
+              "structure",
+              "detailMode",
+              "designVariant",
+              "dimensions"
+            ],
+            "additionalProperties": false
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "expectedArtifacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "acceptanceCriteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "riskLevel": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "requiresIndependentReview": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "dataStatus": {
+      "enum": [
+        "measured",
+        "source_verified",
+        "user_assumption",
+        "derived",
+        "unknown"
+      ]
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "status"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "number",
+            "string",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/dataStatus"
+        },
+        "source": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
