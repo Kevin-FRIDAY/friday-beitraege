@@ -27,3 +27,20 @@ Die Friday-Kopie enthält bereits viele einzelne Module. Die neue Struktur soll 
 
 ## Tests
 HTML/JS-Prototyp ohne externe Abhängigkeiten; lokale Interaktionen und Navigation. Browser- und Integrationstests sind nach Übernahme in die Friday-Laufzeit noch erforderlich. Kein produktiver Friday-Code und keine installierte Version werden durch diesen Beitrag verändert.
+
+## Umgesetzte Integration in der Friday-Kopie
+Zusätzlich zum isolierten Prototyp enthält dieser Beitrag nun:
+- `friday-original/dashboard/command-center.js`: neue Vier-Bereiche-Navigationsschicht mit Lagezentrum, Werkstatt, Trading & Markt und Einstellungen.
+- `friday-original/dashboard/index.html`: lädt die neue Navigationsschicht nach den bestehenden Modulen.
+- Das bisherige Menü wird in vier Hauptpunkte zusammengefasst. Bestehende Ziele werden als Unterfunktionen in den passenden Bereichen weiter angeboten; ihre Module, IDs und Handler bleiben bestehen.
+- Orts-/Bau-/Markt-/Einstellungsaufträge aus der Zentrale werden an Fridays bestehenden Chat-/Auftragsweg übergeben.
+- Mobile Layout, Escape-Schließen, Overlay-Schließen und Tastatur-/Touch-taugliche Schaltflächen sind vorgesehen.
+
+## Verifikation
+- JavaScript-Syntax der neuen Navigationsschicht mit Parserprüfung erfolgreich.
+- HTML lädt `command-center.js`; bestehende Skriptimporte für Lagezentrum, Satelliten, Schiffe, Flugzeuge, Werkstatt, Webseiten, Markt und Einstellungen bleiben vorhanden.
+- GitHub-Vorprüfung (Pfad, Beitragsdatei, Dateigrößen, Geheimnissuche) erfolgreich.
+- Ein echter Browserlauf, Regressionstest der gesamten Friday-Kopie und Server-Testlauf wurden in dieser Umgebung nicht ausgeführt. Vor Merge in das Original sind diese Tests erforderlich.
+
+## Grenzen
+Die Zentrale bündelt Navigation und Auftragsübergabe. Sie schaltet keine nicht verbundenen Datenquellen frei und ersetzt keine Anbieter-/Broker-Schlüssel. Bestehende Fachmodule bleiben für die eigentliche Datenverarbeitung verantwortlich.
