@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
+    "cesium": "1.127.0",
     "express": "^5.1.0",
     "http-proxy": "^1.18.1",
     "imapflow": "^1.0.191",
