@@ -14,6 +14,8 @@
 #include <GProp_GProps.hxx>
 #include <IFSelect_ReturnStatus.hxx>
 #include <Interface_Static.hxx>
+#include <Message.hxx>
+#include <Message_Messenger.hxx>
 #include <STEPControl_Writer.hxx>
 #include <STEPControl_StepModelType.hxx>
 #include <Standard_Failure.hxx>
@@ -394,11 +396,12 @@ Json process(const Json& request) {
         const std::string filename = "friday_" + safeId + ".step";
         // Make both source and output units explicit. OCCT's STEP settings are
         // process-global, so the worker is intentionally one request per process.
+        // Constructing the writer initializes OCCT STEP translation parameters.
+        STEPControl_Writer writer;
         if (!Interface_Static::SetCVal("xstep.cascade.unit", "MM") ||
             !Interface_Static::SetCVal("write.step.unit", "MM") ||
             !Interface_Static::SetCVal("write.step.schema", "AP242DIS"))
             throw std::runtime_error("Could not configure STEP AP242 millimetre units");
-        STEPControl_Writer writer;
         // Recreate the STEP model after changing global translation parameters.
         writer.Model(Standard_True);
         if (writer.Transfer(resultShape, STEPControl_AsIs) != IFSelect_RetDone ||
@@ -415,6 +418,8 @@ Json process(const Json& request) {
 }
 
 int main() {
+    // OCCT transfer statistics must not share the JSONL response stream.
+    Message::DefaultMessenger()->ChangePrinters().Clear();
     std::string line;
     line.reserve(4096);
     char character = 0;

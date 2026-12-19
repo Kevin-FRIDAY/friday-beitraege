@@ -89,3 +89,7 @@ Der native OCCT-JSONL-Worker unterstützt jetzt neben Quader, Zylinder und Platt
 - `worker-service.test.js`: sieben Tests für Verzeichnisrechte, Export-Bytes, Path-Traversal, fehlende/zu große Artefakte, Symlink-Ablehnung, Concurrency und Fehlerpfade.
 - Gesamt-Node-Testlauf über drei Testdateien: **28/28 bestanden** mit Node.js 22.
 - Noch keine Friday-HTTP-Route, Benutzer-/Projekt-Autorisierung, Rate-Limits, dauerhafte Artefaktablage oder OS-Sandbox. Diese Integration bleibt Aufgabe des Friday-Servers.
+
+## Lokaler Mac-Lauf vom 19.12.2026
+
+Der aktuelle Build- und Teststand einschließlich offener Punkte steht in [native-cad/MACOS-TESTBERICHT.md](native-cad/MACOS-TESTBERICHT.md). Frühere Abschnitte dokumentieren ältere Entwicklungsstände.

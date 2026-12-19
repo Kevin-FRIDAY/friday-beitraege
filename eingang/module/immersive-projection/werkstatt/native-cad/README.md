@@ -5,6 +5,8 @@ This directory contains:
 - `friday_cad_worker`: bounded JSONL worker for primitive validation, placed multi-part compounds and STEP AP242 export.
 - `examples/hydraulic-press-assembly.json`: sample machine frame with columns, table, ram, fasteners and connection metadata.
 
+Latest local results and remaining work are recorded in [MACOS-TESTBERICHT.md](MACOS-TESTBERICHT.md).
+
 ## Requirements and Mac build
 
 - macOS with Xcode Command Line Tools

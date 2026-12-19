@@ -3,7 +3,8 @@
 #include <BRepGProp.hxx>
 #include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
-#include <IFSelect_ReturnStatus.hxx>\n#include <Interface_Static.hxx>
+#include <IFSelect_ReturnStatus.hxx>
+#include <Interface_Static.hxx>
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_StepModelType.hxx>
 #include <STEPControl_Writer.hxx>
@@ -40,32 +41,42 @@ bool validBounds(const TopoDS_Shape& shape) {
 }
 }
 
-int main() {
+int main(int argc, char** argv) {
     try {
-        // Deterministic 10 x 20 x 5 mm test solid; output stays in the build directory.
-        const std::filesystem::path output = std::filesystem::current_path() / "friday_occt_smoke.step";
-        const TopoDS_Shape source = BRepPrimAPI_MakeBox(10.0, 20.0, 5.0).Shape();
+        // An optional file allows the same checks to verify a worker-exported box.
+        if (argc > 2) {
+            std::cerr << "Usage: friday_occt_smoke [box.step]\n";
+            return 1;
+        }
+        const std::filesystem::path output = argc == 2
+            ? std::filesystem::path(argv[1])
+            : std::filesystem::current_path() / "friday_occt_smoke.step";
+        if (argc == 1) {
+            const TopoDS_Shape source = BRepPrimAPI_MakeBox(10.0, 20.0, 5.0).Shape();
 
-        if (!BRepCheck_Analyzer(source).IsValid()) {
-            std::cerr << "FAIL: source B-Rep is invalid\n";
-            return 2;
-        }
+            if (!BRepCheck_Analyzer(source).IsValid()) {
+                std::cerr << "FAIL: source B-Rep is invalid\n";
+                return 2;
+            }
 
-        if (!Interface_Static::SetCVal("xstep.cascade.unit", "MM") ||
-            !Interface_Static::SetCVal("write.step.unit", "MM") ||
-            !Interface_Static::SetCVal("write.step.schema", "AP242DIS")) {
-            std::cerr << "FAIL: could not configure STEP AP242 millimetre units\\n";
-            return 3;
-        }
-        STEPControl_Writer writer;
-        writer.Model(Standard_True);
-        if (writer.Transfer(source, STEPControl_AsIs) != IFSelect_RetDone) {
-            std::cerr << "FAIL: STEP transfer failed\n";
-            return 3;
-        }
-        if (writer.Write(output.string().c_str()) != IFSelect_RetDone) {
-            std::cerr << "FAIL: STEP write failed\n";
-            return 4;
+            // Constructing the writer initializes OCCT STEP translation parameters.
+            STEPControl_Writer writer;
+            if (!Interface_Static::SetCVal("xstep.cascade.unit", "MM") ||
+                !Interface_Static::SetCVal("write.step.unit", "MM") ||
+                !Interface_Static::SetCVal("write.step.schema", "AP242DIS")) {
+                std::cerr << "FAIL: could not configure STEP AP242 millimetre units\n";
+                return 3;
+            }
+            writer.Model(Standard_True);
+            if (writer.Transfer(source, STEPControl_AsIs) != IFSelect_RetDone) {
+                std::cerr << "FAIL: STEP transfer failed\n";
+                return 3;
+            }
+            if (writer.Write(output.string().c_str()) != IFSelect_RetDone) {
+                std::cerr << "FAIL: STEP write failed\n";
+                return 4;
+            }
+
         }
 
         STEPControl_Reader reader;
