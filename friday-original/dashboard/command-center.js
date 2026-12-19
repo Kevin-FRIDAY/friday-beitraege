@@ -17,8 +17,8 @@
   const route = {
     lage: new Set(["lage-btn","oeffentlich-open","sport-open","archiv-open","logbuch-open","dokwissen-open","wache-open","vision-open","camera-live-btn","look-btn","briefing-btn","mail-btn","routen-open","dwaechter-open"]),
     werkstatt: new Set(["werkstatt-open","webseiten-open","ideen-open","schnitt-open","apps-open","lernen-open"]),
-    markt: new Set(["markt-open","handelsbudget-open","konten-open"]),
-    settings: new Set(["settings-btn","dienste-open","alexa-open","backups-btn","aktiv-btn","syscheck-btn","update-btn","gehirn-open","call-btn","agents-open","vorschlaege-open","kern-open","glocke-open","cockpit-open","zentrale-open","oekosystem-open","new-chat-btn","apple-open"])
+    markt: new Set(["markt-open","handelsbudget-open"]),
+    settings: new Set(["settings-btn","dienste-open","alexa-open","konten-open","backups-btn","aktiv-btn","syscheck-btn","update-btn","gehirn-open","call-btn","agents-open","vorschlaege-open","kern-open","glocke-open","cockpit-open","zentrale-open","oekosystem-open","new-chat-btn","apple-open"])
   };
 
   const rows = [...menu.querySelectorAll(".menu-row")];
@@ -182,7 +182,7 @@
     });
     const targetGroups = {
       lage: [new Set(["lage-btn","oeffentlich-open","sport-open"]),new Set(["dokwissen-open","archiv-open","logbuch-open","briefing-btn","mail-btn"]),new Set(["wache-open","vision-open","camera-live-btn","look-btn","dwaechter-open","routen-open"])],
-      werkstatt: [new Set(["werkstatt-open","webseiten-open","apps-open"]),new Set(["ideen-open","schnitt-open","lernen-open"]),new Set([""])],
+      werkstatt: [new Set(["werkstatt-open","webseiten-open","apps-open"]),new Set(["ideen-open","schnitt-open","lernen-open"]),new Set()],
       markt: [new Set(["markt-open"]),new Set(["handelsbudget-open","konten-open"])],
       settings: [new Set(["dienste-open","alexa-open","konten-open"]),new Set(["backups-btn","aktiv-btn","syscheck-btn","kern-open","glocke-open","agents-open","vorschlaege-open","cockpit-open"]),new Set(["settings-btn","gehirn-open","zentrale-open","oekosystem-open","update-btn","apple-open","new-chat-btn","call-btn"])]
     };
@@ -190,13 +190,19 @@
       const groupIndex = targetGroups[key].findIndex(set => set.has(item.target));
       const host = groups.querySelector('[data-shortcut-group="' + (groupIndex < 0 ? 0 : groupIndex) + '"]');
       if (!host) return;
-      const btn = document.createElement("button");
-      btn.type = "button";
+      const btn = item.href ? document.createElement("a") : document.createElement("button");
+      if (item.href) {
+        btn.href = item.href;
+        btn.target = "_blank";
+        btn.rel = "noopener noreferrer";
+      } else {
+        btn.type = "button";
+        btn.addEventListener("click", () => trigger(item.target));
+      }
       btn.className = "fc-shortcut";
       btn.dataset.filterText = item.label.toLowerCase();
       btn.innerHTML = item.icon + "<span></span>";
       btn.querySelector("span").textContent = item.label;
-      btn.addEventListener("click", () => trigger(item.target));
       host.append(btn);
     });
     groups.querySelectorAll(".fc-shortcuts").forEach(host => {
