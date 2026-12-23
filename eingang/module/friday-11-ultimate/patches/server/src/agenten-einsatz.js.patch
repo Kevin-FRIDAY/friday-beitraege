@@ -1,14 +1,15 @@
 diff --git a/server/src/agenten-einsatz.js b/server/src/agenten-einsatz.js
 --- a/server/src/agenten-einsatz.js
 +++ b/server/src/agenten-einsatz.js
-@@ -7,6 +7,7 @@ import { config, DATA_DIR } from "./config.js";
+@@ -7,6 +7,7 @@
+ import { config, DATA_DIR } from "./config.js";
  import { eintragen as logbuchEintrag } from "./logbuch.js";
  import { setzeAuftrag, auftragFertig } from "./auftrag.js";
 +import { teamBerichtErfolgreich } from "./agenten-team-ergebnis.js";
  
  const BERICHTE = path.join(DATA_DIR, "agenten-berichte.json");
  const UA = { "User-Agent": "Friday-Assistent/1.0 (privater Sprachassistent)" };
-@@ -428,7 +429,9 @@ export async function teamEinsatz({ namen = {}, kanal = "dashboard" } = {}) {
+@@ -429,6 +430,8 @@ export async function teamEinsatz({ namen = {}, kanal = "dashboard" } = {}) {
    const start = Date.now();
    const berichte = await Promise.all(TEAM.map((id) => einsetzen(id, "", { name: namen[id] || id, kanal })));
 -  const gut = berichte.filter((b) => b.ok);
