@@ -17,6 +17,11 @@ Die vorhandene Friday-Codebasis systematisch auf eine stabile, sichere und einhe
 - `patches/server/src/auftragskern.test.js` – Regressionstests für Fehlerantworten mit gleichzeitigem `content`-Array.
 - `patches/server/src/globus-fokus.js.patch` – löst noch ladende Orts-Dossiers auch für Akten-Folgefragen auf.
 - `patches/server/src/globus-fokus.regression.test.js` – Regressionstests für erfolgreiche, fehlende, fehlerhafte und zu langsame Dossier-Jobs.
+- `PATCH-005-MISSION-CONTROL-ERFOLGSPRUEFUNG.md` und `patches/server/src/missionen.js.patch` – KI-Missionsschritte nur bei protokolliertem erfolgreichem Werkzeuglauf abschließen.
+- `PATCH-006-TEAM-LAGEBERICHT-PRUEFUNG.md` und `patches/server/src/agenten-einsatz.js.patch` – Team-Berichte nur nach erfolgreicher inhaltlicher Agentenprüfung berücksichtigen.
+- `PATCH-007-AGENTEN-ZEITLIMIT.md` und `patches/server/src/agenten-einsatz.zeitlimit.patch` – Timeout-Timer nach jedem Ausgang aufräumen; echte Cancellation bleibt offen.
+- `PATCH-008-MISSION-PAUSE-STOPP.md` und `patches/server/src/missionen-steuerung.patch` – Pause-/Stoppzustände bei laufenden Missionsschritten korrekt behandeln.
+- Isolierte Hilfsfunktionen und Regressionstests zu Patches 006–008 liegen jeweils unter `patches/server/src/`.
 
 ## Hauptbereiche
 1. Lagezentrum
@@ -41,6 +46,7 @@ Der neue Patch ist ein konkreter, ausführbarer Änderungsvorschlag für eine Or
 - Dokumente und Pfadreferenzen geprüft.
 - Originalcode anhand des oben genannten Commits statisch abgeglichen.
 - Der Fehlerfall in `ergebnisStatus()` wurde identifiziert: `content` konnte ein gleichzeitig vorhandenes Fehlerfeld überdecken.
-- Regressionstests wurden als Quelltext beigefügt; sie wurden hier nicht gegen das Originalprojekt ausgeführt.
+- Isolierte Logiktests: Auftragskern 5/5, Globus-Resolver 3/3, Mission-Control-Erfolgsprüfung 4/4, Team-Bericht-Prüfung 4/4, Agenten-Zeitlimit 4/4, Missionen-Steuerung 4/4.
+- Die neuen Regressionstestdateien wurden nicht im vollständigen Original-Checkout ausgeführt; die komplette Original-`npm test`-Suite und die Mac-/iPhone-/Live-API-Abnahme bleiben offen.
 - Die Vorprüfung im Beitrags-Repository führt eingereichten Code ausdrücklich nicht aus.
 - Produktive Übernahme erfordert Einbau in einen separaten Code-PR des Originalprojekts, vollständige CI und Hardware-Abnahme.
