@@ -1,12 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { _intern } from "./globus-fokus.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+process.env.FRIDAY_DATA_DIR ||= fs.mkdtempSync(path.join(os.tmpdir(), "friday-globus-folge-"));
+const { _intern } = await import("./globus-fokus.js");
 
 test("Lagezentrum: laufendes Orts-Dossier wird für Folgefragen aufgelöst", async () => {
   const st = { jobId: "job-wtc", ort: null };
   const name = await _intern.ortNameAusZustand(st, {
     timeoutMs: 100,
-    jobLaden: (id) => ({
+    jobLaden: () => ({
       promise: Promise.resolve({
         id: "wtc",
         name: "World Trade Center",
