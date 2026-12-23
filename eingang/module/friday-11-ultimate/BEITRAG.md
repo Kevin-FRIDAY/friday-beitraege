@@ -1,22 +1,43 @@
-# Beitrag: FRIDAY 11.0 – Ultimate Evolution
+# Beitrag: Friday – Integrations- und Qualitätsausbau
 
-## Was
-Architektur-, Sicherheits- und Abnahmepaket für die nächste Ausbaustufe von Friday mit zehn Erweiterungsfeldern und einer gemeinsamen Core-Architektur.
+## Ziel
+Die vorhandene Friday-Codebasis systematisch auf eine stabile, sichere und einheitliche Produktstruktur weiterentwickeln. Das Zielbild „11/10“ ist eine Vision und keine behauptete Messung.
 
-## Warum
-Die vorhandenen Fähigkeiten sollen zusammenarbeiten statt neue parallele Menüs oder isolierte Module zu erzeugen. Prioritäten sind Stabilität, nachvollziehbare Agentenarbeit, sichere Automatisierung und ehrliche Integrationszustände.
+## Geprüfte Quelle
+- Originalprojekt: `Kevin-FRIDAY/F.R.Ai.D.A.Y`
+- Branch: `main`
+- Commit: `80d9e6ac6a10bdd1daa8af87164e3e723b012b42`
+- Root-Version: `9.8.1`
 
-## Umfang
-- Gemeinsame Core-Schicht für Aufträge, Modelle, Gedächtnis, Agenten und Audit.
-- Vier Hauptbereiche: Lagezentrum, Werkstatt, Trading & Markt, Einstellungen.
-- Zehn Erweiterungspakete mit Abnahmekriterien.
-- Phasenplan und Sicherheitsgrenzen.
+## Enthaltene Liefergegenstände
+- `ARCHITEKTUR.md` – Zielstruktur und Core-Prinzipien.
+- `BESTANDSAUFNAHME.md` – belegte vorhandene Module, Grenzen und offene Nachweise.
+- `INTEGRATIONSPLAN.md` – konkrete Zuordnung zu existierenden Dateien, Schnittstellen und Phasen.
+- `SICHERHEIT.md` – Risikoklassen, Freigaben und Sicherheitsinvarianten.
+- `TESTPLAN.md` – Testfälle und Regressionen.
+- `ABNAHME-UND-RELEASE.md` – Befehle, Plattformabnahme, Release-Gates und Rollback.
 
-## Was nicht behauptet wird
-Dieses Paket ist noch kein fertiges ausführbares Update. Es ändert nicht die installierte Friday und behauptet nicht, dass Live-Daten, Brokerorders, natives CAD oder autonome Agenten bereits funktionieren.
+## Hauptbereiche
+1. Lagezentrum
+2. Werkstatt
+3. Trading & Markt
+4. Einstellungen
 
-## Sicherheit
-Keine Zugangsdaten, API-Schlüssel, Tokens, personenbezogenen Daten oder Binärdateien enthalten. Kamera-/Lagefunktionen sind auf eigene bzw. autorisierte Kameras und öffentliche Daten begrenzt. Echte Orders und kritische Aktionen erfordern explizite Freigabe.
+Diese Bereiche ordnen vorhandene Funktionen neu. Sie sind keine Aufforderung, bestehende Funktionen zu duplizieren oder aus dem Menü zu entfernen, bevor deren Erreichbarkeit geprüft wurde.
 
-## Tests
-Dokumentationsprüfung und Abgleich mit der Beitragsstruktur. Vor produktiver Umsetzung sind alle technischen Abnahmekriterien aus TESTPLAN.md auszuführen.
+## Abgrenzung
+Dieses Paket enthält Dokumentation und technische Spezifikation, keine produktiven JavaScript-/Dashboard-Änderungen. Es installiert oder verändert Friday nicht. Es behauptet nicht, dass alle Live-Datenquellen, Brokeraktionen, CAD-Funktionen oder Hardwareverbindungen produktionsbereit sind.
+
+## Sicherheits- und Qualitätsregeln
+- Echtgeldaktionen und kritische externe Aktionen benötigen eine konkrete Vorschau und ausdrückliche Bestätigung.
+- Keine Paper-Werte als Echtgeld.
+- Keine Secrets im Repository.
+- Keine nicht autorisierten Kameras oder Zugriffe.
+- Konstruktionen werden nach ihrem tatsächlichen Validierungsgrad gekennzeichnet.
+- Nicht ausgeführte Tests sind offen/übersprungen, nie bestanden.
+
+## Prüfung dieses Beitrags
+- Dokumente auf interne Konsistenz und Pfadreferenzen geprüft.
+- Originalcode anhand des oben genannten Commits statisch abgeglichen.
+- Keine Tests des Originalprojekts durch diesen Dokumentationsbeitrag ausgeführt.
+- Produktive Übernahme erfordert separate Code-PRs, CI und Hardware-Abnahme.
