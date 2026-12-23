@@ -12,8 +12,11 @@ Die vorhandene Friday-Codebasis systematisch auf eine stabile, sichere und einhe
 ## Enthaltene Liefergegenstände
 - Architektur, Bestandsaufnahme, Integrationsplan, Sicherheit, Testplan und Release-Abnahme.
 - `PATCH-001-AUFTRAGSKERN.md` – konkreter Code-Befund und Einbauanleitung.
+- `PATCH-002-GLOBUS-AKTEN-FOLGE.md` – zweiter Code-Befund zur asynchronen Akten-Folgefrage im Lagezentrum.
 - `patches/server/src/auftragskern.js.patch` – kleiner, gezielter Patch zur korrekten Fehlerpriorität.
 - `patches/server/src/auftragskern.test.js` – Regressionstests für Fehlerantworten mit gleichzeitigem `content`-Array.
+- `patches/server/src/globus-fokus.js.patch` – löst noch ladende Orts-Dossiers auch für Akten-Folgefragen auf.
+- `patches/server/src/globus-fokus.regression.test.js` – Regressionstests für erfolgreiche, fehlende, fehlerhafte und zu langsame Dossier-Jobs.
 
 ## Hauptbereiche
 1. Lagezentrum
