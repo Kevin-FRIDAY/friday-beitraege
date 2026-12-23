@@ -1,0 +1,21 @@
+diff --git a/server/src/agenten-einsatz.js b/server/src/agenten-einsatz.js
+--- a/server/src/agenten-einsatz.js
++++ b/server/src/agenten-einsatz.js
+@@ -7,6 +7,7 @@ import { config, DATA_DIR } from "./config.js";
+ import { eintragen as logbuchEintrag } from "./logbuch.js";
+ import { setzeAuftrag, auftragFertig } from "./auftrag.js";
++import { teamBerichtErfolgreich } from "./agenten-team-ergebnis.js";
+ 
+ const BERICHTE = path.join(DATA_DIR, "agenten-berichte.json");
+ const UA = { "User-Agent": "Friday-Assistent/1.0 (privater Sprachassistent)" };
+@@ -428,7 +429,11 @@ export async function teamEinsatz({ namen = {}, kanal = "dashboard" } = {}) {
+   const start = Date.now();
+   const berichte = await Promise.all(TEAM.map((id) => einsetzen(id, "", { name: namen[id] || id, kanal })));
+-  const gut = berichte.filter((b) => b.ok);
+-  const text = gut.length ? gut.map((b) => b.text).join(" ") : "Mein Team kam gerade nicht durch – das Internet oder die Quellen streiken.";
++  const gut = berichte.filter(teamBerichtErfolgreich);
++  const text = gut.length
++    ? `${gut.length} von ${berichte.length} Agenten haben die Prüfung bestanden. ${gut.map((b) => b.text).join(" ")}`
++    : "Kein Agent hat die Prüfung bestanden. Die Ergebnisse sind nicht verlässlich genug für einen Team-Lagebericht.";
+   return { agent: "team", ok: gut.length > 0, titel: "Team-Lagebericht", text, berichte, at: new Date().toISOString(), dauer_ms: Date.now() - start };
+ }
