@@ -1,0 +1,20 @@
+diff --git a/server/src/agenten-einsatz.js b/server/src/agenten-einsatz.js
+--- a/server/src/agenten-einsatz.js
++++ b/server/src/agenten-einsatz.js
+@@ -7,3 +7,4 @@
+ import { config, DATA_DIR } from "./config.js";
+ import { eintragen as logbuchEintrag } from "./logbuch.js";
+ import { setzeAuftrag, auftragFertig } from "./auftrag.js";
++import { mitZeitlimit } from "./agenten-zeitlimit.js";
+@@ -406,5 +407,6 @@
+   let bericht;
+   try {
+-    const r = await Promise.race([
+-      e.lauf(String(eingabe || "").slice(0, 500)),
+-      new Promise((_, nein) => setTimeout(() => nein(new Error("Die Quelle antwortet gerade nicht (Zeitlimit).")), e.ms || MAX_MS)),
+-    ]);
++    const r = await mitZeitlimit(
++      () => e.lauf(String(eingabe || "").slice(0, 500)),
++      e.ms || MAX_MS,
++      "Die Quelle antwortet gerade nicht (Zeitlimit).",
++    );
