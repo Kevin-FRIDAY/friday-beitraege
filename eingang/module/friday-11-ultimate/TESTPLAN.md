@@ -88,3 +88,24 @@ Weitere gezielte Tests im Originalprojekt umfassen Konstruktion, CAD-Worker, Age
 
 ## Freigaberegel
 Erst nach bestandenem Testlauf und ausdrücklicher Freigabe des Projektinhabers darf eine Änderung aus dem Beitragsrepo in das Hauptprojekt übernommen werden. Dieses Dokument selbst führt keine produktive Änderung aus.
+
+
+## Ergänzung: Regressionstest für den Auftragskern (PATCH-001)
+
+Nach Anwendung des Patches im Originalprojekt:
+
+```bash
+cd server
+node --test src/auftragskern.test.js
+npm test
+```
+
+Erwartete Fälle:
+- Explizites Fehlerfeld plus `content: []` → `fehler`.
+- Explizites Fehlerfeld plus gefülltes `content` → `fehler`.
+- `ok: false` plus `content` → `fehler`.
+- `wartet_auf_freigabe` plus `content` → `wartet`.
+- Erfolgreiches `content`-Array → `ok`.
+- Ein fehlgeschlagenes passendes Werkzeug erfüllt den Auftrag nicht.
+
+Diese Tests sind beigefügt, aber noch nicht im Originalprojekt ausgeführt. Die Vorprüfung dieses Beitrags-Repositories führt eingereichten Code absichtlich nicht aus.
