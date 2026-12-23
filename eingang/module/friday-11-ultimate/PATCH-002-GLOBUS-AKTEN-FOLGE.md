@@ -9,7 +9,7 @@ Wenn Friday einen Ort gefunden hat, das Orts-Dossier aber nach dem kurzen Wartef
 - Gemeinsame asynchrone Auflösung des laufenden Dossier-Jobs.
 - Bildvergleich und Akten-Folgefrage verwenden denselben Resolver.
 - Bei Erfolg werden Ort, Koordinaten und Dossier-ID in den Sitzungszustand übernommen.
-- Bei fehlendem Job, Jobfehler oder Timeout wird kein Ort erfunden; bisherige sichere Antwort bleibt bestehen.
+- Bei fehlendem Job, Jobfehler oder Timeout wird kein Ort erfunden; die bisherige sichere Antwort bleibt bestehen.
 - Bereits gespeicherte Akten werden weiterverwendet.
 
 ## Regressionstests
@@ -22,5 +22,12 @@ Wenn Friday einen Ort gefunden hat, das Orts-Dossier aber nach dem kurzen Wartef
    `node --test src/globus-fokus.regression.test.js`
 4. Danach die vollständige Suite `npm test` ausführen.
 
+## Validierung in dieser Bearbeitungsrunde
+- Die drei Unified-Diff-Hunks wurden auf korrekte Zeilenzähler und den tatsächlichen Original-Kontext abgeglichen.
+- `git apply --check` bestand gegen eine lokale Prüffassung mit den exakt abgerufenen Original-Hunk-Kontexten.
+- Das ist eine Hunk-/Kontextprüfung, kein vollständiger Apply auf den vollständigen Originaldatei-Checkout.
+- Die Regressionstest-Datei wurde noch nicht gegen das Originalprojekt ausgeführt.
+- Mac-/iPhone- und Laufzeitprüfung bleiben offen.
+
 ## Status
-Dies ist ein gezielter Quellcode-Patch-Vorschlag. Er wurde nicht in das Original-Repository übernommen und nicht gegen die Original-Codebasis ausgeführt. Die Beitrags-CI führt eingereichten Code absichtlich nicht aus. Vor einer produktiven Freigabe müssen Original-CI und Mac-/iPhone-Abnahme erfolgreich sein.
+Gezielter Quellcode-Patch-Vorschlag. Nicht in das Original-Repository übernommen. Vor produktiver Freigabe müssen Patch-Anwendung im vollständigen Original-Checkout, Originaltests und Mac-/iPhone-Abnahme erfolgreich sein.
