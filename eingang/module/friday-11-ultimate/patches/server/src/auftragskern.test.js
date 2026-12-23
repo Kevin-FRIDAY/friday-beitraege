@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ergebnisStatus, neuesProtokoll } from "./auftragskern.js";
+import { ergebnisStatus, fehlerText, neuesProtokoll } from "./auftragskern.js";
 
 test("Toolfehler haben Vorrang vor einer gleichzeitig vorhandenen content-Liste", () => {
   assert.equal(ergebnisStatus({ error: "Provider timeout", content: [] }), "fehler");
   assert.equal(ergebnisStatus({ fehler: "Verbindung fehlgeschlagen", content: [{ type: "text" }] }), "fehler");
   assert.equal(ergebnisStatus({ ok: false, content: [] }), "fehler");
+  assert.equal(ergebnisStatus({ isError: true, content: [{ type: "text", text: "MCP request failed" }] }), "fehler");
+  assert.equal(fehlerText({ isError: true, content: [{ type: "text", text: "MCP request failed" }] }), "MCP request failed");
 });
 
 test("Freigabe-Wartezustand bleibt auch mit content eine offene Aktion", () => {
