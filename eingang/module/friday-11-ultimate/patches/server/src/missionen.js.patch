@@ -1,0 +1,19 @@
+--- a/server/src/missionen.js
++++ b/server/src/missionen.js
+@@ -45,5 +45,12 @@
+     fehler: schritte.filter((s) => ["fehler", "haengt"].includes(s.status)).length,
+   };
+ }
+ 
++/** A mission step only counts as done when its tool execution is recorded as successful. */
++export function missionErgebnisErfolgreich(res) {
++  const e = res?.erledigt;
++  if (!e || !Array.isArray(e.schritte) || !e.schritte.length) return false;
++  if (!["ok", "antwort"].includes(e.status)) return false;
++  return e.schritte.every((s) => s?.status === "ok");
++}
++
+ function freigabenAbbrechen(m, grund) {
+@@ -362,1 +369,1 @@
+-  const gescheitert = res?.fehler || /^(GEHT NICHT|FEHLT)\s*:/i.test(antwort);
++  const gescheitert = res?.fehler || /^(GEHT NICHT|FEHLT)\s*:/i.test(antwort) || (!s.einsatz && !missionErgebnisErfolgreich(res));
