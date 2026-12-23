@@ -9,7 +9,7 @@ diff --git a/server/src/missionen.js b/server/src/missionen.js
 +import { stoppErlaubt, statusNachLauf } from "./missionen-steuerung.js";
  
  const NAME = "missionen";
-@@ -251,3 +252,4 @@
+@@ -251,4 +252,5 @@
    const l = alle();
    const m = finde(l, id);
    if (!m) return { error: "Mission nicht gefunden." };
