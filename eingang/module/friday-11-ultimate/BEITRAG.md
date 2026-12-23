@@ -10,12 +10,10 @@ Die vorhandene Friday-Codebasis systematisch auf eine stabile, sichere und einhe
 - Root-Version: `9.8.1`
 
 ## Enthaltene Liefergegenstände
-- `ARCHITEKTUR.md` – Zielstruktur und Core-Prinzipien.
-- `BESTANDSAUFNAHME.md` – belegte vorhandene Module, Grenzen und offene Nachweise.
-- `INTEGRATIONSPLAN.md` – konkrete Zuordnung zu existierenden Dateien, Schnittstellen und Phasen.
-- `SICHERHEIT.md` – Risikoklassen, Freigaben und Sicherheitsinvarianten.
-- `TESTPLAN.md` – Testfälle und Regressionen.
-- `ABNAHME-UND-RELEASE.md` – Befehle, Plattformabnahme, Release-Gates und Rollback.
+- Architektur, Bestandsaufnahme, Integrationsplan, Sicherheit, Testplan und Release-Abnahme.
+- `PATCH-001-AUFTRAGSKERN.md` – konkreter Code-Befund und Einbauanleitung.
+- `patches/server/src/auftragskern.js.patch` – kleiner, gezielter Patch zur korrekten Fehlerpriorität.
+- `patches/server/src/auftragskern.test.js` – Regressionstests für Fehlerantworten mit gleichzeitigem `content`-Array.
 
 ## Hauptbereiche
 1. Lagezentrum
@@ -26,7 +24,7 @@ Die vorhandene Friday-Codebasis systematisch auf eine stabile, sichere und einhe
 Diese Bereiche ordnen vorhandene Funktionen neu. Sie sind keine Aufforderung, bestehende Funktionen zu duplizieren oder aus dem Menü zu entfernen, bevor deren Erreichbarkeit geprüft wurde.
 
 ## Abgrenzung
-Dieses Paket enthält Dokumentation und technische Spezifikation, keine produktiven JavaScript-/Dashboard-Änderungen. Es installiert oder verändert Friday nicht. Es behauptet nicht, dass alle Live-Datenquellen, Brokeraktionen, CAD-Funktionen oder Hardwareverbindungen produktionsbereit sind.
+Der neue Patch ist ein konkreter, ausführbarer Änderungsvorschlag für eine Originaldatei. Er wurde nicht in das Original-Repository übernommen und ist kein installierbares Friday-Update. Das Paket installiert oder verändert Friday nicht. Es behauptet nicht, dass alle Live-Datenquellen, Brokeraktionen, CAD-Funktionen oder Hardwareverbindungen produktionsbereit sind.
 
 ## Sicherheits- und Qualitätsregeln
 - Echtgeldaktionen und kritische externe Aktionen benötigen eine konkrete Vorschau und ausdrückliche Bestätigung.
@@ -37,7 +35,9 @@ Dieses Paket enthält Dokumentation und technische Spezifikation, keine produkti
 - Nicht ausgeführte Tests sind offen/übersprungen, nie bestanden.
 
 ## Prüfung dieses Beitrags
-- Dokumente auf interne Konsistenz und Pfadreferenzen geprüft.
+- Dokumente und Pfadreferenzen geprüft.
 - Originalcode anhand des oben genannten Commits statisch abgeglichen.
-- Keine Tests des Originalprojekts durch diesen Dokumentationsbeitrag ausgeführt.
-- Produktive Übernahme erfordert separate Code-PRs, CI und Hardware-Abnahme.
+- Der Fehlerfall in `ergebnisStatus()` wurde identifiziert: `content` konnte ein gleichzeitig vorhandenes Fehlerfeld überdecken.
+- Regressionstests wurden als Quelltext beigefügt; sie wurden hier nicht gegen das Originalprojekt ausgeführt.
+- Die Vorprüfung im Beitrags-Repository führt eingereichten Code ausdrücklich nicht aus.
+- Produktive Übernahme erfordert Einbau in einen separaten Code-PR des Originalprojekts, vollständige CI und Hardware-Abnahme.
