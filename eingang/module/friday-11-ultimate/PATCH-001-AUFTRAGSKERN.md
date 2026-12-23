@@ -3,10 +3,10 @@
 ## Befund im Originalcode
 Quelle: `Kevin-FRIDAY/F.R.Ai.D.A.Y/server/src/auftragskern.js`, Branch `main`.
 
-In `ergebnisStatus()` wurde bisher eine Antwort mit `content`-Array sofort als erfolgreich gewertet. Einige Tool-/MCP-Antworten können jedoch zugleich `content` und ein Fehlerfeld (`error`, `fehler` oder `ok: false`) enthalten. In diesem Fall hat der bisherige Ablauf den Fehler übergangen. Das kann dazu führen, dass der Auftragskern einen nicht ausgeführten Auftrag als erledigt protokolliert.
+In `ergebnisStatus()` wurde bisher eine Antwort mit `content`-Array sofort als erfolgreich gewertet. Einige Tool-/MCP-Antworten können zugleich `content` und ein Fehlerkennzeichen (`isError: true`, `error`, `fehler` oder `ok: false`) enthalten. In diesem Fall hat der bisherige Ablauf den Fehler übergangen. Das kann dazu führen, dass der Auftragskern einen nicht ausgeführten Auftrag als erledigt protokolliert.
 
 ## Änderung
-Die Prüfung auf Fehler wird vor die Prüfung auf ein `content`-Array verschoben. Ein expliziter Freigabe-Wartezustand bleibt vorrangig. Erfolgreiche Antworten mit `content` bleiben unverändert erfolgreich.
+Die Prüfung auf Fehler wird vor die Prüfung auf ein `content`-Array verschoben. Das MCP-Fehlerkennzeichen `isError: true` wird ebenfalls ausgewertet; die zugehörige Textmeldung wird für die ehrliche Fehlerantwort übernommen. Ein expliziter Freigabe-Wartezustand bleibt vorrangig. Erfolgreiche Antworten mit `content` bleiben unverändert erfolgreich.
 
 ## Einbau
 1. Patch `patches/server/src/auftragskern.js.patch` auf die Originaldatei `server/src/auftragskern.js` anwenden.
