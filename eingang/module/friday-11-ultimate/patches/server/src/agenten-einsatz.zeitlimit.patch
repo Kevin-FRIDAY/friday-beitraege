@@ -1,12 +1,17 @@
 diff --git a/server/src/agenten-einsatz.js b/server/src/agenten-einsatz.js
 --- a/server/src/agenten-einsatz.js
 +++ b/server/src/agenten-einsatz.js
-@@ -7,3 +7,4 @@
+@@ -5,8 +5,9 @@
+ import path from "node:path";
+ import fs from "node:fs";
  import { config, DATA_DIR } from "./config.js";
  import { eintragen as logbuchEintrag } from "./logbuch.js";
  import { setzeAuftrag, auftragFertig } from "./auftrag.js";
 +import { mitZeitlimit } from "./agenten-zeitlimit.js";
-@@ -406,6 +407,7 @@
+ 
+ const BERICHTE = path.join(DATA_DIR, "agenten-berichte.json");
+ const UA = { "User-Agent": "Friday-Assistent/1.0 (privater Sprachassistent)" };
+@@ -405,6 +406,7 @@
    let bericht;
    try {
 -    const r = await Promise.race([
