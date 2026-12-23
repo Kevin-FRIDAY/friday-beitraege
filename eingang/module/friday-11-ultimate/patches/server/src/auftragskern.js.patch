@@ -1,6 +1,6 @@
 --- a/server/src/auftragskern.js
 +++ b/server/src/auftragskern.js
-@@ -52,10 +52,13 @@
+@@ -49,8 +49,11 @@
  export function ergebnisStatus(result) {
    if (result === null || result === undefined) return "ok";
 -  if (Array.isArray(result?.content)) return "ok";
