@@ -5,9 +5,10 @@
    if (result === null || result === undefined) return "ok";
 -  if (Array.isArray(result?.content)) return "ok";
    if (typeof result !== "object") return "ok";
-   if (result.wartet_auf_freigabe) return "wartet";
+-  if (result.wartet_auf_freigabe) return "wartet";
 -  if (result.error || result.fehler || result.ok === false) return "fehler";
 +  if (result.isError === true || result.error || result.fehler || result.ok === false) return "fehler";
++  if (result.wartet_auf_freigabe) return "wartet";
 +  if (Array.isArray(result?.content)) return "ok";
    return "ok";
  }
