@@ -1,13 +1,13 @@
 --- a/server/src/auftragskern.js
 +++ b/server/src/auftragskern.js
-@@
+@@ -52,10 +52,13 @@
  export function ergebnisStatus(result) {
    if (result === null || result === undefined) return "ok";
 -  if (Array.isArray(result?.content)) return "ok";
    if (typeof result !== "object") return "ok";
    if (result.wartet_auf_freigabe) return "wartet";
    if (result.error || result.fehler || result.ok === false) return "fehler";
-+  // Ein MCP-/Tool-Resultat kann gleichzeitig content UND error enthalten.
++  // Ein Tool-Resultat kann gleichzeitig content UND error enthalten.
 +  // Fehler müssen Vorrang haben, sonst wird ein fehlgeschlagener Auftrag
 +  // fälschlich als erfolgreich protokolliert.
 +  if (Array.isArray(result?.content)) return "ok";
