@@ -10,7 +10,11 @@ test("Toolfehler haben Vorrang vor einer gleichzeitig vorhandenen content-Liste"
   assert.equal(fehlerText({ isError: true, content: [{ type: "text", text: "MCP request failed" }] }), "MCP request failed");
 });
 
-test("Freigabe-Wartezustand bleibt auch mit content eine offene Aktion", () => {
+test("Ein Fehler hat auch Vorrang vor einem gleichzeitig gesetzten Freigabe-Wartezustand", () => {
+  assert.equal(ergebnisStatus({ error: "Provider failed", wartet_auf_freigabe: true, content: [] }), "fehler");
+});
+
+test("Freigabe-Wartezustand bleibt ohne Fehler auch mit content eine offene Aktion", () => {
   assert.equal(ergebnisStatus({ wartet_auf_freigabe: true, content: [] }), "wartet");
 });
 
