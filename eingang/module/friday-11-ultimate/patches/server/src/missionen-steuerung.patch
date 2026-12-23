@@ -1,0 +1,28 @@
+diff --git a/server/src/missionen.js b/server/src/missionen.js
+--- a/server/src/missionen.js
++++ b/server/src/missionen.js
+@@ -8,7 +8,8 @@
+ import { notfallAktiv, stand as kommandoStand, darf, freigabeAbbrechen } from "./kommando.js";
+ import { denke, jsonAus } from "./denker.js";
+ import { AGENTS } from "./agents.js";
+ import { notifyAll } from "./notify.js";
++import { stoppErlaubt, statusNachLauf } from "./missionen-steuerung.js";
+ 
+ const NAME = "missionen";
+@@ -251,3 +252,4 @@
+   const l = alle();
+   const m = finde(l, id);
+   if (!m) return { error: "Mission nicht gefunden." };
++  if (aktion === "stopp" && !stoppErlaubt({ busy, id })) return { error: "Der laufende Schritt kann nicht sicher abgebrochen werden. Pausiere die Mission; stoppe sie erneut, sobald der Schritt beendet ist." };
+   switch (aktion) {
+@@ -348,3 +350,4 @@
+   l = alle(); m = finde(l, id);
+   if (!m) return { error: "Mission wurde gelöscht." };
++  const pausiertWaerendSchritt = m.status === "pausiert";
+   const s2 = m.schritte.find((x) => x.id === s.id);
+@@ -367,1 +370,1 @@
+-      m.status = vonHand ? "pausiert" : "wartet";
++      m.status = statusNachLauf({ pausiert: pausiertWaerendSchritt, vonHand });
+@@ -382,1 +385,1 @@
+-  else m.status = vonHand ? "pausiert" : "wartet";
++  else m.status = statusNachLauf({ pausiert: pausiertWaerendSchritt, vonHand });
