@@ -31,7 +31,7 @@
 +  const st = zustand.get(kanal);
 +  await ortNameAusZustand(st);
    const o = st?.ort;
-@@ -252,5 +265,9 @@
+@@ -252,5 +265,10 @@
      if (AKTEN_FOLGE.test(t)) {
 -      const akten = st.akten || (st.ort?.name ? aktenZumOrt(st.ort.name) : []);
 +      // Auch wenn das Dossier beim ersten Ortsaufruf noch lädt, soll die
@@ -42,6 +42,6 @@
        st.akten = akten;
        return { answer: aktenSatz(akten), actions: ["weltgeschehen", aktenAktion(akten, channel)] };
      }
-@@ -275,1 +292,1 @@
+@@ -275,1 +293,1 @@
 -export const _intern = { ortAus, tageAus };
 +export const _intern = { ortAus, tageAus, ortNameAusZustand };
