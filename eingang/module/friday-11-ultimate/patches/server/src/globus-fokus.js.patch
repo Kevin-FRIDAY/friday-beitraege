@@ -1,0 +1,46 @@
+--- a/server/src/globus-fokus.js
++++ b/server/src/globus-fokus.js
+@@
+-async function vergleich(t, kanal) {
+-  const st = zustand.get(kanal);
+-  // Ort noch in Arbeit? Kurz auf das Dossier warten, dann haben wir die Koordinaten.
+-  if (st && !st.ort && st.jobId) {
+-    const job = holeJob(st.jobId);
+-    const d = job ? await Promise.race([job.promise, new Promise((r) => setTimeout(() => r(null), 15000))]) : null;
+-    if (d?.ort) st.ort = { lat: d.ort.lat, lon: d.ort.lon, name: d.name, dossierId: d.id };
+-  }
++// Löst ein noch laufendes Orts-Dossier für Folgefragen auf (Bildvergleich und Akten).
++async function ortNameAusZustand(st, { timeoutMs = 15000, jobLaden = holeJob } = {}) {
++  if (st?.ort?.name) return st.ort.name;
++  if (!st?.jobId) return null;
++  const job = jobLaden(st.jobId);
++  if (!job?.promise) return null;
++  const d = await new Promise((resolve) => {
++    const timer = setTimeout(() => resolve(null), timeoutMs);
++    Promise.resolve(job.promise).then(
++      (wert) => { clearTimeout(timer); resolve(wert); },
++      () => { clearTimeout(timer); resolve(null); },
++    );
++  });
++  if (!d?.ort) return null;
++  st.ort = { lat: d.ort.lat, lon: d.ort.lon, name: d.name, dossierId: d.id };
++  return d.name || null;
++}
++
++async function vergleich(t, kanal) {
++  const st = zustand.get(kanal);
++  await ortNameAusZustand(st);
+   const o = st?.ort;
+@@
+     if (AKTEN_FOLGE.test(t)) {
+-      const akten = st.akten || (st.ort?.name ? aktenZumOrt(st.ort.name) : []);
++      // Auch wenn das Dossier beim ersten Ortsaufruf noch lädt, soll die
++      // direkte Folgefrage „Zeig mir die Akten“ den Ort korrekt auflösen.
++      const ortName = st.ort?.name || await ortNameAusZustand(st);
++      const akten = st.akten || (ortName ? aktenZumOrt(ortName) : []);
+       if (!akten.length) return { answer: `Zu ${st.ort?.name || "diesem Ort"} habe ich keine amtlichen Dokumente. Ich erfinde keine.`, actions: [] };
++      st.akten = akten;
+       return { answer: aktenSatz(akten), actions: ["weltgeschehen", aktenAktion(akten, channel)] };
+@@
+-export const _intern = { ortAus, tageAus };
++export const _intern = { ortAus, tageAus, ortNameAusZustand };
