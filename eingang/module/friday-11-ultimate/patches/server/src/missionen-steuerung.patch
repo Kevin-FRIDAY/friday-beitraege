@@ -1,7 +1,7 @@
 diff --git a/server/src/missionen.js b/server/src/missionen.js
 --- a/server/src/missionen.js
 +++ b/server/src/missionen.js
-@@ -8,7 +8,8 @@
+@@ -8,6 +8,7 @@
  import { notfallAktiv, stand as kommandoStand, darf, freigabeAbbrechen } from "./kommando.js";
  import { denke, jsonAus } from "./denker.js";
  import { AGENTS } from "./agents.js";
