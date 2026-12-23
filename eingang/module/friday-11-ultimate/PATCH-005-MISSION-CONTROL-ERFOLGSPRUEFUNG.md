@@ -15,5 +15,11 @@ Mission Control markiert einen KI-Schritt bisher als fertig, sofern die Antwort 
 ## Tests
 Regressionstests für reine Textantwort, erfolgreiche Schreibaktion, erfolgreiche Lese-/Rechercheaktion, Fehler, Freigabe-Warten, nicht erledigte Aufträge und fehlgeschlagene Teilschritte.
 
+## Validierung in dieser Bearbeitungsrunde
+- Patch-Hunks wurden mit `git apply --check` gegen die exakt abgerufenen Original-Quelltextkontexte geprüft: bestanden.
+- Die Prüffunktion wurde isoliert mit Node getestet: 4 Tests bestanden (Textantwort ohne Toollauf, erfolgreiche Schreibaktion, erfolgreiche Lese-/Rechercheaktion, Fehler/Warten/Teilfehler).
+- Die neue Regressionstest-Datei besteht `node --check`.
+- Die Tests wurden noch nicht gegen den vollständigen Original-Checkout ausgeführt; die komplette `npm test`-Suite bleibt offen.
+
 ## Status und Grenzen
 Patch und Testvorschlag liegen im Beitrags-Repository. Das Originalprojekt wurde nicht verändert. Vor Integration müssen Hunk-Anwendung im vollständigen Original-Checkout, die neue Regressionstestdatei und die vollständige `npm test`-Suite im Originalprojekt ausgeführt werden. Die Beitrags-CI prüft nur Struktur und Geheimnisse, nicht die Produktivlogik.
