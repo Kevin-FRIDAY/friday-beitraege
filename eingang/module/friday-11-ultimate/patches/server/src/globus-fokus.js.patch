@@ -1,6 +1,6 @@
 --- a/server/src/globus-fokus.js
 +++ b/server/src/globus-fokus.js
-@@ -132,8 +132,20 @@
+@@ -132,8 +132,21 @@
 -async function vergleich(t, kanal) {
 -  const st = zustand.get(kanal);
 -  // Ort noch in Arbeit? Kurz auf das Dossier warten, dann haben wir die Koordinaten.
@@ -30,8 +30,7 @@
 +async function vergleich(t, kanal) {
 +  const st = zustand.get(kanal);
 +  await ortNameAusZustand(st);
-   const o = st?.ort;
-@@ -252,5 +264,9 @@
+@@ -252,5 +265,9 @@
      if (AKTEN_FOLGE.test(t)) {
 -      const akten = st.akten || (st.ort?.name ? aktenZumOrt(st.ort.name) : []);
 +      // Auch wenn das Dossier beim ersten Ortsaufruf noch lädt, soll die
@@ -41,6 +40,7 @@
        if (!akten.length) return { answer: `Zu ${st.ort?.name || "diesem Ort"} habe ich keine amtlichen Dokumente. Ich erfinde keine.`, actions: [] };
 +      st.akten = akten;
        return { answer: aktenSatz(akten), actions: ["weltgeschehen", aktenAktion(akten, channel)] };
-@@ -275,1 +291,1 @@
+     }
+@@ -275,1 +292,1 @@
 -export const _intern = { ortAus, tageAus };
 +export const _intern = { ortAus, tageAus, ortNameAusZustand };
